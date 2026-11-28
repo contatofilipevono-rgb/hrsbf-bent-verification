@@ -1,0 +1,99 @@
+name: H16 B0_11 C5-free Class II pilot and Class III alpha
+
+on:
+  push:
+    branches: ['cert/b011-class2-class3a']
+    paths: ['.github/workflows/h16_b011_class2_class3a.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {e: 2, profile: 'gamma+', shard: 0, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 1, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 2, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 3, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 4, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 5, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 6, shards: 8}
+          - {e: 2, profile: 'gamma+', shard: 7, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 0, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 1, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 2, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 3, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 4, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 5, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 6, shards: 8}
+          - {e: 2, profile: 'gamma-', shard: 7, shards: 8}
+          - {e: 5, profile: 'alpha', shard: 0, shards: 4}
+          - {e: 5, profile: 'alpha', shard: 1, shards: 4}
+          - {e: 5, profile: 'alpha', shard: 2, shards: 4}
+          - {e: 5, profile: 'alpha', shard: 3, shards: 4}
+          - {e: 22, profile: 'alpha', shard: 0, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 1, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 2, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 3, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 4, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 5, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 6, shards: 8}
+          - {e: 22, profile: 'alpha', shard: 7, shards: 8}
+          - {e: 37, profile: 'alpha', shard: 0, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 1, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 2, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 3, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 4, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 5, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 6, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 7, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 8, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 9, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 10, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 11, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 12, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 13, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 14, shards: 16}
+          - {e: 37, profile: 'alpha', shard: 15, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 0, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 1, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 2, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 3, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 4, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 5, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 6, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 7, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 8, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 9, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 10, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 11, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 12, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 13, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 14, shards: 16}
+          - {e: 54, profile: 'alpha', shard: 15, shards: 16}
+    name: e${{ matrix.e }} ${{ matrix.profile }} s${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Replay C5-free subtrees
+        env:
+          E: ${{ matrix.e }}
+          PROFILE: ${{ matrix.profile }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ matrix.shards }}
+        run: |
+          python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS2_CLASS3A.py --e "$E" --profile "$PROFILE" --shard "$SHARD" --shards "$SHARDS" --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e${{ matrix.e }}-${{ matrix.profile == 'gamma+' && 'gp' || matrix.profile == 'gamma-' && 'gm' || 'alpha' }}-s${{ matrix.shard }}
+          path: report.json
