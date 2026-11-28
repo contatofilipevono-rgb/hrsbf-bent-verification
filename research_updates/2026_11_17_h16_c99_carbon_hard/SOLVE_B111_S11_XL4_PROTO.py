@@ -692,9 +692,9 @@ def main():
     args = ap.parse_args()
 
     print(f"==================== B1_11 e=1 S11_E0_0 + DIG16: EXACT RESTRICTED-SLICE XL4 PROTOTYPE (N_s={args.ns}) ====================", flush=True)
-    libs = spois.compile_all_libs("b111_xl4")
+    libs = spois.compile_c_libs()
     lib_diag, lib9, lib_cg, lib_sh, lib_ac, lib_d4, lib63 = libs
-    lib_exp = ssig.compile_expand_kernel("b111_xl4_exp")
+    lib_exp = ssig.compile_compact_expander()
     lib_xl4 = compile_xl4_kernel("b111_xl4_core")
 
     env = spois.build_cell_root_sound("B1_11", libs)
