@@ -42,7 +42,7 @@ def validate(row):
     closed = []
     for entry in row["results"]:
         method = entry["method"]
-        require(method in {"cascade", "rescue", "coset", "empty_joint_image", "open"}, "Unknown leaf method")
+        require(method in {"cascade", "rescue", "coset", "empty_joint_image", "empty_gamma_joint_image", "empty_gamma_fibred_join", "open"}, "Unknown leaf method")
         if method == "cascade":
             require(entry["reason"], "Missing cascade reason")
         if method == "rescue":
@@ -52,7 +52,7 @@ def validate(row):
             require(sum(n for _, n in entry["histogram"]) == 1 << entry["rank"]
                     and all(v != entry["target"] for v, _ in entry["histogram"]),
                     "Coset image contains target")
-        if method == "empty_joint_image":
+        if method in {"empty_joint_image", "empty_gamma_joint_image", "empty_gamma_fibred_join"}:
             require(entry["admissible"] == 0, "Nonempty target image")
         if method != "open":
             closed.append(entry["rb"])
@@ -95,7 +95,7 @@ def verify_partition_cover(records, n):
             "rank": len(masks), "covered": covered, "domain": 1 << len(masks)}
 
 
-def summarize(e, profile, n, source, folder):
+def summarize(e, profile, n, source, folder, suffix=""):
     found = [r for r in source if r["e"] == e and r["profile"] == profile]
     require(len({r["shard"] for r in found}) == len(found), "Duplicate shard")
     records = []
@@ -109,7 +109,7 @@ def summarize(e, profile, n, source, folder):
             common = signature
         require(common == signature, "Shards disagree on the conditioned system")
         label = profile.replace("+", "p").replace("-", "m")
-        filename = f"b011_e{e:02d}_{label}_s{row['shard']:02d}.json"
+        filename = f"b011_e{e:02d}_{label}{suffix}_s{row['shard']:02d}.json"
         save(folder / filename, row)
         records.append({"shard": row["shard"], "file": f"b011_shards/{filename}",
                         "sha256": row["sha256"], "covered": len(closed),
@@ -133,6 +133,7 @@ def main():
     p.add_argument("--alpha-run", type=int)
     p.add_argument("--scale-class-II", action="store_true")
     p.add_argument("--injectors", type=Path)
+    p.add_argument("--e8-refined", action="store_true")
     args = p.parse_args()
     source = [json.loads(p.read_text()) for p in sorted(args.downloads.glob("*/report.json"))]
     if args.alpha_downloads:
@@ -149,13 +150,14 @@ def main():
                 "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5",
                 "class_III_alpha_run": args.alpha_run or args.run_id, "records": {}}
     path = args.certs / "b011_closure_manifest.json"
-    if args.scale_class_II:
-        scope = {e: {"gamma+": 2, "gamma-": 2} for e in
-                 (8, 34, 40, 87, 93, 119, 125, 15, 27, 47, 59)}
+    if args.scale_class_II or args.e8_refined:
+        scope = {8: {"gamma+": 4, "gamma-": 4}} if args.e8_refined else {
+            e: {"gamma+": 2, "gamma-": 2} for e in (8, 34, 40, 87, 93, 119, 125, 15, 27, 47, 59)}
         if path.exists():
             manifest = json.loads(path.read_text())
             manifest.pop("sha256", None)
-            manifest["class_II_scale_run"] = args.run_id
+            key = "e8_refined_run" if args.e8_refined else "class_II_scale_run"
+            manifest[key] = args.run_id
     if args.injectors:
         args.injectors.mkdir(parents=True, exist_ok=True)
         by_profile = {}
@@ -168,7 +170,10 @@ def main():
             by_profile[key] = sha
             save(args.injectors / f"inj_e{x['e']}_{x['profile']}_compact.json", {**x, "sha256": sha})
     for e, profiles in scope.items():
-        rows = [summarize(e, profile, n, source, folder) for profile, n in profiles.items()]
+        if args.scale_class_II and manifest["records"].get(str(e), {}).get("verdict") == "UNSAT":
+            continue
+        rows = [summarize(e, profile, n, source, folder, "_extra" if args.e8_refined else "")
+                for profile, n in profiles.items()]
         done = all(r["partition_cover"]["complete"] and not r["open_survivors"] for r in rows)
         full = "gamma+" in profiles
         if full and done:
