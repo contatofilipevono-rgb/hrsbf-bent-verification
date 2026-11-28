@@ -762,8 +762,8 @@ def run_xl4_on_slice(tag, sr_state, N_s_req, seed, torre_data, tbl, lib_xl4):
         base_cols.extend(insert_rows(batch))
 
     base_by_deg = count_by_deg(base_cols)
-    base_rank = n_pivs.value
-    base_unsat = (piv_row_idx[N_col - 1] >= 0)
+    base_rank = int(n_pivs.value)
+    base_unsat = bool(piv_row_idx[N_col - 1] >= 0)
     dt_base = time.perf_counter() - t_xl
 
     # 4. Insert 21 universal quartics modulo FULL XL4_base
@@ -792,7 +792,7 @@ def run_xl4_on_slice(tag, sr_state, N_s_req, seed, torre_data, tbl, lib_xl4):
                 fb_batch.append(dst)
         fb_new_cols = insert_rows(fb_batch)
     fb_by_deg = count_by_deg(fb_new_cols)
-    final_unsat = (piv_row_idx[N_col - 1] >= 0)
+    final_unsat = bool(piv_row_idx[N_col - 1] >= 0)
 
     res = {
         "tag": tag,
