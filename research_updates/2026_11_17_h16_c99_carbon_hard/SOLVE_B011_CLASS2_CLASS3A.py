@@ -2,6 +2,7 @@
 """Exhaustive C5-free branches for B0_11 Class II and Class III alpha."""
 import argparse
 from collections import Counter
+from itertools import combinations
 import ctypes
 import hashlib
 import json
@@ -185,7 +186,7 @@ def cascade(state, extra, lib9, tbl, rounds):
         extra, tbl, max_xl_rounds=rounds, verify_subst=True)
 
 
-def residual_proof(env, state, targets):
+def residual_proof(env, state, targets, joint=False):
     _, _, _, tables = image(env, state, targets)
     for z, target in targets.items():
         _, weights = tables[z]
@@ -199,10 +200,35 @@ def residual_proof(env, state, targets):
                     "characters": sorted((hex(mask), w) for mask, w in weights.items()),
                     "histogram": [[int(v), int(n)] for v, n in zip(*np.unique(hist, return_counts=True))],
                     "spectrum_sha256": hashlib.sha256(hist.tobytes()).hexdigest()}
+    if joint:
+        # Small joint projections can rule out simultaneous targets even if
+        # every individual projected image contains its target.
+        candidates = []
+        for width in (len(targets), 4, 3, 2):
+            if width > len(targets):
+                continue
+            for zs in combinations(targets, width):
+                pivots = coordinates({m for z in zs for m in tables[z][1]})
+                if len(pivots) <= 16:
+                    candidates.append((zs, pivots))
+        for zs, pivots in candidates:
+            matching = np.ones(1 << len(pivots), dtype=np.bool_)
+            hashes = {}
+            for z in zs:
+                values = projected_spectrum(tables[z][1], pivots)
+                matching &= values == targets[z]
+                hashes[z] = hashlib.sha256(values.tobytes()).hexdigest()
+            if not np.any(matching):
+                return {"method": "empty_gamma_joint_image", "zs": list(zs), "rank": len(pivots),
+                        "targets": {z: targets[z] for z in zs}, "admissible": 0, "hashes": hashes}
+        origin, basis, variables, _ = image(env, state, ())
+        if gamma_join(origin, basis, variables, targets) is None:
+            return {"method": "empty_gamma_fibred_join", "zs": [85, 51, 17, 119],
+                    "targets": {z: targets[z] for z in (85, 51, 17, 119)}, "admissible": 0}
     return None
 
 
-def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue):
+def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False):
     sub = cascade(state, [(f, rb >> i & 1) for i, f in enumerate(forms)], lib9, tbl, 25)
     if not sub["closed_unsat"] and "_quad_ids" not in sub:
         sub = cascade(state, [(f, rb >> i & 1) for i, f in enumerate(forms)], lib9, tbl, 80)
@@ -217,7 +243,7 @@ def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue):
         if not joint["admissible"]:
             return {"rb": rb, "method": "empty_joint_image", **joint}
     else:
-        proof = residual_proof(env, sub, targets)
+        proof = residual_proof(env, sub, targets, joint=joint)
         if proof:
             return {"rb": rb, **proof}
     secondary = minrank.s16.reduce_forms_mod_pivs(rescue, sub["_lin_pivs"])[:2]
@@ -235,8 +261,8 @@ def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue):
 
 
 def solve_assigned_branch(rb):
-    state, env, forms, targets, lib9, tbl, rescue = BRANCH_CONTEXT
-    return branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue)
+    state, env, forms, targets, lib9, tbl, rescue, joint = BRANCH_CONTEXT
+    return branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=joint)
 
 
 def run(args):
@@ -319,7 +345,13 @@ def run(args):
     report["conditioned_sha256"] = digest([sorted(state["_lin_pivs"].items()),
         [sorted(minrank.s9.row_to_pset(state["_buf"], i, tbl))
          for i in state["_quad_ids"] + state["_cub_ids"]]])
-    BRANCH_CONTEXT = state, env, forms, targets, lib9, tbl, rescue
+    if args.only_branch is not None:
+        require(set(args.only_branch) <= set(selected), "Targeted branch outside shard")
+        selected = sorted(set(args.only_branch))
+        report.update(selected=selected, diagnostic_only=True)
+    if args.joint and is_gamma:
+        targets = gamma.GAMMA_TARGETS[label]
+    BRANCH_CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.joint
     results = []
 
     def collect(stream):
@@ -355,6 +387,8 @@ def main():
     p.add_argument("--injector-out", type=Path)
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--prepare-only", action="store_true")
+    p.add_argument("--joint", action="store_true")
+    p.add_argument("--only-branch", type=int, nargs="+")
     args = p.parse_args()
     require(args.workers > 0, "Invalid worker count")
     require(not args.prepare_only or args.profile in gamma.GAMMA_TARGETS,
