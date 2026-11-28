@@ -1,0 +1,86 @@
+name: H16 B0_00 K0 exact diagonal coset certificates
+
+on:
+  push:
+    branches: ['cert/k0-proved-extra-closed']
+    paths: ['.github/workflows/h16_b000_k0_coset_certificate.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {eta: 22, shard: 0, shards: 2}
+          - {eta: 22, shard: 1, shards: 2}
+          - {eta: 23, shard: 0, shards: 2}
+          - {eta: 23, shard: 1, shards: 2}
+          - {eta: 1, shard: 0, shards: 7}
+          - {eta: 1, shard: 1, shards: 7}
+          - {eta: 1, shard: 2, shards: 7}
+          - {eta: 1, shard: 3, shards: 7}
+          - {eta: 1, shard: 4, shards: 7}
+          - {eta: 1, shard: 5, shards: 7}
+          - {eta: 1, shard: 6, shards: 7}
+          - {eta: 43, shard: 0, shards: 32}
+          - {eta: 43, shard: 1, shards: 32}
+          - {eta: 43, shard: 2, shards: 32}
+          - {eta: 43, shard: 3, shards: 32}
+          - {eta: 43, shard: 4, shards: 32}
+          - {eta: 43, shard: 5, shards: 32}
+          - {eta: 43, shard: 6, shards: 32}
+          - {eta: 43, shard: 7, shards: 32}
+          - {eta: 43, shard: 8, shards: 32}
+          - {eta: 43, shard: 9, shards: 32}
+          - {eta: 43, shard: 10, shards: 32}
+          - {eta: 43, shard: 11, shards: 32}
+          - {eta: 43, shard: 12, shards: 32}
+          - {eta: 43, shard: 13, shards: 32}
+          - {eta: 43, shard: 14, shards: 32}
+          - {eta: 43, shard: 15, shards: 32}
+          - {eta: 43, shard: 16, shards: 32}
+          - {eta: 43, shard: 17, shards: 32}
+          - {eta: 43, shard: 18, shards: 32}
+          - {eta: 43, shard: 19, shards: 32}
+          - {eta: 43, shard: 20, shards: 32}
+          - {eta: 43, shard: 21, shards: 32}
+          - {eta: 43, shard: 22, shards: 32}
+          - {eta: 43, shard: 23, shards: 32}
+          - {eta: 43, shard: 24, shards: 32}
+          - {eta: 43, shard: 25, shards: 32}
+          - {eta: 43, shard: 26, shards: 32}
+          - {eta: 43, shard: 27, shards: 32}
+          - {eta: 43, shard: 28, shards: 32}
+          - {eta: 43, shard: 29, shards: 32}
+          - {eta: 43, shard: 30, shards: 32}
+          - {eta: 43, shard: 31, shards: 32}
+    name: eta ${{ matrix.eta }} shard ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Generate and independently reproduce every projected contradiction
+        env:
+          ETA: ${{ matrix.eta }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ matrix.shards }}
+        run: |
+          driver=research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B000_K0_COSET_CERT.py
+          python -u "$driver" --eta "$ETA" --shard "$SHARD" --shards "$SHARDS" --out cert.json
+          python -u "$driver" --eta "$ETA" --shard "$SHARD" --shards "$SHARDS" --out replayed.json
+          cmp cert.json replayed.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k0-coset-cert-eta${{ matrix.eta }}-s${{ matrix.shard }}
+          path: |
+            cert.json
+            replayed.json
