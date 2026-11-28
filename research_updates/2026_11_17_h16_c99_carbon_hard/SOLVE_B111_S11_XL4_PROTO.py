@@ -887,7 +887,7 @@ def main():
     exp2_results = []
     rng_br = random.Random(32000)
     for k_fix_test in (18, 20):
-        fix_forms, _ = s45a.build_fix_and_rescue_forms(info, k_fix_test)
+        fix_forms = s45a.build_fix_and_rescue_forms(info, k_fix_test)[0]
         tested = 0
         for attempt in range(12):
             if tested >= 2:
