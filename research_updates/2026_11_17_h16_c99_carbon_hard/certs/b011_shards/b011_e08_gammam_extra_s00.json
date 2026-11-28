@@ -2,7 +2,7 @@
   "base_pivots_sha256": "a99dca6a497f3698deb26e24c1fea2f4f9b206f91f7f5aedf4584287f42612e6",
   "c99": 0,
   "cell": "B0_11",
-  "conditioned_sha256": "236a30645c3b6465fb7147ab423d1afdd09e9b27f1abe12fb8a27efe698523f4",
+  "conditioned_sha256": "d9c9d398598679d073fb1383572b570cfe7bda8f3597e59ef965eb25b6f43068",
   "conditioned_state": {
     "closed": false,
     "cubs": 385,
@@ -83,15 +83,15 @@
   ],
   "fix_forms": [
     "0x40000800000000000000000",
-    "0x80001000000002000100000",
     "0x1100280204808a154550a0280",
-    "0x1a809145121005542288000440",
-    "0x42800411102045102000010440",
-    "0xc0a8293144a5815d43515100340",
-    "0x1102029ac4266cb9120626210780",
-    "0x4100229ac4229098979a112c0780"
+    "0xa809145121099562280000580",
+    "0x1000000000009c0200080001c0",
+    "0x42880410102045100000110440",
+    "0xc000a025058488c8237950006c0",
+    "0x11020a9ac5266cb9122626310780",
+    "0x41002a9ac522909897ba113c0780"
   ],
-  "fix_sha256": "05b6b66b0cd5715f",
+  "fix_sha256": "15d9f091d67d2e7f",
   "force_k": -1,
   "gamma_audit": {
     "accepted": 76,
@@ -131,14 +131,23 @@
       "reason": "cubic_drop_has_one_round_5"
     },
     {
-      "method": "cascade",
+      "forms_hex": [
+        "0x424a0425000198010c8c00000000",
+        "0x55103f8cc6659e64220400000000"
+      ],
+      "method": "rescue",
       "rb": 16,
-      "reason": "cubic_drop_has_one_round_12"
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_7"
+      ]
     },
     {
       "method": "cascade",
       "rb": 20,
-      "reason": "cubic_drop_has_one_round_12"
+      "reason": "cubic_drop_has_one_round_13"
     },
     {
       "method": "cascade",
@@ -146,9 +155,18 @@
       "reason": "cubic_drop_has_one_round_13"
     },
     {
-      "method": "cascade",
+      "forms_hex": [
+        "0x1b4a6bf203f2b47741400000000",
+        "0x45183d28827759222aa000000000"
+      ],
+      "method": "rescue",
       "rb": 28,
-      "reason": "cubic_drop_has_one_round_12"
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_3"
+      ]
     },
     {
       "method": "cascade",
@@ -173,30 +191,21 @@
     {
       "forms_hex": [
         "0x1b4a6bf203f2b47741400000000",
-        "0x55802538037af653682400000000"
+        "0x45183d28827759222aa000000000"
       ],
       "method": "rescue",
       "rb": 48,
       "reasons": [
-        "xl_quad_has_one_round_4",
-        "cubic_drop_has_one_round_5",
-        "xl_quad_has_one_round_4",
-        "cubic_drop_has_one_round_5"
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_3"
       ]
     },
     {
-      "forms_hex": [
-        "0x424a0425000198010c8c00000000",
-        "0x1802fb28c27e2c72e7ac00000000"
-      ],
-      "method": "rescue",
+      "method": "cascade",
       "rb": 52,
-      "reasons": [
-        "cubic_drop_has_one_round_5",
-        "xl_quad_has_one_round_4",
-        "cubic_drop_has_one_round_5",
-        "xl_quad_has_one_round_4"
-      ]
+      "reason": "cubic_drop_has_one_round_13"
     },
     {
       "method": "cascade",
@@ -204,9 +213,18 @@
       "reason": "cubic_drop_has_one_round_13"
     },
     {
-      "method": "cascade",
+      "forms_hex": [
+        "0x424a0425000198010c8c00000000",
+        "0x55103f8cc6659e64220400000000"
+      ],
+      "method": "rescue",
       "rb": 60,
-      "reason": "cubic_drop_has_one_round_13"
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_7"
+      ]
     },
     {
       "method": "cascade",
@@ -216,17 +234,17 @@
     {
       "method": "cascade",
       "rb": 68,
-      "reason": "xl_quad_has_one_round_7"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 72,
-      "reason": "cubic_drop_has_one_round_12"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 76,
-      "reason": "cubic_drop_has_one_round_12"
+      "reason": "xl_quad_has_one_round_7"
     },
     {
       "method": "cascade",
@@ -236,7 +254,7 @@
     {
       "method": "cascade",
       "rb": 84,
-      "reason": "cubic_drop_has_one_round_11"
+      "reason": "cubic_drop_has_one_round_10"
     },
     {
       "method": "cascade",
@@ -246,7 +264,7 @@
     {
       "method": "cascade",
       "rb": 92,
-      "reason": "cubic_drop_has_one_round_10"
+      "reason": "cubic_drop_has_one_round_11"
     },
     {
       "method": "cascade",
@@ -256,17 +274,17 @@
     {
       "method": "cascade",
       "rb": 100,
-      "reason": "xl_quad_has_one_round_7"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 104,
-      "reason": "cubic_drop_has_one_round_14"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 108,
-      "reason": "cubic_drop_has_one_round_14"
+      "reason": "xl_quad_has_one_round_7"
     },
     {
       "method": "cascade",
@@ -276,17 +294,17 @@
     {
       "method": "cascade",
       "rb": 116,
-      "reason": "cubic_drop_has_one_round_11"
+      "reason": "cubic_drop_has_one_round_9"
     },
     {
       "method": "cascade",
       "rb": 120,
-      "reason": "cubic_drop_has_one_round_9"
+      "reason": "cubic_drop_has_one_round_10"
     },
     {
       "method": "cascade",
       "rb": 124,
-      "reason": "cubic_drop_has_one_round_9"
+      "reason": "cubic_drop_has_one_round_11"
     },
     {
       "method": "cascade",
@@ -296,17 +314,17 @@
     {
       "method": "cascade",
       "rb": 132,
-      "reason": "xl_quad_has_one_round_7"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 136,
-      "reason": "cubic_drop_has_one_round_14"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 140,
-      "reason": "cubic_drop_has_one_round_14"
+      "reason": "xl_quad_has_one_round_7"
     },
     {
       "method": "cascade",
@@ -316,7 +334,7 @@
     {
       "method": "cascade",
       "rb": 148,
-      "reason": "cubic_drop_has_one_round_11"
+      "reason": "cubic_drop_has_one_round_10"
     },
     {
       "method": "cascade",
@@ -326,7 +344,7 @@
     {
       "method": "cascade",
       "rb": 156,
-      "reason": "cubic_drop_has_one_round_10"
+      "reason": "cubic_drop_has_one_round_11"
     },
     {
       "method": "cascade",
@@ -336,17 +354,17 @@
     {
       "method": "cascade",
       "rb": 164,
-      "reason": "xl_quad_has_one_round_8"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 168,
-      "reason": "cubic_drop_has_one_round_14"
+      "reason": "xl_quad_has_one_round_12"
     },
     {
       "method": "cascade",
       "rb": 172,
-      "reason": "cubic_drop_has_one_round_14"
+      "reason": "xl_quad_has_one_round_8"
     },
     {
       "method": "cascade",
@@ -356,7 +374,7 @@
     {
       "method": "cascade",
       "rb": 180,
-      "reason": "cubic_drop_has_one_round_11"
+      "reason": "cubic_drop_has_one_round_10"
     },
     {
       "method": "cascade",
@@ -366,7 +384,7 @@
     {
       "method": "cascade",
       "rb": 188,
-      "reason": "cubic_drop_has_one_round_10"
+      "reason": "cubic_drop_has_one_round_11"
     },
     {
       "method": "cascade",
@@ -389,9 +407,18 @@
       "reason": "cubic_drop_has_one_round_5"
     },
     {
-      "method": "cascade",
+      "forms_hex": [
+        "0x424a0425000198010c8c00000000",
+        "0x175e3aa9e46406652e8800000000"
+      ],
+      "method": "rescue",
       "rb": 208,
-      "reason": "cubic_drop_has_one_round_13"
+      "reasons": [
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_2"
+      ]
     },
     {
       "method": "cascade",
@@ -404,9 +431,18 @@
       "reason": "cubic_drop_has_one_round_13"
     },
     {
-      "method": "cascade",
+      "forms_hex": [
+        "0x1b0a7bf023f2b47741400000000",
+        "0x44ac9b97a24872655eb400000000"
+      ],
+      "method": "rescue",
       "rb": 220,
-      "reason": "cubic_drop_has_one_round_13"
+      "reasons": [
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_2"
+      ]
     },
     {
       "method": "cascade",
@@ -431,30 +467,21 @@
     {
       "forms_hex": [
         "0x1b0a7bf023f2b47741400000000",
-        "0x57d682896121df17742000000000"
+        "0x44ac9b97a24872655eb400000000"
       ],
       "method": "rescue",
       "rb": 240,
       "reasons": [
-        "cubic_drop_has_one_round_5",
-        "cubic_drop_has_one_round_7",
-        "cubic_drop_has_one_round_5",
-        "cubic_drop_has_one_round_7"
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_2"
       ]
     },
     {
-      "forms_hex": [
-        "0x424a0425000198010c8c00000000",
-        "0x1a545c99a0250536fba800000000"
-      ],
-      "method": "rescue",
+      "method": "cascade",
       "rb": 244,
-      "reasons": [
-        "xl_quad_has_one_round_4",
-        "cubic_drop_has_one_round_5",
-        "xl_quad_has_one_round_4",
-        "cubic_drop_has_one_round_5"
-      ]
+      "reason": "cubic_drop_has_one_round_13"
     },
     {
       "method": "cascade",
@@ -462,9 +489,18 @@
       "reason": "cubic_drop_has_one_round_13"
     },
     {
-      "method": "cascade",
+      "forms_hex": [
+        "0x424a0425000198010c8c00000000",
+        "0x175e3aa9e46406652e8800000000"
+      ],
+      "method": "rescue",
       "rb": 252,
-      "reason": "cubic_drop_has_one_round_13"
+      "reasons": [
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_2"
+      ]
     }
   ],
   "selected": [
@@ -533,7 +569,7 @@
     248,
     252
   ],
-  "sha256": "6171a45075037c1c7e3b6c2e4c63f6b257a10017eb155feb8857611a99ca34d9",
+  "sha256": "19a288e6b5e20ea513abdff0a7141ca208d06627de39284c7126b77fd79dd4eb",
   "shard": 0,
   "shards": 4,
   "verify_subst": true

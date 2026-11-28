@@ -4,7 +4,7 @@
   "class_III_alpha_run": 46183004818,
   "class_II_scale_run": 46184177516,
   "e40_refined_run": 46190316669,
-  "e8_refined_run": 46188867421,
+  "e8_refined_run": 46192425142,
   "force_k": -1,
   "github_run": 46183362052,
   "records": {
@@ -74,9 +74,9 @@
       "verdict": "PARTIAL"
     },
     "8": {
-      "file": "progress_b011_e08.json",
+      "file": "cert_b011_e08_unsat.json",
       "scope": "all_profiles",
-      "verdict": "PARTIAL"
+      "verdict": "UNSAT"
     },
     "87": {
       "file": "cert_b011_e87_unsat.json",
@@ -89,6 +89,6 @@
       "verdict": "UNSAT"
     }
   },
-  "sha256": "2034aca24e3f67c54212683e8d2852aeab9b38f9077ba1a7679a84e34bded33f",
+  "sha256": "993984d33c2777319ade595e2fb8b4a62ff77ef1cf539eb5485c15729baf1231",
   "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5"
 }
