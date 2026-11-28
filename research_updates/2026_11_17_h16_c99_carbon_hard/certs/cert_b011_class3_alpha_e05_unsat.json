@@ -1,0 +1,64 @@
+{
+  "c99": 0,
+  "e": 5,
+  "force_k": -1,
+  "github_run": 46183004818,
+  "profiles": [
+    {
+      "base_pivots_sha256": "1eba04d4fb255f244a6ff245361090d81aa00eaa0dbcbd47b0d9a1f6b8bab7cf",
+      "fix_forms": [
+        "0xa80200088831011280280",
+        "0x40000800000000000000000",
+        "0x80000080000080200000220088",
+        "0x1000a2040500a5258008c000000",
+        "0x41a0021404c52278d3611080140",
+        "0x80a0a2310141a370d018c080640",
+        "0x104088b415464626d936bb080140",
+        "0x404a82950556d831d5be15080500"
+      ],
+      "fix_sha256": "d8ebe84bc2e55d2e",
+      "k_fix": 8,
+      "missing_shards": [],
+      "open_survivors": [],
+      "profile": "alpha",
+      "shards": [
+        {
+          "conditioned_sha256": "0c1024be3f1bd3b6eeb27170bca0349ceb544787cc789f71fb31552e3ed8c6a7",
+          "covered": 64,
+          "file": "b011_shards/b011_e05_alpha_s00.json",
+          "open_survivors": [],
+          "sha256": "742caa055e5654c995536f206117da76e69d87322c13e306b288088c3aa65bfe",
+          "shard": 0
+        },
+        {
+          "conditioned_sha256": "e0a770184e3370888f0d8b0faded806f00a2dc17a8b28ff0ad167a95198d9074",
+          "covered": 64,
+          "file": "b011_shards/b011_e05_alpha_s01.json",
+          "open_survivors": [],
+          "sha256": "9018d1b4198a88c6089d8b0b8547b387b08a17578b33c3ad7d49d74c6a57c4c5",
+          "shard": 1
+        },
+        {
+          "conditioned_sha256": "e0a770184e3370888f0d8b0faded806f00a2dc17a8b28ff0ad167a95198d9074",
+          "covered": 64,
+          "file": "b011_shards/b011_e05_alpha_s02.json",
+          "open_survivors": [],
+          "sha256": "bde9f7387ba0cd012fdde05e1615fa68c04e206a628a6284db55726d030c9b98",
+          "shard": 2
+        },
+        {
+          "conditioned_sha256": "0c1024be3f1bd3b6eeb27170bca0349ceb544787cc789f71fb31552e3ed8c6a7",
+          "covered": 64,
+          "file": "b011_shards/b011_e05_alpha_s03.json",
+          "open_survivors": [],
+          "sha256": "a4cef8ea22ec208e1db318899d5353a57512e0e7cf0fd7befb10e908b1e014c7",
+          "shard": 3
+        }
+      ]
+    }
+  ],
+  "scope": "class_III_alpha",
+  "sha256": "73768827a8072542d398c632ff80076c889165c1326cdc61cfdd1b67b8eb5737",
+  "verdict": "UNSAT",
+  "verify_subst": true
+}
