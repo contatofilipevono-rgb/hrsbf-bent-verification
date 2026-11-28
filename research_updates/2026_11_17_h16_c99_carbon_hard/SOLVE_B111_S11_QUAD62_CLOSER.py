@@ -167,9 +167,10 @@ def encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=10.0, plant_x=None)
 def main():
     t0 = time.perf_counter()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--kfixes", type=str, default="16,18,20", help="Comma-separated k_fix values to test")
+    ap.add_argument("--kfixes", type=str, default="20,18,16", help="Comma-separated k_fix values to test")
     ap.add_argument("--n-branches", type=int, default=8, help="Random W_ess branches per k_fix")
     ap.add_argument("--sat-timeout", type=float, default=10.0, help="CaDiCaL timeout per branch (seconds)")
+    ap.add_argument("--max-mac-dim", type=int, default=66, help="Max dim for MAC_D3 Closer A (skip if dim > max_mac_dim)")
     ap.add_argument("--do-d4", action="store_true", help="Also allow targeted MAC_D4 in Closer A")
     ap.add_argument("--out", type=str, required=True, help="Output JSON path")
     args = ap.parse_args()
@@ -217,6 +218,7 @@ def main():
             br_bits = rng.getrandbits(k_fix)
             ex = [(fix_forms[j], (br_bits >> j) & 1) for j in range(k_fix)]
 
+            print(f"  [k={k_fix} #{b_idx}] Running XL3 (bits={hex(br_bits)})...", flush=True)
             t_xl = time.perf_counter()
             sub = s9.run_branch_cascade(
                 lib9, sr_s11["_buf"], sr_s11["_quad_ids"], sr_s11["_cub_ids"], sr_s11["_lin_pivs"],
@@ -244,21 +246,44 @@ def main():
             dim = 111 - len(sub["_lin_pivs"])
             n_q = len(sub["_quad_ids"])
             n_c = len(sub["_cub_ids"])
+            print(f"  [k={k_fix} #{b_idx}] XL3=OPEN(dim={dim}, q={n_q}, c={n_c}, {dt_xl}s)", flush=True)
             rec = {
                 "b_idx": b_idx, "bits_hex": hex(br_bits),
                 "xl3_closed": False, "xl3_s": dt_xl,
                 "dim": dim, "quads": n_q, "cubs": n_c,
-                "mac_status": "SKIPPED_DIM_GT_75", "mac_s": 0.0, "mac_trace": "",
+                "mac_status": f"SKIPPED_DIM_GT_{args.max_mac_dim}", "mac_s": 0.0, "mac_trace": "",
                 "sat_status": "SKIPPED_DIM_GT_75", "sat_s": 0.0,
                 "closed_any": False,
             }
 
+            mac_closed = False
+            sat_closed = False
             if dim <= 75:
-                # Closer A: Step 64A Iterative Deep IR6 MAC_D3 <-> s9 (with built-in planted ZT!)
+                # Closer B FIRST (strictly bounded by sat_timeout): CaDiCaL195 on pure-quadratic subsystem
+                f_act = sorted(i for i in range(111) if i not in sub["_lin_pivs"])
+                q_psets = [s9.row_to_pset(sub["_buf"], qr, tbl) for qr in sub["_quad_ids"]]
+                if not sat_zt_checked and q_psets:
+                    plant_x = {v: rng.getrandbits(1) for v in f_act}
+                    zt_st, zt_dt, _, _ = encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=5.0, plant_x=plant_x)
+                    assert zt_st == "SAT", f"CRITICAL: CaDiCaL planted-solution sanity check failed ({zt_st})!"
+                    print(f"    [SAT ZT] Planted-solution check on {len(q_psets)} quads / {dim} vars: {zt_st} ({zt_dt}s)", flush=True)
+                    sat_zt_checked = True
+
+                print(f"    [Closer B CaDiCaL] encoding & solving {len(q_psets)} quads in {dim} vars (timeout={args.sat_timeout}s)...", flush=True)
+                sat_st, dt_s, cnf_v, cnf_c = encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=args.sat_timeout)
+                sat_closed = (sat_st == "UNSAT")
+                rec["sat_status"] = sat_st
+                rec["sat_s"] = dt_s
+                rec["sat_cnf"] = {"vars": cnf_v, "clauses": cnf_c}
+                print(f"    [Closer B CaDiCaL] -> {sat_st} ({dt_s}s, cnf={cnf_v}v/{cnf_c}c)", flush=True)
+
+            if dim <= args.max_mac_dim:
+                # Closer A: Bounded Step 64A Iterative MAC_D3 <-> s9 (max_outer=2, max_ir=2, built-in planted ZT!)
+                print(f"    [Closer A MAC_D3] running (dim={dim}, q={n_q}, c={n_c}, max_outer=2, max_ir=2)...", flush=True)
                 t_m = time.perf_counter()
                 mac_st, mac_tr = s64a.run_mac_on_substate(
                     sub, tbl, lib9, lib63,
-                    max_outer=4, max_ir=6, do_d4=args.do_d4, d4_k=8, d4_max_pivs=40000,
+                    max_outer=2, max_ir=2, do_d4=args.do_d4, d4_k=8, d4_max_pivs=40000,
                     tag=f"k{k_fix}_b{b_idx}",
                 )
                 dt_m = round(time.perf_counter() - t_m, 3)
@@ -266,36 +291,16 @@ def main():
                 rec["mac_status"] = mac_st
                 rec["mac_s"] = dt_m
                 rec["mac_trace"] = mac_tr
+                print(f"    [Closer A MAC_D3] -> {mac_st} ({dt_m}s) {mac_tr}", flush=True)
 
-                # Closer B: CaDiCaL195 on the pure-quadratic subsystem (100% sound even if n_c > 0)
-                f_act = sorted(i for i in range(111) if i not in sub["_lin_pivs"])
-                q_psets = [s9.row_to_pset(sub["_buf"], qr, tbl) for qr in sub["_quad_ids"]]
-                if not sat_zt_checked and q_psets:
-                    plant_x = {v: rng.getrandbits(1) for v in f_act}
-                    zt_st, zt_dt, _, _ = encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=5.0, plant_x=plant_x)
-                    assert zt_st == "SAT", f"CRITICAL: CaDiCaL planted-solution sanity check failed ({zt_st})!"
-                    print(f"  [SAT ZT] Planted-solution check on {len(q_psets)} quads / {dim} vars: {zt_st} ({zt_dt}s)", flush=True)
-                    sat_zt_checked = True
+            if mac_closed:
+                n_mac_closed += 1
+            if sat_closed:
+                n_sat_closed += 1
+            if mac_closed or sat_closed:
+                n_any_closed += 1
+                rec["closed_any"] = True
 
-                sat_st, dt_s, cnf_v, cnf_c = encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=args.sat_timeout)
-                sat_closed = (sat_st == "UNSAT")
-                rec["sat_status"] = sat_st
-                rec["sat_s"] = dt_s
-                rec["sat_cnf"] = {"vars": cnf_v, "clauses": cnf_c}
-
-                if mac_closed:
-                    n_mac_closed += 1
-                if sat_closed:
-                    n_sat_closed += 1
-                if mac_closed or sat_closed:
-                    n_any_closed += 1
-                    rec["closed_any"] = True
-
-            print(
-                f"  [k={k_fix} #{b_idx}] XL3=OPEN(dim={dim},q={n_q},c={n_c},{dt_xl}s) | "
-                f"MAC_D3={rec['mac_status']}({rec['mac_s']}s) | SAT={rec['sat_status']}({rec['sat_s']}s)",
-                flush=True,
-            )
             branches.append(rec)
 
         avg_xl = round(sum(b["xl3_s"] for b in branches) / len(branches), 3)
@@ -320,6 +325,16 @@ def main():
             f"ANY={n_any_closed}/{len(branches)}",
             flush=True,
         )
+        # Checkpoint partial JSON after every k_fix completes
+        Path(args.out).write_text(json.dumps({
+            "cell": "B1_11", "rep": 1, "branch": "S11_E0_0 + DIG16",
+            "s11_state": ssig.state_sig(sr_s11),
+            "sat_timeout_s": args.sat_timeout,
+            "max_mac_dim": args.max_mac_dim,
+            "do_d4": args.do_d4,
+            "results_by_kfix": all_summaries,
+            "total_s": round(time.perf_counter() - t0, 2),
+        }, indent=2) + "\n", encoding="utf-8")
 
     out = {
         "cell": "B1_11", "rep": 1, "branch": "S11_E0_0 + DIG16",
