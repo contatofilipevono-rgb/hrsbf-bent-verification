@@ -95,6 +95,8 @@ def main():
     p.add_argument("--run-id", type=int, required=True)
     p.add_argument("--alpha-downloads", type=Path)
     p.add_argument("--alpha-run", type=int)
+    p.add_argument("--scale-class-II", action="store_true")
+    p.add_argument("--injectors", type=Path)
     args = p.parse_args()
     source = [json.loads(p.read_text()) for p in sorted(args.downloads.glob("*/report.json"))]
     if args.alpha_downloads:
@@ -110,22 +112,42 @@ def main():
     manifest = {"cell": "B0_11", "force_k": -1, "c99": 0, "github_run": args.run_id,
                 "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5",
                 "class_III_alpha_run": args.alpha_run or args.run_id, "records": {}}
+    path = args.certs / "b011_closure_manifest.json"
+    if args.scale_class_II:
+        scope = {e: {"gamma+": 2, "gamma-": 2} for e in
+                 (8, 34, 40, 87, 93, 119, 125, 15, 27, 47, 59)}
+        if path.exists():
+            manifest = json.loads(path.read_text())
+            manifest.pop("sha256", None)
+            manifest["class_II_scale_run"] = args.run_id
+    if args.injectors:
+        args.injectors.mkdir(parents=True, exist_ok=True)
+        by_profile = {}
+        for artifact in sorted(args.downloads.glob("*/injector.json")):
+            x = json.loads(artifact.read_text())
+            sha = x.pop("sha256")
+            require(digest(x) == sha, "Injector hash mismatch")
+            key = x["e"], x["profile"]
+            require(key not in by_profile or by_profile[key] == sha, "Generated injectors disagree")
+            by_profile[key] = sha
+            save(args.injectors / f"inj_e{x['e']}_{x['profile']}_compact.json", {**x, "sha256": sha})
     for e, profiles in scope.items():
         rows = [summarize(e, profile, n, source, folder) for profile, n in profiles.items()]
         done = all(not r["missing_shards"] and not r["open_survivors"] for r in rows)
-        if e == 2 and done:
+        full = "gamma+" in profiles
+        if full and done:
             require(all(all(p["admissible"] == 0 and p["domain"] == 512
                             for p in row.get("empty_images", {}).values())
                         and set(row.get("empty_images", {})) == {"alpha", "beta"}
                         for row in rows), "Class II requires both empty projected profile images")
-        record = {"e": e, "scope": "all_profiles" if e == 2 else "class_III_alpha",
+        record = {"e": e, "scope": "all_profiles" if full else "class_III_alpha",
                   "force_k": -1, "c99": 0, "verify_subst": True,
-                  "github_run": args.run_id if e == 2 else (args.alpha_run or args.run_id), "profiles": rows,
+                  "github_run": args.run_id if full else (args.alpha_run or args.run_id), "profiles": rows,
                   "verdict": "UNSAT" if done else "PARTIAL"}
-        stem = "b011_e02" if e == 2 else f"b011_class3_alpha_e{e:02d}"
+        stem = f"b011_e{e:02d}" if full else f"b011_class3_alpha_e{e:02d}"
         name = f"cert_{stem}_unsat.json" if done else f"progress_{stem}.json"
         save(args.certs / name, {**record, "sha256": digest(record)})
-        manifest["records"][e] = {"file": name, "verdict": record["verdict"], "scope": record["scope"]}
+        manifest["records"][str(e)] = {"file": name, "verdict": record["verdict"], "scope": record["scope"]}
     save(args.certs / "b011_closure_manifest.json", {**manifest, "sha256": digest(manifest)})
     print(json.dumps(manifest["records"], sort_keys=True))
 

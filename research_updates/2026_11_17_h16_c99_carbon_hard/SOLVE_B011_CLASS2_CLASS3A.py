@@ -5,6 +5,7 @@ from collections import Counter
 import ctypes
 import hashlib
 import json
+import multiprocessing
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,7 @@ BETA = ((128, 0),)
 Z_PROFILE = (255, 85)
 Z_GAMMA = (255, 85, 51, 17, 119)
 ROOT = Path(__file__).parent
+BRANCH_CONTEXT = None
 
 
 def require(condition, message):
@@ -139,8 +141,14 @@ def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
         coords["forms_111"], compact, {}, expand, lib9, tbl)
     cubics = [set(minrank.s9.row_to_pset(buffer, i, tbl)) for i in range(count)]
     generated = linear + quadratics + cubics
+    generated_payload = {"linear_and_quadratic": [sorted(p) for p in linear + quadratics],
+                         "projection_forms": coords["forms_111"], "compact_cubics": compact}
+    common = {"rank": k, "admissible": cardinality, "degree2": len(ideal2["polys"]),
+              "degree3": len(ideal3["polys"]), "verification": [log2, log3]}
     if rows is None:
-        rows = generated
+        info = {**common, "accepted": len(generated), "rejected": 0}
+        print("EXACT_GAMMA_AUDIT", json.dumps(info), flush=True)
+        return generated, info, generated_payload
     # Build span of the full degree-three ideal in the physical chart.
     # A shipped row is accepted only when exactly implied by this ideal.
     full_compact = fibred.poly_masks_to_compact_cubics(ideal3["polys"])
@@ -166,12 +174,9 @@ def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
             vector ^= pivot_rows[p]
         if not vector:
             accepted.append(row)
-    info = {"rank": k, "admissible": cardinality, "accepted": len(accepted),
-            "rejected": len(rows) - len(accepted), "degree2": len(ideal2["polys"]),
-            "degree3": len(ideal3["polys"]), "verification": [log2, log3]}
+    info = {**common, "accepted": len(accepted), "rejected": len(rows) - len(accepted)}
     print("EXACT_GAMMA_AUDIT", json.dumps(info), flush=True)
-    return accepted, info, {"linear_and_quadratic": [sorted(p) for p in linear + quadratics],
-                             "projection_forms": coords["forms_111"], "compact_cubics": compact}
+    return accepted, info, generated_payload
 
 
 def cascade(state, extra, lib9, tbl, rounds):
@@ -229,7 +234,13 @@ def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue):
             "quadratics": len(sub["_quad_ids"]), "cubics": len(sub["_cub_ids"])}
 
 
+def solve_assigned_branch(rb):
+    state, env, forms, targets, lib9, tbl, rescue = BRANCH_CONTEXT
+    return branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue)
+
+
 def run(args):
+    global BRANCH_CONTEXT
     e, label = args.e, args.profile
     is_gamma = label in gamma.GAMMA_TARGETS
     require((e in CLASS_II and is_gamma) or (e in CLASS_III_ALPHA and label == "alpha"),
@@ -276,6 +287,8 @@ def run(args):
                                           **generated})
         if audit["admissible"] == 0:
             return {**report, "early": {"method": "empty_gamma_joint_image"}, "open_survivors": []}
+        if args.prepare_only:
+            return {**report, "status": "INJECTOR_GENERATED"}
         low = [p for p in accepted if max(map(int.bit_count, p), default=0) <= 2]
         high = [p for p in accepted if max(map(int.bit_count, p), default=0) == 3]
     else:
@@ -306,13 +319,22 @@ def run(args):
     report["conditioned_sha256"] = digest([sorted(state["_lin_pivs"].items()),
         [sorted(minrank.s9.row_to_pset(state["_buf"], i, tbl))
          for i in state["_quad_ids"] + state["_cub_ids"]]])
+    BRANCH_CONTEXT = state, env, forms, targets, lib9, tbl, rescue
     results = []
-    for rb in selected:
-        r = branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue)
-        results.append(r)
-        print("BRANCH_RESULT", e, label, rb, r["method"], flush=True)
-        checkpoint(args.out, {**report, "results": results,
-                   "open_survivors": sorted(set(selected) - {x["rb"] for x in results if x["method"] != "open"})})
+
+    def collect(stream):
+        for r in stream:
+            results.append(r)
+            print("BRANCH_RESULT", e, label, r["rb"], r["method"], flush=True)
+            checkpoint(args.out, {**report, "results": results,
+                       "open_survivors": sorted(set(selected) -
+                           {x["rb"] for x in results if x["method"] != "open"})})
+
+    if args.workers == 1:
+        collect(map(solve_assigned_branch, selected))
+    else:
+        with multiprocessing.get_context("fork").Pool(args.workers) as pool:
+            collect(pool.imap(solve_assigned_branch, selected))
     return {**report, "results": results, "open_survivors": [x["rb"] for x in results if x["method"] == "open"]}
 
 
@@ -331,7 +353,12 @@ def main():
     p.add_argument("--shards", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--injector-out", type=Path)
+    p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--prepare-only", action="store_true")
     args = p.parse_args()
+    require(args.workers > 0, "Invalid worker count")
+    require(not args.prepare_only or args.profile in gamma.GAMMA_TARGETS,
+            "Only gamma profiles have a standalone injector")
     result = run(args)
     checkpoint(args.out, result)
     print("SUMMARY", json.dumps({k: v for k, v in result.items() if k != "results"}), flush=True)
