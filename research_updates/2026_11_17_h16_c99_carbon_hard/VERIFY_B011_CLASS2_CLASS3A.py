@@ -68,8 +68,8 @@ def summarize(e, profile, n, source, folder):
     for row in sorted(found, key=lambda r: r["shard"]):
         require(row["shards"] == n and 0 <= row["shard"] < n, "Invalid shard index")
         closed = validate(row)
-        keys = ("early", "k_fix", "fix_forms", "fix_sha256", "conditioned_sha256",
-                "empty_images", "base_pivots_sha256", "gamma_audit")
+        keys = ("early", "k_fix", "fix_forms", "fix_sha256",
+                "empty_images", "base_pivots_sha256")
         signature = {key: row[key] for key in keys if key in row}
         if common is None:
             common = signature
@@ -79,6 +79,7 @@ def summarize(e, profile, n, source, folder):
         save(folder / filename, row)
         records.append({"shard": row["shard"], "file": f"b011_shards/{filename}",
                         "sha256": row["sha256"], "covered": len(closed),
+                        "conditioned_sha256": row.get("conditioned_sha256"),
                         "open_survivors": row["open_survivors"]})
     missing = sorted(set(range(n)) - {r["shard"] for r in records})
     survivors = sorted(set(y for r in records for y in r["open_survivors"]))
