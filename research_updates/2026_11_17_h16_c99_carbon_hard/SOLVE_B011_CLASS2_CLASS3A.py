@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exhaustive C5-free branches for B0_11 Class II and Class III alpha."""
 import argparse
-from collections import Counter, defaultdict
+from collections import Counter
 import ctypes
 import hashlib
 import json
@@ -11,6 +11,7 @@ import numpy as np
 
 import SOLVE_B011_GAMMA_INJECT as gamma
 import SOLVE_B111_B011_POISSON_ALGEBRA as poisson
+import SOLVE_B111_S11_DEEP_AND_B011_IB8 as fibred
 import SOLVE_STEP45A_B000_PARALLEL_CLOSER as minrank
 import SOLVE_STEP60C_DEG4_V13_WALSH_XL as affine
 import SOLVE_STEP63A_EXACT_AUTOCORR_PARSEVAL_MOD32_64 as ac
@@ -21,7 +22,6 @@ ALPHA = ((-128, -128), (-128, 128))
 BETA = ((128, 0),)
 Z_PROFILE = (255, 85)
 Z_GAMMA = (255, 85, 51, 17, 119)
-MASK64 = (1 << 64) - 1
 ROOT = Path(__file__).parent
 
 
@@ -91,46 +91,87 @@ def short_profile(tables, targets):
             "admissible": sum(counts[t] for t in targets)}
 
 
-def exact_gamma_rows(rows, tables, targets, lib9, tbl):
-    """Check generators on every target point, including the whole projection kernel."""
-    pivots = coordinates({m for z in Z_GAMMA for m in tables[z][1]})
-    require(len(pivots) <= 24, f"Gamma target joint rank {len(pivots)} exceeds exact audit budget")
-    free = sorted(pivots)
-    allowed = np.ones(1 << len(free), dtype=np.bool_)
-    for z in Z_GAMMA:
-        allowed &= projected_spectrum(tables[z][1], pivots) == targets[z]
-    points = np.flatnonzero(allowed).astype(np.uint32)
-    if not len(points):
-        return [], {"rank": len(pivots), "admissible": 0, "accepted": 0, "rejected": 0}
+def gamma_join(origin, basis, variables, targets):
+    ps = {z: fibred.CosetProj(origin, basis, variables, z, max_wht_k=24)
+          for z in (85, 51, 17, 119)}
+    require(all(p.W is not None for p in ps.values()), "Coset projection rank exceeds exact budget")
+    joined = fibred.from_proj(ps[85], targets[85])
+    if not len(joined.pts):
+        return None
+    for z in (51, 17):
+        joined, _, count = fibred.combine_js(joined, fibred.from_proj(ps[z], targets[z]), variables)
+        require(joined is not None, f"Intermediate coset join exceeds budget: {count}")
+        if not count:
+            return None
+    last = fibred.from_proj(ps[119], targets[119])
+    if not len(last.pts):
+        return None
+    coords = fibred.pair_coords(joined, last, variables)
+    ya, aa = coords["tr1"](joined.pts)
+    yb, ab = coords["tr2"](last.pts)
+    shared, ca = np.unique(ya, return_counts=True)
+    other, cb = np.unique(yb, return_counts=True)
+    _, i, j = np.intersect1d(shared, other, return_indices=True)
+    cardinality = int(np.dot(ca[i], cb[j]))
+    if not cardinality:
+        return None
+    return coords, np.stack([ya, aa], axis=1), np.stack([yb, ab], axis=1), cardinality
 
-    nwords = tbl["n_col_words"]
-    buffer = (ctypes.c_uint64 * (len(rows) * nwords))()
-    for i, row in enumerate(rows):
-        minrank.s9.pset_to_row(row, buffer, i, tbl)
-    for p, form in pivots.items():
-        mask = form ^ (1 << p)
-        if mask:
-            lib9.subst_one_linear_var_batch(
-                buffer, len(rows), nwords, tbl["n"], tbl["off2"], tbl["off1"], tbl["off0"],
-                tbl["col2_base"], tbl["col3_base"], tbl["col_deg"], tbl["col_v0"], tbl["col_v1"],
-                p, mask & MASK64, mask >> 64, 0)
-    qmask = sum(1 << p for p in free)
-    flags = {1 << p: 1 << i for i, p in enumerate(free)}
-    monomial_values = {}
+
+def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
+    """Audit the shipped equations against the exact degree-three fibred-join ideal."""
+    joined = gamma_join(origin, basis, variables, targets)
+    if joined is None:
+        return [], {"admissible": 0, "accepted": 0, "rejected": 0}, None
+    coords, left, right, cardinality = joined
+    c, ka, kb = (coords[key] for key in ("c", "ka", "kb"))
+    k = c + ka + kb
+    exe = fibred.compile_gf2id_exe()
+    ideal2, log2 = fibred.ideal_fibred(exe, left, right, c, ka, kb, 2)
+    ideal3, log3 = fibred.ideal_fibred(exe, left, right, c, ka, kb, 3)
+    require(not ideal2["empty"] and not ideal3["empty"] and "verify: pts=" in log2 and "verify: pts=" in log3,
+            "Incomplete fibred ideal verification")
+    linear, quadratics = fibred.lift_le2_poly_masks_to_psets(ideal2["polys"], coords["forms_111"])
+    _, minimum = fibred.filter_minimal_cubics_masks(ideal2["polys"], ideal3["polys"], k)
+    compact = fibred.poly_masks_to_compact_cubics(minimum)
+    expand = fibred.ssig.compile_compact_expander()
+    buffer, count, _ = fibred.ssig.expand_compact_block_to_c_rows(
+        coords["forms_111"], compact, {}, expand, lib9, tbl)
+    cubics = [set(minrank.s9.row_to_pset(buffer, i, tbl)) for i in range(count)]
+    generated = linear + quadratics + cubics
+    if rows is None:
+        rows = generated
+    # Build span of the full degree-three ideal in the physical chart.
+    # A shipped row is accepted only when exactly implied by this ideal.
+    full_compact = fibred.poly_masks_to_compact_cubics(ideal3["polys"])
+    full, n_full, _ = fibred.ssig.expand_compact_block_to_c_rows(
+        coords["forms_111"], full_compact, {}, expand, lib9, tbl)
+    width = 8 * tbl["n_col_words"]
+    pivot_rows = {}
+    for i in range(n_full):
+        vector = int.from_bytes(ctypes.string_at(ctypes.byref(full, width * i), width), "little")
+        while vector:
+            p = vector.bit_length() - 1
+            if p not in pivot_rows:
+                pivot_rows[p] = vector
+                break
+            vector ^= pivot_rows[p]
     accepted = []
-    for i, row in enumerate(rows):
-        by_kernel = defaultdict(int)
-        for term in minrank.s9.row_to_pset(buffer, i, tbl):
-            coord = sum(flags[b] for b in bits(term & qmask))
-            if coord not in monomial_values:
-                word = np.packbits((points & coord) == coord, bitorder="little").tobytes()
-                monomial_values[coord] = int.from_bytes(word, "little")
-            by_kernel[term & ~qmask] ^= monomial_values[coord]
-        # Distinct squarefree kernel monomials are independent as Boolean functions.
-        if not any(by_kernel.values()):
+    row_buffer = (ctypes.c_uint64 * tbl["n_col_words"])()
+    for row in rows:
+        ctypes.memset(row_buffer, 0, width)
+        minrank.s9.pset_to_row(row, row_buffer, 0, tbl)
+        vector = int.from_bytes(bytes(row_buffer), "little")
+        while vector and (p := vector.bit_length() - 1) in pivot_rows:
+            vector ^= pivot_rows[p]
+        if not vector:
             accepted.append(row)
-    return accepted, {"rank": len(free), "admissible": len(points), "accepted": len(accepted),
-                      "rejected": len(rows) - len(accepted)}
+    info = {"rank": k, "admissible": cardinality, "accepted": len(accepted),
+            "rejected": len(rows) - len(accepted), "degree2": len(ideal2["polys"]),
+            "degree3": len(ideal3["polys"]), "verification": [log2, log3]}
+    print("EXACT_GAMMA_AUDIT", json.dumps(info), flush=True)
+    return accepted, info, {"linear_and_quadratic": [sorted(p) for p in linear + quadratics],
+                             "projection_forms": coords["forms_111"], "compact_cubics": compact}
 
 
 def cascade(state, extra, lib9, tbl, rounds):
@@ -217,17 +258,22 @@ def run(args):
     if is_gamma:
         targets = {z: gamma.GAMMA_TARGETS[label][z] for z in Z_GAMMA}
         injector = ROOT / "gamma_inj" / f"inj_e{e}_{label}.json"
-        require(injector.is_file(), f"Missing injector {injector.name}")
-        raw = json.loads(injector.read_text(encoding="utf-8"))[str(e)]
-        rows = [{1 << v for v in vs} | ({0} if rhs else set()) for vs, rhs in raw["lin"]]
-        for generator in raw["polys"]:
-            monomials = Counter(sum(1 << v for v in set(m)) for m in generator)
-            rows.append({m for m, n in monomials.items() if n % 2})
-        require(all(all(m >> 111 == 0 and m.bit_count() <= 3
-                        and all(b.bit_length() - 1 in variables for b in bits(m)) for m in row)
-                    for row in rows), "Invalid gamma monomial")
-        accepted, audit = exact_gamma_rows(rows, tables, targets, lib9, tbl)
-        report["gamma_audit"] = {**audit, "source_sha256": hashlib.sha256(injector.read_bytes()).hexdigest()}
+        rows = None
+        if injector.is_file():
+            raw = json.loads(injector.read_text(encoding="utf-8"))[str(e)]
+            rows = [{1 << v for v in vs} | ({0} if rhs else set()) for vs, rhs in raw["lin"]]
+            for generator in raw["polys"]:
+                monomials = Counter(sum(1 << v for v in set(m)) for m in generator)
+                rows.append({m for m, n in monomials.items() if n % 2})
+            require(all(all(m >> 111 == 0 and m.bit_count() <= 3
+                            and all(b.bit_length() - 1 in variables for b in bits(m)) for m in row)
+                        for row in rows), "Invalid gamma monomial")
+        accepted, audit, generated = exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl)
+        report["gamma_audit"] = {**audit, "source_sha256":
+                                 hashlib.sha256(injector.read_bytes()).hexdigest() if rows is not None else None}
+        if args.injector_out and generated is not None:
+            checkpoint(args.injector_out, {"e": e, "profile": label, "base_pivots_sha256": report["base_pivots_sha256"],
+                                          **generated})
         if audit["admissible"] == 0:
             return {**report, "early": {"method": "empty_gamma_joint_image"}, "open_survivors": []}
         low = [p for p in accepted if max(map(int.bit_count, p), default=0) <= 2]
@@ -284,6 +330,7 @@ def main():
     p.add_argument("--shard", type=int, required=True)
     p.add_argument("--shards", type=int, required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--injector-out", type=Path)
     args = p.parse_args()
     result = run(args)
     checkpoint(args.out, result)
