@@ -92,15 +92,23 @@ def main():
     p.add_argument("--downloads", type=Path, required=True)
     p.add_argument("--certs", type=Path, required=True)
     p.add_argument("--run-id", type=int, required=True)
+    p.add_argument("--alpha-downloads", type=Path)
+    p.add_argument("--alpha-run", type=int)
     args = p.parse_args()
     source = [json.loads(p.read_text()) for p in sorted(args.downloads.glob("*/report.json"))]
+    if args.alpha_downloads:
+        source = [r for r in source if r["profile"] != "alpha"]
+        source.extend(r for r in (json.loads(p.read_text()) for p in
+                                  sorted(args.alpha_downloads.glob("*/report.json")))
+                      if r["profile"] == "alpha")
     require(source, "No proof artifacts")
     folder = args.certs / "b011_shards"
     folder.mkdir(parents=True, exist_ok=True)
     scope = {2: {"gamma+": 8, "gamma-": 8}, 5: {"alpha": 4}, 22: {"alpha": 8},
              37: {"alpha": 16}, 54: {"alpha": 16}}
     manifest = {"cell": "B0_11", "force_k": -1, "c99": 0, "github_run": args.run_id,
-                "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5", "records": {}}
+                "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5",
+                "class_III_alpha_run": args.alpha_run or args.run_id, "records": {}}
     for e, profiles in scope.items():
         rows = [summarize(e, profile, n, source, folder) for profile, n in profiles.items()]
         done = all(not r["missing_shards"] and not r["open_survivors"] for r in rows)
@@ -111,7 +119,7 @@ def main():
                         for row in rows), "Class II requires both empty projected profile images")
         record = {"e": e, "scope": "all_profiles" if e == 2 else "class_III_alpha",
                   "force_k": -1, "c99": 0, "verify_subst": True,
-                  "github_run": args.run_id, "profiles": rows,
+                  "github_run": args.run_id if e == 2 else (args.alpha_run or args.run_id), "profiles": rows,
                   "verdict": "UNSAT" if done else "PARTIAL"}
         stem = "b011_e02" if e == 2 else f"b011_class3_alpha_e{e:02d}"
         name = f"cert_{stem}_unsat.json" if done else f"progress_{stem}.json"

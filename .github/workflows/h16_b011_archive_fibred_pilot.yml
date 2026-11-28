@@ -1,0 +1,57 @@
+name: H16 B0_11 archive fibred pilot and Class III alpha
+
+on:
+  push:
+    branches: ['cert/b011-class2-class3a']
+    paths: ['.github/workflows/h16_b011_archive_fibred_pilot.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class2-class3a'
+      - name: Wait for proof artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for id in 46183362052 46183180107; do
+            for poll in {1..220}; do
+              status=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              test "$status" = completed && break
+              sleep 40
+            done
+            test "$status" = completed
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46183362052
+          github-token: ${{ github.token }}
+          pattern: b011-e2-*
+          path: gamma
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46183004818
+          github-token: ${{ github.token }}
+          pattern: b011-e*-alpha-*
+          path: alpha
+      - name: Check partition coverage and commit reports
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          git pull --ff-only origin 'cert/b011-class2-class3a'
+          python "$dir/VERIFY_B011_CLASS2_CLASS3A.py" --certs "$dir/certs" --downloads gamma --run-id 46183362052 --alpha-downloads alpha --alpha-run 46183004818 | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive exact fibred gamma pilot and alpha partition coverage'
+          git pull --rebase origin 'cert/b011-class2-class3a'
+          git push origin 'HEAD:refs/heads/cert/b011-class2-class3a'
