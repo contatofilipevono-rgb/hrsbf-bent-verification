@@ -134,6 +134,7 @@ def main():
     p.add_argument("--scale-class-II", action="store_true")
     p.add_argument("--injectors", type=Path)
     p.add_argument("--e8-refined", action="store_true")
+    p.add_argument("--e40-refined", action="store_true")
     args = p.parse_args()
     source = [json.loads(p.read_text()) for p in sorted(args.downloads.glob("*/report.json"))]
     if args.alpha_downloads:
@@ -150,13 +151,16 @@ def main():
                 "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5",
                 "class_III_alpha_run": args.alpha_run or args.run_id, "records": {}}
     path = args.certs / "b011_closure_manifest.json"
-    if args.scale_class_II or args.e8_refined:
+    if args.scale_class_II or args.e8_refined or args.e40_refined:
         scope = {8: {"gamma+": 4, "gamma-": 4}} if args.e8_refined else {
             e: {"gamma+": 2, "gamma-": 2} for e in (8, 34, 40, 87, 93, 119, 125, 15, 27, 47, 59)}
+        if args.e40_refined:
+            scope = {40: {"gamma+": 2, "gamma-": 2}}
         if path.exists():
             manifest = json.loads(path.read_text())
             manifest.pop("sha256", None)
-            key = "e8_refined_run" if args.e8_refined else "class_II_scale_run"
+            key = ("e8_refined_run" if args.e8_refined else
+                   "e40_refined_run" if args.e40_refined else "class_II_scale_run")
             manifest[key] = args.run_id
     if args.injectors:
         args.injectors.mkdir(parents=True, exist_ok=True)
@@ -172,7 +176,8 @@ def main():
     for e, profiles in scope.items():
         if args.scale_class_II and manifest["records"].get(str(e), {}).get("verdict") == "UNSAT":
             continue
-        rows = [summarize(e, profile, n, source, folder, "_extra" if args.e8_refined else "")
+        suffix = "_extra" if args.e8_refined else "_pinned" if args.e40_refined else ""
+        rows = [summarize(e, profile, n, source, folder, suffix)
                 for profile, n in profiles.items()]
         done = all(r["partition_cover"]["complete"] and not r["open_survivors"] for r in rows)
         full = "gamma+" in profiles

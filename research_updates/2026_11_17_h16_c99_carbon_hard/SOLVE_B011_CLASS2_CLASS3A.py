@@ -379,6 +379,10 @@ def run(args):
     info = minrank.extract_minrank_basis_for_state(
         f"B0_11_e{e}_{label}", state, lib9, lib_sh, tbl, rng_seed=11800 + e if is_gamma else 10600 + e * 100)
     forms, rescue, fix_hash = minrank.build_fix_and_rescue_forms(info, k)
+    if args.fix_forms is not None:
+        forms = [int(f, 16) for f in args.fix_forms]
+        require(len(forms) == k, "Wrong number of pinned forms")
+        fix_hash = hashlib.sha256(",".join(map(hex, forms)).encode()).hexdigest()[:16]
     require(len(minrank.s19.strict_rref_masks(forms)) == k, "Dependent branch forms")
     selected = list(range(args.shard, 1 << k, args.shards))
     report.update(k_fix=k, fix_forms=list(map(hex, forms)), fix_sha256=fix_hash, selected=selected,
@@ -432,6 +436,7 @@ def main():
     p.add_argument("--extra-gamma", action="store_true")
     p.add_argument("--only-branch", type=int, nargs="+")
     p.add_argument("--kfix", type=int, choices=range(8, 15))
+    p.add_argument("--fix-forms", nargs="+")
     args = p.parse_args()
     require(args.workers > 0, "Invalid worker count")
     require(not args.prepare_only or args.profile in gamma.GAMMA_TARGETS,
