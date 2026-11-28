@@ -1,0 +1,103 @@
+{
+  "certificates": {
+    "1": "cert_k0_eta01.json",
+    "3": "cert_k0_eta03.json",
+    "21": "cert_k0_eta21.json",
+    "22": "cert_k0_eta22.json",
+    "23": "cert_k0_eta23.json",
+    "27": "cert_k0_eta27.json",
+    "43": "cert_k0_eta43.json",
+    "62": "cert_k0_eta62.json",
+    "63": "cert_k0_eta63.json"
+  },
+  "closed": [
+    1,
+    3,
+    21,
+    22,
+    23,
+    27,
+    43,
+    62,
+    63
+  ],
+  "coset_run": 46179036739,
+  "eta1_leaf199": {
+    "certificate_sha256": "f95cf3118debbb8948d5922b1246e954d9cb71ebb3d89bb2efa9b30cc104224c",
+    "file": "cert_k0_eta01_rb199.json",
+    "pilot_run": 46164216826,
+    "w": [
+      271,
+      775,
+      2495
+    ],
+    "whole_leaf_run": 46164642940
+  },
+  "eta1_observed_open": [
+    4,
+    39,
+    202,
+    285,
+    307,
+    318,
+    467,
+    478,
+    509,
+    522,
+    798,
+    829
+  ],
+  "eta1_subcases": {
+    "linear_contradiction": 3,
+    "unknown": 26
+  },
+  "eta1_unreported_leaves": [
+    519,
+    548,
+    743,
+    787,
+    816,
+    989,
+    1011,
+    1022
+  ],
+  "eta1_verified_closed_leaves": [
+    199
+  ],
+  "exact_orbit_map_run": 46058114045,
+  "pending": [],
+  "pending_leaves": {},
+  "replay_evidence": {
+    "46153316781": "k0_eta01_partial_evidence.json",
+    "46154153103": "k0_sparse_replay_evidence.json"
+  },
+  "replay_run": 46152367503,
+  "retry_eta1_run": 46153316781,
+  "root_sha256": "71e50178f909fd6749333ca043eb96b4514a6d77d6dc0c6d0bcf2ea4b8e0c655",
+  "scope": "B0_00, K=0; conditional on the historical root equations",
+  "source_runs": [
+    46072471870,
+    46077594419
+  ],
+  "sparse_run": 46154153103,
+  "sparse_unknown": {
+    "22": [
+      12,
+      55
+    ],
+    "23": [
+      170,
+      250
+    ]
+  },
+  "status": "COMPLETE_RECERTIFICATION",
+  "wess_zero_dimension": {
+    "file": "k0_wess_zero_dimension.json",
+    "retry_run": 46164935335,
+    "run": 46164642940
+  },
+  "orbit_cover": "k0_orbit_cover.json",
+  "covered_orbits": 40,
+  "covered_states": 64,
+  "conditional_on": "C5"
+}
