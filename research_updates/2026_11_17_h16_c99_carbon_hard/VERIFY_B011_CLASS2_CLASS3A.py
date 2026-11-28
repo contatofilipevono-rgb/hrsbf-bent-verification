@@ -60,6 +60,41 @@ def validate(row):
     return closed
 
 
+def verify_partition_cover(records, n):
+    """Check the actual affine prefix domains, even when MinRank tails vary."""
+    if not records or len(records) != n:
+        return {"complete": False, "proof": "missing shard"}
+    if any(record.get("early") for record in records):
+        return {"complete": True, "proof": "whole-profile contradiction"}
+    require(n > 0 and n & (n - 1) == 0, "Expected power-of-two shard count")
+    width = n.bit_length() - 1
+    prefixes = [[int(f, 16) for f in r["fix_forms"][:width]] for r in records]
+    if all(forms == prefixes[0] for forms in prefixes):
+        return {"complete": True, "proof": "shared prefix forms",
+                "prefix_forms": list(map(hex, prefixes[0]))}
+
+    # It suffices to cover all assignments on the span of those forms.
+    rows = {}
+    for form in sorted(set(f for fs in prefixes for f in fs)):
+        while form:
+            p = form.bit_length() - 1
+            if p not in rows:
+                rows[p] = form
+                break
+            form ^= rows[p]
+    if len(rows) > 16:
+        return {"complete": False, "proof": "joint prefix dimension exceeds limit", "rank": len(rows)}
+    masks = [1 << p for p in sorted(rows)]
+    covered = 0
+    for y in range(1 << len(masks)):
+        x = sum(bit for i, bit in enumerate(masks) if y >> i & 1)
+        covered += any(sum(((form & x).bit_count() % 2) << i
+                           for i, form in enumerate(fs)) == shard
+                       for shard, fs in enumerate(prefixes))
+    return {"complete": covered == 1 << len(masks), "proof": "exact affine prefix union",
+            "rank": len(masks), "covered": covered, "domain": 1 << len(masks)}
+
+
 def summarize(e, profile, n, source, folder):
     found = [r for r in source if r["e"] == e and r["profile"] == profile]
     require(len({r["shard"] for r in found}) == len(found), "Duplicate shard")
@@ -68,8 +103,7 @@ def summarize(e, profile, n, source, folder):
     for row in sorted(found, key=lambda r: r["shard"]):
         require(row["shards"] == n and 0 <= row["shard"] < n, "Invalid shard index")
         closed = validate(row)
-        keys = ("early", "k_fix", "fix_forms", "fix_sha256",
-                "empty_images", "base_pivots_sha256")
+        keys = ("empty_images", "base_pivots_sha256")
         signature = {key: row[key] for key in keys if key in row}
         if common is None:
             common = signature
@@ -80,11 +114,13 @@ def summarize(e, profile, n, source, folder):
         records.append({"shard": row["shard"], "file": f"b011_shards/{filename}",
                         "sha256": row["sha256"], "covered": len(closed),
                         "conditioned_sha256": row.get("conditioned_sha256"),
-                        "open_survivors": row["open_survivors"]})
+                        "fix_forms": row.get("fix_forms", []), "fix_sha256": row.get("fix_sha256"),
+                        "early": row.get("early"), "open_survivors": row["open_survivors"]})
     missing = sorted(set(range(n)) - {r["shard"] for r in records})
     survivors = sorted(set(y for r in records for y in r["open_survivors"]))
     result = {"profile": profile, "shards": records, "missing_shards": missing,
-              "open_survivors": survivors, **(common or {})}
+              "open_survivors": survivors, "partition_cover": verify_partition_cover(records, n),
+              **(common or {})}
     return result
 
 
@@ -133,7 +169,7 @@ def main():
             save(args.injectors / f"inj_e{x['e']}_{x['profile']}_compact.json", {**x, "sha256": sha})
     for e, profiles in scope.items():
         rows = [summarize(e, profile, n, source, folder) for profile, n in profiles.items()]
-        done = all(not r["missing_shards"] and not r["open_survivors"] for r in rows)
+        done = all(r["partition_cover"]["complete"] and not r["open_survivors"] for r in rows)
         full = "gamma+" in profiles
         if full and done:
             require(all(all(p["admissible"] == 0 and p["domain"] == 512

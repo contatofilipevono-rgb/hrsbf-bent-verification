@@ -24,7 +24,7 @@ jobs:
           github-token: ${{ github.token }}
           pattern: b011-e*
           path: downloads
-      - name: Publish certificates with completed coverage
+      - name: Publish certificates after proving affine prefix coverage
         shell: bash
         run: |
           dir=research_updates/2026_11_17_h16_c99_carbon_hard/
