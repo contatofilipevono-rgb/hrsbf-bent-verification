@@ -657,3 +657,71 @@ O [pacote autônomo de dualidade diagonal e órbitas](../2026_11_24_h16_diagonal
 - **Alerta de escopo:** T27 prova C5 condicionalmente em \(c_{99}=1\). A extensão empregada por um código histórico a \(c_{99}=0\) ainda precisa de demonstração autônoma. A parte \(K=1\) de B0_00 tem 16 representantes por equivalência e permanece em auditoria. Não se deve transportar o antigo placar de fechamento sem sanar essa questão.
 
 [Prova A13](../2026_11_24_h16_diagonal_orbits/A13_diagonal_duality.md) · [Prova e auditoria A14](../2026_11_24_h16_diagonal_orbits/A14_orbit_transfer.md) · [Verificador autônomo](../2026_11_24_h16_diagonal_orbits/verify_h16_two_cuts_and_multipliers.py).
+
+## Técnica 38 — Paridade da frequência módulo 64 e critério global módulo 512 em H16
+
+**Origem e alcance.** A Frente C do Antigravity propôs a identidade abaixo. A derivação foi conferida por expansão inteira. Ela vale para toda função booleana cíclica em 16 variáveis de grau no máximo 4, inclusive as não homogêneas.
+
+Seja \(N_{k,r}\) a contagem de subconjuntos de \(k\) monômios da ANF cuja união tem tamanho \(r\). Para \(r=15\), escreva \(N_{4,15}^{\mathrm{om}}\) para a contagem com uma coordenada omitida **fixada**. Ela independe da escolha da coordenada por rotação. Ao expandir \((-1)^f\), uma seleção com união \(S\) contribui ao Walsh na frequência \(a\) somente quando \(\operatorname{supp}(a)\subseteq S\). Nesse caso, a contribuição é \((-1)^{k+\mathrm{wt}(a)}2^{k+16-|S|}\). Como \(|S|\le\min(4k,16)\), só os tipos \((4,16),(4,15),(5,16)\) contribuem módulo 64. Logo,
+\[
+ W_f(a)\equiv
+ 16(-1)^{\mathrm{wt}(a)}N_{4,16}
+ +32N_{5,16}
+ +32(\mathrm{wt}(a)\bmod 2)N_{4,15}^{\mathrm{om}}\pmod{64}.
+\]
+Em particular, o resíduo depende só da paridade da frequência. Pela ponte da Técnica 37, \(\sum_{z\in w^\perp}\beta_z(w)=W_f(0,w)/16\). O momento escalar equivale a \(W_f(0,w)\equiv0\pmod{64}\). Isso prova a coincidência dos 16 momentos escalares de peso ímpar em H16, inclusive antes de impor Q17. A identidade diz respeito a esse momento escalar. Os momentos vetoriais e os bits superiores pedem análise própria.
+
+**Codificação global.** Em cada órbita de entrada \(O\), use o coeficiente inteiro \(A_O(a)=\sum_{x\in O}(-1)^{a\cdot x}\). Então \(W_f(a)=\sum_O A_O(a)(1-2f(O))\). Agrupe avaliações afins iguais antes de construir o contador modular. Para decidir bentness, imponha \(W_f(a)\equiv256\pmod{512}\) nos 4.116 representantes das órbitas espectrais. A congruência dá \(|W_f(a)|\ge256\) em todas as frequências. Parseval força a igualdade em todas elas. Para a busca incremental, escolha uma frequência que efetivamente viole a congruência no modelo corrente. Um coeficiente de magnitude superior a 256 pode, isoladamente, satisfazer a congruência.
+
+**Simetria e instância incremental.** A equipe reportou um estabilizador \(C_4\) que preserva cada um dos oito espectros da carta `B0_11, e=27`. Para impor um representante lexicográfico, verifique também a invariância das restrições ativas. Feche o conjunto de cortes por essa ação ou prove que seus transportes já são implicados. A redundância reportada de Q17 vale para os 30 alvos específicos da rodada 14 em `k=2`. Recalcule a implicação antes de retirar Q17 de outra instância.
+
+**Estado da execução.** O relatório do Antigravity descreve a validação do encoder global e resultados inconclusivos nos oito \(k\) de `e=27` e nos 16 representantes de `B0_00, K=1` tratados sem C5. Nenhuma dessas órbitas foi fechada nessa rodada. A rejeição de modelos pelo trio de frequências `0x0f0f, 0x2d2d, 0x1b1b` é uma medição no lote usado. O roteiro de continuação prioriza `B0_00, K=1, e=11` e `B0_11, e=27, k=15`. Os logs e reprodutores dessa rodada foram citados no relatório como arquivos locais, com base no [commit 7434dfd](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/commit/7434dfde192e994ee3672f887ad1b1ea4ff783d2).
+
+## Atualização H16 de 28 de novembro de 2026
+
+### B0_00, K=0. Ação afim exata e recertificação
+
+A verificação da ação dos oito multiplicadores ímpares usa uma origem e uma base das direções de cada fibra afim. Ela reproduziu 64 estados, 40 órbitas membro a membro e os 22 representantes pós-raiz do manifesto. A raiz histórica impõe C5, portanto a conclusão dessa etapa está restrita a K=0 em B0_00. [Branch permanente](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/tree/audit/step38b-exact-orbit-map) · [Step 38B exato, execução 46058114045](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46058114045)
+
+Os nove pontos de auditoria são os representantes 1, 21, 22, 23, 43, 62, 63, 3 e 27. A raiz usa a impressão digital reproduzida abaixo, a partir dos pivôs lineares e das formas eta:
+
+    71e50178f909fd6749333ca043eb96b4514a6d77d6dc0c6d0bcf2ea4b8e0c655
+
+Os certificados de 3, 27, 21, 62 e 63 vêm da execução 46072471870. A execução 46077594419 cobre a busca de primeiro nível com substituição verificada e deixa 21, 2, 2 e 448 folhas em 1, 22, 23 e 43, respectivamente. Os certificados de origem que sustentam essa divisão estão arquivados em [k0_recert_source.json](../2026_11_17_h16_c99_carbon_hard/certs/k0_recert_source.json). [Execução 46072471870](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46072471870) · [Execução 46077594419](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46077594419)
+
+A nova reprodução direcionada partiu das 473 folhas abertas com `verify_subst=True` em cada cascata e checagem DRAT para eventuais refutações CaDiCaL. O primeiro job de eta=1 sofreu interrupção do runner. A variante esparsa de eta=22 e eta=23 reproduziu a raiz e as quatro folhas, com `UNKNOWN` nos quatro casos. Essa rodada deixou o placar em **5/9**, com 1, 22, 23 e 43 ainda pendentes à época. [Manifesto de recertificação](../2026_11_17_h16_c99_carbon_hard/certs/k0_gaps_manifest.json) · [Reprodução inicial](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46152367503) · [Retomada de eta=1](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46153316781) · [Reprodução esparsa](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46154153103)
+
+A folha 199 de eta=1 foi excluída integralmente por partição exata de `W_ess` e cascatas algébricas com `verify_subst=True`. O domínio continha exatamente 271, 775 e 2495. O primeiro ponto fecha por contradição linear. Os outros dois fecham com partições MinRank de segundo nível, com reprodução dos hashes em jobs próprios. O certificado conjunto usa a mesma raiz canônica, registra 61 chamadas verificadas após a raiz e fecha os três subcasos. Após o piloto, restavam 20 folhas de eta=1. [Piloto](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46164216826) · [Certificado conjunto](../2026_11_17_h16_c99_carbon_hard/certs/cert_k0_eta01_rb199.json)
+
+Nas quatro folhas de eta=22 e eta=23, a cascata devolveu 72 variáveis ativas, 112 cúbicas e zero quadráticas. Como `W_ess` tem dimensão zero nesses resíduos, foi iniciada uma partição afim por formas detectadas na parte cúbica, com reativação do MinRank nos sub-ramos com quadráticas. [Diagnóstico e reprodução de eta=1](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46164642940) · [Retomada algébrica de eta=22/23](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46164935335)
+
+<!-- k0-coset-progress:start -->
+#### Certificação por balanceamento de cosets em K=0
+
+Somar as autocorrelações nas translações diagonais dá \(\sum_z G_z^2=2^{16}\) para uma função bent. Como a diagonal é nula na carta física, \(G_0=2^8\), e todos os outros \(G_z\) precisam ser zero. Reduzimos cada caráter pelas equações afins verificadas da folha e enumeramos o quociente exato. A reprodução compara a FWHT com os somatórios calculados diretamente em levantamentos afins.
+
+A recertificação fechou **9/9** lacunas. Os 43 jobs de prova reproduziram a exclusão das 473 folhas pelo coset `0xff`, com `verify_subst=True` em todas as chamadas de ramo. A cobertura por órbita reúne 11 fechamentos diretos do Step 38B, 20 órbitas com certificados históricos por shards e 9 órbitas recertificadas. As 40 órbitas cobrem os 64 estados de `B0_00, K=0` sob C5. O manifesto atual referencia os nove certificados e dispensa a lista manual `proved_extra`. [Cobertura das 40 órbitas](../2026_11_17_h16_c99_carbon_hard/certs/k0_orbit_cover.json)
+
+| Representante | Folhas abertas no primeiro nível | Fechadas por cascata e MinRank | Fechadas pelo teste de coset | Restantes |
+|---|---:|---:|---:|---:|
+| 1 | 21 | 8 | 21 | 0 |
+| 22 | 2 | 0 | 2 | 0 |
+| 23 | 2 | 0 | 2 | 0 |
+| 43 | 448 | 2 | 448 | 0 |
+
+Uma folha pode ter certificado pelas duas vias. As restantes são calculadas pela união das coberturas.
+[Execução 46179036739](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46179036739) · [Manifesto](../2026_11_17_h16_c99_carbon_hard/certs/k0_gaps_manifest.json)
+<!-- k0-coset-progress:end -->
+
+### Censo polar e eliminação afim em B0_00, e=0
+
+A base física tem 48 coordenadas polares e 56 de levantamento, das quais 46 entram nas fases. A identidade de formas lineares em 116 coordenadas é \(K=L_{\mathtt{07},\mathtt{10}}+L_{\mathtt{07},\mathtt{40}}+L_{\mathtt{0b},\mathtt{20}}+L_{\mathtt{0d},\mathtt{40}}\), em que L indica os coeficientes da camada (3,1). Logo e=0 implica K=0 nessa parametrização, independentemente de invocar C5.
+
+A enumeração com podas até peso 13 cobre 293.874.981.603 máscaras antes das podas. Os 3.409 sobreviventes dos Pfaffianos foram excluídos pelas autocorrelações para todo levantamento, 2.793 por paridade e 616 por intervalo. O censo e os 42 certificados de eliminação afim têm escopo finito. Nas verificações comparativas, a máscara 0x3f trouxe 0,0% de exclusões polares adicionais no lote e=0. [Censo e verificadores](../../h16_b000_censo_polar/) · [Peso 12](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46053081190) · [Peso 13](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46053283832)
+
+### Resultados da equipe nas demais frentes
+
+- **B0_00, K=1, e=11.** O certificado de enumeração C5-free da NVIDIA L4 registra \(2^{43}=8.796.093.022.208\) pontos, 10/10 controles plantados, 5/5 controles do filtro e=0, zero fibras degeneradas no encerramento e zero sobreviventes. O SHA-256 registrado é `1bd02f56f7bb8deb1db5c5a957c2bec64a41a7fb2a43158e0710ad8d5e54a0a5`. O resultado cobre um dos 16 representantes de K=1. [Certificado](../2026_11_17_h16_c99_carbon_hard/certs/cert_k1_e11_l4.json)
+- **Lei de Poisson Generalizada.** A equipe registra \(G_z=W_h(z)\) para catálogos de 24 perfis em B0_11 e 446 em B1_11. O Teorema A, via código autodual [16,8,4], fixa \(G_{\mathtt{ff}}=\pm64\) em B1_11 e exclui 258 dos 446 perfis. O Teorema B dá \(G_{\mathtt{55}}\equiv0\pmod{64}\), \(G_{\mathtt{11},\mathtt{33},\mathtt{77}}\equiv0\pmod{32}\) e \(G_z\equiv0\pmod{16}\) nas demais direções não nulas, com os representantes do catálogo. [Implementação da injeção algébrica](../2026_11_17_h16_c99_carbon_hard/SOLVE_B111_B011_POISSON_ALGEBRA.py)
+- **SCAN36.** A imagem pós-cascata foi vazia em 60 dos 108 pares de B0_11, computados como 32 na união alfa, 24 em beta e 4 em gama. São exclusões de imagem, registradas como 0,00 s na etapa de busca. Na Classe II para e=2 com geradores gama e AC180, a equipe reduziu k_fix de 12 a 8, com 256+256 ramos. [Execução 46150068107](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46150068107)
+- **Torre 2-Ádica e injeção dígito-16 em B1_11, e=1.** As provas analíticas de Claude estabelecem o **Teorema A** (4-plano \(R\)/invariante de Dickson), o **Teorema 1** (Lei de Dobramento da Torre 2-Ádica), o **Teorema 2** (fator 2 de período 4 lagrangiano) e o **Teorema 3** (\(G_{\mathtt{55}}\equiv0\pmod{64}\)). Em validação Zero-Trust na cascata completa (`0/64` divergências diretas em tabela-verdade, `0` vazamentos de pivô), a injeção da quadrática de dígito-16 em `z=0x03` rompeu o teto de grau \(\le 2\) dos 36 cosets com `+1` quadrática genuinamente nova nos 4 ramos testados: `S11` (`quads` \(28\to 29\), `nRF` \(35\to 34\), `low_bas_dim` \(32\to 37/47\), `k_fix=22`), `S01` (`quads` \(25\to 26\), `low_bas_dim` \(29\to 33\)) e `S00 h0/h1` (`quads` \(23\to 24\), com `S00 h1` quebrando `k_fix` \(26\to 24\)). [Implementação](../2026_11_17_h16_c99_carbon_hard/SOLVE_B111_TORRE_2ADICA.py) · [Execução 46177191558](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46177191558)

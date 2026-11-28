@@ -1,0 +1,49 @@
+name: H16 B0_00 K0 archive exact coset proofs
+
+on:
+  push:
+    branches: ['cert/k0-proved-extra-closed']
+    paths: ['.github/workflows/h16_b000_k0_archive_coset.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/k0-proved-extra-closed'
+      - name: Wait for proof artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for poll in {1..120}; do
+            status=$(gh api "repos/$GH_REPO/actions/runs/46179036739" --jq .status)
+            test "$status" = completed && exit 0
+            sleep 40
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46179036739
+          github-token: ${{ github.token }}
+          pattern: k0-coset-cert-*
+          path: downloads
+      - name: Validate and commit the verified coverage and caderno
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard
+          caderno=research_updates/2026_11_07_ferramentas/CADERNO_TECNICAS_BENT.md
+          python "$dir/VERIFY_B000_K0_COSET_CERT.py" --certs "$dir/certs" --downloads downloads --run-id 46179036739 --caderno "$caderno" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs" "$caderno"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive final projected coset certificates for K0'
+          git pull --rebase origin 'cert/k0-proved-extra-closed'
+          git push origin 'HEAD:refs/heads/cert/k0-proved-extra-closed'
