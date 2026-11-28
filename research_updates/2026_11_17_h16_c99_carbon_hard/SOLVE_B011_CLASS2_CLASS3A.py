@@ -180,6 +180,41 @@ def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
     return accepted, info, generated_payload
 
 
+def extra_gamma_equations(origin, basis, variables, targets, lib9, tbl):
+    """Pull back exact low-degree vanishing ideals of the remaining γ cosets."""
+    exe = fibred.compile_gf2id_exe()
+    low, high, trace = [], [], []
+    for z in (1, 15, 45):
+        proj = fibred.CosetProj(origin, basis, variables, z, max_wht_k=26)
+        if proj.W is None:
+            trace.append({"z": z, "rank": proj.k, "status": "rank_limit"})
+            continue
+        points = np.flatnonzero(proj.W == targets[z])
+        if not len(points):
+            return [{0}], [], [{"z": z, "rank": proj.k, "status": "empty"}]
+        ideal, log = fibred.ideal_points(exe, points, proj.k, 2, tag=f"extra_z{z:02x}_d2")
+        require(not ideal["empty"] and "verify: pts=" in log, "Invalid coset ideal")
+        linear, quads = fibred.lift_le2_poly_masks_to_psets(ideal["polys"], proj.forms)
+        low.extend(linear + quads)
+        row = {"z": z, "rank": proj.k, "points": len(points), "low": len(linear) + len(quads),
+               "degree2_verification": log}
+        if proj.k <= 21:
+            ideal3, log3 = fibred.ideal_points(exe, points, proj.k, 3, tag=f"extra_z{z:02x}_d3")
+            require(not ideal3["empty"] and "verify: pts=" in log3, "Invalid cubic coset ideal")
+            _, minimal = fibred.filter_minimal_cubics_masks(ideal["polys"], ideal3["polys"], proj.k)
+            compact = fibred.poly_masks_to_compact_cubics(minimal)
+            if compact:
+                expand = fibred.ssig.compile_compact_expander()
+                buf, n, _ = fibred.ssig.expand_compact_block_to_c_rows(
+                    proj.forms, compact, {}, expand, lib9, tbl)
+                high.extend(set(minrank.s9.row_to_pset(buf, i, tbl)) for i in range(n))
+            row["cubic_count"] = len(compact)
+            row["degree3_verification"] = log3
+        trace.append(row)
+        print("EXTRA_GAMMA_IDEAL", json.dumps(row), flush=True)
+    return low, high, trace
+
+
 def cascade(state, extra, lib9, tbl, rounds):
     return minrank.s9.run_branch_cascade(
         lib9, state["_buf"], state["_quad_ids"], state["_cub_ids"], state["_lin_pivs"],
@@ -317,6 +352,12 @@ def run(args):
             return {**report, "status": "INJECTOR_GENERATED"}
         low = [p for p in accepted if max(map(int.bit_count, p), default=0) <= 2]
         high = [p for p in accepted if max(map(int.bit_count, p), default=0) == 3]
+        if args.extra_gamma:
+            extra_low, extra_high, trace = extra_gamma_equations(
+                origin, basis, variables, gamma.GAMMA_TARGETS[label], lib9, tbl)
+            low.extend(extra_low)
+            high.extend(extra_high)
+            report["extra_gamma_ideals"] = trace
     else:
         targets = {"joint": ALPHA}
     state = base
@@ -388,6 +429,7 @@ def main():
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--prepare-only", action="store_true")
     p.add_argument("--joint", action="store_true")
+    p.add_argument("--extra-gamma", action="store_true")
     p.add_argument("--only-branch", type=int, nargs="+")
     p.add_argument("--kfix", type=int, choices=range(8, 15))
     args = p.parse_args()
