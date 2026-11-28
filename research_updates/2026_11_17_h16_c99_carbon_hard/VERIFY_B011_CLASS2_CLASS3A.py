@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Validate shard coverage and publish C5-free B0_11 certificates."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(x):
+    return hashlib.sha256(json.dumps(x, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def save(path, x):
+    path.write_text(json.dumps(x, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+
+
+def validate(row):
+    unsigned = {key: value for key, value in row.items() if key != "sha256"}
+    require(digest(unsigned) == row["sha256"], "Shard digest mismatch")
+    require(row["cell"] == "B0_11" and row["c99"] == 0 and row["force_k"] == -1
+            and row["verify_subst"] is True, "Shard scope or substitution audit mismatch")
+    if "early" in row:
+        require(not row["open_survivors"], "Invalid early result")
+        return []
+    selected = list(range(row["shard"], 1 << row["k_fix"], row["shards"]))
+    require(selected == row["selected"], "Expected a complete prefix partition")
+    forms = [int(f, 16) for f in row["fix_forms"]]
+    span = {0}
+    for f in forms:
+        require(f not in span, "Dependent partition form")
+        span |= {f ^ v for v in span}
+    require(len(forms) == row["k_fix"]
+            and hashlib.sha256(",".join(map(hex, forms)).encode()).hexdigest()[:16] == row["fix_sha256"],
+            "Wrong branch form hash")
+    checked = [r["rb"] for r in row["results"]]
+    require(checked == selected[:len(checked)], "Missing or duplicated results")
+    closed = []
+    for entry in row["results"]:
+        method = entry["method"]
+        require(method in {"cascade", "rescue", "coset", "empty_joint_image", "open"}, "Unknown leaf method")
+        if method == "cascade":
+            require(entry["reason"], "Missing cascade reason")
+        if method == "rescue":
+            require(len(entry["reasons"]) == 1 << len(entry["forms_hex"]) and all(entry["reasons"]),
+                    "Incomplete rescue partition")
+        if method == "coset":
+            require(sum(n for _, n in entry["histogram"]) == 1 << entry["rank"]
+                    and all(v != entry["target"] for v, _ in entry["histogram"]),
+                    "Coset image contains target")
+        if method == "empty_joint_image":
+            require(entry["admissible"] == 0, "Nonempty target image")
+        if method != "open":
+            closed.append(entry["rb"])
+    require(sorted(set(selected) - set(closed)) == row["open_survivors"], "Invalid open list")
+    return closed
+
+
+def summarize(e, profile, n, source, folder):
+    found = [r for r in source if r["e"] == e and r["profile"] == profile]
+    require(len({r["shard"] for r in found}) == len(found), "Duplicate shard")
+    records = []
+    common = None
+    for row in sorted(found, key=lambda r: r["shard"]):
+        require(row["shards"] == n and 0 <= row["shard"] < n, "Invalid shard index")
+        closed = validate(row)
+        keys = ("early", "k_fix", "fix_forms", "fix_sha256", "conditioned_sha256",
+                "empty_images", "base_pivots_sha256", "gamma_audit")
+        signature = {key: row[key] for key in keys if key in row}
+        if common is None:
+            common = signature
+        require(common == signature, "Shards disagree on the conditioned system")
+        label = profile.replace("+", "p").replace("-", "m")
+        filename = f"b011_e{e:02d}_{label}_s{row['shard']:02d}.json"
+        save(folder / filename, row)
+        records.append({"shard": row["shard"], "file": f"b011_shards/{filename}",
+                        "sha256": row["sha256"], "covered": len(closed),
+                        "open_survivors": row["open_survivors"]})
+    missing = sorted(set(range(n)) - {r["shard"] for r in records})
+    survivors = sorted(set(y for r in records for y in r["open_survivors"]))
+    result = {"profile": profile, "shards": records, "missing_shards": missing,
+              "open_survivors": survivors, **(common or {})}
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--downloads", type=Path, required=True)
+    p.add_argument("--certs", type=Path, required=True)
+    p.add_argument("--run-id", type=int, required=True)
+    args = p.parse_args()
+    source = [json.loads(p.read_text()) for p in sorted(args.downloads.glob("*/report.json"))]
+    require(source, "No proof artifacts")
+    folder = args.certs / "b011_shards"
+    folder.mkdir(parents=True, exist_ok=True)
+    scope = {2: {"gamma+": 8, "gamma-": 8}, 5: {"alpha": 4}, 22: {"alpha": 8},
+             37: {"alpha": 16}, 54: {"alpha": 16}}
+    manifest = {"cell": "B0_11", "force_k": -1, "c99": 0, "github_run": args.run_id,
+                "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5", "records": {}}
+    for e, profiles in scope.items():
+        rows = [summarize(e, profile, n, source, folder) for profile, n in profiles.items()]
+        done = all(not r["missing_shards"] and not r["open_survivors"] for r in rows)
+        if e == 2 and done:
+            require(all(all(p["admissible"] == 0 and p["domain"] == 512
+                            for p in row.get("empty_images", {}).values())
+                        and set(row.get("empty_images", {})) == {"alpha", "beta"}
+                        for row in rows), "Class II requires both empty projected profile images")
+        record = {"e": e, "scope": "all_profiles" if e == 2 else "class_III_alpha",
+                  "force_k": -1, "c99": 0, "verify_subst": True,
+                  "github_run": args.run_id, "profiles": rows,
+                  "verdict": "UNSAT" if done else "PARTIAL"}
+        stem = "b011_e02" if e == 2 else f"b011_class3_alpha_e{e:02d}"
+        name = f"cert_{stem}_unsat.json" if done else f"progress_{stem}.json"
+        save(args.certs / name, {**record, "sha256": digest(record)})
+        manifest["records"][e] = {"file": name, "verdict": record["verdict"], "scope": record["scope"]}
+    save(args.certs / "b011_closure_manifest.json", {**manifest, "sha256": digest(manifest)})
+    print(json.dumps(manifest["records"], sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
