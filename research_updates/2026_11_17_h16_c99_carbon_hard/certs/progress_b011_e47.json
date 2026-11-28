@@ -52,9 +52,7 @@
           "rank": 9
         }
       },
-      "missing_shards": [
-        1
-      ],
+      "missing_shards": [],
       "open_survivors": [
         12,
         14,
@@ -66,8 +64,11 @@
         238
       ],
       "partition_cover": {
-        "complete": false,
-        "proof": "missing shard"
+        "complete": true,
+        "prefix_forms": [
+          "0x40000800000000000000000"
+        ],
+        "proof": "shared prefix forms"
       },
       "profile": "gamma+",
       "shards": [
@@ -99,6 +100,26 @@
           ],
           "sha256": "b7e9bcaed8f1988ca4f44a0a85b5698837eb656a102dbd6675f2578e88a1888d",
           "shard": 0
+        },
+        {
+          "conditioned_sha256": "2fdf9917b18b50fac30c17ee11803a12a02bb4f92905094c6976cf2e04361415",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e47_gammap_s01.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x1100800004880224444220000",
+            "0x80000080000080200000220088",
+            "0x14aa80540544821c114151c0000",
+            "0x44a2a05405a0051102288044000",
+            "0x85a200710024841901515044700",
+            "0x1010a29a957014d8c732332c4280",
+            "0x404a829f8576d8b956ae04200780"
+          ],
+          "fix_sha256": "4eaa394e193cab74",
+          "open_survivors": [],
+          "sha256": "065080002e2bbe351d8581b9b8db7fe6bbe9ac1f05dab991b2958a47a271a221",
+          "shard": 1
         }
       ]
     },
@@ -150,16 +171,55 @@
           "rank": 9
         }
       },
-      "missing_shards": [
-        0
+      "missing_shards": [],
+      "open_survivors": [
+        12,
+        14,
+        44,
+        46,
+        204,
+        206,
+        236,
+        238
       ],
-      "open_survivors": [],
       "partition_cover": {
-        "complete": false,
-        "proof": "missing shard"
+        "complete": true,
+        "prefix_forms": [
+          "0x40000800000000000000000"
+        ],
+        "proof": "shared prefix forms"
       },
       "profile": "gamma-",
       "shards": [
+        {
+          "conditioned_sha256": "439a7caf8a62a9569fddf5053335529a3cfd1f073e243fba38825e07014fbb2a",
+          "covered": 120,
+          "early": null,
+          "file": "b011_shards/b011_e47_gammam_s00.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x1100800004880224444220000",
+            "0x80000080000080200000220088",
+            "0x14aa80540544821c114151c0000",
+            "0x44a2a05405a0051102288044000",
+            "0x85a200710024841901515044700",
+            "0x1010a29a957014d8c732332c4280",
+            "0x404a829f8576d8b956ae04200780"
+          ],
+          "fix_sha256": "4eaa394e193cab74",
+          "open_survivors": [
+            12,
+            14,
+            44,
+            46,
+            204,
+            206,
+            236,
+            238
+          ],
+          "sha256": "3b46d78fd7a60296bffa857c8dede50f895bc25f396bca5c9f5d6714c19aa441",
+          "shard": 0
+        },
         {
           "conditioned_sha256": "37f914f31d3f137407eb6cad3117e754fdee8ba2475bad22841aeeb386f34801",
           "covered": 128,
@@ -184,7 +244,7 @@
     }
   ],
   "scope": "all_profiles",
-  "sha256": "0615599b02ec0532773c10d42e41290abb81725dd7f2fb4d52e54b4dc10db980",
+  "sha256": "5c99cf8661704ddebe45102ce5396863296fe378d7c85f14e119a5771c0aecfd",
   "verdict": "PARTIAL",
   "verify_subst": true
 }
