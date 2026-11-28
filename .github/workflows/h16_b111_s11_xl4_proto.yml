@@ -1,0 +1,34 @@
+name: H16 B1_11 e=1 S11 XL4 Degree-4 Quartic Novelty & Closure Prototype
+
+on:
+  workflow_dispatch:
+    inputs:
+      ns:
+        description: "Slice dimension N_s for exact FULL XL4 (default 22 -> 9,109 cols)"
+        required: false
+        default: "22"
+
+jobs:
+  xl4_proto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps
+        run: pip install --quiet numpy python-sat
+      - name: Run XL4 Prototype on B1_11 S11_E0_0 + DIG16 (N_s=${{ inputs.ns }})
+        run: |
+          set -o pipefail
+          OMP_NUM_THREADS=$(nproc) python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B111_S11_XL4_PROTO.py \
+            --ns "${{ inputs.ns }}" \
+            --out "xl4_proto_s11_ns${{ inputs.ns }}.json" 2>&1 | tee "xl4_proto_s11_ns${{ inputs.ns }}.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xl4-proto-s11-ns${{ inputs.ns }}
+          path: |
+            xl4_proto_s11_ns${{ inputs.ns }}.json
+            xl4_proto_s11_ns${{ inputs.ns }}.log
