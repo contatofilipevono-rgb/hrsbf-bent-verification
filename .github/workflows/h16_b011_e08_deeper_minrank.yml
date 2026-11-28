@@ -1,0 +1,36 @@
+name: H16 B0_11 e8 gamma minus deeper W_ess pilot
+
+on:
+  push:
+    branches: ['cert/b011-class2-class3a']
+    paths: ['.github/workflows/h16_b011_e08_deeper_minrank.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        depth: [10, 12]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - env:
+          DEPTH: ${{ matrix.depth }}
+        run: |
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS2_CLASS3A.py \
+            --e 8 --profile gamma- --shard 0 --shards 1 --workers 2 --kfix "$DEPTH" \
+            --only-branch 0 1 510 1017 --joint --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e8-gm-k${{ matrix.depth }}-diagnostic
+          path: report.json

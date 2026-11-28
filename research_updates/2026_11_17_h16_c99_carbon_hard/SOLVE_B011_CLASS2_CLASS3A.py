@@ -334,7 +334,7 @@ def run(args):
     state = out.get("sub_ac", state)
     if state["closed_unsat"]:
         return {**report, "early": {"method": "AC180", "reason": state["closed_by"]}, "open_survivors": []}
-    k = 8 if is_gamma else CLASS_III_ALPHA[e]
+    k = args.kfix or (8 if is_gamma else CLASS_III_ALPHA[e])
     info = minrank.extract_minrank_basis_for_state(
         f"B0_11_e{e}_{label}", state, lib9, lib_sh, tbl, rng_seed=11800 + e if is_gamma else 10600 + e * 100)
     forms, rescue, fix_hash = minrank.build_fix_and_rescue_forms(info, k)
@@ -389,6 +389,7 @@ def main():
     p.add_argument("--prepare-only", action="store_true")
     p.add_argument("--joint", action="store_true")
     p.add_argument("--only-branch", type=int, nargs="+")
+    p.add_argument("--kfix", type=int, choices=range(8, 15))
     args = p.parse_args()
     require(args.workers > 0, "Invalid worker count")
     require(not args.prepare_only or args.profile in gamma.GAMMA_TARGETS,
