@@ -695,6 +695,24 @@ A folha 199 de eta=1 foi excluída integralmente por partição exata de `W_ess`
 
 Nas quatro folhas de eta=22 e eta=23, a cascata devolveu 72 variáveis ativas, 112 cúbicas e zero quadráticas. Como `W_ess` tem dimensão zero nesses resíduos, foi iniciada uma partição afim por formas detectadas na parte cúbica, com reativação do MinRank nos sub-ramos com quadráticas. [Diagnóstico e reprodução de eta=1](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46164642940) · [Retomada algébrica de eta=22/23](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46164935335)
 
+<!-- k0-coset-progress:start -->
+#### Certificação por balanceamento de cosets em K=0
+
+Somar as autocorrelações nas translações diagonais dá \(\sum_z G_z^2=2^{16}\) para uma função bent. Como a diagonal é nula na carta física, \(G_0=2^8\), e todos os outros \(G_z\) precisam ser zero. Reduzimos cada caráter pelas equações afins verificadas da folha e enumeramos o quociente exato. A reprodução compara a FWHT com os somatórios calculados diretamente em levantamentos afins.
+
+A recertificação C5 cobre **9/9** lacunas.
+
+| Representante | Folhas abertas no primeiro nível | Fechadas por cascata e MinRank | Fechadas pelo teste de coset | Restantes |
+|---|---:|---:|---:|---:|
+| 1 | 21 | 8 | 21 | 0 |
+| 22 | 2 | 0 | 2 | 0 |
+| 23 | 2 | 0 | 2 | 0 |
+| 43 | 448 | 2 | 448 | 0 |
+
+Uma folha pode ter certificado pelas duas vias. As restantes são calculadas pela união das coberturas.
+[Execução 46179036739](https://github.com/contatofilipevono-rgb/hrsbf-bent-verification/actions/runs/46179036739) · [Manifesto](../2026_11_17_h16_c99_carbon_hard/certs/k0_gaps_manifest.json)
+<!-- k0-coset-progress:end -->
+
 ### Censo polar e eliminação afim em B0_00, e=0
 
 A base física tem 48 coordenadas polares e 56 de levantamento, das quais 46 entram nas fases. A identidade de formas lineares em 116 coordenadas é \(K=L_{\mathtt{07},\mathtt{10}}+L_{\mathtt{07},\mathtt{40}}+L_{\mathtt{0b},\mathtt{20}}+L_{\mathtt{0d},\mathtt{40}}\), em que L indica os coeficientes da camada (3,1). Logo e=0 implica K=0 nessa parametrização, independentemente de invocar C5.
