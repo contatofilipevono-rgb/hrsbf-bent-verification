@@ -1,0 +1,96 @@
+{
+  "c99": 0,
+  "e": 22,
+  "force_k": -1,
+  "github_run": 46183004818,
+  "profiles": [
+    {
+      "base_pivots_sha256": "b69aa50db5c92be4a78d3bdeb87e1a31a092c1bfd4159636e6f052d428548f96",
+      "fix_forms": [
+        "0x89045000000502288104500",
+        "0x1100800004880224444220000",
+        "0x112a0901556786185369d0d0000",
+        "0x412229015583011540000154000",
+        "0x8022008802078890705042d0080",
+        "0x1010a29015501450442222044000",
+        "0x20ec9307220e8488214a831a4000",
+        "0x401282901554e871c1be15094000"
+      ],
+      "fix_sha256": "a04ded6d0c361b9d",
+      "k_fix": 8,
+      "missing_shards": [],
+      "open_survivors": [],
+      "profile": "alpha",
+      "shards": [
+        {
+          "conditioned_sha256": "25d15ac13e93b1044e314afeb57a582caff244f77ad02bbffc1433ec55d22f41",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s00.json",
+          "open_survivors": [],
+          "sha256": "159cd621899eaa76183ee8946c8cc1341eefc26888031868b53986b3c98519d0",
+          "shard": 0
+        },
+        {
+          "conditioned_sha256": "912bf59e16cb5a5a4499499cb0816c78c1027bbc123f527d99aaadb21a825ffb",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s01.json",
+          "open_survivors": [],
+          "sha256": "e136517d09e0ee0c3d191c425127cd7be19744c082205a63b8f2a3b4037c7090",
+          "shard": 1
+        },
+        {
+          "conditioned_sha256": "3d19694bf091733b9c2fa637eba0f8a2181eb074a9b786b49b9d7035ac9141b2",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s02.json",
+          "open_survivors": [],
+          "sha256": "2e35a8e308857431152f171565aab5181fc54002680b59d74e6ee54482c4338d",
+          "shard": 2
+        },
+        {
+          "conditioned_sha256": "912bf59e16cb5a5a4499499cb0816c78c1027bbc123f527d99aaadb21a825ffb",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s03.json",
+          "open_survivors": [],
+          "sha256": "1d69c99e9bfad6c091ec007a2c33399837f46dfd6f99ec47bea58bc0a5bdc9c5",
+          "shard": 3
+        },
+        {
+          "conditioned_sha256": "25d15ac13e93b1044e314afeb57a582caff244f77ad02bbffc1433ec55d22f41",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s04.json",
+          "open_survivors": [],
+          "sha256": "264394903d2d67fe3bd4fb503445e1f1c9733d6f5e0ec053e813ba0158bec342",
+          "shard": 4
+        },
+        {
+          "conditioned_sha256": "912bf59e16cb5a5a4499499cb0816c78c1027bbc123f527d99aaadb21a825ffb",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s05.json",
+          "open_survivors": [],
+          "sha256": "e877f79035c351ea460de7e86e37cd0f425636e12f093746490ed4691411f8a9",
+          "shard": 5
+        },
+        {
+          "conditioned_sha256": "912bf59e16cb5a5a4499499cb0816c78c1027bbc123f527d99aaadb21a825ffb",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s06.json",
+          "open_survivors": [],
+          "sha256": "f10abd877e5ebba2cf625dde2ee86a5b3c9191d17d2db862188984c35c871df4",
+          "shard": 6
+        },
+        {
+          "conditioned_sha256": "66c7469285fc54da1b3146a1806a1fb264b55790e160c07a07feecca4a53155e",
+          "covered": 32,
+          "file": "b011_shards/b011_e22_alpha_s07.json",
+          "open_survivors": [],
+          "sha256": "38992bb6d9a5e0f18e90945922981dc1ad839f3bd6cdb915fbe93c52840ed930",
+          "shard": 7
+        }
+      ]
+    }
+  ],
+  "scope": "class_III_alpha",
+  "sha256": "f5a7d65e613baf1b1ea8e110588368ac6681aa335cd1f1723c0917831a335843",
+  "verdict": "UNSAT",
+  "verify_subst": true
+}

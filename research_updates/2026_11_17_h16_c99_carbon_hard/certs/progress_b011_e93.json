@@ -1,0 +1,172 @@
+{
+  "c99": 0,
+  "e": 93,
+  "force_k": -1,
+  "github_run": 46184177516,
+  "profiles": [
+    {
+      "base_pivots_sha256": "78c7641169c4a3122a3dfe67293ae7a0dc3484204cddfbf859299d3c19100c6f",
+      "empty_images": {
+        "alpha": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        },
+        "beta": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        }
+      },
+      "missing_shards": [
+        1
+      ],
+      "open_survivors": [],
+      "partition_cover": {
+        "complete": false,
+        "proof": "missing shard"
+      },
+      "profile": "gamma+",
+      "shards": [
+        {
+          "conditioned_sha256": "02abb2c5b39d51344b4e4bdd436b980d46872b2ae085e6bea32082b009c6259d",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e93_gammap_s00.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x80001000000002000100000",
+            "0x200000000008d0200000000c0",
+            "0x18809145121088562288000480",
+            "0x408004111020c8122000010480",
+            "0x5008290440e4870813415180500",
+            "0x9080003504410e8570100080680",
+            "0x500020000004fcac879c370d00c0"
+          ],
+          "fix_sha256": "18d3db4aeac7ec93",
+          "open_survivors": [],
+          "sha256": "ef2d36acee28cc2a3c3c07f7f804f156fd38b9b053ea7586068b074ff8945d47",
+          "shard": 0
+        }
+      ]
+    },
+    {
+      "base_pivots_sha256": "78c7641169c4a3122a3dfe67293ae7a0dc3484204cddfbf859299d3c19100c6f",
+      "empty_images": {
+        "alpha": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        },
+        "beta": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        }
+      },
+      "missing_shards": [
+        1
+      ],
+      "open_survivors": [],
+      "partition_cover": {
+        "complete": false,
+        "proof": "missing shard"
+      },
+      "profile": "gamma-",
+      "shards": [
+        {
+          "conditioned_sha256": "afb6ff659986abd5127e3b5b59a0c5e4fadcb2b898e87c9063538767a981d2f2",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e93_gammam_s00.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x800001100088022000000080",
+            "0x200000000008d0200000000c0",
+            "0x18009144021000540288000400",
+            "0x40080411002040102000110400",
+            "0x5000a90441e48f8833415080580",
+            "0x9080003504410e8570100080680",
+            "0x500020000004fcac879c370d00c0"
+          ],
+          "fix_sha256": "192ccf233a322418",
+          "open_survivors": [],
+          "sha256": "e6190d7c497520c42c51145fb72d9b2976332bd1de18dae046509afbba7c177e",
+          "shard": 0
+        }
+      ]
+    }
+  ],
+  "scope": "all_profiles",
+  "sha256": "24ef55283a19f0654905c1ee125f1d7e3f333b9ec54537b8d39bd4da37e3d451",
+  "verdict": "PARTIAL",
+  "verify_subst": true
+}

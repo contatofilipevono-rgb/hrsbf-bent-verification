@@ -1,0 +1,214 @@
+{
+  "c99": 0,
+  "e": 40,
+  "force_k": -1,
+  "github_run": 46190316669,
+  "profiles": [
+    {
+      "base_pivots_sha256": "615cb73f93a289704adb0031575a357e0a4616c303d7cff70220a387e2a4c8ef",
+      "empty_images": {
+        "alpha": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        },
+        "beta": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        }
+      },
+      "missing_shards": [],
+      "open_survivors": [],
+      "partition_cover": {
+        "complete": true,
+        "prefix_forms": [
+          "0x40000800000000000000000"
+        ],
+        "proof": "shared prefix forms"
+      },
+      "profile": "gamma+",
+      "shards": [
+        {
+          "conditioned_sha256": "2b663abd50c54b7fff03856a5d450758f789cb4c79fa5909200f2898deff71b0",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e40_gammap_pinned_s00.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x1a809145121005542288000440",
+            "0x42880410102045100000110440",
+            "0x108200150446864d114150d0440",
+            "0x408aa91154a2014500000050140",
+            "0x802200200007801841515050200",
+            "0x100a2a9115420455402222140140",
+            "0x40080a911546f874c5be15190140"
+          ],
+          "fix_sha256": "b5781f7d908c0c39",
+          "open_survivors": [],
+          "sha256": "119ec932307571d5dbf09a3746292de8cfd402d4a10f5368b9dfb5bdf924ffed",
+          "shard": 0
+        },
+        {
+          "conditioned_sha256": "f4de4e727ffef3df98f224f7be03f7ff0b9b22ce66ec8fc6b873cee1d5e46b68",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e40_gammap_pinned_s01.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x1a809145121005542288000440",
+            "0x42880410102045100000110440",
+            "0x108200150446864d114150d0440",
+            "0x408aa91154a2014500000050140",
+            "0x802200200007801841515050200",
+            "0x100a2a9115420455402222140140",
+            "0x40080a911546f874c5be15190140"
+          ],
+          "fix_sha256": "b5781f7d908c0c39",
+          "open_survivors": [],
+          "sha256": "5cb4806d6cfffab0fe53742f5d690389da0596ae264c1a8fcb1eda61a30e663f",
+          "shard": 1
+        }
+      ]
+    },
+    {
+      "base_pivots_sha256": "615cb73f93a289704adb0031575a357e0a4616c303d7cff70220a387e2a4c8ef",
+      "empty_images": {
+        "alpha": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        },
+        "beta": {
+          "admissible": 0,
+          "domain": 512,
+          "image": [
+            [
+              0,
+              -64,
+              128
+            ],
+            [
+              0,
+              0,
+              256
+            ],
+            [
+              0,
+              64,
+              128
+            ]
+          ],
+          "rank": 9
+        }
+      },
+      "missing_shards": [],
+      "open_survivors": [],
+      "partition_cover": {
+        "complete": true,
+        "prefix_forms": [
+          "0x40000800000000000000000"
+        ],
+        "proof": "shared prefix forms"
+      },
+      "profile": "gamma-",
+      "shards": [
+        {
+          "conditioned_sha256": "a09a4c4d8c4264278c2e1f61391c797df54966ebcbb5848b94207b5ee4005150",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e40_gammam_pinned_s00.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x1100280204808a154550a0280",
+            "0x1a809145121005542288000440",
+            "0x42880410102045100000110440",
+            "0x5008a90450e4870811415080500",
+            "0x90a000350441065550100080640",
+            "0x11020a9ac5266cb9122626310780",
+            "0x41002a9ac522909897ba113c0780"
+          ],
+          "fix_sha256": "8c8e605372ec8e98",
+          "open_survivors": [],
+          "sha256": "cc357de2e6458f90e6b7f8645d42201717c94a91d179453c3dfb5c25982e6ab8",
+          "shard": 0
+        },
+        {
+          "conditioned_sha256": "61868a465de96dc0b05e64ce36df9c833307cf78114401740c143ed2993a7983",
+          "covered": 128,
+          "early": null,
+          "file": "b011_shards/b011_e40_gammam_pinned_s01.json",
+          "fix_forms": [
+            "0x40000800000000000000000",
+            "0x1a809145121005542288000440",
+            "0x42880410102045100000110440",
+            "0x108200150446864d114150d0440",
+            "0x408aa91154a2014500000050140",
+            "0x802200200007801841515050200",
+            "0x100a2a9115420455402222140140",
+            "0x40080a911546f874c5be15190140"
+          ],
+          "fix_sha256": "b5781f7d908c0c39",
+          "open_survivors": [],
+          "sha256": "d75bac14e19a3531480caf5f2a49d8a119a5ded30964aa5bf488b33a7e45d2f0",
+          "shard": 1
+        }
+      ]
+    }
+  ],
+  "scope": "all_profiles",
+  "sha256": "0e512f644f0250b5681c64ff37862c66e0d507adf84efdc69280771a50c09be8",
+  "verdict": "UNSAT",
+  "verify_subst": true
+}

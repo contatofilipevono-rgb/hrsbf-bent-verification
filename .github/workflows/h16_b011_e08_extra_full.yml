@@ -1,0 +1,80 @@
+name: H16 B0_11 C5-free Class II e8 extra-coset proof
+
+on:
+  push:
+    branches: ['cert/b011-class2-class3a']
+    paths: ['.github/workflows/h16_b011_e08_extra_full.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - {e: 8, profile: 'gamma+', shard: 0, shards: 4}
+          - {e: 8, profile: 'gamma+', shard: 1, shards: 4}
+          - {e: 8, profile: 'gamma+', shard: 2, shards: 4}
+          - {e: 8, profile: 'gamma+', shard: 3, shards: 4}
+          - {e: 8, profile: 'gamma-', shard: 0, shards: 4}
+          - {e: 8, profile: 'gamma-', shard: 1, shards: 4}
+          - {e: 8, profile: 'gamma-', shard: 2, shards: 4}
+          - {e: 8, profile: 'gamma-', shard: 3, shards: 4}
+    name: e${{ matrix.e }} ${{ matrix.profile }} s${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Replay C5-free subtrees
+        env:
+          E: ${{ matrix.e }}
+          PROFILE: ${{ matrix.profile }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ matrix.shards }}
+        run: |
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS2_CLASS3A.py --e "$E" --profile "$PROFILE" --shard "$SHARD" --shards "$SHARDS" --out report.json --injector-out injector.json --workers 3 --extra-gamma --joint --kfix 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e${{ matrix.e }}-${{ matrix.profile == 'gamma+' && 'gp' || matrix.profile == 'gamma-' && 'gm' || 'alpha' }}-s${{ matrix.shard }}
+          path: |
+            report.json
+            injector.json
+
+  archive:
+    needs: replay
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class2-class3a'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b011-e*
+          path: downloads
+      - name: Archive verified Class II coverage and generated gamma injectors
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          git pull --ff-only origin 'cert/b011-class2-class3a'
+          python "$dir/VERIFY_B011_CLASS2_CLASS3A.py" --certs "$dir/certs" --downloads downloads \
+            --run-id "${{ github.run_id }}" --e8-refined --injectors "$dir/gamma_inj/generated" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs" "$dir/gamma_inj/generated"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive e8 exact extra-coset coverage'
+          git pull --rebase origin 'cert/b011-class2-class3a'
+          git push origin 'HEAD:refs/heads/cert/b011-class2-class3a'

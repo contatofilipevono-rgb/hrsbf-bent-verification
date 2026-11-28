@@ -1,0 +1,41 @@
+name: H16 B0_11 archive finished Class II shards
+
+on:
+  push:
+    branches: ['cert/b011-class2-class3a']
+    paths: ['.github/workflows/h16_b011_archive_scale_checkpoint.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class2-class3a'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46184177516
+          github-token: ${{ github.token }}
+          pattern: b011-e*
+          path: downloads
+      - name: Publish certificates after proving affine prefix coverage
+        shell: bash
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          git pull --ff-only origin 'cert/b011-class2-class3a'
+          python "$dir/VERIFY_B011_CLASS2_CLASS3A.py" --certs "$dir/certs" --downloads downloads \
+            --run-id 46184177516 --scale-class-II --injectors "$dir/gamma_inj/generated" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs" "$dir/gamma_inj/generated"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish verified Class II certificates available while scale runs'
+          git pull --rebase origin 'cert/b011-class2-class3a'
+          git push origin 'HEAD:refs/heads/cert/b011-class2-class3a'

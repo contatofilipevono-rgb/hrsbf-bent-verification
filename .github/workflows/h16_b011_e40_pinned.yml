@@ -1,0 +1,54 @@
+name: H16 B0_11 e40 gamma plus fixed affine partition
+
+on:
+  push:
+    branches: ['cert/b011-class2-class3a']
+    paths: ['.github/workflows/h16_b011_e40_pinned.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Refute the even shard of the already certified odd partition
+        run: |
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS2_CLASS3A.py \
+            --e 40 --profile gamma+ --shard 0 --shards 2 --workers 3 --extra-gamma --joint \
+            --fix-forms 0x40000800000000000000000 0x1a809145121005542288000440 0x42880410102045100000110440 0x108200150446864d114150d0440 0x408aa91154a2014500000050140 0x802200200007801841515050200 0x100a2a9115420455402222140140 0x40080a911546f874c5be15190140 --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e40-gp-pinned
+          path: report.json
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 46184177516
+          github-token: ${{ github.token }}
+          pattern: b011-e40-*
+          path: downloads
+      - name: Verify mixed shard coverage and publish e40
+        shell: bash
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          cp report.json downloads/b011-e40-gp-s0/report.json
+          git switch 'cert/b011-class2-class3a' || git switch --create 'cert/b011-class2-class3a'
+          git pull --ff-only origin 'cert/b011-class2-class3a'
+          python "$dir/VERIFY_B011_CLASS2_CLASS3A.py" --certs "$dir/certs" --downloads downloads \
+            --run-id "${{ github.run_id }}" --e40-refined | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive e40 exact shared-prefix proof'
+          git pull --rebase origin 'cert/b011-class2-class3a'
+          git push origin 'HEAD:refs/heads/cert/b011-class2-class3a'

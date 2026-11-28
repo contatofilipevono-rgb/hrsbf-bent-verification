@@ -1,0 +1,1248 @@
+{
+  "base_pivots_sha256": "a99dca6a497f3698deb26e24c1fea2f4f9b206f91f7f5aedf4584287f42612e6",
+  "c99": 0,
+  "cell": "B0_11",
+  "conditioned_sha256": "183d5307a7e9493201bb6415801a18c0f70fb59dd9d2cedb5bf67a60f7ca290c",
+  "conditioned_state": {
+    "closed": false,
+    "cubs": 382,
+    "dim": 98,
+    "quads": 19
+  },
+  "e": 8,
+  "empty_images": {
+    "alpha": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          0,
+          -64,
+          128
+        ],
+        [
+          0,
+          0,
+          256
+        ],
+        [
+          0,
+          64,
+          128
+        ]
+      ],
+      "rank": 9
+    },
+    "beta": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          0,
+          -64,
+          128
+        ],
+        [
+          0,
+          0,
+          256
+        ],
+        [
+          0,
+          64,
+          128
+        ]
+      ],
+      "rank": 9
+    }
+  },
+  "fix_forms": [
+    "0x100000c8120000000480",
+    "0x40000800000000000000000",
+    "0x80001000000002000100000",
+    "0x802930442789cd716150907c0",
+    "0x1002024040481081149d080300",
+    "0x40000400000004000000000040",
+    "0xc000000011800c8130300180080",
+    "0x500220000004fc21859c370d0000"
+  ],
+  "fix_sha256": "ced059d080334431",
+  "force_k": -1,
+  "gamma_audit": {
+    "accepted": 72,
+    "admissible": 16662528,
+    "degree2": 62,
+    "degree3": 932,
+    "rank": 30,
+    "rejected": 0,
+    "source_sha256": null,
+    "verification": [
+      "mode1: c=10 ka=17 kb=3 ng=256 |A_red|=34816 |B_red|=1984 gen_pts=130560\nverify: pts=130560 fails=0 rank=404 null=62 (init 62)",
+      "mode1: c=10 ka=17 kb=3 ng=256 |A_red|=171264 |B_red|=1984 gen_pts=642176\nverify: pts=642176 fails=0 rank=3594 null=932 (init 932)"
+    ]
+  },
+  "k_fix": 8,
+  "open_survivors": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114,
+    116,
+    118,
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140,
+    142,
+    144,
+    146,
+    148,
+    150,
+    152,
+    154,
+    156,
+    158,
+    160,
+    162,
+    164,
+    166,
+    168,
+    170,
+    172,
+    174,
+    176,
+    178,
+    180,
+    182,
+    184,
+    186,
+    188,
+    190,
+    192,
+    194,
+    196,
+    198,
+    200,
+    202,
+    204,
+    206,
+    208,
+    210,
+    212,
+    214,
+    216,
+    218,
+    220,
+    222,
+    224,
+    226,
+    228,
+    230,
+    232,
+    234,
+    236,
+    238,
+    240,
+    242,
+    244,
+    246,
+    248,
+    250,
+    252,
+    254
+  ],
+  "profile": "gamma+",
+  "results": [
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 0
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 2
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 4
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 6
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 8
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 10
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 12
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 14
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 16
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 18
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 20
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 22
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 24
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 26
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 28
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 30
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 32
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 34
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 36
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 38
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 40
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 42
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 44
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 46
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 48
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 50
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 52
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 54
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 56
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 58
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 60
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 62
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 64
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 66
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 68
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 70
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 72
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 74
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 76
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 78
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 80
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 82
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 84
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 86
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 88
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 90
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 92
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 94
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 96
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 98
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 100
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 102
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 104
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 106
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 108
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 110
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 112
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 114
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 116
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 118
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 120
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 122
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 124
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 75,
+      "rb": 126
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 128
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 130
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 132
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 134
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 136
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 138
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 140
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 142
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 144
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 146
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 148
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 150
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 152
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 154
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 156
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 158
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 160
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 162
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 164
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 166
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 168
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 170
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 172
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 174
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 176
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 178
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 180
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 182
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 184
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 186
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 188
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 190
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 192
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 194
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 196
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 198
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 200
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 202
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 204
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 206
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 208
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 210
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 212
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 214
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 216
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 218
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 220
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 222
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 224
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 226
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 228
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 230
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 232
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 234
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 236
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 238
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 240
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 242
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 244
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 246
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 248
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 250
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 252
+    },
+    {
+      "cubics": 344,
+      "dim": 86,
+      "method": "open",
+      "quadratics": 74,
+      "rb": 254
+    }
+  ],
+  "selected": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114,
+    116,
+    118,
+    120,
+    122,
+    124,
+    126,
+    128,
+    130,
+    132,
+    134,
+    136,
+    138,
+    140,
+    142,
+    144,
+    146,
+    148,
+    150,
+    152,
+    154,
+    156,
+    158,
+    160,
+    162,
+    164,
+    166,
+    168,
+    170,
+    172,
+    174,
+    176,
+    178,
+    180,
+    182,
+    184,
+    186,
+    188,
+    190,
+    192,
+    194,
+    196,
+    198,
+    200,
+    202,
+    204,
+    206,
+    208,
+    210,
+    212,
+    214,
+    216,
+    218,
+    220,
+    222,
+    224,
+    226,
+    228,
+    230,
+    232,
+    234,
+    236,
+    238,
+    240,
+    242,
+    244,
+    246,
+    248,
+    250,
+    252,
+    254
+  ],
+  "sha256": "dcf6d251594375820dcf16b3f19084b65ad5f927155cb81a55e583b961081dcd",
+  "shard": 0,
+  "shards": 2,
+  "verify_subst": true
+}
