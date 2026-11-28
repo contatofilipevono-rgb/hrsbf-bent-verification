@@ -142,6 +142,103 @@ void eval_compact_poly_anf_deg4(
     free(vals);
 }
 
+// Fast 64-bit bit-sliced C/OpenMP restriction of n_rows degree-<=3 s9 rows (in 0..110)
+// onto the N_s-var affine slice x(u) = x_const ^ XOR u_i * dir_x[i], followed by exact deg<=3 Mobius!
+// Evaluates ONLY the n_le3 points of Hamming weight <= 3 (columns n4..N_col-1).
+void restrict_s9_rows_deg3_c(
+    int N_s, int N_col, int n_cw, int n4,
+    const uint32_t *pt_mask,
+    const int *pt_deg,
+    const int *col_of_0, const int *col_of_1, const int *col_of_2,
+    int n_s9_vars, int n_s9_cols, int n_s9_cw,
+    const uint8_t *s9_col_deg, const uint8_t *s9_v0, const uint8_t *s9_v1, const uint8_t *s9_v2,
+    const uint32_t *x_u_mask, const uint8_t *x_const_bit,
+    int n_rows, const int *row_ids, const uint64_t *s9_buf,
+    uint64_t *out_rows // (n_rows * n_cw,)
+) {
+    int n_le3 = N_col - n4;
+    int n_chunks = (n_le3 + 63) / 64;
+    uint8_t *vals_all = (uint8_t *)calloc((size_t)n_rows * n_le3, 1);
+
+    #pragma omp parallel
+    {
+        uint64_t *M_vals = (uint64_t *)malloc((size_t)n_s9_cols * sizeof(uint64_t));
+        uint64_t X[128];
+
+        #pragma omp for schedule(dynamic, 1)
+        for (int ch = 0; ch < n_chunks; ch++) {
+            int base = ch * 64;
+            int cnt = n_le3 - base;
+            if (cnt > 64) cnt = 64;
+
+            for (int v = 0; v < n_s9_vars; v++) {
+                uint64_t xv = 0ULL;
+                uint32_t xm = x_u_mask[v];
+                uint8_t xc = x_const_bit[v];
+                for (int lane = 0; lane < cnt; lane++) {
+                    uint8_t bit = xc ^ (uint8_t)(__builtin_parity(pt_mask[n4 + base + lane] & xm));
+                    if (bit) xv |= (1ULL << lane);
+                }
+                X[v] = xv;
+            }
+            for (int c = 0; c < n_s9_cols; c++) {
+                uint8_t dg = s9_col_deg[c];
+                if (dg == 0) M_vals[c] = ~0ULL;
+                else if (dg == 1) M_vals[c] = X[s9_v0[c]];
+                else if (dg == 2) M_vals[c] = X[s9_v0[c]] & X[s9_v1[c]];
+                else M_vals[c] = X[s9_v0[c]] & X[s9_v1[c]] & X[s9_v2[c]];
+            }
+            for (int ri = 0; ri < n_rows; ri++) {
+                const uint64_t *srow = s9_buf + (size_t)row_ids[ri] * n_s9_cw;
+                uint64_t acc = 0ULL;
+                for (int w = 0; w < n_s9_cw; w++) {
+                    uint64_t bits = srow[w];
+                    while (bits) {
+                        int c = (w << 6) | __builtin_ctzll(bits);
+                        bits &= bits - 1;
+                        acc ^= M_vals[c];
+                    }
+                }
+                uint8_t *dst = vals_all + (size_t)ri * n_le3 + base;
+                for (int lane = 0; lane < cnt; lane++) {
+                    dst[lane] = (uint8_t)((acc >> lane) & 1ULL);
+                }
+            }
+        }
+        free(M_vals);
+    }
+
+    // Exact deg<=3 Mobius inversion for each row in parallel!
+    memset(out_rows, 0, (size_t)n_rows * n_cw * sizeof(uint64_t));
+    int c0_local = col_of_0[0] - n4;
+
+    #pragma omp parallel for schedule(static)
+    for (int ri = 0; ri < n_rows; ri++) {
+        const uint8_t *vals = vals_all + (size_t)ri * n_le3;
+        uint64_t *orow = out_rows + (size_t)ri * n_cw;
+        uint8_t v0 = vals[c0_local];
+        if (v0) orow[col_of_0[0] >> 6] |= (1ULL << (col_of_0[0] & 63));
+        for (int c = n4; c < N_col; c++) {
+            int d = pt_deg[c];
+            if (d == 0) continue;
+            uint32_t m = pt_mask[c];
+            int b[3], nb = 0;
+            while (m) { int bi = __builtin_ctz(m); b[nb++] = bi; m &= m - 1; }
+            uint8_t coeff = vals[c - n4] ^ v0;
+            if (d == 2) {
+                coeff ^= vals[col_of_1[b[0]] - n4] ^ vals[col_of_1[b[1]] - n4];
+            } else if (d == 3) {
+                coeff ^= vals[col_of_1[b[0]] - n4] ^ vals[col_of_1[b[1]] - n4] ^ vals[col_of_1[b[2]] - n4];
+                coeff ^= vals[col_of_2[b[0]*N_s + b[1]] - n4]
+                       ^ vals[col_of_2[b[0]*N_s + b[2]] - n4]
+                       ^ vals[col_of_2[b[1]*N_s + b[2]] - n4];
+            }
+            if (coeff) orow[c >> 6] |= (1ULL << (c & 63));
+        }
+    }
+    free(vals_all);
+}
+
 // Multiply a degree-<=3 ANF row (in N_col columns) by variable u_v (0 <= v < N_s) into dst_row!
 // Uses precomputed mul_col[v * N_col + c] -> column index of (monomial(c) * u_v), or -1 if deg > 4!
 void mul_anf_row_by_var(
@@ -231,6 +328,17 @@ def compile_xl4_kernel(tag):
         ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int),
         ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int),
         ctypes.c_uint8, ctypes.POINTER(ctypes.c_uint64),
+    ]
+    lib.restrict_s9_rows_deg3_c.argtypes = [
+        ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_int),
+        ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int),
+        ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.POINTER(ctypes.c_uint8), ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8), ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int, ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_uint64),
+        ctypes.POINTER(ctypes.c_uint64),
     ]
     lib.mul_anf_row_by_var.argtypes = [
         ctypes.c_int, ctypes.c_int,
@@ -502,11 +610,31 @@ def run_xl4_on_slice(tag, sr_state, N_s_req, seed, torre_data, tbl, lib_xl4):
     N_col, n_cw = deg4_tbl["N_col"], deg4_tbl["n_cw"]
     pt_deg = deg4_tbl["pt_deg"]
 
-    # 1. Restrict all quads and cubics from sr_state to S
-    q_psets = [s9.row_to_pset(sr_state["_buf"], r, tbl) for r in sr_state["_quad_ids"]]
-    c_psets = [s9.row_to_pset(sr_state["_buf"], r, tbl) for r in sr_state["_cub_ids"]]
-    q_rows = [restrict_s9_pset_to_anf(ps, x_const, dir_x, deg4_tbl) for ps in q_psets]
-    c_rows = [restrict_s9_pset_to_anf(ps, x_const, dir_x, deg4_tbl) for ps in c_psets]
+    # 1. Restrict all quads and cubics from sr_state to S in fast C/OpenMP (~0.5s!)
+    n_q_in = len(sr_state["_quad_ids"])
+    n_c_in = len(sr_state["_cub_ids"])
+    all_ids = np.array(list(sr_state["_quad_ids"]) + list(sr_state["_cub_ids"]), dtype=np.int32)
+    x_const_bit = np.array([(x_const >> v) & 1 for v in range(111)], dtype=np.uint8)
+    x_u_mask = np.array([sum((1 << i) for i in range(N_s) if (dir_x[i] >> v) & 1) for v in range(111)], dtype=np.uint32)
+    qc_mat = np.zeros((len(all_ids), n_cw), dtype=np.uint64)
+    if len(all_ids) > 0:
+        lib_xl4.restrict_s9_rows_deg3_c(
+            N_s, N_col, n_cw, deg4_tbl["counts"][0],
+            deg4_tbl["pt_mask"].ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)),
+            deg4_tbl["pt_deg"].ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+            deg4_tbl["col_of_0"].ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+            deg4_tbl["col_of_1"].ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+            deg4_tbl["col_of_2"].ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+            tbl["n"], tbl["n_cols"], tbl["n_col_words"],
+            tbl["col_deg"], tbl["col_v0"], tbl["col_v1"], tbl["col_v2"],
+            x_u_mask.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)),
+            x_const_bit.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            len(all_ids), all_ids.ctypes.data_as(ctypes.POINTER(ctypes.c_int)),
+            sr_state["_buf"],
+            qc_mat.ctypes.data_as(ctypes.POINTER(ctypes.c_uint64)),
+        )
+    q_rows = [qc_mat[i] for i in range(n_q_in)]
+    c_rows = [qc_mat[n_q_in + i] for i in range(n_c_in)]
 
     # 2. Restrict all 35 classes' digito16 and digito32 polynomials to S (and ZT-check 8 random u pts!)
     cls_d16_rows = {}
