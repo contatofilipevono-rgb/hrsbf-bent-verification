@@ -263,7 +263,7 @@ def residual_proof(env, state, targets, joint=False):
     return None
 
 
-def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False):
+def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False, rescue_bits=2):
     sub = cascade(state, [(f, rb >> i & 1) for i, f in enumerate(forms)], lib9, tbl, 25)
     if not sub["closed_unsat"] and "_quad_ids" not in sub:
         sub = cascade(state, [(f, rb >> i & 1) for i, f in enumerate(forms)], lib9, tbl, 80)
@@ -281,8 +281,12 @@ def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False)
         proof = residual_proof(env, sub, targets, joint=joint)
         if proof:
             return {"rb": rb, **proof}
-    secondary = minrank.s16.reduce_forms_mod_pivs(rescue, sub["_lin_pivs"])[:2]
-    if secondary:
+    red_rescue = minrank.s16.reduce_forms_mod_pivs(rescue, sub["_lin_pivs"])
+    depths = [2] if rescue_bits <= 2 else [2, rescue_bits]
+    for depth in depths:
+        secondary = red_rescue[:depth]
+        if not secondary:
+            break
         leaves = []
         for j in range(1 << len(secondary)):
             child = cascade(sub, [(f, j >> i & 1) for i, f in enumerate(secondary)], lib9, tbl, 25)
@@ -296,8 +300,8 @@ def branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False)
 
 
 def solve_assigned_branch(rb):
-    state, env, forms, targets, lib9, tbl, rescue, joint = BRANCH_CONTEXT
-    return branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=joint)
+    state, env, forms, targets, lib9, tbl, rescue, joint, rescue_bits = BRANCH_CONTEXT
+    return branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=joint, rescue_bits=rescue_bits)
 
 
 def run(args):
@@ -396,7 +400,7 @@ def run(args):
         report.update(selected=selected, diagnostic_only=True)
     if args.joint and is_gamma:
         targets = gamma.GAMMA_TARGETS[label]
-    BRANCH_CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.joint
+    BRANCH_CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.joint, args.rescue_bits
     results = []
 
     def collect(stream):
@@ -437,6 +441,7 @@ def main():
     p.add_argument("--only-branch", type=int, nargs="+")
     p.add_argument("--kfix", type=int, choices=range(8, 15))
     p.add_argument("--fix-forms", nargs="+")
+    p.add_argument("--rescue-bits", type=int, default=2, choices=range(2, 7))
     args = p.parse_args()
     require(args.workers > 0, "Invalid worker count")
     require(not args.prepare_only or args.profile in gamma.GAMMA_TARGETS,

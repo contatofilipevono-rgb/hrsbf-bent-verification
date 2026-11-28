@@ -1,0 +1,56 @@
+name: H16 B0_11 Class II Close Final 2 Reps (e15, e47) with 4-Bit Rescue
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finish-e15-e47:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: e15-gp-s1
+            e: 15
+            profile: gamma+
+            shard: 1
+            shards: 2
+            fix_forms: "0x40000800000000000000000 0x1100800004880224444220000 0x80000080000080200000220088 0x14aa80540544821c114151c0000 0x44a2a05405a0051102288044000 0x85a200710024841901515044700 0x1010a29a957014d8c732332c4280 0x404a829f8576d8b956ae04200780"
+          - name: e47-gp-s0
+            e: 47
+            profile: gamma+
+            shard: 0
+            shards: 2
+            fix_forms: "0x40000800000000000000000 0x1100800004880224444220000 0x80000080000080200000220088 0x14aa80540544821c114151c0000 0x44a2a05405a0051102288044000 0x85a200710024841901515044700 0x1010a29a957014d8c732332c4280 0x404a829f8576d8b956ae04200780"
+          - name: e47-gm-s0
+            e: 47
+            profile: gamma-
+            shard: 0
+            shards: 2
+            fix_forms: "0x40000800000000000000000 0x1100800004880224444220000 0x80000080000080200000220088 0x14aa80540544821c114151c0000 0x44a2a05405a0051102288044000 0x85a200710024841901515044700 0x1010a29a957014d8c732332c4280 0x404a829f8576d8b956ae04200780"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Run pinned extra-gamma + joint + 4-bit rescue shard
+        run: |
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS2_CLASS3A.py \
+            --e ${{ matrix.e }} \
+            --profile "${{ matrix.profile }}" \
+            --shard ${{ matrix.shard }} \
+            --shards ${{ matrix.shards }} \
+            --workers 3 --extra-gamma --joint --rescue-bits 4 \
+            --fix-forms ${{ matrix.fix_forms }} \
+            --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-r4-${{ matrix.name }}
+          path: report.json
