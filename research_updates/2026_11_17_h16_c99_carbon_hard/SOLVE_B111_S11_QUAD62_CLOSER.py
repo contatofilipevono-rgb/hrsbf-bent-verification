@@ -258,27 +258,9 @@ def main():
 
             mac_closed = False
             sat_closed = False
-            if dim <= 75:
-                # Closer B FIRST (strictly bounded by sat_timeout): CaDiCaL195 on pure-quadratic subsystem
-                f_act = sorted(i for i in range(111) if i not in sub["_lin_pivs"])
-                q_psets = [s9.row_to_pset(sub["_buf"], qr, tbl) for qr in sub["_quad_ids"]]
-                if not sat_zt_checked and q_psets:
-                    plant_x = {v: rng.getrandbits(1) for v in f_act}
-                    zt_st, zt_dt, _, _ = encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=5.0, plant_x=plant_x)
-                    assert zt_st == "SAT", f"CRITICAL: CaDiCaL planted-solution sanity check failed ({zt_st})!"
-                    print(f"    [SAT ZT] Planted-solution check on {len(q_psets)} quads / {dim} vars: {zt_st} ({zt_dt}s)", flush=True)
-                    sat_zt_checked = True
 
-                print(f"    [Closer B CaDiCaL] encoding & solving {len(q_psets)} quads in {dim} vars (timeout={args.sat_timeout}s)...", flush=True)
-                sat_st, dt_s, cnf_v, cnf_c = encode_and_solve_quads_cadical(q_psets, f_act, timeout_s=args.sat_timeout)
-                sat_closed = (sat_st == "UNSAT")
-                rec["sat_status"] = sat_st
-                rec["sat_s"] = dt_s
-                rec["sat_cnf"] = {"vars": cnf_v, "clauses": cnf_c}
-                print(f"    [Closer B CaDiCaL] -> {sat_st} ({dt_s}s, cnf={cnf_v}v/{cnf_c}c)", flush=True)
-
+            # Closer A FIRST: Bounded Step 64A Iterative MAC_D3 <-> s9 (dim <= max_mac_dim, built-in planted ZT!)
             if dim <= args.max_mac_dim:
-                # Closer A: Bounded Step 64A Iterative MAC_D3 <-> s9 (max_outer=2, max_ir=2, built-in planted ZT!)
                 print(f"    [Closer A MAC_D3] running (dim={dim}, q={n_q}, c={n_c}, max_outer=2, max_ir=2)...", flush=True)
                 t_m = time.perf_counter()
                 mac_st, mac_tr = s64a.run_mac_on_substate(
@@ -292,6 +274,37 @@ def main():
                 rec["mac_s"] = dt_m
                 rec["mac_trace"] = mac_tr
                 print(f"    [Closer A MAC_D3] -> {mac_st} ({dt_m}s) {mac_tr}", flush=True)
+
+            # Closer B (CaDiCaL195) ONLY if MAC_D3 did NOT already close it, capped to sparsest <=80 quads & <=4000 total terms!
+            if mac_closed:
+                rec["sat_status"] = "SKIPPED_MAC_CLOSED"
+            elif dim <= 75:
+                f_act = sorted(i for i in range(111) if i not in sub["_lin_pivs"])
+                q_psets_all = sorted((s9.row_to_pset(sub["_buf"], qr, tbl) for qr in sub["_quad_ids"]), key=len)
+                q_sparse = []
+                tot_mons = 0
+                for ps in q_psets_all:
+                    if len(q_sparse) >= 80 or tot_mons + len(ps) > 4000:
+                        break
+                    q_sparse.append(ps)
+                    tot_mons += len(ps)
+                if not q_sparse:
+                    rec["sat_status"] = "SKIPPED_DENSE"
+                    print(f"    [Closer B CaDiCaL] skipped (sparsest quad has {len(q_psets_all[0]) if q_psets_all else 0} mons > 4000)", flush=True)
+                else:
+                    if not sat_zt_checked:
+                        plant_x = {v: rng.getrandbits(1) for v in f_act}
+                        zt_st, zt_dt, _, _ = encode_and_solve_quads_cadical(q_sparse, f_act, timeout_s=5.0, plant_x=plant_x)
+                        assert zt_st == "SAT", f"CRITICAL: CaDiCaL planted-solution sanity check failed ({zt_st})!"
+                        print(f"    [SAT ZT] Planted-solution check on {len(q_sparse)} sparse quads ({tot_mons} mons) / {dim} vars: {zt_st} ({zt_dt}s)", flush=True)
+                        sat_zt_checked = True
+                    print(f"    [Closer B CaDiCaL] solving {len(q_sparse)}/{len(q_psets_all)} sparsest quads ({tot_mons} mons, timeout={args.sat_timeout}s)...", flush=True)
+                    sat_st, dt_s, cnf_v, cnf_c = encode_and_solve_quads_cadical(q_sparse, f_act, timeout_s=args.sat_timeout)
+                    sat_closed = (sat_st == "UNSAT")
+                    rec["sat_status"] = sat_st
+                    rec["sat_s"] = dt_s
+                    rec["sat_cnf"] = {"vars": cnf_v, "clauses": cnf_c, "quads_used": len(q_sparse), "mons_used": tot_mons}
+                    print(f"    [Closer B CaDiCaL] -> {sat_st} ({dt_s}s, cnf={cnf_v}v/{cnf_c}c)", flush=True)
 
             if mac_closed:
                 n_mac_closed += 1
