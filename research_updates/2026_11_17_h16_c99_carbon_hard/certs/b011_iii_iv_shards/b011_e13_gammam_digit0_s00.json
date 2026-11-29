@@ -309,81 +309,51 @@
     178,
     181,
     182,
-    183,
     184,
-    185,
-    186,
     187,
     188,
-    189,
-    190,
     191,
     192,
-    193,
-    194,
     195,
     196,
-    197,
-    198,
     199,
-    200,
     201,
     202,
-    203,
-    204,
     205,
     206,
-    207,
     208,
-    209,
-    210,
     211,
     212,
-    213,
-    214,
     215,
-    216,
     217,
     218,
-    219,
-    220,
     221,
     222,
-    223,
-    224,
     225,
     226,
-    227,
-    228,
     229,
     230,
-    231,
     232,
-    233,
-    234,
     235,
     236,
-    237,
-    238,
     239,
-    240,
     241,
     242,
-    243,
-    244,
     245,
     246,
-    247,
     248,
-    249,
-    250,
     251,
     252,
-    253,
-    254,
     255
   ],
   "profile": "gamma-",
+  "replay_evidence": {
+    "prior": "324f97dd6ccee388757e730c720fe2d258055ed6e5f5049b18f5a7a6d73e121b",
+    "sources": [
+      "bcab5dd8302cec62ce9045ba823b617b7e0117a8d10263ed545c8a9d41fb1b46",
+      "edf71462e4afe0499ada561d364fe6bde4ed41c6f778cd5dd5279948962131f5"
+    ]
+  },
   "results": [
     {
       "method": "cascade",
@@ -1483,6 +1453,371 @@
       "method": "open",
       "quadratics": 57,
       "rb": 182
+    },
+    {
+      "method": "cascade",
+      "rb": 183,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 184,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 185,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 186,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 187,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 188,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 189,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 190,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 191,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 192,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 193,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 194,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 195,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 196,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 197,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 198,
+      "reason": "cubic_drop_has_one_round_17"
+    },
+    {
+      "method": "open",
+      "rb": 199,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 200,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 201,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 202,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 203,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 204,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "open",
+      "rb": 205,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 206,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 207,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 208,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 209,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 210,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 211,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 212,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 213,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 214,
+      "reason": "cubic_drop_has_one_round_17"
+    },
+    {
+      "method": "open",
+      "rb": 215,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 216,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "open",
+      "rb": 217,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 218,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 219,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 220,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "open",
+      "rb": 221,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 222,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 223,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 224,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "open",
+      "rb": 225,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 226,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 227,
+      "reason": "cubic_drop_has_one_round_17"
+    },
+    {
+      "method": "cascade",
+      "rb": 228,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "open",
+      "rb": 229,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 230,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 231,
+      "reason": "xl_quad_has_one_round_21"
+    },
+    {
+      "method": "open",
+      "rb": 232,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 233,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 234,
+      "reason": "cubic_drop_has_one_round_19"
+    },
+    {
+      "method": "open",
+      "rb": 235,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 236,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 237,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 238,
+      "reason": "cubic_drop_has_one_round_17"
+    },
+    {
+      "method": "open",
+      "rb": 239,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 240,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "open",
+      "rb": 241,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 242,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 243,
+      "reason": "cubic_drop_has_one_round_17"
+    },
+    {
+      "method": "cascade",
+      "rb": 244,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "open",
+      "rb": 245,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 246,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 247,
+      "reason": "xl_quad_has_one_round_21"
+    },
+    {
+      "method": "open",
+      "rb": 248,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 249,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 250,
+      "reason": "cubic_drop_has_one_round_19"
+    },
+    {
+      "method": "open",
+      "rb": 251,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "open",
+      "rb": 252,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 253,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 254,
+      "reason": "cubic_drop_has_one_round_17"
+    },
+    {
+      "method": "open",
+      "rb": 255,
+      "reason": "unprocessed original assignment"
     }
   ],
   "selected": [
@@ -1743,7 +2078,7 @@
     254,
     255
   ],
-  "sha256": "324f97dd6ccee388757e730c720fe2d258055ed6e5f5049b18f5a7a6d73e121b",
+  "sha256": "c268fff67a04b5551f626e6da23cab978035ca736de511437eabed57796b35e3",
   "shard": 0,
   "shards": 1,
   "state": {

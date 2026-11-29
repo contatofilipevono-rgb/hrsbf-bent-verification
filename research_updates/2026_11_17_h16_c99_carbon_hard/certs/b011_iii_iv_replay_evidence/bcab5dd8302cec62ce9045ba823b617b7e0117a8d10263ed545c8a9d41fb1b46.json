@@ -1,0 +1,353 @@
+{
+  "affine_propagation": [],
+  "base_pivots_sha256": "cb9357a0083a6eaf9bd5b6e1bfab387e2f37291868b8e8ce570990d118b7315f",
+  "c99": 0,
+  "cell": "B0_11",
+  "coset_ideals": [
+    {
+      "admissible": 1632,
+      "degree2": 12,
+      "degree3": 67,
+      "mode": "exact",
+      "rank": 12,
+      "target": 0,
+      "verification": "verify: pts=1632 fails=0 rank=67 null=12 (init 12)",
+      "verification3": "verify: pts=1632 fails=0 rank=232 null=67 (init 67)",
+      "z": 51
+    },
+    {
+      "admissible": 868,
+      "degree2": 1,
+      "degree3": 17,
+      "mode": "exact",
+      "rank": 12,
+      "target": -32,
+      "verification": "verify: pts=868 fails=0 rank=78 null=1 (init 1)",
+      "verification3": "verify: pts=868 fails=0 rank=282 null=17 (init 17)",
+      "z": 17
+    },
+    {
+      "admissible": 1984,
+      "degree2": 1,
+      "degree3": 18,
+      "mode": "exact",
+      "rank": 13,
+      "target": 32,
+      "verification": "verify: pts=1984 fails=0 rank=91 null=1 (init 1)",
+      "verification3": "verify: pts=1984 fails=0 rank=360 null=18 (init 18)",
+      "z": 119
+    },
+    {
+      "admissible": 3298,
+      "degree2": 1,
+      "degree3": 15,
+      "mode": "exact",
+      "rank": 14,
+      "target": 0,
+      "verification": "verify: pts=3298 fails=0 rank=105 null=1 (init 1)",
+      "verification3": "verify: pts=3298 fails=0 rank=455 null=15 (init 15)",
+      "z": 1
+    },
+    {
+      "admissible": 43746304,
+      "degree2": 1,
+      "mode": "exact",
+      "rank": 27,
+      "target": 0,
+      "verification": "verify: pts=43746304 fails=0 rank=378 null=1 (init 1)",
+      "z": 15
+    },
+    {
+      "admissible": 43746304,
+      "degree2": 1,
+      "mode": "exact",
+      "rank": 27,
+      "target": 0,
+      "verification": "verify: pts=43746304 fails=0 rank=378 null=1 (init 1)",
+      "z": 45
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "df33650fd7b9e1c584986250dc6ac748518c3c9fe6df1923d3b7826549fb76e6",
+      "degree": 2,
+      "method": "integer_character_expansion",
+      "mode": "digit",
+      "modulus": 32,
+      "rank": 27,
+      "target": 0,
+      "z": 3
+    }
+  ],
+  "diagnostic_only": false,
+  "digit": 0,
+  "e": 13,
+  "empty_images": {
+    "alpha": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -256,
+          -64,
+          16
+        ],
+        [
+          -256,
+          0,
+          32
+        ],
+        [
+          -256,
+          64,
+          16
+        ],
+        [
+          0,
+          -64,
+          96
+        ],
+        [
+          0,
+          0,
+          192
+        ],
+        [
+          0,
+          64,
+          96
+        ],
+        [
+          256,
+          -64,
+          16
+        ],
+        [
+          256,
+          0,
+          32
+        ],
+        [
+          256,
+          64,
+          16
+        ]
+      ],
+      "rank": 9
+    },
+    "beta": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -256,
+          -64,
+          16
+        ],
+        [
+          -256,
+          0,
+          32
+        ],
+        [
+          -256,
+          64,
+          16
+        ],
+        [
+          0,
+          -64,
+          96
+        ],
+        [
+          0,
+          0,
+          192
+        ],
+        [
+          0,
+          64,
+          96
+        ],
+        [
+          256,
+          -64,
+          16
+        ],
+        [
+          256,
+          0,
+          32
+        ],
+        [
+          256,
+          64,
+          16
+        ]
+      ],
+      "rank": 9
+    }
+  },
+  "fibred": {
+    "accepted": 78,
+    "admissible": 20654592,
+    "degree2": 64,
+    "degree3": 998,
+    "rank": 31,
+    "rejected": 3,
+    "verification": [
+      "mode1: c=10 ka=18 kb=3 ng=256 |A_red|=77824 |B_red|=1984 gen_pts=145856\nverify: pts=145856 fails=0 rank=433 null=64 (init 64)",
+      "mode1: c=10 ka=18 kb=3 ng=256 |A_red|=402176 |B_red|=1984 gen_pts=753408\nverify: pts=753408 fails=0 rank=3994 null=998 (init 998)"
+    ]
+  },
+  "fix_forms": [
+    "0x9044013200dd029809c500",
+    "0x40000800000000000000000",
+    "0x2284009000001002000140000",
+    "0x48000500000000000000000000",
+    "0x940100b201c850b94c5c280500",
+    "0x10080004151488c4a64440000c0",
+    "0x4000200415a02dc1242c810c0c0",
+    "0x80000020001488c0b55450802c0"
+  ],
+  "fix_sha256": "122f3ecfea4c744b",
+  "force_k": -1,
+  "injected_sha256": "8cc73056747ae7a3da03ef1ccc9e5ae7e9212d110ed16f319563701d00381782",
+  "injector_sha256": "3114be570b04e785c4099b1dcb7f3bba1f8acb78a7db4fe70c75b58c58913719",
+  "k_fix": 8,
+  "low_bas_dim": 39,
+  "method_counts": {
+    "cascade": 18
+  },
+  "nW": 39,
+  "open_survivors": [],
+  "part": 1,
+  "parts": 2,
+  "prior_parity_filter": {
+    "mask": 171,
+    "rhs": 0
+  },
+  "prior_sha256": "324f97dd6ccee388757e730c720fe2d258055ed6e5f5049b18f5a7a6d73e121b",
+  "profile": "gamma-",
+  "results": [
+    {
+      "method": "cascade",
+      "rb": 185,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 189,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 193,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 197,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 200,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 204,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 209,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 213,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 216,
+      "reason": "cubic_drop_has_one_round_16"
+    },
+    {
+      "method": "cascade",
+      "rb": 220,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 224,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 228,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 233,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 237,
+      "reason": "cubic_drop_has_one_round_18"
+    },
+    {
+      "method": "cascade",
+      "rb": 240,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 244,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 249,
+      "reason": "cubic_drop_has_one_round_21"
+    },
+    {
+      "method": "cascade",
+      "rb": 253,
+      "reason": "cubic_drop_has_one_round_18"
+    }
+  ],
+  "selected": [
+    185,
+    189,
+    193,
+    197,
+    200,
+    204,
+    209,
+    213,
+    216,
+    220,
+    224,
+    228,
+    233,
+    237,
+    240,
+    244,
+    249,
+    253
+  ],
+  "sha256": "bcab5dd8302cec62ce9045ba823b617b7e0117a8d10263ed545c8a9d41fb1b46",
+  "shard": 0,
+  "shards": 1,
+  "state": {
+    "closed": false,
+    "cubs": 384,
+    "dim": 100,
+    "quads": 24
+  },
+  "verify_subst": true
+}
