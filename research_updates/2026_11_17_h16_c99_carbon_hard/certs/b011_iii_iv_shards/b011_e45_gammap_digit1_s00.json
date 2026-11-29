@@ -1,0 +1,140 @@
+{
+  "base_pivots_sha256": "31df105ee53a52220f5e409660a21309d42e84364871f379b57a6a4d07661554",
+  "c99": 0,
+  "cell": "B0_11",
+  "digit": 1,
+  "e": 45,
+  "early": {
+    "method": "verified remainder partition"
+  },
+  "empty_images": {
+    "alpha": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -256,
+          -64,
+          16
+        ],
+        [
+          -256,
+          0,
+          32
+        ],
+        [
+          -256,
+          64,
+          16
+        ],
+        [
+          0,
+          -64,
+          96
+        ],
+        [
+          0,
+          0,
+          192
+        ],
+        [
+          0,
+          64,
+          96
+        ],
+        [
+          256,
+          -64,
+          16
+        ],
+        [
+          256,
+          0,
+          32
+        ],
+        [
+          256,
+          64,
+          16
+        ]
+      ],
+      "rank": 9
+    },
+    "beta": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -256,
+          -64,
+          16
+        ],
+        [
+          -256,
+          0,
+          32
+        ],
+        [
+          -256,
+          64,
+          16
+        ],
+        [
+          0,
+          -64,
+          96
+        ],
+        [
+          0,
+          0,
+          192
+        ],
+        [
+          0,
+          64,
+          96
+        ],
+        [
+          256,
+          -64,
+          16
+        ],
+        [
+          256,
+          0,
+          32
+        ],
+        [
+          256,
+          64,
+          16
+        ]
+      ],
+      "rank": 9
+    }
+  },
+  "force_k": -1,
+  "open_survivors": [],
+  "profile": "gamma+",
+  "remainder_evidence": {
+    "conditions": [
+      [
+        "0x54100a005059ce1008aeae008500",
+        0
+      ]
+    ],
+    "partition_cover": {
+      "complete": true,
+      "prefix_forms": [],
+      "proof": "shared prefix forms"
+    },
+    "prior": "ec5d7b5285805d2f7a8b9ebec3d5d7443b4eb57e9705ed9328421cce54111671",
+    "sources": [
+      "76ebc67aad745fae36170ba7929bec74874a03a0cba4162bc16818eb90e5d7bf"
+    ]
+  },
+  "sha256": "e72880e177dcd5f4bed8b245416f9119b5cfdfc80100521e220bbe6ab8a926eb",
+  "shard": 0,
+  "shards": 1,
+  "verify_subst": true
+}

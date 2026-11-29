@@ -1,0 +1,141 @@
+{
+  "c99": 0,
+  "cases": [
+    {
+      "complete": true,
+      "digit": 0,
+      "missing_shards": [],
+      "partition_cover": {
+        "complete": true,
+        "prefix_forms": [],
+        "proof": "shared prefix forms"
+      },
+      "profile": "gamma+",
+      "shards": [
+        {
+          "covered": 256,
+          "early": null,
+          "file": "b011_iii_iv_shards/b011_e19_gammap_digit0_s00.json",
+          "fix_forms": [
+            "0x1a849145971225dd3299088440",
+            "0x439c0c10956ae5bb54553b8440",
+            "0x10e0d9137c512658d329918c140",
+            "0x222c83ac43148ad4b45dd3041c0",
+            "0x409be9915ca6894724444270140",
+            "0x805150a22814a80aa5555228200",
+            "0x100b3603d0e74e7d3844ee06c6c0",
+            "0x400f3703f2e7ca7d38cccc06c6c0"
+          ],
+          "fix_sha256": "711323cc80fa6fb8",
+          "open_survivors": [],
+          "sha256": "9b32071d9fb77663258bcb5ca9d65f781515aa6d121c7cbbae41c4027b3f99ea",
+          "shard": 0
+        }
+      ]
+    },
+    {
+      "complete": true,
+      "digit": 1,
+      "missing_shards": [],
+      "partition_cover": {
+        "complete": true,
+        "prefix_forms": [],
+        "proof": "shared prefix forms"
+      },
+      "profile": "gamma+",
+      "shards": [
+        {
+          "covered": 256,
+          "early": null,
+          "file": "b011_iii_iv_shards/b011_e19_gammap_digit1_s00.json",
+          "fix_forms": [
+            "0x1a849145971225dd3299088440",
+            "0x439c0c10956ae5bb54553b8440",
+            "0x10e0d9137c512658d329918c140",
+            "0x222c83ac43148ad4b45dd3041c0",
+            "0x409be9915ca6894724444270140",
+            "0x805150a22814a80aa5555228200",
+            "0x100b3603d0e74e7d3844ee06c6c0",
+            "0x400f3703f2e7ca7d38cccc06c6c0"
+          ],
+          "fix_sha256": "711323cc80fa6fb8",
+          "open_survivors": [],
+          "sha256": "4385a25b5083756a0948f3b433f80c21e13f359929bc2c10f5a8d8c252526554",
+          "shard": 0
+        }
+      ]
+    },
+    {
+      "complete": true,
+      "digit": 0,
+      "missing_shards": [],
+      "partition_cover": {
+        "complete": true,
+        "prefix_forms": [],
+        "proof": "shared prefix forms"
+      },
+      "profile": "gamma-",
+      "shards": [
+        {
+          "covered": 256,
+          "early": null,
+          "file": "b011_iii_iv_shards/b011_e19_gammam_digit0_s00.json",
+          "fix_forms": [
+            "0x1a849145971225dd3299088440",
+            "0x439c0c10956ae5bb54553b8440",
+            "0x10e0d9137c512658d329918c140",
+            "0x222c83ac43148ad4b45dd3041c0",
+            "0x409be9915ca6894724444270140",
+            "0x805150a22814a80aa5555228200",
+            "0x100b3603d0e74e7d3844ee06c6c0",
+            "0x400f3703f2e7ca7d38cccc06c6c0"
+          ],
+          "fix_sha256": "711323cc80fa6fb8",
+          "open_survivors": [],
+          "sha256": "877bdb8b7149072062b4c30106d996e11033a7df5846510ba1934dbf3f07aadd",
+          "shard": 0
+        }
+      ]
+    },
+    {
+      "complete": true,
+      "digit": 1,
+      "missing_shards": [],
+      "partition_cover": {
+        "complete": true,
+        "prefix_forms": [],
+        "proof": "shared prefix forms"
+      },
+      "profile": "gamma-",
+      "shards": [
+        {
+          "covered": 256,
+          "early": null,
+          "file": "b011_iii_iv_shards/b011_e19_gammam_digit1_s00.json",
+          "fix_forms": [
+            "0x1a849145971225dd3299088440",
+            "0x439c0c10956ae5bb54553b8440",
+            "0x10e0d9137c512658d329918c140",
+            "0x222c83ac43148ad4b45dd3041c0",
+            "0x409be9915ca6894724444270140",
+            "0x805150a22814a80aa5555228200",
+            "0x100b3603d0e74e7d3844ee06c6c0",
+            "0x400f3703f2e7ca7d38cccc06c6c0"
+          ],
+          "fix_sha256": "711323cc80fa6fb8",
+          "open_survivors": [],
+          "sha256": "aae48011f88a6f88e23b6d32b40c4b880dfa0be4b6c495aa516cedcd213b0502",
+          "shard": 0
+        }
+      ]
+    }
+  ],
+  "cell": "B0_11",
+  "class": "IV",
+  "e": 19,
+  "force_k": -1,
+  "github_run": 46308424784,
+  "sha256": "c21c1045079bbb3654aa5e8d1d1006cce4c20ca79c6bc9a22a62d6f062855012",
+  "verdict": "UNSAT",
+  "verify_subst": true
+}
