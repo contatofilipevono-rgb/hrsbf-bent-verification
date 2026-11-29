@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 import SOLVE_B011_CLASS2_CLASS3A as engine
-from SOLVE_B011_CLASS3_BETA_PILOT import BETA_GROUPS, poly_json_to_pset
+from SOLVE_B011_CLASS3_BETA_PILOT import BETA_GROUPS, BETA_INJ_DIR, load_beta_quad_psets, poly_json_to_pset
 
 III = {5, 22, 37, 54}
 IV = {13, 19, 45, 51}
@@ -126,9 +126,111 @@ def modular_rows(weights, z, target, mode, lib9, tbl):
     return ([row], [], trace) if degree <= 2 else ([], [row], trace)
 
 
+def audited_beta_injector(e, name, active, consequences):
+    source = BETA_INJ_DIR / f"inj_b011_e{e}_beta_{name}_quad.json"
+    if not source.is_file():
+        return [], None
+    _, rows, _, _, _ = load_beta_quad_psets(e, name, set(active))
+    proven = [set(row) for row in consequences]
+    for row in consequences:
+        if row and max(m.bit_count() for m in row) == 1:
+            for pos in active:
+                multiplied = {m | (1 << pos) for m in row}
+                if len(multiplied) < len(row):
+                    # Boolean reduction can merge two terms at this variable.
+                    multiplied = {m for m, n in Counter(m | (1 << pos) for m in row).items() if n & 1}
+                proven.append(multiplied)
+    monomials = sorted({m for row in proven + rows for m in row})
+    coords = {m: 1 << i for i, m in enumerate(monomials)}
+    space = {}
+    for row in proven:
+        v = sum(coords[m] for m in row)
+        while v:
+            p = v.bit_length() - 1
+            if p not in space:
+                space[p] = v
+                break
+            v ^= space[p]
+    accepted = []
+    for row in rows:
+        v = sum(coords[m] for m in row)
+        while v and (p := v.bit_length() - 1) in space:
+            v ^= space[p]
+        if not v:
+            accepted.append(row)
+    return accepted, {"sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                      "accepted": len(accepted), "rejected": len(rows) - len(accepted),
+                      "method": "span of independently derived projected consequences"}
+
+
+def affine_profile_propagation(env, state, targets, lib9, tbl, digit=None):
+    """Pull back affine equations containing every exact projected target point."""
+    trace = []
+    for iteration in range(4):
+        zs = tuple(targets) + ((3,) if digit is not None else ())
+        _, _, _, tables = engine.image(env, state, zs)
+        extra = []
+        groups = [(z,) for z in zs]
+        groups += [(255, 85), (51, 17, 119), (85, 1)]
+        for group in groups:
+            pivots = engine.coordinates({m for z in group for m in tables[z][1]})
+            if len(pivots) > 16:
+                continue
+            mask = np.ones(1 << len(pivots), dtype=np.bool_)
+            checks = {}
+            for z in group:
+                w = engine.projected_spectrum(tables[z][1], pivots)
+                mask &= (((w >> 4) & 1) == digit) if z == 3 else (w == targets[z])
+                checks[z] = hashlib.sha256(w.tobytes()).hexdigest()
+            points = np.flatnonzero(mask)
+            if not len(points):
+                trace.append({"zs": list(group), "rank": len(pivots), "admissible": 0,
+                              "spectrum_sha256": checks})
+                return state, trace, True
+            origin = int(points[0])
+            quotient = {}
+            for pt in points[1:]:
+                v = int(pt) ^ origin
+                while v:
+                    p = v.bit_length() - 1
+                    if p not in quotient:
+                        quotient[p] = v
+                        break
+                    v ^= quotient[p]
+                if len(quotient) == len(pivots):
+                    break
+            if len(quotient) == len(pivots):
+                continue
+            basis = engine.coordinates(quotient.values())
+            forms = [pivots[p] for p in sorted(pivots)]
+            before = len(extra)
+            for j in range(len(forms)):
+                if j in basis:
+                    continue
+                ann = (1 << j) | sum(1 << p for p, row in basis.items() if row >> j & 1)
+                form = 0
+                for k, f in enumerate(forms):
+                    if ann >> k & 1:
+                        form ^= f
+                extra.append((form, (ann & origin).bit_count() % 2))
+            trace.append({"iteration": iteration, "zs": list(group), "rank": len(forms),
+                          "admissible": len(points), "spectrum_sha256": checks,
+                          "equations": [[hex(f), b] for f, b in extra[before:]]})
+        if not extra:
+            break
+        child = engine.cascade(state, extra, lib9, tbl, 40)
+        if child["closed_unsat"]:
+            trace.append({"reason": child["closed_by"]})
+            return state, trace, True
+        if "_lin_pivs" not in child or len(child["_lin_pivs"]) == len(state["_lin_pivs"]):
+            break
+        state = child
+    return state, trace, False
+
+
 def solve_leaf(rb):
     state, env, forms, targets, lib9, tbl, rescue = CONTEXT
-    return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False)
+    return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False, rescue_bits=4)
 
 
 def run(args):
@@ -196,6 +298,11 @@ def run(args):
         high.extend(p3)
         trace.append(info)
         print("PROJECTION", json.dumps(info), flush=True)
+    if is_beta:
+        accepted, audit = audited_beta_injector(e, name, active, low)
+        if audit is not None:
+            low = accepted + low
+            report["shipped_beta_audit"] = audit
     report["coset_ideals"] = trace
     report["injected_sha256"] = engine.digest([sorted(map(sorted, low)), sorted(map(sorted, high))])
     for phase, equations in (("degree2", low), ("degree3", high)):
@@ -212,6 +319,13 @@ def run(args):
     state = out.get("sub_ac", state)
     if state["closed_unsat"]:
         return {**report, "early": {"method": "AC180", "reason": state["closed_by"]}, "open_survivors": []}
+    if args.propagate:
+        state, trace, contradicted = affine_profile_propagation(
+            env, state, targets, lib9, tbl, args.digit)
+        report["affine_propagation"] = trace
+        print("AFFINE_PROPAGATION", len(trace), contradicted, flush=True)
+        if contradicted:
+            return {**report, "early": {"method": "exact_projected_affine_propagation"}, "open_survivors": []}
     info = engine.minrank.extract_minrank_basis_for_state(
         f"b011_e{e}_{name}", state, lib9, lib_sh, tbl, rng_seed=18400 + e)
     k = args.kfix
@@ -245,6 +359,7 @@ def main():
     p.add_argument("--profile", required=True)
     p.add_argument("--digit", type=int, choices=(0, 1))
     p.add_argument("--no-fibred", action="store_true")
+    p.add_argument("--propagate", action="store_true")
     p.add_argument("--kfix", type=int, default=8)
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--shards", type=int, default=1)
