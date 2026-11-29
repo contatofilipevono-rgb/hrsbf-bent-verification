@@ -3,6 +3,7 @@
   "cell": "B0_11",
   "class_III_alpha_run": 46183004818,
   "class_II_scale_run": 46184177516,
+  "e15_e47_r4_run": 46203150390,
   "e40_refined_run": 46190316669,
   "e59_refined_run": 46199302028,
   "e8_refined_run": 46192425142,
@@ -20,9 +21,9 @@
       "verdict": "UNSAT"
     },
     "15": {
-      "file": "progress_b011_e15.json",
+      "file": "cert_b011_e15_unsat.json",
       "scope": "all_profiles",
-      "verdict": "PARTIAL"
+      "verdict": "UNSAT"
     },
     "2": {
       "file": "cert_b011_e02_unsat.json",
@@ -55,9 +56,9 @@
       "verdict": "UNSAT"
     },
     "47": {
-      "file": "progress_b011_e47.json",
+      "file": "cert_b011_e47_unsat.json",
       "scope": "all_profiles",
-      "verdict": "PARTIAL"
+      "verdict": "UNSAT"
     },
     "5": {
       "file": "cert_b011_class3_alpha_e05_unsat.json",
@@ -90,6 +91,6 @@
       "verdict": "UNSAT"
     }
   },
-  "sha256": "f217bb6ba99076d73b724a120375e196721d5f00f79b4d0246dbd31e9b588005",
+  "sha256": "f25f1ac1f8eac87fcf62e808d5bebdb93c44ed2dc38a4b390a96fd30f7ee0c98",
   "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5"
 }
