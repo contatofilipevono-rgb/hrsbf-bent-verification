@@ -1,0 +1,36 @@
+name: B000 e0 algebraic replay
+on:
+  push:
+    branches: [research/b000-e0-dickson-parity]
+    paths: [.github/workflows/b000_e0_algebra_replay.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archived-survivors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - name: Read the two archived lists of polar survivors
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for spec in '12 46053081190' '13 46053283832'; do
+            read -r weight run <<< "$spec"
+            gh run download "$run" --pattern "h16-b000-w${weight}-shard*" --dir "saved/$weight"
+            test "$(find "saved/$weight" -name 'surv_*.txt' | wc -l)" -eq 16
+          done
+      - name: Eliminate the common affine lift by normalized parity
+        run: |
+          dir=h16_b000_censo_polar
+          python "$dir/algebra_e0/parity.py" "$dir"/sobreviventes*.txt saved/*/*/surv_*.txt --out all.json
+          python -c "import json; d=json.load(open('all.json')); assert d['total']==3409"
+  canonical-chart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install numpy
+      - run: python -u h16_b000_censo_polar/algebra_e0/cascade_chart.py
