@@ -58,7 +58,9 @@ def main():
     mf = args.certs / "b011_closure_manifest.json"
     manifest = json.loads(mf.read_text())
     manifest.pop("sha256", None)
-    progress = manifest.setdefault("class3b_class4", {})
+    progress = {e: entry for e, entry in manifest.get("class3b_class4", {}).items()
+                if entry["verdict"] == "UNSAT"}
+    manifest["class3b_class4"] = progress
     for e_text, cases in plan.items():
         e = int(e_text)
         require(e in III or e in IV, "Invalid class")
@@ -82,8 +84,8 @@ def main():
         filename = f"cert_{stem}_unsat.json" if complete else f"progress_{stem}.json"
         save(args.certs / filename, {**out, "sha256": digest(out)})
         entry = {"file": filename, "scope": "all_profiles", "verdict": out["verdict"]}
-        progress[e_text] = entry
         if complete:
+            progress[e_text] = entry
             manifest["records"][e_text] = entry
         print(e, filename, sum(r["complete"] for r in reports), "/", len(reports))
     save(mf, {**manifest, "sha256": digest(manifest)})

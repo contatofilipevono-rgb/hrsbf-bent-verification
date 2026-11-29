@@ -252,7 +252,13 @@ def remainder_constraints(prior):
 
 
 def solve_leaf(rb):
-    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation = CONTEXT
+    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation, direct = CONTEXT
+    if direct:
+        assigned = [(f, (rb >> i) & 1) for i, f in enumerate(forms)]
+        sub = engine.cascade(state, assigned, lib9, tbl, 25)
+        if sub["closed_unsat"]:
+            return {"rb": rb, "method": "cascade", "reason": sub["closed_by"]}
+        return {"rb": rb, "method": "open", "reason": "direct cascade inconclusive"}
     if continuation:
         children = []
         reasons = []
@@ -469,7 +475,7 @@ def run(args):
             "Dependent continuation forms")
     if continued:
         report["continuation_forms"] = list(map(hex, continued))
-    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued
+    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued, args.direct_only
     NESTED_LIB_SH = lib_sh
     results = []
     def snapshot():
@@ -491,6 +497,7 @@ def main():
     p.add_argument("--digit", type=int, choices=(0, 1))
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
+    p.add_argument("--direct-only", action="store_true")
     p.add_argument("--prior", type=Path)
     p.add_argument("--prior-parity-mask")
     p.add_argument("--affine-remainder", action="store_true")
