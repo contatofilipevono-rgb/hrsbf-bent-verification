@@ -333,6 +333,7 @@ def run(args):
     global CONTEXT, NESTED_LIB_SH
     e, name = args.e, args.profile
     is_beta = e in III and name in BETA
+    require(not args.w12_pilot or (is_beta and not args.prior), "W12 pilot requires a fresh beta root")
     require(is_beta or (e in IV and name in engine.gamma.GAMMA_TARGETS), "Outside III-beta and IV")
     require(0 <= args.shard < args.shards and args.workers > 0, "Invalid shard or worker count")
     prior = None
@@ -363,6 +364,13 @@ def run(args):
     opposite = {"gamma": ((0, 64),)} if is_beta else {"alpha": engine.ALPHA, "beta": engine.BETA}
     report["empty_images"] = {name: engine.short_profile(im, pairs) for name, pairs in opposite.items()}
     require(all(p["admissible"] == 0 for p in report["empty_images"].values()), "Expected profile exclusion")
+    if args.w12_pilot:
+        from SOLVE_B011_BETA_W12 import ff_linear
+        state, report["wff_linear"] = ff_linear(env, state, lib9, tbl)
+        print("WFF_LINEAR", json.dumps(report["wff_linear"]), flush=True)
+        if state["closed_unsat"] or report["wff_linear"].get("admissible") == 0:
+            return {**report, "diagnostic_only": True, "w12": {"closed": True, "stage": "W_ff"}}
+        o, b, active, _ = engine.image(env, state, ())
     admissible = {(targets[255], targets[85])}
     ideal = engine.poisson.extract_poisson_joint_ideal(o, b, active, admissible, max_deg=3, seed=18300 + e)
     if ideal.get("closed_directly"):
@@ -406,7 +414,7 @@ def run(args):
         high.extend(p3)
         trace.append(info)
         print("PROJECTION", json.dumps(info), flush=True)
-    if is_beta:
+    if is_beta and not args.w12_pilot:
         accepted, audit = audited_beta_injector(e, name, active, low)
         if audit is not None:
             low = accepted + low
@@ -434,6 +442,17 @@ def run(args):
         print("AFFINE_PROPAGATION", len(trace), contradicted, flush=True)
         if contradicted:
             return {**report, "early": {"method": "exact_projected_affine_propagation"}, "open_survivors": []}
+    if args.w12_pilot:
+        from SOLVE_B011_BETA_W12 import exact_pilot
+        before = engine.gamma.state_sig(state)
+        state, charts, empty = exact_pilot(env, state, targets, lib9, tbl)
+        closed = empty is not None or state["closed_unsat"]
+        after = None if closed else engine.gamma.state_sig(state)
+        print("W12_PILOT", json.dumps({"e": e, "profile": name, "digit": args.digit,
+                                     "before": before, "after": after, "closed": closed,
+                                     "empty_cosets": empty}), flush=True)
+        return {**report, "diagnostic_only": True, "w12": {"before": before, "after": after,
+                "closed": closed, "exact_empty_cosets": empty, "charts": charts}}
     if args.affine_remainder:
         eqs = remainder_constraints(prior)
         require(bool(eqs), "Prior remainder spans the entire partition")
@@ -497,6 +516,7 @@ def main():
     p.add_argument("--digit", type=int, choices=(0, 1))
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
+    p.add_argument("--w12-pilot", action="store_true")
     p.add_argument("--direct-only", action="store_true")
     p.add_argument("--prior", type=Path)
     p.add_argument("--prior-parity-mask")
@@ -519,7 +539,7 @@ def main():
     require(not args.affine_remainder or (args.prior and args.parts == 1), "Remainder requires a complete checkpoint")
     result = run(args)
     engine.checkpoint(args.out, result)
-    print("SUMMARY", json.dumps({k: v for k, v in result.items() if k != "results"}), flush=True)
+    print("SUMMARY", json.dumps({k: v for k, v in result.items() if k not in {"results", "w12"}}), flush=True)
 
 
 if __name__ == "__main__":

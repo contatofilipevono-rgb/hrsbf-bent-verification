@@ -1,0 +1,54 @@
+name: H16 B0_11 Class III beta exact W12 pilot
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_beta_w12_pilot.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  w12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        e: [5, 37, 54]
+        profile: ['h4', 'h5', 'h8', 'h14', 'h15']
+        digit: [0, 1]
+        exclude:
+          - {e: 54, profile: h14}
+          - {e: 54, profile: h15}
+    name: W12 e${{ matrix.e }} ${{ matrix.profile }} d${{ matrix.digit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Verify local ideal arithmetic and compute the cuts without opening leaves
+        working-directory: research_updates/2026_11_17_h16_c99_carbon_hard/
+        env:
+          E: ${{ matrix.e }}
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+        run: |
+          python - <<'PY'
+          import numpy as np
+          from SOLVE_B011_BETA_W12 import boolean_vanishing
+          assert boolean_vanishing(np.arange(16), 4)[2] == [0] * 6
+          low, _, dims = boolean_vanishing(np.array([0, 3]), 2)
+          assert dims == [0, 1, 2, 2, 2, 2]
+          assert {1, 2} in list(map(set, low))
+          PY
+          mkdir -p result
+          python -u SOLVE_B011_CLASS3B_CLASS4.py --e "$E" --profile "$PROFILE" --digit "$DIGIT" \
+            --w12-pilot --out "result/e$E-$PROFILE-d$DIGIT.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w12-e${{ matrix.e }}-${{ matrix.profile }}-d${{ matrix.digit }}
+          path: ${{ github.workspace }}/research_updates/2026_11_17_h16_c99_carbon_hard/result/*.json
+          if-no-files-found: error
