@@ -41,7 +41,13 @@ def merge(prior, patches, evidence):
         require(0 <= part < parts and part not in used and all(n == parts for n in used.values()),
                 "Overlapping replay part")
         used[part] = parts
-        domain = prior["open_survivors"][part::parts]
+        domain = prior["open_survivors"]
+        if "prior_parity_filter" in patch:
+            filt = patch["prior_parity_filter"]
+            mask = filt["mask"]
+            require(filt["rhs"] == 0 and 0 < mask < (1 << prior["k_fix"]), "Invalid prior parity filter")
+            domain = [v for v in domain if ((v & mask).bit_count() & 1) == 0]
+        domain = domain[part::parts]
         rows = patch["results"]
         require(patch["selected"] == domain and [r["rb"] for r in rows] == domain[:len(rows)],
                 "Replay assignment mismatch")

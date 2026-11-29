@@ -452,7 +452,13 @@ def run(args):
     pending = selection
     if prior and not args.affine_remainder:
         require(prior["selected"] == selection and prior["fix_forms"] == report["fix_forms"], "Checkpoint partition differs")
-        pending = prior["open_survivors"][args.part::args.parts]
+        pending = prior["open_survivors"]
+        if args.prior_parity_mask is not None:
+            mask = int(args.prior_parity_mask, 0)
+            require(0 < mask < (1 << prior["k_fix"]), "Invalid parity filter")
+            pending = [v for v in pending if ((v & mask).bit_count() & 1) == 0]
+            report["prior_parity_filter"] = {"mask": mask, "rhs": 0}
+        pending = pending[args.part::args.parts]
         report.update(prior_sha256=prior["sha256"], part=args.part, parts=args.parts)
     if args.pilot and pending:
         pending = list(dict.fromkeys(pending[i * (len(pending) - 1) // 7] for i in range(8)))
@@ -485,6 +491,7 @@ def main():
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--prior", type=Path)
+    p.add_argument("--prior-parity-mask")
     p.add_argument("--affine-remainder", action="store_true")
     p.add_argument("--part", type=int, default=0)
     p.add_argument("--parts", type=int, default=1)
@@ -500,6 +507,7 @@ def main():
     args = p.parse_args()
     require(0 <= args.part < args.parts, "Invalid recovery partition")
     require(args.prior or args.parts == 1, "Partial replay needs a prior checkpoint")
+    require(args.prior or args.prior_parity_mask is None, "Parity filter requires archived assignments")
     require(not args.affine_remainder or (args.prior and args.parts == 1), "Remainder requires a complete checkpoint")
     result = run(args)
     engine.checkpoint(args.out, result)
