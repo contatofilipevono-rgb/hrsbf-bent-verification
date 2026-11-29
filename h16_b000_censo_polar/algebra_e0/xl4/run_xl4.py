@@ -14,12 +14,17 @@ def main():
                              [(m,0) for m in eta],tbl,max_xl_rounds=25,verify_subst=True)
     assert (111-len(sr['_lin_pivs']),len(sr['_quad_ids']),len(sr['_cub_ids']))==(102,0,371)
     ob=json.loads((HERE/'dickson30.json').read_text())
+    extra=json.loads((HERE/'energy_pure.json').read_text())['equations']
+    joint=parsed(ob)
+    for key,q in extra.items():
+        if key.startswith(('55_', 'ff_')):
+            joint.append((key,0,0,[int(x,16) for x in q['forms111']],q['poly']))
     kernel=compile_xl4_kernel('b000_e0_xl4')
     for n,seed in ((26,45261),(28,45281)):
-        res=run_xl4_on_slice_b000(f'E0_{n}',sr,n,seed,parsed(ob),tbl,kernel)
+        res=run_xl4_on_slice_b000(f'E0_{n}',sr,n,seed,joint,tbl,kernel)
         # Generic routine retains the legacy output key of its original driver.
         row=res.pop('plus_33_univ')
         print('E0_RESULT '+json.dumps(dict(n=n,seed=seed,base=res['xl4_base'],new=row['new_rank'],
-              degree=row['new_by_deg'],drops=row['n_deg_le3_drops'],mismatches=res['zt_slice_anf_mismatches'],
+              details=row['new_details'],feedback=res['xl4_feedback_from_drops'],degree=row['new_by_deg'],drops=row['n_deg_le3_drops'],mismatches=res['zt_slice_anf_mismatches'],
               unsat=res['final_unsat'],n_input=res['n_base_rows'],n_cols=res['N_col'])),flush=True)
 if __name__=='__main__':main()
