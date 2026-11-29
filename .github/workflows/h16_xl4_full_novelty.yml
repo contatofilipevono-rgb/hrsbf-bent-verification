@@ -1,0 +1,46 @@
+name: H16 FULL-XL4 Novelty (B0_00 K=1 33Q & B1_11 S11 31Q Ns=32)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  B000_K1_E11_33Q:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Run SOLVE_B000_K1_XL4_33QUARTICS.py (Ns=26,28 x 2 slices)
+        run: |
+          OMP_NUM_THREADS=$(nproc) python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B000_K1_XL4_33QUARTICS.py \
+            --ns-list 26,28 --n-slices 2 --out b000_k1_e11_xl4_33q.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b000-k1-e11-xl4-33q
+          path: b000_k1_e11_xl4_33q.json
+
+  B111_S11_31Q_NS32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Run SOLVE_B111_S11_XL4_PROTO.py (Ns=32, --only-exp1 --n-slices 1)
+        run: |
+          OMP_NUM_THREADS=$(nproc) python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B111_S11_XL4_PROTO.py \
+            --ns 32 --only-exp1 --n-slices 1 --out b111_s11_xl4_ns32.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b111-s11-xl4-ns32
+          path: b111_s11_xl4_ns32.json
