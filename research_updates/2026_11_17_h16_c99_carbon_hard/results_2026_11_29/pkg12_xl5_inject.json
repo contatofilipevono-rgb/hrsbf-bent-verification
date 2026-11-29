@@ -1,0 +1,120 @@
+{
+  "b111_e1_s11_e0_0": {
+    "baseline": {
+      "closed_unsat": false,
+      "dim": 100,
+      "quads": 29,
+      "cubs": 671
+    },
+    "wess_before": {
+      "status": "OK",
+      "nW": 47,
+      "low_bas_dim": 37
+    },
+    "after_5_gt_xl5_quads": {
+      "closed_unsat": false,
+      "dim": 100,
+      "quads": 29,
+      "cubs": 671
+    },
+    "after_all_13_quads": {
+      "closed_unsat": false,
+      "dim": 100,
+      "quads": 29,
+      "cubs": 671
+    },
+    "after_all_512_ge_xl5": {
+      "closed_unsat": false,
+      "dim": 100,
+      "quads": 29,
+      "cubs": 671
+    },
+    "after_all_617": {
+      "closed_unsat": false,
+      "dim": 100,
+      "quads": 29,
+      "cubs": 671
+    },
+    "wess_after": {
+      "status": "OK",
+      "nW": 47,
+      "low_bas_dim": 37,
+      "k_fix": 26,
+      "avg_branch_s": 7.57
+    },
+    "elapsed_s": 666.38
+  },
+  "b011_cl1_e3": {
+    "baseline": {
+      "closed_unsat": false,
+      "dim": 101,
+      "quads": 17,
+      "cubs": 370
+    },
+    "wess_before": {
+      "status": "OK",
+      "nW": 44,
+      "low_bas_dim": 36
+    },
+    "profiles": {
+      "gammaP": {
+        "after_quads": {
+          "closed_unsat": false,
+          "dim": 99,
+          "quads": 19,
+          "cubs": 370
+        },
+        "after_ge_xl5": {
+          "closed_unsat": false,
+          "dim": 99,
+          "quads": 19,
+          "cubs": 376
+        },
+        "after_all_209": {
+          "closed_unsat": false,
+          "dim": 99,
+          "quads": 19,
+          "cubs": 383
+        },
+        "wess_after": {
+          "status": "OK",
+          "nW": 43,
+          "low_bas_dim": 38,
+          "k_fix": 18,
+          "avg_branch_s": 20.804
+        },
+        "elapsed_s": 440.17
+      },
+      "gammaM": {
+        "after_quads": {
+          "closed_unsat": false,
+          "dim": 99,
+          "quads": 19,
+          "cubs": 370
+        },
+        "after_ge_xl5": {
+          "closed_unsat": false,
+          "dim": 99,
+          "quads": 19,
+          "cubs": 376
+        },
+        "after_all_209": {
+          "closed_unsat": false,
+          "dim": 99,
+          "quads": 19,
+          "cubs": 383
+        },
+        "wess_after": {
+          "status": "OK",
+          "nW": 43,
+          "low_bas_dim": 38,
+          "k_fix": null,
+          "avg_branch_s": null
+        },
+        "elapsed_s": 20.71
+      }
+    },
+    "elapsed_s": 494.26
+  },
+  "total_s": 1163.54
+}

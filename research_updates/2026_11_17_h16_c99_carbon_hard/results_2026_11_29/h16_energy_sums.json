@@ -1,0 +1,533 @@
+{
+  "catalog_M": 231,
+  "nuclei": {
+    "b000_e0": {
+      "tag": "B000_E0",
+      "before": {
+        "closed_unsat": false,
+        "dim": 102,
+        "quads": 0,
+        "cubs": 371
+      },
+      "cube_counts": {
+        "deg_le2": 0,
+        "deg3": 0,
+        "deg4": 80
+      },
+      "global_deg2_verified": [],
+      "after_deg2": {
+        "closed_unsat": false,
+        "dim": 102,
+        "quads": 0,
+        "cubs": 371
+      },
+      "global_deg3_verified": [],
+      "after_deg3": {
+        "closed_unsat": false,
+        "dim": 102,
+        "quads": 0,
+        "cubs": 371
+      },
+      "factored_quadratics": [],
+      "xl4_novelty": {
+        "N_s": 28,
+        "base_rk": 10714,
+        "known_sq_added": 64,
+        "en_verified": 80,
+        "en_zt_dropped_deg_gt4": 0,
+        "new_energy_mod_all_known": 0,
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "new_names": [],
+        "unsat": false,
+        "time_s": 12.54
+      },
+      "total_s": 12.67
+    },
+    "b000_k1_e11": {
+      "tag": "B000_K1_E11",
+      "before": {
+        "closed_unsat": false,
+        "dim": 99,
+        "quads": 20,
+        "cubs": 370
+      },
+      "cube_counts": {
+        "deg_le2": 13,
+        "deg3": 2,
+        "deg4": 101
+      },
+      "global_deg2_verified": [
+        {
+          "name": "P_Delta_0x00_b11",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "P_Delta_0xff_b11",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "E_W8_b11",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "E_W9_b12",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "E_W10_twL_0x03_b9",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "E_W10_twL_0x33_b10",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "E_W10_twL_0xff_b11",
+          "deg": 2,
+          "n_terms": 1179
+        },
+        {
+          "name": "E_H_even_b9",
+          "deg": 2,
+          "n_terms": 1432
+        },
+        {
+          "name": "E_H_even_plus_odd_b10",
+          "deg": 2,
+          "n_terms": 1432
+        },
+        {
+          "name": "E_Heven_tw_0x33_b9",
+          "deg": 2,
+          "n_terms": 1432
+        },
+        {
+          "name": "E_Heven_tw_0x55_b9",
+          "deg": 2,
+          "n_terms": 1432
+        },
+        {
+          "name": "E_Heven_tw_0xff_b9",
+          "deg": 2,
+          "n_terms": 1432
+        },
+        {
+          "name": "SubOff_0x00ff_d9_b12",
+          "deg": 2,
+          "n_terms": 1179
+        }
+      ],
+      "after_deg2": {
+        "closed_unsat": false,
+        "dim": 99,
+        "quads": 20,
+        "cubs": 370
+      },
+      "global_deg3_verified": [
+        {
+          "name": "E_W1_b10",
+          "deg": 3,
+          "n_terms": 60775
+        },
+        {
+          "name": "OrbDelta_0xff_b10",
+          "deg": 3,
+          "n_terms": 60775
+        }
+      ],
+      "after_deg3": {
+        "closed_unsat": false,
+        "dim": 99,
+        "quads": 20,
+        "cubs": 371
+      },
+      "factored_quadratics": [],
+      "xl4_novelty": {
+        "N_s": 28,
+        "base_rk": 18672,
+        "known_sq_added": 75,
+        "en_verified": 116,
+        "en_zt_dropped_deg_gt4": 0,
+        "new_energy_mod_all_known": 0,
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "new_names": [],
+        "unsat": false,
+        "time_s": 18.56
+      },
+      "total_s": 34.56
+    },
+    "b000_k1_e3": {
+      "tag": "B000_K1_E3",
+      "before": {
+        "closed_unsat": false,
+        "dim": 101,
+        "quads": 23,
+        "cubs": 370
+      },
+      "cube_counts": {
+        "deg_le2": 13,
+        "deg3": 0,
+        "deg4": 103
+      },
+      "global_deg2_verified": [
+        {
+          "name": "P_Delta_0x00_b11",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "P_Delta_0xff_b11",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "E_W8_b11",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "E_W9_b12",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "E_W10_twL_0x03_b9",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "E_W10_twL_0x33_b10",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "E_W10_twL_0xff_b11",
+          "deg": 2,
+          "n_terms": 599
+        },
+        {
+          "name": "E_H_even_b9",
+          "deg": 2,
+          "n_terms": 836
+        },
+        {
+          "name": "E_H_even_plus_odd_b10",
+          "deg": 2,
+          "n_terms": 836
+        },
+        {
+          "name": "E_Heven_tw_0x33_b9",
+          "deg": 2,
+          "n_terms": 836
+        },
+        {
+          "name": "E_Heven_tw_0x55_b9",
+          "deg": 2,
+          "n_terms": 836
+        },
+        {
+          "name": "E_Heven_tw_0xff_b9",
+          "deg": 2,
+          "n_terms": 836
+        },
+        {
+          "name": "SubOff_0x00ff_d9_b12",
+          "deg": 2,
+          "n_terms": 599
+        }
+      ],
+      "after_deg2": {
+        "closed_unsat": false,
+        "dim": 101,
+        "quads": 23,
+        "cubs": 370
+      },
+      "global_deg3_verified": [],
+      "after_deg3": {
+        "closed_unsat": false,
+        "dim": 101,
+        "quads": 23,
+        "cubs": 370
+      },
+      "factored_quadratics": [],
+      "xl4_novelty": {
+        "N_s": 28,
+        "base_rk": 19587,
+        "known_sq_added": 76,
+        "en_verified": 116,
+        "en_zt_dropped_deg_gt4": 0,
+        "new_energy_mod_all_known": 0,
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "new_names": [],
+        "unsat": false,
+        "time_s": 19.59
+      },
+      "total_s": 20.82
+    },
+    "b011_e3_h15": {
+      "tag": "B011_E3_H15",
+      "before": {
+        "closed_unsat": false,
+        "dim": 98,
+        "quads": 22,
+        "cubs": 574
+      },
+      "cube_counts": {
+        "deg_le2": 13,
+        "deg3": 2,
+        "deg4": 101
+      },
+      "global_deg2_verified": [
+        {
+          "name": "P_Delta_0x00_b11",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "P_Delta_0xff_b11",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "E_W8_b11",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "E_W9_b12",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "E_W10_twL_0x03_b9",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "E_W10_twL_0x33_b10",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "E_W10_twL_0xff_b11",
+          "deg": 2,
+          "n_terms": 958
+        },
+        {
+          "name": "E_H_even_b9",
+          "deg": 2,
+          "n_terms": 1496
+        },
+        {
+          "name": "E_H_even_plus_odd_b10",
+          "deg": 2,
+          "n_terms": 1496
+        },
+        {
+          "name": "E_Heven_tw_0x33_b9",
+          "deg": 2,
+          "n_terms": 1496
+        },
+        {
+          "name": "E_Heven_tw_0x55_b9",
+          "deg": 2,
+          "n_terms": 1496
+        },
+        {
+          "name": "E_Heven_tw_0xff_b9",
+          "deg": 2,
+          "n_terms": 1496
+        },
+        {
+          "name": "SubOff_0x00ff_d9_b12",
+          "deg": 2,
+          "n_terms": 958
+        }
+      ],
+      "after_deg2": {
+        "closed_unsat": false,
+        "dim": 98,
+        "quads": 22,
+        "cubs": 574
+      },
+      "global_deg3_verified": [
+        {
+          "name": "E_W1_b10",
+          "deg": 3,
+          "n_terms": 59028
+        },
+        {
+          "name": "OrbDelta_0xff_b10",
+          "deg": 3,
+          "n_terms": 59028
+        }
+      ],
+      "after_deg3": {
+        "closed_unsat": false,
+        "dim": 98,
+        "quads": 22,
+        "cubs": 575
+      },
+      "factored_quadratics": [],
+      "xl4_novelty": {
+        "N_s": 28,
+        "base_rk": 23410,
+        "known_sq_added": 54,
+        "en_verified": 116,
+        "en_zt_dropped_deg_gt4": 0,
+        "new_energy_mod_all_known": 0,
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "new_names": [],
+        "unsat": false,
+        "time_s": 24.35
+      },
+      "total_s": 40.32
+    },
+    "b111_s11": {
+      "tag": "B111_S11",
+      "before": {
+        "closed_unsat": false,
+        "dim": 100,
+        "quads": 29,
+        "cubs": 671
+      },
+      "cube_counts": {
+        "deg_le2": 13,
+        "deg3": 0,
+        "deg4": 103
+      },
+      "global_deg2_verified": [
+        {
+          "name": "P_Delta_0x00_b11",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "P_Delta_0xff_b11",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "E_W8_b11",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "E_W9_b12",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "E_W10_twL_0x03_b9",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "E_W10_twL_0x33_b10",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "E_W10_twL_0xff_b11",
+          "deg": 2,
+          "n_terms": 1095
+        },
+        {
+          "name": "E_H_even_b9",
+          "deg": 2,
+          "n_terms": 1285
+        },
+        {
+          "name": "E_H_even_plus_odd_b10",
+          "deg": 2,
+          "n_terms": 1285
+        },
+        {
+          "name": "E_Heven_tw_0x33_b9",
+          "deg": 2,
+          "n_terms": 1285
+        },
+        {
+          "name": "E_Heven_tw_0x55_b9",
+          "deg": 2,
+          "n_terms": 1285
+        },
+        {
+          "name": "E_Heven_tw_0xff_b9",
+          "deg": 2,
+          "n_terms": 1285
+        },
+        {
+          "name": "SubOff_0x00ff_d9_b12",
+          "deg": 2,
+          "n_terms": 1095
+        }
+      ],
+      "after_deg2": {
+        "closed_unsat": false,
+        "dim": 100,
+        "quads": 29,
+        "cubs": 671
+      },
+      "global_deg3_verified": [],
+      "after_deg3": {
+        "closed_unsat": false,
+        "dim": 100,
+        "quads": 29,
+        "cubs": 671
+      },
+      "factored_quadratics": [],
+      "xl4_novelty": {
+        "N_s": 28,
+        "base_rk": 24158,
+        "known_sq_added": 0,
+        "en_verified": 116,
+        "en_zt_dropped_deg_gt4": 0,
+        "new_energy_mod_all_known": 0,
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "new_names": [],
+        "unsat": true,
+        "time_s": 29.05
+      },
+      "total_s": 30.47
+    }
+  },
+  "b000_e0_branches": {},
+  "total_s": 342.2
+}

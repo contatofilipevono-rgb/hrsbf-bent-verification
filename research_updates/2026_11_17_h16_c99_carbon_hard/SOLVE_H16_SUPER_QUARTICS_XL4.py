@@ -1369,7 +1369,7 @@ def main():
         assert not sr_b011_e3["closed_unsat"]
         print(f"  [b011_cl1_e3] dim={111-len(sr_b011_e3['_lin_pivs'])}, q={len(sr_b011_e3['_quad_ids'])}, c={len(sr_b011_e3['_cub_ids'])}", flush=True)
 
-        sel = discover_and_verify_super_quartics("b011_cl1_e3", sr_b011_e3, env_b011["o_tt_111"], env_b011["b_tt_111"], lib_sq, comb, include_auto_gz=True)
+        sel = discover_and_verify_super_quartics("b011_cl1_e3", sr_b011_e3, env_b011["o_tt_111"], env_b011["b_tt_111"], lib_sq, comb, include_auto_gz=False)
         slices = []
         for ns in ns_b000:
             for si in range(args.n_slices):
