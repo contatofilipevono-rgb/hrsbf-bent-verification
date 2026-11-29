@@ -252,7 +252,20 @@ def remainder_constraints(prior):
 
 
 def solve_leaf(rb):
-    state, env, forms, targets, lib9, tbl, rescue, digit, depth = CONTEXT
+    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation = CONTEXT
+    if continuation:
+        children = []
+        reasons = []
+        for point in range(1 << len(continuation)):
+            value = rb | (point << len(forms))
+            proof = engine.branch_proof(state, env, forms + continuation, value, targets, lib9, tbl,
+                                        rescue, joint=False, rescue_bits=4)
+            children.append(proof)
+            if proof["method"] == "open":
+                return {"rb": rb, "method": "open", "continuation_children": children}
+            reasons.append(proof.get("reason") or proof["method"])
+        return {"rb": rb, "method": "rescue", "forms_hex": list(map(hex, continuation)),
+                "reasons": reasons, "continuation_children": children}
     if not depth:
         return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False, rescue_bits=4)
 
@@ -444,7 +457,12 @@ def run(args):
     if args.pilot and pending:
         pending = list(dict.fromkeys(pending[i * (len(pending) - 1) // 7] for i in range(8)))
     report.update(selected=pending, diagnostic_only=args.pilot)
-    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested
+    continued = [int(f, 16) for f in args.pin_extension]
+    require(len(engine.coordinates(forms + continued)) == len(forms) + len(continued),
+            "Dependent continuation forms")
+    if continued:
+        report["continuation_forms"] = list(map(hex, continued))
+    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued
     NESTED_LIB_SH = lib_sh
     results = []
     def snapshot():
@@ -477,6 +495,7 @@ def main():
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--pilot", action="store_true")
     p.add_argument("--fix-forms", nargs="+")
+    p.add_argument("--pin-extension", nargs="+", default=[])
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     require(0 <= args.part < args.parts, "Invalid recovery partition")

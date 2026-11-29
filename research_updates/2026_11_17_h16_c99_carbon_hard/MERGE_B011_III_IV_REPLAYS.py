@@ -45,6 +45,22 @@ def merge(prior, patches, evidence):
         rows = patch["results"]
         require(patch["selected"] == domain and [r["rb"] for r in rows] == domain[:len(rows)],
                 "Replay assignment mismatch")
+        continued = patch.get("continuation_forms", [])
+        if continued:
+            span = {0}
+            for value in prior["fix_forms"] + continued:
+                f = int(value, 16)
+                require(f not in span, "Dependent continuation")
+                span |= {x ^ f for x in span}
+            for row in rows:
+                if row["method"] == "open":
+                    continue
+                require(row["method"] == "rescue" and row["forms_hex"] == continued,
+                        "Incorrect continuation certificate")
+                children = row["continuation_children"]
+                expect = [row["rb"] | (i << prior["k_fix"]) for i in range(1 << len(continued))]
+                require([x["rb"] for x in children] == expect and
+                        all(x["method"] != "open" for x in children), "Incomplete continuation proof")
         closed = {r["rb"]: r for r in rows if r["method"] != "open"}
         require(patch["open_survivors"] == sorted(set(domain) - closed.keys()), "Incorrect replay remainder")
         require(not (replacements.keys() & closed.keys()), "Duplicate replacement")

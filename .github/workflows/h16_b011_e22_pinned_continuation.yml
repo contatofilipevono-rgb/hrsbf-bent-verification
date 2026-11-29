@@ -1,0 +1,74 @@
+name: H16 B0_11 e22 verified two-bit continuation
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_e22_pinned_continuation.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [h8, h4, h5]
+        digit: [0, 1]
+        part: [0, 1, 2, 3]
+    name: e22 ${{ matrix.profile }} d${{ matrix.digit }} p${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Refine remaining cubes in their verified affine partition
+        env:
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+          PART: ${{ matrix.part }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          prior="$dir/certs/b011_iii_iv_shards/b011_e22_${PROFILE}_digit${DIGIT}_s00.json"
+          python -u "$dir/SOLVE_B011_CLASS3B_CLASS4.py" --e 22 --profile "$PROFILE" --digit "$DIGIT" \
+            --prior "$prior" --parts 4 --part "$PART" --workers 4 --propagate \
+            --pin-extension 0x1100280204808a154550a0280 0x112a09a957678e906268c250280 --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e22-replay-${{ matrix.profile }}-d${{ matrix.digit }}-p${{ matrix.part }}
+          path: report.json
+  archive:
+    needs: prove
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class3b-class4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b011-e22-replay-*
+          path: downloads
+      - name: Validate and publish replay coverage
+        shell: bash
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          git pull --ff-only origin 'cert/b011-class3b-class4'
+          python "$dir/MERGE_B011_III_IV_REPLAYS.py" --certs "$dir/certs" --downloads downloads \
+            --plan "$dir/b011_e22_continuation_plan.json" --run-id "${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive verified e22 replay coverage'
+          git pull --rebase origin 'cert/b011-class3b-class4'
+          git push origin 'HEAD:refs/heads/cert/b011-class3b-class4'
