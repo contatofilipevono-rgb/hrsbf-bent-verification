@@ -22,7 +22,7 @@ require = engine.require
 
 
 def spectrum(orig, basis, active, z):
-    return engine.fibred.CosetProj(orig, basis, active, z, max_wht_k=26)
+    return engine.fibred.CosetProj(orig, basis, active, z, max_wht_k=27)
 
 
 def projected_equations(proj, z, target, lib9, tbl, exe, mode):

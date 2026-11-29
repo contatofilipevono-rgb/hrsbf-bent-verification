@@ -1,0 +1,72 @@
+name: H16 B0_11 Class IV exact gamma pilot e13
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_class4_e13_exact.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 85
+    strategy:
+      fail-fast: false
+      matrix:
+        e: [13]
+        profile: ['gamma+', 'gamma-']
+        digit: [0, 1]
+    name: gamma e${{ matrix.e }} ${{ matrix.profile }} d${{ matrix.digit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Exhaust the W_ess partition with verified substitutions
+        env:
+          E: ${{ matrix.e }}
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS3B_CLASS4.py --e "$E" --profile "$PROFILE" \
+            --digit "$DIGIT" --kfix 8 --workers 4 --propagate --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-iv-e${{ matrix.e }}-${{ matrix.profile == 'gamma+' && 'gp' || 'gm' }}-d${{ matrix.digit }}
+          path: report.json
+  archive:
+    needs: prove
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class3b-class4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b011-iv-*
+          path: downloads
+      - name: Validate and publish completed e13 results
+        shell: bash
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          git pull --ff-only origin 'cert/b011-class3b-class4'
+          python "$dir/VERIFY_B011_CLASS3B_CLASS4.py" --certs "$dir/certs" \
+            --downloads downloads --plan "$dir/b011_class4_e13_plan.json" --run-id "${{ github.run_id }}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive verified Class IV e13 coverage'
+          git pull --rebase origin 'cert/b011-class3b-class4'
+          git push origin 'HEAD:refs/heads/cert/b011-class3b-class4'
