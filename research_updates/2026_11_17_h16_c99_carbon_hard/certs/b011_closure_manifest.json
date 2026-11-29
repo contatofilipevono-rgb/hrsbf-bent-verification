@@ -3,9 +3,9 @@
   "cell": "B0_11",
   "class3b_class4": {
     "13": {
-      "file": "progress_b011_class4_e13.json",
+      "file": "cert_b011_class4_e13_unsat.json",
       "scope": "all_profiles",
-      "verdict": "PARTIAL"
+      "verdict": "UNSAT"
     },
     "22": {
       "file": "progress_b011_class3_e22.json",
@@ -44,6 +44,11 @@
     },
     "125": {
       "file": "cert_b011_e125_unsat.json",
+      "scope": "all_profiles",
+      "verdict": "UNSAT"
+    },
+    "13": {
+      "file": "cert_b011_class4_e13_unsat.json",
       "scope": "all_profiles",
       "verdict": "UNSAT"
     },
@@ -118,6 +123,6 @@
       "verdict": "UNSAT"
     }
   },
-  "sha256": "f866d2469c711971f6a5b0f93f5fd8949eba3233a2bfe91bddc5092e5629fcc1",
+  "sha256": "c5e8df7297b5d990484d104c8981ed72c308b0fade87a5a4f6bd1192980be646",
   "source_commit": "0c43ac73874eac14037ca74be2ee019951d711a5"
 }
