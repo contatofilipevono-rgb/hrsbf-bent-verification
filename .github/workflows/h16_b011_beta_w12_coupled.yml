@@ -1,0 +1,68 @@
+name: H16 B0_11 Class III beta coupled W12 pilot
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_beta_w12_coupled.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cuts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        e: [5, 37, 54]
+        digit: [0, 1]
+    name: W12 s9 e${{ matrix.e }} h8 d${{ matrix.digit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Project the current s9 row space and compare archived leaves
+        working-directory: research_updates/2026_11_17_h16_c99_carbon_hard/
+        env:
+          E: ${{ matrix.e }}
+          DIGIT: ${{ matrix.digit }}
+        run: |
+          python - <<'PY'
+          import random
+          import numpy as np
+          from SOLVE_B011_BETA_W12 import boolean_vanishing, lift_low, project_partition
+          rng = random.Random(7)
+          for _ in range(128):
+              chart = rng.sample(range(1, 16), 3)
+              forms = rng.sample(range(1, 32), 4)
+              pts = rng.sample(range(8), rng.randrange(8))
+              def assign(x, forms):
+                  return sum(((x & f).bit_count() & 1) << i for i, f in enumerate(forms))
+              checkpoint = {"fix_forms": list(map(hex, forms)), "open_survivors": list(range(16))}
+              pivots = {4: (17, 1)}
+              want = sorted({assign(x, forms) for x in range(32)
+                             if (x & 17).bit_count() % 2 and assign(x, chart) in pts})
+              assert project_partition(checkpoint, {"_lin_pivs": pivots}, [(chart, pts)]) == want
+              low, quartics, _ = boolean_vanishing(np.array(pts, dtype=int), 3)
+              assert all(sum((y & m) == m for m in poly) % 2 == 0
+                         for poly in low + quartics for y in pts)
+              for poly in low:
+                  lifted = lift_low([poly], chart)
+                  for x in range(32):
+                      y = assign(x, chart)
+                      assert sum((y & m) == m for m in poly) % 2 == (
+                          sum((x & m) == m for m in lifted[0]) % 2 if lifted else 0)
+          PY
+          mkdir -p result
+          prior=$(printf "certs/b011_iii_iv_shards/b011_e%02d_h8_digit%d_s00.json" "$E" "$DIGIT")
+          python -u SOLVE_B011_CLASS3B_CLASS4.py --e "$E" --profile h8 --digit "$DIGIT" \
+            --w12-pilot --w12-archived "$prior" --out "result/e$E-h8-d$DIGIT.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w12-s9-e${{ matrix.e }}-h8-d${{ matrix.digit }}
+          path: ${{ github.workspace }}/research_updates/2026_11_17_h16_c99_carbon_hard/result/*.json
+          if-no-files-found: error

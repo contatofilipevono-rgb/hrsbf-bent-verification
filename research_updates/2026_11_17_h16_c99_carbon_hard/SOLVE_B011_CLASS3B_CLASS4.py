@@ -445,12 +445,17 @@ def run(args):
     if args.w12_pilot:
         from SOLVE_B011_BETA_W12 import exact_pilot
         before = engine.gamma.state_sig(state)
-        state, charts, empty = exact_pilot(env, state, targets, lib9, tbl)
+        archived = json.loads(args.w12_archived.read_text()) if args.w12_archived else None
+        if archived:
+            validate_shard(archived)
+            require((archived["e"], archived["profile"], archived["digit"], archived["base_pivots_sha256"])
+                    == (e, name, args.digit, report["base_pivots_sha256"]), "Wrong W12 baseline")
+        state, charts, empty = exact_pilot(env, state, targets, lib9, tbl, lib_sh, archived)
         closed = empty is not None or state["closed_unsat"]
         after = None if closed else engine.gamma.state_sig(state)
         print("W12_PILOT", json.dumps({"e": e, "profile": name, "digit": args.digit,
                                      "before": before, "after": after, "closed": closed,
-                                     "empty_cosets": empty}), flush=True)
+                                     "empty_cosets": empty, "cuts": charts[-1] if not empty else None}), flush=True)
         return {**report, "diagnostic_only": True, "w12": {"before": before, "after": after,
                 "closed": closed, "exact_empty_cosets": empty, "charts": charts}}
     if args.affine_remainder:
@@ -517,6 +522,7 @@ def main():
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--w12-pilot", action="store_true")
+    p.add_argument("--w12-archived", type=Path)
     p.add_argument("--direct-only", action="store_true")
     p.add_argument("--prior", type=Path)
     p.add_argument("--prior-parity-mask")

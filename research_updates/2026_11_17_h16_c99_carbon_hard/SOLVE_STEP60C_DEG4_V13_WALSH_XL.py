@@ -1820,7 +1820,7 @@ def test_c8_walsh_on_subspace(
     return verified_psets, deg4_c8_rows
 
 
-def inject_psets_into_s9(sub_state, new_psets, lib9, tbl):
+def inject_psets_into_s9(sub_state, new_psets, lib9, tbl, *, verify_subst=False):
     """Inject a list of verified 111-var deg<=3 psets into an existing s9 state and run cascade!"""
     if not new_psets:
         return sub_state, False
@@ -1855,7 +1855,7 @@ def inject_psets_into_s9(sub_state, new_psets, lib9, tbl):
 
     new_st = s9.run_branch_cascade(
         lib9, buf, list(range(n_old_q)), list(range(n_old_q, tot)),
-        sub_state["_lin_pivs"], [], tbl, max_xl_rounds=80, verify_subst=False
+        sub_state["_lin_pivs"], [], tbl, max_xl_rounds=80, verify_subst=verify_subst
     )
     changed = (
         new_st["closed_unsat"]
