@@ -1,0 +1,50 @@
+name: H16 B0_11 Class III and IV nested residual replay
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_iii_iv_residual_probe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {e: 13, profile: 'gamma+', digit: 0, tag: 'gammap'}
+          - {e: 13, profile: 'gamma+', digit: 1, tag: 'gammap'}
+          - {e: 13, profile: 'gamma-', digit: 0, tag: 'gammam'}
+          - {e: 13, profile: 'gamma-', digit: 1, tag: 'gammam'}
+          - {e: 22, profile: 'h4', digit: 0, tag: 'h4'}
+          - {e: 22, profile: 'h4', digit: 1, tag: 'h4'}
+    name: e${{ matrix.e }} ${{ matrix.profile }} d${{ matrix.digit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Replay previously open affine cubes
+        env:
+          E: ${{ matrix.e }}
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+          TAG: ${{ matrix.tag }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          prior="$dir/certs/b011_iii_iv_shards/b011_e${E}_${TAG}_digit${DIGIT}_s00.json"
+          python -u "$dir/SOLVE_B011_CLASS3B_CLASS4.py" --e "$E" --profile "$PROFILE" \
+            --digit "$DIGIT" --prior "$prior" --workers 3 --nested 3 --propagate --pilot --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-residual-e${{ matrix.e }}-${{ matrix.tag }}-d${{ matrix.digit }}
+          path: report.json

@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 import SOLVE_B011_CLASS2_CLASS3A as engine
+from VERIFY_B011_CLASS2_CLASS3A import validate as validate_shard
 from SOLVE_B011_CLASS3_BETA_PILOT import BETA_GROUPS, BETA_INJ_DIR, load_beta_quad_psets, poly_json_to_pset
 
 III = {5, 22, 37, 54}
@@ -18,6 +19,7 @@ IV = {13, 19, 45, 51}
 BETA = dict(BETA_GROUPS)
 ROOT = Path(__file__).parent
 CONTEXT = None
+NESTED_LIB_SH = None
 require = engine.require
 
 
@@ -229,16 +231,78 @@ def affine_profile_propagation(env, state, targets, lib9, tbl, digit=None):
 
 
 def solve_leaf(rb):
-    state, env, forms, targets, lib9, tbl, rescue = CONTEXT
-    return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False, rescue_bits=4)
+    state, env, forms, targets, lib9, tbl, rescue, digit, depth = CONTEXT
+    if not depth:
+        return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False, rescue_bits=4)
+
+    eqs = [(f, (rb >> i) & 1) for i, f in enumerate(forms)]
+    sub = engine.cascade(state, eqs, lib9, tbl, 25)
+    if not sub["closed_unsat"] and "_lin_pivs" not in sub:
+        sub = engine.cascade(state, eqs, lib9, tbl, 80)
+    if sub["closed_unsat"]:
+        return {"rb": rb, "method": "cascade", "reason": sub["closed_by"]}
+    if "_lin_pivs" not in sub:
+        return {"rb": rb, "method": "open", "reason": "cascade rounds exhausted"}
+
+    sub, trace, contradiction = affine_profile_propagation(env, sub, targets, lib9, tbl, digit)
+    if contradiction:
+        return {"rb": rb, "method": "cascade", "reason": "exact affine profile", "propagation": trace}
+
+    qps = [engine.minrank.s9.row_to_pset(sub["_buf"], i, tbl) for i in sub["_quad_ids"]]
+    w = engine.minrank.s16.analyze_quad_system(qps)["W_piv"] if qps else {}
+    # Keep the low-rank directions free in the new residual, then extend
+    # with independent parent rescue directions if the residual has no quadratics.
+    choices = list(rescue)
+    if w:
+        if 1 < len(w) <= 48:
+            lib_sh = NESTED_LIB_SH
+            m = engine.minrank.extract_minrank_basis_for_state(
+                f"rb{rb}", sub, lib9, lib_sh, tbl, rng_seed=21019 + rb)
+            width = min(depth, m["nW"] - 1)
+            if width > 0:
+                fixed, _, _ = engine.minrank.build_fix_and_rescue_forms(m, width)
+                choices = fixed + choices
+        else:
+            choices = list(w.values()) + choices
+    secondary = engine.minrank.s16.reduce_forms_mod_pivs(choices, sub["_lin_pivs"])[:depth]
+    if not secondary:
+        return {"rb": rb, "method": "open", "reason": "no independent residual forms", "propagation": trace}
+    reasons, evidence = [], []
+    for point in range(1 << len(secondary)):
+        child = engine.cascade(sub, [(f, (point >> i) & 1) for i, f in enumerate(secondary)],
+                                lib9, tbl, 25)
+        if child["closed_unsat"]:
+            reasons.append(child["closed_by"])
+            evidence.append([])
+            continue
+        if "_lin_pivs" not in child:
+            break
+        _, child_trace, contradiction = affine_profile_propagation(env, child, targets, lib9, tbl, digit)
+        if not contradiction:
+            break
+        reasons.append("exact affine profile")
+        evidence.append(child_trace)
+    if len(reasons) == 1 << len(secondary):
+        return {"rb": rb, "method": "rescue", "forms_hex": list(map(hex, secondary)),
+                "reasons": reasons, "propagation": trace, "child_propagation": evidence}
+    return {"rb": rb, "method": "open", "dim": 111 - len(sub["_lin_pivs"]), "quads": len(qps),
+            "nested_width": len(secondary), "nested_closed_prefix": len(reasons), "propagation": trace}
 
 
 def run(args):
-    global CONTEXT
+    global CONTEXT, NESTED_LIB_SH
     e, name = args.e, args.profile
     is_beta = e in III and name in BETA
     require(is_beta or (e in IV and name in engine.gamma.GAMMA_TARGETS), "Outside III-beta and IV")
     require(0 <= args.shard < args.shards and args.workers > 0, "Invalid shard or worker count")
+    prior = None
+    if args.prior:
+        prior = json.loads(args.prior.read_text())
+        require((prior["e"], prior["profile"], prior["digit"], prior["shard"], prior["shards"])
+                == (e, name, args.digit, args.shard, args.shards)
+                and not prior.get("diagnostic_only") and not prior.get("early"), "Wrong checkpoint scope")
+        validate_shard(prior)
+        args.kfix, args.fix_forms = prior["k_fix"], prior["fix_forms"]
     targets = BETA[name] if is_beta else engine.gamma.GAMMA_TARGETS[name]
     libs = engine.poisson.compile_c_libs()
     _, lib9, _, lib_sh, lib_ac, lib_d4, _ = libs
@@ -251,6 +315,8 @@ def run(args):
     if state["closed_unsat"]:
         return {**report, "early": {"method": "base", "reason": state["closed_by"]}, "open_survivors": []}
     report["base_pivots_sha256"] = engine.digest(sorted(state["_lin_pivs"].items()))
+    if prior:
+        require(report["base_pivots_sha256"] == prior["base_pivots_sha256"], "Checkpoint affine fibre differs")
     o, b, active, im = engine.image(env, state, engine.Z_PROFILE)
     opposite = {"gamma": ((0, 64),)} if is_beta else {"alpha": engine.ALPHA, "beta": engine.BETA}
     report["empty_images"] = {name: engine.short_profile(im, pairs) for name, pairs in opposite.items()}
@@ -338,19 +404,27 @@ def run(args):
         ",".join(map(hex, forms)).encode()).hexdigest()[:16],
         state=engine.gamma.state_sig(state), nW=info["nW"], low_bas_dim=info["low_bas_dim"])
     selection = list(range(args.shard, 1 << k, args.shards))
-    if args.pilot:
-        selection = list(dict.fromkeys(selection[i * (len(selection) - 1) // 7] for i in range(8)))
-    report.update(selected=selection, diagnostic_only=args.pilot)
-    CONTEXT = state, env, forms, targets, lib9, tbl, rescue
+    pending = selection
+    if prior:
+        require(prior["selected"] == selection and prior["fix_forms"] == report["fix_forms"], "Checkpoint partition differs")
+        pending = prior["open_survivors"][args.part::args.parts]
+        report.update(prior_sha256=prior["sha256"], part=args.part, parts=args.parts)
+    if args.pilot and pending:
+        pending = list(dict.fromkeys(pending[i * (len(pending) - 1) // 7] for i in range(8)))
+    report.update(selected=pending, diagnostic_only=args.pilot)
+    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested
+    NESTED_LIB_SH = lib_sh
     results = []
+    def snapshot():
+        return {**report, "results": results,
+                "open_survivors": sorted(set(pending) - {r["rb"] for r in results if r["method"] != "open"}),
+                "method_counts": dict(Counter(r["method"] for r in results))}
     with multiprocessing.get_context("fork").Pool(args.workers) as pool:
-        for row in pool.imap(solve_leaf, selection):
+        for row in pool.imap(solve_leaf, pending):
             results.append(row)
             print("BRANCH", e, name, row["rb"], row["method"], flush=True)
-            engine.checkpoint(args.out, {**report, "results": results, "open_survivors":
-                sorted(set(selection) - {r["rb"] for r in results if r["method"] != "open"})})
-    return {**report, "results": results, "open_survivors": [r["rb"] for r in results if r["method"] == "open"],
-            "method_counts": dict(Counter(r["method"] for r in results))}
+            engine.checkpoint(args.out, snapshot())
+    return snapshot()
 
 
 def main():
@@ -360,6 +434,10 @@ def main():
     p.add_argument("--digit", type=int, choices=(0, 1))
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
+    p.add_argument("--prior", type=Path)
+    p.add_argument("--part", type=int, default=0)
+    p.add_argument("--parts", type=int, default=1)
+    p.add_argument("--nested", type=int, choices=(0, 2, 3, 4), default=0)
     p.add_argument("--kfix", type=int, default=8)
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--shards", type=int, default=1)
@@ -368,6 +446,8 @@ def main():
     p.add_argument("--fix-forms", nargs="+")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
+    require(0 <= args.part < args.parts, "Invalid recovery partition")
+    require(args.prior or args.parts == 1, "Partial replay needs a prior checkpoint")
     result = run(args)
     engine.checkpoint(args.out, result)
     print("SUMMARY", json.dumps({k: v for k, v in result.items() if k != "results"}), flush=True)
