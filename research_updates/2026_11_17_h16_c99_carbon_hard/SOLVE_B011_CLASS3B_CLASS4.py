@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""C5-free exact profile preparation and branch replay for B0_11 Classes III and IV."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import multiprocessing
+from pathlib import Path
+
+import numpy as np
+
+import SOLVE_B011_CLASS2_CLASS3A as engine
+from SOLVE_B011_CLASS3_BETA_PILOT import BETA_GROUPS
+
+III = {5, 22, 37, 54}
+IV = {13, 19, 45, 51}
+BETA = dict(BETA_GROUPS)
+ROOT = Path(__file__).parent
+CONTEXT = None
+require = engine.require
+
+
+def spectrum(orig, basis, active, z):
+    return engine.fibred.CosetProj(orig, basis, active, z, max_wht_k=26)
+
+
+def projected_equations(proj, z, target, lib9, tbl, exe, mode):
+    """Extract necessary equations of an exactly enumerated projected target."""
+    if proj.W is None:
+        return [], [], {"z": z, "rank": proj.k, "status": "rank limit"}
+    values = proj.W
+    if mode == "digit":
+        valid = ((values >> 4) & 1) == target
+        coeffs = np.logical_not(valid).astype(np.uint8)
+        for bit in range(proj.k):
+            n = 1 << bit
+            row = coeffs.reshape(-1, 2 * n)
+            row[:, n:] ^= row[:, :n]
+        polys = [int(m) for m in np.flatnonzero(coeffs)]
+        degree = max((m.bit_count() for m in polys), default=0)
+        trace = {"z": z, "rank": proj.k, "mode": mode, "target": target,
+                 "admissible": int(np.count_nonzero(valid)), "anf_degree": degree,
+                 "spectrum_sha256": hashlib.sha256(values.tobytes()).hexdigest()}
+        if degree <= 3:
+            if not polys:
+                return [], [], trace
+            expand = engine.fibred.ssig.compile_compact_expander()
+            compact = engine.fibred.poly_masks_to_compact_cubics([polys])
+            buf, count, _ = engine.fibred.ssig.expand_compact_block_to_c_rows(
+                proj.forms, compact, {}, expand, lib9, tbl)
+            require(count == 1, "Expected one digit polynomial")
+            row = set(engine.minrank.s9.row_to_pset(buf, 0, tbl))
+            return ([row], [], trace) if degree <= 2 else ([], [row], trace)
+    elif mode == "mod16":
+        valid = values % 16 == target
+    else:
+        valid = values == target
+    points = np.flatnonzero(valid)
+    trace = {"z": z, "rank": proj.k, "mode": mode, "target": target, "admissible": len(points)}
+    if not len(points):
+        return [{0}], [], trace
+    if len(points) == len(values):
+        return [], [], trace
+    ideal, log = engine.fibred.ideal_points(exe, points, proj.k, 2, tag=f"z{z:02x}_d2")
+    require(not ideal["empty"] and "verify: pts=" in log, "Incomplete projected ideal")
+    linear, quadratics = engine.fibred.lift_le2_poly_masks_to_psets(ideal["polys"], proj.forms)
+    trace.update(degree2=len(ideal["polys"]), verification=log)
+    high = []
+    if proj.k <= 17:
+        ideal3, log3 = engine.fibred.ideal_points(exe, points, proj.k, 3, tag=f"z{z:02x}_d3")
+        require(not ideal3["empty"] and "verify: pts=" in log3, "Incomplete cubic ideal")
+        _, cubics = engine.fibred.filter_minimal_cubics_masks(ideal["polys"], ideal3["polys"], proj.k)
+        if cubics:
+            compact = engine.fibred.poly_masks_to_compact_cubics(cubics)
+            expander = engine.fibred.ssig.compile_compact_expander()
+            buf, count, _ = engine.fibred.ssig.expand_compact_block_to_c_rows(
+                proj.forms, compact, {}, expander, lib9, tbl)
+            high = [set(engine.minrank.s9.row_to_pset(buf, i, tbl)) for i in range(count)]
+        trace.update(degree3=len(ideal3["polys"]), verification3=log3)
+    return linear + quadratics, high, trace
+
+
+def solve_leaf(rb):
+    state, env, forms, targets, lib9, tbl, rescue = CONTEXT
+    return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False)
+
+
+def run(args):
+    global CONTEXT
+    e, name = args.e, args.profile
+    is_beta = e in III and name in BETA
+    require(is_beta or (e in IV and name in engine.gamma.GAMMA_TARGETS), "Outside III-beta and IV")
+    require(0 <= args.shard < args.shards and args.workers > 0, "Invalid shard or worker count")
+    targets = BETA[name] if is_beta else engine.gamma.GAMMA_TARGETS[name]
+    libs = engine.poisson.compile_c_libs()
+    _, lib9, _, lib_sh, lib_ac, lib_d4, _ = libs
+    env = engine.poisson.build_cell_root_sound("B0_11", libs)
+    require(env["c99"] == 0 and env["force_k"] == -1, "Root must be C5-free")
+    tbl = env["tbl"]
+    state = engine.poisson.fix_a14_fiber(env, e, lib9)
+    report = {"e": e, "profile": name, "shard": args.shard, "shards": args.shards,
+              "verify_subst": True, "force_k": -1, "c99": 0, "cell": "B0_11", "digit": args.digit}
+    if state["closed_unsat"]:
+        return {**report, "early": {"method": "base", "reason": state["closed_by"]}, "open_survivors": []}
+    report["base_pivots_sha256"] = engine.digest(sorted(state["_lin_pivs"].items()))
+    o, b, active, im = engine.image(env, state, engine.Z_PROFILE)
+    opposite = {"gamma": ((0, 64),)} if is_beta else {"alpha": engine.ALPHA, "beta": engine.BETA}
+    report["empty_images"] = {name: engine.short_profile(im, pairs) for name, pairs in opposite.items()}
+    require(all(p["admissible"] == 0 for p in report["empty_images"].values()), "Expected profile exclusion")
+    admissible = {(targets[255], targets[85])}
+    ideal = engine.poisson.extract_poisson_joint_ideal(o, b, active, admissible, max_deg=3, seed=18300 + e)
+    if ideal.get("closed_directly"):
+        return {**report, "early": engine.short_profile(im, admissible), "open_survivors": []}
+    low, high = list(ideal["psets_le2"]), list(ideal["psets_deg3"])
+    if not args.no_fibred:
+        try:
+            rows, audit, _ = engine.exact_gamma_rows(None, o, b, active, targets, lib9, tbl)
+        except ValueError as exc:
+            if "exceeds budget" not in str(exc):
+                raise
+            rows, audit = [], {"status": str(exc)}
+        report["fibred"] = audit
+        if audit.get("admissible") == 0:
+            return {**report, "early": {"method": "empty fibred image"}, "open_survivors": []}
+        for row in rows:
+            (high if any(m.bit_count() == 3 for m in row) else low).append(row)
+    exe = engine.fibred.compile_gf2id_exe()
+    # All other nonzero cosets have G_z divisible by 16 under Theorem B.
+    # Keep 0x0f and 0x2d at that universal bound when no signed beta target is given.
+    specs = [(z, targets[z], "exact") for z in (51, 17, 119, 1)]
+    specs += [(z, targets.get(z, 0), "exact" if z in targets else "mod16") for z in (15, 45)]
+    if args.digit is not None or is_beta:
+        specs.append((3, 0 if args.digit is None else args.digit, "digit"))
+    trace = []
+    for z, target, mode in specs:
+        p2, p3, info = projected_equations(spectrum(o, b, active, z), z, target, lib9, tbl, exe, mode)
+        low.extend(p2)
+        high.extend(p3)
+        trace.append(info)
+        print("PROJECTION", json.dumps(info), flush=True)
+    report["coset_ideals"] = trace
+    report["injected_sha256"] = engine.digest([sorted(map(sorted, low)), sorted(map(sorted, high))])
+    for phase, equations in (("degree2", low), ("degree3", high)):
+        state, _ = engine.affine.inject_psets_into_s9(state, equations, lib9, tbl)
+        if state["closed_unsat"]:
+            return {**report, "early": {"method": phase, "reason": state["closed_by"]}, "open_survivors": []}
+    orig, bf, vs, _ = engine.image(env, state, ())
+    out = {}
+    engine.ac.run_autocorr_and_parseval_suite(
+        orig, bf, vs, state, env["all_shifts_u16"], env["all_shifts_py"], env["d8_shifts"],
+        env["struct_set"], env["struct_indices"], env["c8_idx_256"], env["z_reps_36"], env["z_reps_py"],
+        lib_ac, lib_d4, lib9, tbl, env["coord_subs"], tag=f"b011_e{e}_{name}",
+        seed=18300 + e, vq_ctx=None, do_deg4_compare=False, out_states=out)
+    state = out.get("sub_ac", state)
+    if state["closed_unsat"]:
+        return {**report, "early": {"method": "AC180", "reason": state["closed_by"]}, "open_survivors": []}
+    info = engine.minrank.extract_minrank_basis_for_state(
+        f"b011_e{e}_{name}", state, lib9, lib_sh, tbl, rng_seed=18400 + e)
+    k = args.kfix
+    require(info["nW"] >= k, "Fix width exceeds W_ess dimension")
+    forms, rescue, _ = engine.minrank.build_fix_and_rescue_forms(info, k)
+    if args.fix_forms:
+        forms = [int(f, 16) for f in args.fix_forms]
+    require(len(forms) == len(engine.coordinates(forms)) == k, "Invalid branch partition")
+    report.update(k_fix=k, fix_forms=list(map(hex, forms)), fix_sha256=hashlib.sha256(
+        ",".join(map(hex, forms)).encode()).hexdigest()[:16],
+        state=engine.gamma.state_sig(state), nW=info["nW"], low_bas_dim=info["low_bas_dim"])
+    selection = list(range(args.shard, 1 << k, args.shards))
+    if args.pilot:
+        selection = list(dict.fromkeys(selection[i * (len(selection) - 1) // 7] for i in range(8)))
+    report.update(selected=selection, diagnostic_only=args.pilot)
+    CONTEXT = state, env, forms, targets, lib9, tbl, rescue
+    results = []
+    with multiprocessing.get_context("fork").Pool(args.workers) as pool:
+        for row in pool.imap(solve_leaf, selection):
+            results.append(row)
+            print("BRANCH", e, name, row["rb"], row["method"], flush=True)
+            engine.checkpoint(args.out, {**report, "results": results, "open_survivors":
+                sorted(set(selection) - {r["rb"] for r in results if r["method"] != "open"})})
+    return {**report, "results": results, "open_survivors": [r["rb"] for r in results if r["method"] == "open"],
+            "method_counts": dict(Counter(r["method"] for r in results))}
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--e", type=int, required=True)
+    p.add_argument("--profile", required=True)
+    p.add_argument("--digit", type=int, choices=(0, 1))
+    p.add_argument("--no-fibred", action="store_true")
+    p.add_argument("--kfix", type=int, default=8)
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--shards", type=int, default=1)
+    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--pilot", action="store_true")
+    p.add_argument("--fix-forms", nargs="+")
+    p.add_argument("--out", type=Path, required=True)
+    args = p.parse_args()
+    result = run(args)
+    engine.checkpoint(args.out, result)
+    print("SUMMARY", json.dumps({k: v for k, v in result.items() if k != "results"}), flush=True)
+
+
+if __name__ == "__main__":
+    main()
