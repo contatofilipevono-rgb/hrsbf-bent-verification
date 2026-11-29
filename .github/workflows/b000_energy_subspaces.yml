@@ -1,0 +1,27 @@
+name: B000 integer subgroup energy
+on:
+  push:
+    branches: [research/b000-energy-subspaces]
+    paths: [.github/workflows/b000_energy_subspaces.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [branches, k1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy python-sat scipy sympy
+      - env:
+          TARGET: ${{ matrix.target }}
+          OMP_NUM_THREADS: '4'
+        run: |
+          cd h16_b000_censo_polar/algebra_e0/xl4/subspaces
+          if [[ "$TARGET" == branches ]]; then python -u branches.py; else python -u short.py k1; fi
