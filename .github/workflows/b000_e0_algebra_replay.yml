@@ -32,5 +32,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: pip install numpy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy python-sat scipy sympy
       - run: python -u h16_b000_censo_polar/algebra_e0/cascade_chart.py
