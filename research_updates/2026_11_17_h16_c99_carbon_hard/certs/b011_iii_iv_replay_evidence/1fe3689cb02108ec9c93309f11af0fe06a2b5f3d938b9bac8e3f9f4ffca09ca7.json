@@ -1,0 +1,2497 @@
+{
+  "affine_propagation": [],
+  "base_pivots_sha256": "b69aa50db5c92be4a78d3bdeb87e1a31a092c1bfd4159636e6f052d428548f96",
+  "c99": 0,
+  "cell": "B0_11",
+  "continuation_forms": [
+    "0x1100280204808a154550a0280",
+    "0x112a09a957678e906268c250280"
+  ],
+  "coset_ideals": [
+    {
+      "admissible": 1536,
+      "degree2": 3,
+      "degree3": 31,
+      "mode": "exact",
+      "rank": 12,
+      "target": 0,
+      "verification": "verify: pts=1536 fails=0 rank=76 null=3 (init 3)",
+      "verification3": "verify: pts=1536 fails=0 rank=268 null=31 (init 31)",
+      "z": 51
+    },
+    {
+      "admissible": 1664,
+      "degree2": 1,
+      "degree3": 17,
+      "mode": "exact",
+      "rank": 12,
+      "target": 0,
+      "verification": "verify: pts=1664 fails=0 rank=78 null=1 (init 1)",
+      "verification3": "verify: pts=1664 fails=0 rank=282 null=17 (init 17)",
+      "z": 17
+    },
+    {
+      "admissible": 3328,
+      "degree2": 1,
+      "degree3": 18,
+      "mode": "exact",
+      "rank": 13,
+      "target": 0,
+      "verification": "verify: pts=3328 fails=0 rank=91 null=1 (init 1)",
+      "verification3": "verify: pts=3328 fails=0 rank=360 null=18 (init 18)",
+      "z": 119
+    },
+    {
+      "admissible": 1210,
+      "degree2": 1,
+      "degree3": 15,
+      "mode": "exact",
+      "rank": 14,
+      "target": -16,
+      "verification": "verify: pts=1210 fails=0 rank=105 null=1 (init 1)",
+      "verification3": "verify: pts=1210 fails=0 rank=455 null=15 (init 15)",
+      "z": 1
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "degree": 0,
+      "method": "integer_character_expansion",
+      "mode": "mod16",
+      "modulus": 16,
+      "rank": 27,
+      "target": 0,
+      "z": 15
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "degree": 0,
+      "method": "integer_character_expansion",
+      "mode": "mod16",
+      "modulus": 16,
+      "rank": 27,
+      "target": 0,
+      "z": 45
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "68508a9fc49fe759c0f6c46a3ddc87e1273099027453cc16a8d729084dc006c0",
+      "degree": 2,
+      "method": "integer_character_expansion",
+      "mode": "digit",
+      "modulus": 32,
+      "rank": 26,
+      "target": 0,
+      "z": 3
+    }
+  ],
+  "diagnostic_only": false,
+  "digit": 0,
+  "e": 22,
+  "empty_images": {
+    "gamma": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -128,
+          -128,
+          16
+        ],
+        [
+          -128,
+          0,
+          224
+        ],
+        [
+          -128,
+          128,
+          16
+        ],
+        [
+          128,
+          -128,
+          16
+        ],
+        [
+          128,
+          0,
+          224
+        ],
+        [
+          128,
+          128,
+          16
+        ]
+      ],
+      "rank": 9
+    }
+  },
+  "fibred": {
+    "accepted": 12,
+    "admissible": 117964800,
+    "degree2": 4,
+    "degree3": 124,
+    "rank": 30,
+    "rejected": 0,
+    "verification": [
+      "mode1: c=10 ka=17 kb=3 ng=512 |A_red|=70016 |B_red|=3136 gen_pts=428736\nverify: pts=428736 fails=0 rank=462 null=4 (init 4)",
+      "mode1: c=10 ka=17 kb=3 ng=512 |A_red|=351872 |B_red|=3328 gen_pts=2285312\nverify: pts=2285312 fails=0 rank=4402 null=124 (init 124)"
+    ]
+  },
+  "fix_forms": [
+    "0x40000800000000000000000",
+    "0x89045000000502288104500",
+    "0x42809455102045402288014140",
+    "0x31190b8155648e2a376dd2a0020",
+    "0x5019208000e00f0f372d93a4000",
+    "0x910809215560060012388080200",
+    "0x1102020a80266cb94204ae214280",
+    "0x410132028022d818e5dcdd0e4280"
+  ],
+  "fix_sha256": "73faac638488bdd3",
+  "force_k": -1,
+  "injected_sha256": "89289f51ec8b6ecf153a06eab1011966bd664749ec92192a7909fb128c12aa26",
+  "k_fix": 8,
+  "low_bas_dim": 38,
+  "method_counts": {
+    "rescue": 42
+  },
+  "nW": 44,
+  "open_survivors": [],
+  "part": 0,
+  "parts": 4,
+  "prior_sha256": "b6d61779cd379e41cc4b1febce075d082a02c03aa2a270a91e3299f288cdd071",
+  "profile": "h5",
+  "results": [
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x6f484bb16118e04591cc00000000",
+            "0xf88e31c7470eb17fd2800000000"
+          ],
+          "method": "rescue",
+          "rb": 2,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 258,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 514,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x44bc00af47676a57309200000000",
+            "0x5bd0e0185528de46f90000000000"
+          ],
+          "method": "rescue",
+          "rb": 770,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 2,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x45e0b377ed509172529800000000",
+            "0x5b80d2418c4f3523df2800000000"
+          ],
+          "method": "rescue",
+          "rb": 8,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 264,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 520,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x616612dacb283a643ef400000000",
+            "0x1e606176691fa4518db000000000"
+          ],
+          "method": "rescue",
+          "rb": 776,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 8,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 18,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x60c0a8ad15680b526ce400000000",
+            "0x3ff8fb83e550d46683f400000000"
+          ],
+          "method": "rescue",
+          "rb": 274,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x44bc00af47676a57309200000000",
+            "0x1b845381b75fb563df8200000000"
+          ],
+          "method": "rescue",
+          "rb": 530,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 786,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 18,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 24,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x14f238f69d40b42202b000000000",
+            "0x75902b6c7c688e463c4400000000"
+          ],
+          "method": "rescue",
+          "rb": 280,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x14f238f69d40b42202b000000000",
+            "0x75902b2c74688e463c4400000000"
+          ],
+          "method": "rescue",
+          "rb": 536,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 792,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 24,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 34,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x145c82841248b511048200000000",
+            "0x5e9e699d2660ce47ad0000000000"
+          ],
+          "method": "rescue",
+          "rb": 290,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x70dea2a907209e47684400000000",
+            "0x3a1c49b03308e511c1c600000000"
+          ],
+          "method": "rescue",
+          "rb": 546,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 802,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 34,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 40,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x6bf0ca9e156f0a52a1f400000000",
+            "0x31d6222c47782e023ccc00000000"
+          ],
+          "method": "rescue",
+          "rb": 296,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0xfd6690836285e47b988a0000000",
+            "0x5a26e8f25a1724509d3800000000"
+          ],
+          "method": "rescue",
+          "rb": 552,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 808,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 40,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x6b0ac3316118c04191ee00000000",
+            "0x4ac2eb1934287b56a98200000000"
+          ],
+          "method": "rescue",
+          "rb": 50,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 306,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 562,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x124ef899c3325c17b38900000000",
+            "0x4ac2eb1934287b56a98200000000"
+          ],
+          "method": "rescue",
+          "rb": 818,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 50,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x5458030421583551042800000000",
+            "0x5f38536ef838df34ef1000000000"
+          ],
+          "method": "rescue",
+          "rb": 56,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 312,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 568,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x34c899f0ed57d5664ee400000000",
+            "0x5f38536ef838df34ef1000000000"
+          ],
+          "method": "rescue",
+          "rb": 824,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 56,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 64,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x3092b3a0b405e4224ee400000000",
+            "0xa965880d65f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 320,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x5458030421583551042800000000",
+            "0x5ece5bc4ff0725228b2800000000"
+          ],
+          "method": "rescue",
+          "rb": 576,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 832,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 64,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 74,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x4050b299c0776b25268200000000",
+            "0xa38e2b251571140893200000000"
+          ],
+          "method": "rescue",
+          "rb": 330,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0xaabb32a5080133063200000000",
+            "0xa38e2b251571140893200000000"
+          ],
+          "method": "rescue",
+          "rb": 586,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 842,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 74,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x4358725899227947e3a100000000",
+            "0xa925980f45f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 80,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 336,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 592,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x3eec5816c74af523d7f400000000",
+            "0x347e01d63b15e55058f400000000"
+          ],
+          "method": "rescue",
+          "rb": 848,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 80,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x14f238b69540b42202b000000000",
+            "0x5e9e699d2660ce47ad0000000000"
+          ],
+          "method": "rescue",
+          "rb": 90,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 346,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 602,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x14f238b69540b42202b000000000",
+            "0x1e646036431fa4518db000000000"
+          ],
+          "method": "rescue",
+          "rb": 858,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 90,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x540c305dda3fde34220000000000",
+            "0x653839cab87a0b203ef400000000"
+          ],
+          "method": "rescue",
+          "rb": 96,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 352,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 608,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x540c305dda3fde34220000000000",
+            "0x6538398ab07a0b203ef400000000"
+          ],
+          "method": "rescue",
+          "rb": 864,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 96,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x3edfd138330d873de1a040000000",
+            "0x3ba6d0939602e52283f400000000"
+          ],
+          "method": "rescue",
+          "rb": 106,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 362,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 618,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x7e472b7d6451310d33300000000",
+            "0x4ac2eb1934287b56a98200000000"
+          ],
+          "method": "rescue",
+          "rb": 874,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 106,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 112,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x57ae4bee2e62cd65e11100000000",
+            "0x1e6460764b1fa4518db000000000"
+          ],
+          "method": "rescue",
+          "rb": 368,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x51ebbdcaa2ffb64722800000000",
+            "0x1b7adbeae9305f35ff9800000000"
+          ],
+          "method": "rescue",
+          "rb": 624,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 880,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 112,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 122,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x4358721891227947e3a100000000",
+            "0x99a9901a50a02114a2300000000"
+          ],
+          "method": "rescue",
+          "rb": 378,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x11120b016100a510508200000000",
+            "0x5bd0e0185528de46f90000000000"
+          ],
+          "method": "rescue",
+          "rb": 634,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 890,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 122,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 128,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x5458034429583551042800000000",
+            "0xa9658c0de5f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 384,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x3092b3e0bc05e4224ee400000000",
+            "0x3a04eb606a5af451c1e400000000"
+          ],
+          "method": "rescue",
+          "rb": 640,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 896,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 128,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 138,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x51aba9c802ffb64722800000000",
+            "0xa925980f45f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 394,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x45e0b337e5509172529800000000",
+            "0x4a68502b91207a65afb000000000"
+          ],
+          "method": "rescue",
+          "rb": 650,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 906,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 138,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x50b0b03284483423123800000000",
+            "0xa9259c0fc5f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 144,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 400,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 656,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x50b0b03284483423123800000000",
+            "0x5a22e9b2701724509d3800000000"
+          ],
+          "method": "rescue",
+          "rb": 912,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 144,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x5408311df03fde34220000000000",
+            "0xa965880d65f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 154,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 410,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 666,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x5408311df03fde34220000000000",
+            "0x4a6c512bb3207a65afb000000000"
+          ],
+          "method": "rescue",
+          "rb": 922,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 154,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x51168ac15a102550502800000000",
+            "0x313409976245d5141cf400000000"
+          ],
+          "method": "rescue",
+          "rb": 160,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 416,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 672,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x2b8bd37d7815226ca10040000000",
+            "0x313409d76a45d5141cf400000000"
+          ],
+          "method": "rescue",
+          "rb": 928,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 160,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x35dc3a25c74df4231ae400000000",
+            "0x4ac2eb1934287b56a98200000000"
+          ],
+          "method": "rescue",
+          "rb": 170,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 426,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 682,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x435c7318b3227947e3a100000000",
+            "0x4ac2eb1934287b56a98200000000"
+          ],
+          "method": "rescue",
+          "rb": 938,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 170,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 176,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x2b8fd23d5215226ca10040000000",
+            "0x35ebb24b190a863d2cb040000000"
+          ],
+          "method": "rescue",
+          "rb": 432,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x51ebb9ca22ffb64722800000000",
+            "0x1e646036431fa4518db000000000"
+          ],
+          "method": "rescue",
+          "rb": 688,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 944,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 176,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x14f238b69540b42202b000000000",
+            "0x5e9e699d2660ce47ad0000000000"
+          ],
+          "method": "rescue",
+          "rb": 180,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 436,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 692,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x14f238b69540b42202b000000000",
+            "0xa965880d65f10738f0000000000"
+          ],
+          "method": "rescue",
+          "rb": 948,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 180,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x2b8bd23d5015226ca14000000000",
+            "0x4c8eda118344ca21cb8800000000"
+          ],
+          "method": "rescue",
+          "rb": 184,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 440,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 696,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x589ac91c31398515e90000000000",
+            "0x3f9fc130e2686d5883c800000000"
+          ],
+          "method": "rescue",
+          "rb": 952,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 184,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 188,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x4cd8ead8486b3145b9a000000000",
+            "0x4882404c19212044a9a000000000"
+          ],
+          "method": "rescue",
+          "rb": 444,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x4cd8ead8486b3145b9a000000000",
+            "0x4882404c19212044a9a000000000"
+          ],
+          "method": "rescue",
+          "rb": 700,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 956,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 188,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x44f8d914a81cab31da9800000000",
+            "0x23f9d038594d437cb05000000000"
+          ],
+          "method": "rescue",
+          "rb": 192,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 448,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 704,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0xec4bb66e25b3a31530000000000",
+            "0x2115c3cfe304095ce24000000000"
+          ],
+          "method": "rescue",
+          "rb": 960,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 192,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 196,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x28cf6bf4b63c597b834000000000",
+            "0x5f80db41a45aef03db0000000000"
+          ],
+          "method": "rescue",
+          "rb": 452,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x4cd8ead8486b3145b9a000000000",
+            "0x3b975a6d5a0d873de1e000000000"
+          ],
+          "method": "rescue",
+          "rb": 708,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 964,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 196,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x45e0b337e5509172529800000000",
+            "0x1e606136611fa4518db000000000"
+          ],
+          "method": "rescue",
+          "rb": 200,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 456,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 712,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x6166129ac3283a643ef400000000",
+            "0x7f0673ecaa379e35b34400000000"
+          ],
+          "method": "rescue",
+          "rb": 968,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 200,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 204,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x40fe08ab477f6a1620b000000000",
+            "0x5e9e699d2660ce47ad0000000000"
+          ],
+          "method": "rescue",
+          "rb": 460,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x40fe08ab477f6a1620b000000000",
+            "0x6ebec39f663f3a16e5f400000000"
+          ],
+          "method": "rescue",
+          "rb": 716,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 972,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 204,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 208,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x4807205ed21f405d3fa000000000",
+            "0x110aa9d13852b45050a000000000"
+          ],
+          "method": "rescue",
+          "rb": 464,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x48d47085d20edb20db8800000000",
+            "0x5cc0638860739414f90000000000"
+          ],
+          "method": "rescue",
+          "rb": 720,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 976,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 208,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x74ec985734d1223d50100000000",
+            "0x5a9c8a8c037497363c0100000000"
+          ],
+          "method": "rescue",
+          "rb": 212,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 468,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 724,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x598ce89d03739414f90000000000",
+            "0x58b5c957b339cf3cc31000000000"
+          ],
+          "method": "rescue",
+          "rb": 980,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 212,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 216,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x248c18e09f47f5230ee4a0000000",
+            "0x511c338ce32f7b6532a0a0000000"
+          ],
+          "method": "rescue",
+          "rb": 472,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x51168ac15a102550502800000000",
+            "0x2486a1ed2e78ab166c6c00000000"
+          ],
+          "method": "rescue",
+          "rb": 728,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 984,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 216,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x40fe08ab477f6a1620b000000000",
+            "0xa3ce3b273571140893200000000"
+          ],
+          "method": "rescue",
+          "rb": 220,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 476,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 732,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x40fe08ab477f6a1620b000000000",
+            "0xa3ce3b273571140893200000000"
+          ],
+          "method": "rescue",
+          "rb": 988,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 220,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 224,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x70495bd73079c668c04000000000",
+            "0x465ad93ab9380b75faa000000000"
+          ],
+          "method": "rescue",
+          "rb": 480,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x101a8bc03850b55014a000000000",
+            "0x2fd579a9235f336db14000000000"
+          ],
+          "method": "rescue",
+          "rb": 736,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 992,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 224,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x4dc6494c62745a21eda000000000",
+            "0x589ac85c19398515e90000000000"
+          ],
+          "method": "rescue",
+          "rb": 228,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 484,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 740,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x4e3a79eaf03f1101fbb000000000",
+            "0x5a785b6ea16da551ab1000000000"
+          ],
+          "method": "rescue",
+          "rb": 996,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 228,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 232,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x5142b998a177ce35760000000000",
+            "0x5a26e8b2521724509d3800000000"
+          ],
+          "method": "rescue",
+          "rb": 488,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x5142b998a177ce35760000000000",
+            "0xb64516afb60ea65eb3800000000"
+          ],
+          "method": "rescue",
+          "rb": 744,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 1000,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 232,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x21912331a0274b2ac64010000000",
+            "0x2e19c02dd457a03d3b6810000000"
+          ],
+          "method": "rescue",
+          "rb": 236,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 492,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 748,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x5458030421583551042800000000",
+            "0x5bd0e0185528de46f90000000000"
+          ],
+          "method": "rescue",
+          "rb": 1004,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 236,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x9d87184b04e4b209f0000000000",
+            "0x50569b89a375cf35320000000000"
+          ],
+          "method": "rescue",
+          "rb": 240,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 496,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 752,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x7f87e320a22afc58834000000000",
+            "0x50569b89a375cf35320000000000"
+          ],
+          "method": "rescue",
+          "rb": 1008,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 240,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 244,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x5f80617c387a8c14e50400000000",
+            "0x2ec55af80b5d326df54000000000"
+          ],
+          "method": "rescue",
+          "rb": 500,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x57d5bbcc7651f60b200400000000",
+            "0x2690804845764872304000000000"
+          ],
+          "method": "rescue",
+          "rb": 756,
+          "reasons": [
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2",
+            "cubic_drop_has_one_round_2"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 1012,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 244,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "forms_hex": [
+            "0x743f289f8640846da65010000000",
+            "0x2b077bb176785b59494010000000"
+          ],
+          "method": "rescue",
+          "rb": 248,
+          "reasons": [
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 504,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "method": "cascade",
+          "rb": 760,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x5458034429583551042800000000",
+            "0xb60506ad960ea65eb3800000000"
+          ],
+          "method": "rescue",
+          "rb": 1016,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_2"
+          ]
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 248,
+      "reasons": [
+        "rescue",
+        "cubic_drop_has_one_round_1",
+        "cubic_drop_has_one_round_1",
+        "rescue"
+      ]
+    },
+    {
+      "continuation_children": [
+        {
+          "method": "cascade",
+          "rb": 252,
+          "reason": "cubic_drop_has_one_round_1"
+        },
+        {
+          "forms_hex": [
+            "0x31861035961fc5671ae400000000",
+            "0x5f38532ef038df34ef1000000000"
+          ],
+          "method": "rescue",
+          "rb": 508,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "forms_hex": [
+            "0x18d21914a45212515e01a0000000",
+            "0x5f38532ef038df34ef1000000000"
+          ],
+          "method": "rescue",
+          "rb": 764,
+          "reasons": [
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3",
+            "xl_quad_has_one_round_3"
+          ]
+        },
+        {
+          "method": "cascade",
+          "rb": 1020,
+          "reason": "cubic_drop_has_one_round_1"
+        }
+      ],
+      "forms_hex": [
+        "0x1100280204808a154550a0280",
+        "0x112a09a957678e906268c250280"
+      ],
+      "method": "rescue",
+      "rb": 252,
+      "reasons": [
+        "cubic_drop_has_one_round_1",
+        "rescue",
+        "rescue",
+        "cubic_drop_has_one_round_1"
+      ]
+    }
+  ],
+  "selected": [
+    2,
+    8,
+    18,
+    24,
+    34,
+    40,
+    50,
+    56,
+    64,
+    74,
+    80,
+    90,
+    96,
+    106,
+    112,
+    122,
+    128,
+    138,
+    144,
+    154,
+    160,
+    170,
+    176,
+    180,
+    184,
+    188,
+    192,
+    196,
+    200,
+    204,
+    208,
+    212,
+    216,
+    220,
+    224,
+    228,
+    232,
+    236,
+    240,
+    244,
+    248,
+    252
+  ],
+  "sha256": "1fe3689cb02108ec9c93309f11af0fe06a2b5f3d938b9bac8e3f9f4ffca09ca7",
+  "shard": 0,
+  "shards": 1,
+  "shipped_beta_audit": {
+    "accepted": 6,
+    "method": "span of independently derived projected consequences",
+    "rejected": 0,
+    "sha256": "7a12de5759379fa85c7556575d6cccc27acc5473fc29137f58c4385733d84311"
+  },
+  "state": {
+    "closed": false,
+    "cubs": 379,
+    "dim": 100,
+    "quads": 24
+  },
+  "verify_subst": true
+}
