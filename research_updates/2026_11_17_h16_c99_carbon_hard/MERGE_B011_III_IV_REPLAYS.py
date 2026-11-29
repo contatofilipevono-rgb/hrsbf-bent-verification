@@ -88,12 +88,69 @@ def merge(prior, patches, evidence):
     return current
 
 
+def merge_remainder(prior, patches, evidence):
+    authenticate(prior)
+    validate(prior)
+    if not patches:
+        return prior
+    basis = [int(f, 16) for f in prior["fix_forms"]]
+    combinations = {0: 0}
+    for i, form in enumerate(basis):
+        combinations.update({p ^ form: q | (1 << i) for p, q in list(combinations.items())})
+    count = patches[0]["shards"]
+    common = None
+    records, sources = [], []
+    seen = set()
+    for patch in sorted(patches, key=lambda x: x["shard"]):
+        authenticate(patch)
+        validate(patch)
+        require(tuple(patch[k] for k in ("e", "profile", "digit"))
+                == tuple(prior[k] for k in ("e", "profile", "digit")), "Wrong remainder profile")
+        equations = patch.get("remainder_constraints")
+        if patch.get("early") and equations is None:
+            return {**patch, "shards": 1, "shard": 0, "sha256": digest({
+                **{k: v for k, v in patch.items() if k != "sha256"}, "shards": 1, "shard": 0})}
+        require(equations and patch["prior_sha256"] == prior["sha256"]
+                and patch["base_pivots_sha256"] == prior["base_pivots_sha256"],
+                "Remainder lacks its archived root")
+        if common is None:
+            common = equations
+        require(equations == common, "Different remainder domains")
+        for form, rhs in equations:
+            mask = combinations.get(int(form, 16))
+            require(mask is not None and rhs in (0, 1)
+                    and all((mask & a).bit_count() % 2 == rhs for a in prior["open_survivors"]),
+                    "Remainder condition excludes an unresolved assignment")
+        shard = patch["shard"]
+        require(patch["shards"] == count and 0 <= shard < count and shard not in seen,
+                "Invalid remainder shard")
+        seen.add(shard)
+        records.append({"fix_forms": patch.get("fix_forms", []), "early": patch.get("early")})
+        sources.append(patch["sha256"])
+        save(evidence / f"{patch['sha256']}.json", patch)
+    prefix = archive.verify_partition_cover(records, count)
+    if not prefix["complete"] or any(p["open_survivors"] for p in patches):
+        return prior
+    save(evidence / f"{prior['sha256']}.json", prior)
+    current = {k: prior[k] for k in (
+        "cell", "e", "profile", "digit", "force_k", "c99", "verify_subst", "shard", "shards",
+        "base_pivots_sha256", "empty_images")}
+    current.update(early={"method": "verified remainder partition"},
+                   remainder_evidence={"prior": prior["sha256"], "sources": sources,
+                                       "conditions": common, "partition_cover": prefix},
+                   open_survivors=[])
+    current["sha256"] = digest(current)
+    validate(current)
+    return current
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--certs", type=Path, required=True)
     p.add_argument("--downloads", type=Path, required=True)
     p.add_argument("--plan", type=Path, required=True)
     p.add_argument("--run-id", type=int, required=True)
+    p.add_argument("--affine-remainder", action="store_true")
     args = p.parse_args()
     plan = json.loads(args.plan.read_text())
     patches = [json.loads(x.read_text()) for x in args.downloads.glob("*/report.json")]
@@ -110,9 +167,13 @@ def main():
                     original = args.certs / BASE / (name + ".json")
                     require(original.is_file(), f"Missing archived case {name}")
                     prior = json.loads(original.read_text())
-                    matches = [x for x in patches if (x["e"], x["profile"], x["digit"], x["shard"])
-                               == (int(e), profile, digit, shard)]
-                    row = merge(prior, matches, evidence)
+                    matches = [x for x in patches if (x["e"], x["profile"], x["digit"])
+                               == (int(e), profile, digit)]
+                    if args.affine_remainder:
+                        require(shards == 1, "Remainder merge needs one archived parent")
+                        row = merge_remainder(prior, matches, evidence)
+                    else:
+                        row = merge(prior, [x for x in matches if x["shard"] == shard], evidence)
                     out = root / name
                     out.mkdir()
                     save(out / "report.json", row)

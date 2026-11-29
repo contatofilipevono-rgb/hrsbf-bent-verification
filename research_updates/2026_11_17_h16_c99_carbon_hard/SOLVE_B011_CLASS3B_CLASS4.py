@@ -332,9 +332,10 @@ def run(args):
     prior = None
     if args.prior:
         prior = json.loads(args.prior.read_text())
-        require((prior["e"], prior["profile"], prior["digit"], prior["shard"], prior["shards"])
-                == (e, name, args.digit, args.shard, args.shards)
+        require((prior["e"], prior["profile"], prior["digit"]) == (e, name, args.digit)
                 and not prior.get("diagnostic_only") and not prior.get("early"), "Wrong checkpoint scope")
+        expected = (0, 1) if args.affine_remainder else (args.shard, args.shards)
+        require((prior["shard"], prior["shards"]) == expected, "Wrong checkpoint shard")
         validate_shard(prior)
         if not args.affine_remainder:
             args.kfix, args.fix_forms = prior["k_fix"], prior["fix_forms"]
