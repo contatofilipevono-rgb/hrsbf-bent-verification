@@ -1,0 +1,54 @@
+name: H16 B0_11 Class IV e13 pilot and Class III symbolic digit check
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_class4_e13_and_beta_digit_probe.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {e: 13, profile: 'gamma+', digit: 0, width: 8}
+          - {e: 13, profile: 'gamma+', digit: 1, width: 8}
+          - {e: 13, profile: 'gamma-', digit: 0, width: 8}
+          - {e: 13, profile: 'gamma-', digit: 1, width: 8}
+          - {e: 5, profile: 'h4', digit: 0, width: 8}
+          - {e: 5, profile: 'h4', digit: 0, width: 10}
+          - {e: 5, profile: 'h4', digit: 1, width: 8}
+          - {e: 5, profile: 'h4', digit: 1, width: 10}
+          - {e: 54, profile: 'h4', digit: 0, width: 8}
+          - {e: 54, profile: 'h4', digit: 0, width: 10}
+          - {e: 54, profile: 'h4', digit: 1, width: 8}
+          - {e: 54, profile: 'h4', digit: 1, width: 10}
+    name: e${{ matrix.e }} ${{ matrix.profile }} d${{ matrix.digit }} k${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Enumerate projected targets and probe verified branches
+        env:
+          E: ${{ matrix.e }}
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+          WIDTH: ${{ matrix.width }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS3B_CLASS4.py --e "$E" --profile "$PROFILE" \
+            --digit "$DIGIT" --kfix "$WIDTH" --workers 2 --pilot --out probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-profile-e${{ matrix.e }}-${{ matrix.profile == 'gamma+' && 'gp' || matrix.profile == 'gamma-' && 'gm' || 'h4' }}-d${{ matrix.digit }}-k${{ matrix.width }}
+          path: probe.json

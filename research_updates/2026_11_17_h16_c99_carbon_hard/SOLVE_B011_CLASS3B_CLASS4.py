@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 import hashlib
+from itertools import combinations
 import json
 import multiprocessing
 from pathlib import Path
@@ -10,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 import SOLVE_B011_CLASS2_CLASS3A as engine
-from SOLVE_B011_CLASS3_BETA_PILOT import BETA_GROUPS
+from SOLVE_B011_CLASS3_BETA_PILOT import BETA_GROUPS, poly_json_to_pset
 
 III = {5, 22, 37, 54}
 IV = {13, 19, 45, 51}
@@ -80,6 +81,51 @@ def projected_equations(proj, z, target, lib9, tbl, exe, mode):
     return linear + quadratics, high, trace
 
 
+def modular_rows(weights, z, target, mode, lib9, tbl):
+    """Recover low bits exactly from characters without allocating a Walsh cube."""
+    pivots = engine.coordinates(weights)
+    physical = sorted(pivots)
+    modulus = 32 if mode == "digit" else 16
+    power = 4 if mode == "digit" else 3
+    coeff = Counter()
+    for mask, weight in weights.items():
+        coords = [1 << i for i, p in enumerate(physical) if mask >> p & 1]
+        check = mask
+        for i, p in enumerate(physical):
+            if mask >> p & 1:
+                check ^= pivots[p]
+        require(not check, "Character outside projected linear span")
+        for degree in range(power + 1):
+            scale = weight * (-2)**degree
+            for monomial in combinations(coords, degree):
+                coeff[sum(monomial)] += scale
+    coeff = {m: c % modulus for m, c in coeff.items() if c % modulus}
+    if mode == "digit":
+        if any(c % 16 for c in coeff.values()):
+            return None
+        bit = 16
+    else:
+        bit = min((c & -c for c in coeff.values()), default=16)
+    poly = {m for m, c in coeff.items() if c & bit}
+    if target:
+        poly ^= {0}
+    degree = max((m.bit_count() for m in poly), default=0)
+    if degree > 3:
+        return None
+    trace = {"z": z, "rank": len(physical), "mode": mode, "method": "integer_character_expansion",
+             "modulus": modulus, "bit_weight": bit, "target": target, "degree": degree,
+             "coeff_sha256": engine.digest(sorted(coeff.items()))}
+    if not poly:
+        return [], [], trace
+    forms = [[b.bit_length() - 1 for b in engine.bits(pivots[p])] for p in physical]
+    expand = engine.fibred.ssig.compile_compact_expander()
+    compact = engine.fibred.poly_masks_to_compact_cubics([sorted(poly)])
+    buf, count, _ = engine.fibred.ssig.expand_compact_block_to_c_rows(forms, compact, {}, expand, lib9, tbl)
+    require(count == 1, "Expected one modular polynomial")
+    row = set(engine.minrank.s9.row_to_pset(buf, 0, tbl))
+    return ([row], [], trace) if degree <= 2 else ([], [row], trace)
+
+
 def solve_leaf(rb):
     state, env, forms, targets, lib9, tbl, rescue = CONTEXT
     return engine.branch_proof(state, env, forms, rb, targets, lib9, tbl, rescue, joint=False)
@@ -114,7 +160,16 @@ def run(args):
     low, high = list(ideal["psets_le2"]), list(ideal["psets_deg3"])
     if not args.no_fibred:
         try:
-            rows, audit, _ = engine.exact_gamma_rows(None, o, b, active, targets, lib9, tbl)
+            injector = ROOT / "gamma_inj" / f"inj_e{e}_{name}.json"
+            known = None
+            if not is_beta and injector.is_file():
+                raw = json.loads(injector.read_text())[str(e)]
+                known = [poly_json_to_pset(p) for p in raw["polys"]]
+                known += [{1 << v for v in vs} | ({0} if rhs else set()) for vs, rhs in raw["lin"]]
+                require(all(all(bit.bit_length()-1 in active for m in row for bit in engine.bits(m))
+                            for row in known), "Injected row references inactive variable")
+                report["injector_sha256"] = hashlib.sha256(injector.read_bytes()).hexdigest()
+            rows, audit, _ = engine.exact_gamma_rows(known, o, b, active, targets, lib9, tbl)
         except ValueError as exc:
             if "exceeds budget" not in str(exc):
                 raise
@@ -132,8 +187,11 @@ def run(args):
     if args.digit is not None or is_beta:
         specs.append((3, 0 if args.digit is None else args.digit, "digit"))
     trace = []
+    _, _, _, modulus_tables = engine.image(env, state, (3, 15, 45))
     for z, target, mode in specs:
-        p2, p3, info = projected_equations(spectrum(o, b, active, z), z, target, lib9, tbl, exe, mode)
+        proof = modular_rows(modulus_tables[z][1], z, target, mode, lib9, tbl) if mode != "exact" else None
+        p2, p3, info = proof if proof is not None else projected_equations(
+            spectrum(o, b, active, z), z, target, lib9, tbl, exe, mode)
         low.extend(p2)
         high.extend(p3)
         trace.append(info)
