@@ -84,7 +84,7 @@ void eval_compact_poly_anf_deg4(
         int cnt = N_col - base;
         if (cnt > 64) cnt = 64;
 
-        uint64_t Y[32];
+        uint64_t Y[64];
         for (int j = 0; j < k_y; j++) {
             uint64_t yv = 0ULL;
             uint32_t ym = y_u_mask[j];
@@ -815,7 +815,9 @@ def run_xl4_on_slice(tag, sr_state, N_s_req, seed, torre_data, tbl, lib_xl4):
 def main():
     t0 = time.perf_counter()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ns", type=int, default=22, help="Affine slice dimension N_s (22 -> 9,109 cols; 24 -> 12,951 cols)")
+    ap.add_argument("--ns", type=int, default=22, help="Affine slice dimension N_s (22 -> 9,109 cols; 24 -> 12,951 cols; 32 -> 41,449 cols)")
+    ap.add_argument("--n-slices", type=int, default=2, help="Number of random affine slices to run in Exp 1 (default 2)")
+    ap.add_argument("--only-exp1", action="store_true", help="Run only Step A (ZT) + Step B (Exp 1 random slices), skipping Step C (Exp 2)")
     ap.add_argument("--out", type=str, required=True, help="Output JSON path")
     args = ap.parse_args()
 
@@ -874,41 +876,43 @@ def main():
     print(f"  [STEP A ZT] 35 classes x {n_zt} pts: digito16 mismatches={mis_d16}, digito32 mismatches={mis_d32}", flush=True)
     assert mis_d16 == 0 and mis_d32 == 0, f"ZT FAIL: mis_d16={mis_d16}, mis_d32={mis_d32}"
 
-    # STEP B (Exp 1): Two independent random affine slices of N_s vars on S11_E0_0 + DIG16
-    print(f"\n--- STEP B (EXP 1): RANDOM N_s={args.ns} AFFINE SLICES ON S11_E0_0 + DIG16 ---", flush=True)
+    # STEP B (Exp 1): Random affine slices of N_s vars on S11_E0_0 + DIG16
+    print(f"\n--- STEP B (EXP 1): {args.n_slices} RANDOM N_s={args.ns} AFFINE SLICE(S) ON S11_E0_0 + DIG16 ---", flush=True)
     exp1_results = []
-    for s_idx, seed in enumerate([31001, 31002]):
+    for s_idx in range(args.n_slices):
+        seed = 31001 + s_idx
         exp1_results.append(run_xl4_on_slice(f"EXP1_RAND_SLICE_{s_idx}", sr_s11, args.ns, seed, torre_data, tbl, lib_xl4))
 
     # STEP C (Exp 2): W_ess-aligned open branches at k_fix_test = 18 and 20!
-    print(f"\n--- STEP C (EXP 2): W_ess-ALIGNED OPEN BRANCHES (k_fix=18, 20) + XL4 ---", flush=True)
-    info = s45a.extract_minrank_basis_for_state("S11_DIG16_XL4", sr_s11, lib9, lib_sh, tbl, rng_seed=16200)
-    print(f"  [W_ess] status={info.get('status')}, nW={info.get('nW')}, low_bas_dim={info.get('low_bas_dim')}", flush=True)
     exp2_results = []
-    rng_br = random.Random(32000)
-    for k_fix_test in (18, 20):
-        fix_forms = s45a.build_fix_and_rescue_forms(info, k_fix_test)[0]
-        tested = 0
-        for attempt in range(12):
-            if tested >= 2:
-                break
-            br_bits = rng_br.getrandbits(k_fix_test)
-            ex = [(fix_forms[j], (br_bits >> j) & 1) for j in range(k_fix_test)]
-            sub = s9.run_branch_cascade(
-                lib9, sr_s11["_buf"], sr_s11["_quad_ids"], sr_s11["_cub_ids"], sr_s11["_lin_pivs"],
-                ex, tbl, max_xl_rounds=25, verify_subst=True
-            )
-            if sub["closed_unsat"]:
-                print(f"  [k_fix={k_fix_test} attempt={attempt}] closed at XL3 already; skipping to find OPEN branch", flush=True)
-                continue
-            tested += 1
-            res = run_xl4_on_slice(
-                f"EXP2_WESS_K{k_fix_test}_BR{tested}", sub, args.ns, 33000 + k_fix_test * 10 + tested,
-                torre_data, tbl, lib_xl4
-            )
-            res["k_fix_test"] = k_fix_test
-            res["branch_bits_hex"] = hex(br_bits)
-            exp2_results.append(res)
+    if not args.only_exp1:
+        print(f"\n--- STEP C (EXP 2): W_ess-ALIGNED OPEN BRANCHES (k_fix=18, 20) + XL4 ---", flush=True)
+        info = s45a.extract_minrank_basis_for_state("S11_DIG16_XL4", sr_s11, lib9, lib_sh, tbl, rng_seed=16200)
+        print(f"  [W_ess] status={info.get('status')}, nW={info.get('nW')}, low_bas_dim={info.get('low_bas_dim')}", flush=True)
+        rng_br = random.Random(32000)
+        for k_fix_test in (18, 20):
+            fix_forms = s45a.build_fix_and_rescue_forms(info, k_fix_test)[0]
+            tested = 0
+            for attempt in range(12):
+                if tested >= 2:
+                    break
+                br_bits = rng_br.getrandbits(k_fix_test)
+                ex = [(fix_forms[j], (br_bits >> j) & 1) for j in range(k_fix_test)]
+                sub = s9.run_branch_cascade(
+                    lib9, sr_s11["_buf"], sr_s11["_quad_ids"], sr_s11["_cub_ids"], sr_s11["_lin_pivs"],
+                    ex, tbl, max_xl_rounds=25, verify_subst=True
+                )
+                if sub["closed_unsat"]:
+                    print(f"  [k_fix={k_fix_test} attempt={attempt}] closed at XL3 already; skipping to find OPEN branch", flush=True)
+                    continue
+                tested += 1
+                res = run_xl4_on_slice(
+                    f"EXP2_WESS_K{k_fix_test}_BR{tested}", sub, args.ns, 33000 + k_fix_test * 10 + tested,
+                    torre_data, tbl, lib_xl4
+                )
+                res["k_fix_test"] = k_fix_test
+                res["branch_bits_hex"] = hex(br_bits)
+                exp2_results.append(res)
 
     out = {
         "cell": "B1_11", "rep": 1, "branch": "S11_E0_0 + DIG16",
