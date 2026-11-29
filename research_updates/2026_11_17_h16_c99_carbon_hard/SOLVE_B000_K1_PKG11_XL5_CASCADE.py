@@ -286,7 +286,7 @@ def run_rep_test(e_rep, gz_name, root1, indep_forms, origin111, k_mask, lib9, li
     assert zt_mis == 0, f"[{lbl}] CRITICAL: cubic expansion ZT mismatches={zt_mis}!"
 
     # 3. Inject into s9 cascade (max_xl_rounds=25, verify_subst=True)
-    sr_after, inj_meta = s60c.inject_psets_into_s9(sr_before, psets, lib9, tbl, max_xl_rounds=25)
+    sr_after, _changed = s60c.inject_psets_into_s9(sr_before, psets, lib9, tbl)
     sig_after = {
         "closed_unsat": bool(sr_after["closed_unsat"]),
         "dim": int(111 - len(sr_after["_lin_pivs"])),
