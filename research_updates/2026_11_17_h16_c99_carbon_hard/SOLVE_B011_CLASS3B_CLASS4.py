@@ -230,6 +230,27 @@ def affine_profile_propagation(env, state, targets, lib9, tbl, digit=None):
     return state, trace, False
 
 
+def remainder_constraints(prior):
+    points = prior["open_survivors"]
+    require(bool(points), "No open assignments to replay")
+    origin = points[0]
+    rows = engine.coordinates({x ^ origin for x in points})
+    fixed = [int(f, 16) for f in prior["fix_forms"]]
+    equations = []
+    for j in range(len(fixed)):
+        if j in rows:
+            continue
+        parity = (1 << j) | sum(1 << p for p, row in rows.items() if row >> j & 1)
+        form = 0
+        for i, f in enumerate(fixed):
+            if parity >> i & 1:
+                form ^= f
+        rhs = (parity & origin).bit_count() & 1
+        require(all((parity & v).bit_count() % 2 == rhs for v in points), "Remainder excludes a prior leaf")
+        equations.append((form, rhs))
+    return equations
+
+
 def solve_leaf(rb):
     state, env, forms, targets, lib9, tbl, rescue, digit, depth = CONTEXT
     if not depth:
@@ -302,7 +323,8 @@ def run(args):
                 == (e, name, args.digit, args.shard, args.shards)
                 and not prior.get("diagnostic_only") and not prior.get("early"), "Wrong checkpoint scope")
         validate_shard(prior)
-        args.kfix, args.fix_forms = prior["k_fix"], prior["fix_forms"]
+        if not args.affine_remainder:
+            args.kfix, args.fix_forms = prior["k_fix"], prior["fix_forms"]
     targets = BETA[name] if is_beta else engine.gamma.GAMMA_TARGETS[name]
     libs = engine.poisson.compile_c_libs()
     _, lib9, _, lib_sh, lib_ac, lib_d4, _ = libs
@@ -392,6 +414,16 @@ def run(args):
         print("AFFINE_PROPAGATION", len(trace), contradicted, flush=True)
         if contradicted:
             return {**report, "early": {"method": "exact_projected_affine_propagation"}, "open_survivors": []}
+    if args.affine_remainder:
+        eqs = remainder_constraints(prior)
+        require(bool(eqs), "Prior remainder spans the entire partition")
+        report.update(prior_sha256=prior["sha256"], remainder_constraints=[[hex(f), r] for f, r in eqs])
+        print("AFFINE_REMAINDER", json.dumps(report["remainder_constraints"]), flush=True)
+        state = engine.cascade(state, eqs, lib9, tbl, 60)
+        if state["closed_unsat"]:
+            return {**report, "early": {"method": "verified affine remainder", "reason": state["closed_by"]},
+                    "open_survivors": []}
+        require("_lin_pivs" in state, "Remainder cascade exceeded round limit")
     info = engine.minrank.extract_minrank_basis_for_state(
         f"b011_e{e}_{name}", state, lib9, lib_sh, tbl, rng_seed=18400 + e)
     k = args.kfix
@@ -405,7 +437,7 @@ def run(args):
         state=engine.gamma.state_sig(state), nW=info["nW"], low_bas_dim=info["low_bas_dim"])
     selection = list(range(args.shard, 1 << k, args.shards))
     pending = selection
-    if prior:
+    if prior and not args.affine_remainder:
         require(prior["selected"] == selection and prior["fix_forms"] == report["fix_forms"], "Checkpoint partition differs")
         pending = prior["open_survivors"][args.part::args.parts]
         report.update(prior_sha256=prior["sha256"], part=args.part, parts=args.parts)
@@ -435,6 +467,7 @@ def main():
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--prior", type=Path)
+    p.add_argument("--affine-remainder", action="store_true")
     p.add_argument("--part", type=int, default=0)
     p.add_argument("--parts", type=int, default=1)
     p.add_argument("--nested", type=int, choices=(0, 2, 3, 4), default=0)
@@ -448,6 +481,7 @@ def main():
     args = p.parse_args()
     require(0 <= args.part < args.parts, "Invalid recovery partition")
     require(args.prior or args.parts == 1, "Partial replay needs a prior checkpoint")
+    require(not args.affine_remainder or (args.prior and args.parts == 1), "Remainder requires a complete checkpoint")
     result = run(args)
     engine.checkpoint(args.out, result)
     print("SUMMARY", json.dumps({k: v for k, v in result.items() if k != "results"}), flush=True)

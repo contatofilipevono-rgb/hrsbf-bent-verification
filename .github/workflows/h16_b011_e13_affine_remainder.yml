@@ -1,0 +1,47 @@
+name: H16 B0_11 e13 exact affine remainder
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_e13_affine_remainder.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: 'gamma+', tag: gammap, width: 8}
+          - {profile: 'gamma+', tag: gammap, width: 10}
+          - {profile: 'gamma-', tag: gammam, width: 8}
+          - {profile: 'gamma-', tag: gammam, width: 10}
+    name: ${{ matrix.profile }} d1 k${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Check branches in the exact pending hyperplane
+        env:
+          PROFILE: ${{ matrix.profile }}
+          TAG: ${{ matrix.tag }}
+          WIDTH: ${{ matrix.width }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          prior="$dir/certs/b011_iii_iv_shards/b011_e13_${TAG}_digit1_s00.json"
+          python -u "$dir/SOLVE_B011_CLASS3B_CLASS4.py" --e 13 --profile "$PROFILE" --digit 1 \
+            --prior "$prior" --affine-remainder --propagate --kfix "$WIDTH" --workers 3 --pilot --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e13-remainder-${{ matrix.tag }}-k${{ matrix.width }}
+          path: report.json

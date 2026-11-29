@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Merge C5-free repair proofs into their exact archived affine partitions."""
+import argparse
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import sys
+
+from VERIFY_B011_CLASS2_CLASS3A import digest, require, save, validate
+import VERIFY_B011_CLASS3B_CLASS4 as archive
+
+BASE = "b011_iii_iv_shards"
+EVIDENCE = "b011_iii_iv_replay_evidence"
+
+
+def authenticate(row):
+    require(row["sha256"] == digest({k: v for k, v in row.items() if k != "sha256"}),
+            "Invalid replay SHA-256")
+    require(row["cell"] == "B0_11" and row["c99"] == 0 and row["force_k"] == -1
+            and row["verify_subst"] is True and not row.get("diagnostic_only"), "Invalid replay scope")
+
+
+def merge(prior, patches, evidence):
+    authenticate(prior)
+    validate(prior)
+    used = {}
+    replacements = {}
+    sources = []
+    for patch in patches:
+        authenticate(patch)
+        keys = ("cell", "e", "profile", "digit", "shard", "shards")
+        require(all(patch[k] == prior[k] for k in keys), "Replay case differs")
+        if patch.get("early"):
+            validate(patch)
+            return patch
+        require(patch["prior_sha256"] == prior["sha256"]
+                and patch["base_pivots_sha256"] == prior["base_pivots_sha256"]
+                and patch["fix_forms"] == prior["fix_forms"] and patch["k_fix"] == prior["k_fix"],
+                "Replay affine partition differs")
+        part, parts = patch["part"], patch["parts"]
+        require(0 <= part < parts and part not in used and all(n == parts for n in used.values()),
+                "Overlapping replay part")
+        used[part] = parts
+        domain = prior["open_survivors"][part::parts]
+        rows = patch["results"]
+        require(patch["selected"] == domain and [r["rb"] for r in rows] == domain[:len(rows)],
+                "Replay assignment mismatch")
+        closed = {r["rb"]: r for r in rows if r["method"] != "open"}
+        require(patch["open_survivors"] == sorted(set(domain) - closed.keys()), "Incorrect replay remainder")
+        require(not (replacements.keys() & closed.keys()), "Duplicate replacement")
+        replacements.update(closed)
+        sources.append(patch["sha256"])
+        save(evidence / f"{patch['sha256']}.json", patch)
+    if not replacements:
+        return prior
+    save(evidence / f"{prior['sha256']}.json", prior)
+    inherited = {r["rb"]: r for r in prior["results"]}
+    rows = [replacements.get(v) or inherited.get(v) or
+            {"rb": v, "method": "open", "reason": "unprocessed original assignment"}
+            for v in prior["selected"]]
+    current = {k: v for k, v in prior.items() if k not in {"sha256", "method_counts"}}
+    current.update(results=rows, open_survivors=[r["rb"] for r in rows if r["method"] == "open"],
+                   replay_evidence={"prior": prior["sha256"], "sources": sorted(sources)})
+    current["sha256"] = digest(current)
+    validate(current)
+    return current
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--certs", type=Path, required=True)
+    p.add_argument("--downloads", type=Path, required=True)
+    p.add_argument("--plan", type=Path, required=True)
+    p.add_argument("--run-id", type=int, required=True)
+    args = p.parse_args()
+    plan = json.loads(args.plan.read_text())
+    patches = [json.loads(x.read_text()) for x in args.downloads.glob("*/report.json")]
+    evidence = args.certs / EVIDENCE
+    evidence.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory() as temp:
+        root = Path(temp)
+        for e, cases in plan.items():
+            for case in cases:
+                profile, digit, shards = case["profile"], case["digit"], case["shards"]
+                tag = profile.replace("+", "p").replace("-", "m")
+                for shard in range(shards):
+                    name = f"b011_e{int(e):02d}_{tag}_digit{digit}_s{shard:02d}"
+                    original = args.certs / BASE / (name + ".json")
+                    require(original.is_file(), f"Missing archived case {name}")
+                    prior = json.loads(original.read_text())
+                    matches = [x for x in patches if (x["e"], x["profile"], x["digit"], x["shard"])
+                               == (int(e), profile, digit, shard)]
+                    row = merge(prior, matches, evidence)
+                    out = root / name
+                    out.mkdir()
+                    save(out / "report.json", row)
+        sys.argv = ["verify", "--downloads", temp, "--certs", str(args.certs),
+                    "--plan", str(args.plan), "--run-id", str(args.run_id)]
+        archive.main()
+
+
+if __name__ == "__main__":
+    main()
