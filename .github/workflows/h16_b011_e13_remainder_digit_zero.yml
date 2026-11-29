@@ -1,0 +1,116 @@
+name: H16 B0_11 e13 full digit-zero affine remainder
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_e13_remainder_digit_zero.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for the verified parity-zero complement
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for i in {1..80}; do
+            status=$(gh api "repos/$GH_REPO/actions/runs/46261048978" --jq .status)
+            test "$status" = completed && exit 0
+            sleep 40
+          done
+          exit 1
+  prove:
+    needs: parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: 'gamma+', tag: 'gammap', shard: 0, forms: '0x4008000000004040000000 0x1b9499459258857666cc220440 0x428c0410902045100000110440 0x109340950c420e4f350512f0440 0x224e1aaa335308c9e73402d04c0 0x48e8701f2c4a465303883310440 0x885150aa28eb4f0964b5a034200 0x50851108a20a30d097c2780b4000'}
+          - {profile: 'gamma+', tag: 'gammap', shard: 1, forms: '0x4008000000004040000000 0x1b9499459258857666cc220440 0x428c0410902045100000110440 0x109340950c420e4f350512f0440 0x224e1aaa335308c9e73402d04c0 0x48e8701f2c4a465303883310440 0x885150aa28eb4f0964b5a034200 0x50851108a20a30d097c2780b4000'}
+          - {profile: 'gamma+', tag: 'gammap', shard: 2, forms: '0x4008000000004040000000 0x1b9499459258857666cc220440 0x428c0410902045100000110440 0x109340950c420e4f350512f0440 0x224e1aaa335308c9e73402d04c0 0x48e8701f2c4a465303883310440 0x885150aa28eb4f0964b5a034200 0x50851108a20a30d097c2780b4000'}
+          - {profile: 'gamma+', tag: 'gammap', shard: 3, forms: '0x4008000000004040000000 0x1b9499459258857666cc220440 0x428c0410902045100000110440 0x109340950c420e4f350512f0440 0x224e1aaa335308c9e73402d04c0 0x48e8701f2c4a465303883310440 0x885150aa28eb4f0964b5a034200 0x50851108a20a30d097c2780b4000'}
+          - {profile: 'gamma-', tag: 'gammam', shard: 0, forms: '0x59189d550278c06666cc330000 0x9e85d1ef94a831f13e91294400 0x112a0901556786185369d0d0000 0x224e1aaa335308c9e73402d04c0 0x41002d01d500c54c10612184040 0x800044208884444111307080240 0x1011b29295705c58e576770e4280 0x400a264bd8eec4b9838a9e2c4680'}
+          - {profile: 'gamma-', tag: 'gammam', shard: 1, forms: '0x59189d550278c06666cc330000 0x9e85d1ef94a831f13e91294400 0x112a0901556786185369d0d0000 0x224e1aaa335308c9e73402d04c0 0x41002d01d500c54c10612184040 0x800044208884444111307080240 0x1011b29295705c58e576770e4280 0x400a264bd8eec4b9838a9e2c4680'}
+          - {profile: 'gamma-', tag: 'gammam', shard: 2, forms: '0x59189d550278c06666cc330000 0x9e85d1ef94a831f13e91294400 0x112a0901556786185369d0d0000 0x224e1aaa335308c9e73402d04c0 0x41002d01d500c54c10612184040 0x800044208884444111307080240 0x1011b29295705c58e576770e4280 0x400a264bd8eec4b9838a9e2c4680'}
+          - {profile: 'gamma-', tag: 'gammam', shard: 3, forms: '0x59189d550278c06666cc330000 0x9e85d1ef94a831f13e91294400 0x112a0901556786185369d0d0000 0x224e1aaa335308c9e73402d04c0 0x41002d01d500c54c10612184040 0x800044208884444111307080240 0x1011b29295705c58e576770e4280 0x400a264bd8eec4b9838a9e2c4680'}
+    name: ${{ matrix.profile }} d0 s${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class3b-class4'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Cover the archived affine remainder
+        env:
+          PROFILE: ${{ matrix.profile }}
+          TAG: ${{ matrix.tag }}
+          SHARD: ${{ matrix.shard }}
+          FIX_FORMS: ${{ matrix.forms }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          prior="$dir/certs/b011_iii_iv_shards/b011_e13_${TAG}_digit0_s00.json"
+          read -ra forms <<< "$FIX_FORMS"
+          python -u "$dir/SOLVE_B011_CLASS3B_CLASS4.py" --e 13 --profile "$PROFILE" --digit 0 \
+            --prior "$prior" --affine-remainder --kfix 8 --shards 4 --shard "$SHARD" \
+            --propagate --workers 4 --fix-forms "${forms[@]}" --out report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-e13-remainder-${{ matrix.tag }}-s${{ matrix.shard }}
+          path: report.json
+  archive:
+    needs: prove
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Wait for the complementary digit-one archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for i in {1..80}; do
+            status=$(gh api "repos/$GH_REPO/actions/runs/46261224506" --jq .status)
+            test "$status" = completed && exit 0
+            sleep 40
+          done
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class3b-class4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: b011-e13-remainder-*
+          path: downloads
+      - name: Validate archived support and archive the complete digit-zero proof
+        shell: bash
+        run: |
+          dir=research_updates/2026_11_17_h16_c99_carbon_hard/
+          git pull --ff-only origin 'cert/b011-class3b-class4'
+          python "$dir/MERGE_B011_III_IV_REPLAYS.py" --certs "$dir/certs" --downloads downloads \
+            --plan "$dir/b011_e13_replay_plan.json" --affine-remainder --run-id "${{ github.run_id }}" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive exact e13 digit-zero remainder proofs'
+          git pull --rebase origin 'cert/b011-class3b-class4'
+          git push origin 'HEAD:refs/heads/cert/b011-class3b-class4'
