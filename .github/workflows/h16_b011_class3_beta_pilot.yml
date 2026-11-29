@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install --quiet numpy
+      - run: python -m pip install --quiet numpy python-sat
       - name: Run SOLVE_B011_CLASS3_BETA_PILOT.py (${{ matrix.job }})
         run: |
           OMP_NUM_THREADS=$(nproc) python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_B011_CLASS3_BETA_PILOT.py \
