@@ -954,14 +954,35 @@ def run_super_xl4_slice(tag, sr_state, o_tt_111, b_tt_111, N_s_req, seed, sel, c
     base_unsat = is_unsat()
     dt_base = time.perf_counter() - t_xl
 
-    # Incremental stages 2..5
-    def run_stage(rows):
-        nc = insert_rows(rows)
-        return nc, {"n_in": int(len(rows)), "new_rank": int(len(nc)), "new_by_deg": count_by_deg(nc), "unsat": is_unsat()}
+    # Incremental stages 2..5 (with exact drop_names logging for deg<=3 pivots!)
+    ac_names = [f"AC_0x{int(comb['c8_reps_nz'][sel['ac_idx'][k]]):02x}_b{int(sel['ac_bit'][k])}" for k in range(n_ac)]
+    w_names = [f"W_0x{int(comb['c8_reps'][sel['w_idx'][k]]):02x}_b{int(sel['w_bit'][k])}" for k in range(n_w)]
+    acw_names = ac_names + w_names
+
+    def run_stage(rows, names=None):
+        if names is None:
+            nc = insert_rows(rows)
+            return nc, {"n_in": int(len(rows)), "new_rank": int(len(nc)), "new_by_deg": count_by_deg(nc), "unsat": is_unsat()}
+        nc_all = []
+        drop_names = []
+        for nm, r in zip(names, rows):
+            nc = insert_rows([r])
+            if nc:
+                c = nc[0]
+                nc_all.append(c)
+                if int(pt_deg[c]) <= 3:
+                    drop_names.append({"name": nm, "piv_deg": int(pt_deg[c]), "piv_col": int(c)})
+        return nc_all, {
+            "n_in": int(len(rows)),
+            "new_rank": int(len(nc_all)),
+            "new_by_deg": count_by_deg(nc_all),
+            "drop_names": drop_names,
+            "unsat": is_unsat(),
+        }
 
     c_tw, st_tower = run_stage(tower_rows)
     c_cg, st_cg = run_stage(cg_rows)
-    c_acw, st_acw = run_stage(ac_rows + w_rows)
+    c_acw, st_acw = run_stage(ac_rows + w_rows, names=acw_names)
     c_a5, st_a5 = run_stage(a5_rows)
 
     all_new_q_cols = c_tw + c_cg + c_acw + c_a5
@@ -1224,9 +1245,9 @@ def main():
     t0 = time.perf_counter()
     ap = argparse.ArgumentParser()
     ap.add_argument("--targets", type=str, default="b000_k1_e11,b000_e0,b111_s11",
-                    help="Comma-separated targets: b000_k1_e11, b000_e0, b111_s11")
+                    help="Comma-separated targets: b000_k1_e11, b000_k1_e3, b000_e0, b011_cl1_e3, b111_s11")
     ap.add_argument("--ns-b000", type=str, default="27,28,30,32",
-                    help="Comma-separated N_s values for b000 targets")
+                    help="Comma-separated N_s values for b000 & b011 targets")
     ap.add_argument("--ns-b111", type=str, default="32",
                     help="Comma-separated N_s values for b111_s11")
     ap.add_argument("--n-slices", type=int, default=1, help="Number of random slices per (target, N_s)")
@@ -1247,20 +1268,23 @@ def main():
 
     results = {"zt_maiorana_mcfarland": zt_mm, "targets": {}}
 
-    # Shared B0_00 setup if either b000 target is requested
+    # Shared B0_00 setup if any b000 target is requested
     b000_ctx = None
-    if "b000_k1_e11" in targets or "b000_e0" in targets:
+    b000_root1 = None
+    if any(t in targets for t in ("b000_k1_e11", "b000_k1_e3", "b000_e0")):
         b000_ctx = setup_b000_shared("h16_sq_b000")
+    if "b000_k1_e11" in targets or "b000_k1_e3" in targets:
+        lib_diag, lib9, lib_cg, lib_d8, shared, *_ = b000_ctx
+        b000_root1, _ = k1c.build_root(1, lib_diag, lib9, lib_cg, lib_d8, shared)
 
     # -------------------- TARGET 1: b000_k1_e11 --------------------
     if "b000_k1_e11" in targets:
         print("\n==================== TARGET: b000_k1_e11 (C5-FREE) ====================", flush=True)
         lib_diag, lib9, lib_cg, lib_d8, shared, indep_forms, origin111, k_mask, tbl, o_tt_111, b_tt_111 = b000_ctx
-        root1, _ = k1c.build_root(1, lib_diag, lib9, lib_cg, lib_d8, shared)
         val_e11 = k1c.xor_selected(k1c.A14_LMASK, 11)
         assert (val_e11 & k_mask).bit_count() % 2 == 1
         ex_11 = [(xm, ((val_e11 & fm).bit_count() ^ (origin111 & fm).bit_count()) & 1) for fm, xm in indep_forms]
-        sr_e11 = s9.run_branch_cascade(lib9, root1["_buf"], root1["_quad_ids"], root1["_cub_ids"], root1["_lin_pivs"], ex_11, tbl, max_xl_rounds=25, verify_subst=True)
+        sr_e11 = s9.run_branch_cascade(lib9, b000_root1["_buf"], b000_root1["_quad_ids"], b000_root1["_cub_ids"], b000_root1["_lin_pivs"], ex_11, tbl, max_xl_rounds=25, verify_subst=True)
         assert not sr_e11["closed_unsat"]
         print(f"  [b000_k1_e11] dim={111-len(sr_e11['_lin_pivs'])}, q={len(sr_e11['_quad_ids'])}, c={len(sr_e11['_cub_ids'])}", flush=True)
 
@@ -1270,10 +1294,7 @@ def main():
         parsed33 = [(k, [sum(1 << int(v) for v in fl) for fl in eqs33[k]["formas"]], eqs33[k]["poly"]) for k in sorted(eqs33.keys())]
 
         def tower_b000_e11(x_const, dir_x, deg4_tbl, test_us):
-            rows = []
-            for _k, fmasks, poly in parsed33:
-                rows.append(xl4p.restrict_compact_poly_to_anf(fmasks, poly, 0, x_const, dir_x, deg4_tbl, lib_xl4))
-            return rows
+            return [xl4p.restrict_compact_poly_to_anf(fmasks, poly, 0, x_const, dir_x, deg4_tbl, lib_xl4) for _k, fmasks, poly in parsed33]
 
         sel = discover_and_verify_super_quartics("b000_k1_e11", sr_e11, o_tt_111, b_tt_111, lib_sq, comb, include_auto_gz=False)
         slices = []
@@ -1284,6 +1305,34 @@ def main():
                     sel, comb, tbl, lib_xl4, lib_sq, tower_builder=tower_b000_e11
                 ))
         results["targets"]["b000_k1_e11"] = {"discovery": sel["summary"], "slices": slices}
+
+    # -------------------- TARGET 1B: b000_k1_e3 (Tipo-B) --------------------
+    if "b000_k1_e3" in targets:
+        print("\n==================== TARGET: b000_k1_e3 (C5-FREE, TIPO-B) ====================", flush=True)
+        lib_diag, lib9, lib_cg, lib_d8, shared, indep_forms, origin111, k_mask, tbl, o_tt_111, b_tt_111 = b000_ctx
+        val_e3 = k1c.xor_selected(k1c.A14_LMASK, 3)
+        assert (val_e3 & k_mask).bit_count() % 2 == 1
+        ex_3 = [(xm, ((val_e3 & fm).bit_count() ^ (origin111 & fm).bit_count()) & 1) for fm, xm in indep_forms]
+        sr_e3 = s9.run_branch_cascade(lib9, b000_root1["_buf"], b000_root1["_quad_ids"], b000_root1["_cub_ids"], b000_root1["_lin_pivs"], ex_3, tbl, max_xl_rounds=25, verify_subst=True)
+        assert not sr_e3["closed_unsat"]
+        print(f"  [b000_k1_e3] dim={111-len(sr_e3['_lin_pivs'])}, q={len(sr_e3['_quad_ids'])}, c={len(sr_e3['_cub_ids'])}", flush=True)
+
+        with gzip.open(TORRE_B000_DIR / "b000_k1_e3_33quarticas.json.gz", "rt", encoding="utf-8") as f:
+            eqs33_e3 = json.load(f)["equacoes"]
+        parsed33_e3 = [(k, [sum(1 << int(v) for v in fl) for fl in eqs33_e3[k]["formas"]], eqs33_e3[k]["poly"]) for k in sorted(eqs33_e3.keys())]
+
+        def tower_b000_e3(x_const, dir_x, deg4_tbl, test_us):
+            return [xl4p.restrict_compact_poly_to_anf(fmasks, poly, 0, x_const, dir_x, deg4_tbl, lib_xl4) for _k, fmasks, poly in parsed33_e3]
+
+        sel = discover_and_verify_super_quartics("b000_k1_e3", sr_e3, o_tt_111, b_tt_111, lib_sq, comb, include_auto_gz=False)
+        slices = []
+        for ns in ns_b000:
+            for si in range(args.n_slices):
+                slices.append(run_super_xl4_slice(
+                    f"B000_E3_NS{ns}_S{si}", sr_e3, o_tt_111, b_tt_111, ns, 84000 + ns * 100 + si,
+                    sel, comb, tbl, lib_xl4, lib_sq, tower_builder=tower_b000_e3
+                ))
+        results["targets"]["b000_k1_e3"] = {"discovery": sel["summary"], "slices": slices}
 
     # -------------------- TARGET 2: b000_e0 (C5-FREE) --------------------
     if "b000_e0" in targets:
@@ -1306,15 +1355,38 @@ def main():
                 ))
         results["targets"]["b000_e0"] = {"discovery": sel["summary"], "slices": slices}
 
+    # Shared spois libs if b011_cl1_e3 or b111_s11 is requested
+    spois_libs = None
+    if "b011_cl1_e3" in targets or "b111_s11" in targets:
+        spois_libs = spois.compile_c_libs()
+
+    # -------------------- TARGET 2B: b011_cl1_e3 (C5-FREE B0_11 Class I, e=3) --------------------
+    if "b011_cl1_e3" in targets:
+        print("\n==================== TARGET: b011_cl1_e3 (C5-FREE B0_11 Class I, e=3) ====================", flush=True)
+        lib9_b011 = spois_libs[1]
+        env_b011 = spois.build_cell_root_sound("B0_11", spois_libs)
+        sr_b011_e3 = spois.fix_a14_fiber(env_b011, 3, lib9_b011)
+        assert not sr_b011_e3["closed_unsat"]
+        print(f"  [b011_cl1_e3] dim={111-len(sr_b011_e3['_lin_pivs'])}, q={len(sr_b011_e3['_quad_ids'])}, c={len(sr_b011_e3['_cub_ids'])}", flush=True)
+
+        sel = discover_and_verify_super_quartics("b011_cl1_e3", sr_b011_e3, env_b011["o_tt_111"], env_b011["b_tt_111"], lib_sq, comb, include_auto_gz=True)
+        slices = []
+        for ns in ns_b000:
+            for si in range(args.n_slices):
+                slices.append(run_super_xl4_slice(
+                    f"B011_CL1_E3_NS{ns}_S{si}", sr_b011_e3, env_b011["o_tt_111"], env_b011["b_tt_111"], ns, 85000 + ns * 100 + si,
+                    sel, comb, env_b011["tbl"], lib_xl4, lib_sq, tower_builder=None
+                ))
+        results["targets"]["b011_cl1_e3"] = {"discovery": sel["summary"], "slices": slices}
+
     # -------------------- TARGET 3: b111_s11 --------------------
     if "b111_s11" in targets:
         print("\n==================== TARGET: b111_s11 (B1_11 e=1 S11_E0_0 + DIG16) ====================", flush=True)
-        libs = spois.compile_c_libs()
-        lib9_b = libs[1]
+        lib9_b = spois_libs[1]
         lib_exp = ssig.compile_compact_expander()
-        env = spois.build_cell_root_sound("B1_11", libs)
+        env = spois.build_cell_root_sound("B1_11", spois_libs)
         tbl_b = env["tbl"]
-        sr_base, sr_pkg5 = storre.build_pkg5_sig_post_ac180("S11_E0_0", env, libs, lib_exp)
+        sr_base, sr_pkg5 = storre.build_pkg5_sig_post_ac180("S11_E0_0", env, spois_libs, lib_exp)
         f_act_base_set = set(i for i in range(111) if i not in sr_base["_lin_pivs"])
         ps_univ, _, _ = storre.load_digito_psets(TORRE_B111_DIR / "inj_b111_e1_digito_universal.json", f_act_base_set)
         ps_dig, _, _ = storre.load_digito_psets(TORRE_B111_DIR / "inj_b111_e1_s11_e0+0_digito.json", f_act_base_set)
