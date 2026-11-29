@@ -1,0 +1,468 @@
+{
+  "dickson30": [
+    {
+      "n": 26,
+      "seed": 45261,
+      "base": {
+        "rank": 9972,
+        "by_deg": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 372,
+          "4": 9600
+        },
+        "unsat": false,
+        "time_s": 1.1
+      },
+      "new": 30,
+      "degree": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 30
+      },
+      "drops": 0,
+      "mismatches": 0,
+      "unsat": false,
+      "n_input": 10017,
+      "n_cols": 17902
+    },
+    {
+      "n": 28,
+      "seed": 45281,
+      "base": {
+        "rank": 10714,
+        "by_deg": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 372,
+          "4": 10342
+        },
+        "unsat": false,
+        "time_s": 1.69
+      },
+      "new": 30,
+      "degree": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 30
+      },
+      "drops": 0,
+      "mismatches": 0,
+      "unsat": false,
+      "n_input": 10759,
+      "n_cols": 24158
+    }
+  ],
+  "joint32": [
+    {
+      "n": 26,
+      "seed": 45261,
+      "base": {
+        "rank": 9972,
+        "by_deg": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 372,
+          "4": 9600
+        },
+        "unsat": false,
+        "time_s": 1.13
+      },
+      "new": 32,
+      "details": [
+        {
+          "key": "01_5",
+          "piv_deg": 4,
+          "piv_col": 9600
+        },
+        {
+          "key": "03_5",
+          "piv_deg": 4,
+          "piv_col": 9604
+        },
+        {
+          "key": "05_5",
+          "piv_deg": 4,
+          "piv_col": 9602
+        },
+        {
+          "key": "07_5",
+          "piv_deg": 4,
+          "piv_col": 9603
+        },
+        {
+          "key": "09_5",
+          "piv_deg": 4,
+          "piv_col": 9605
+        },
+        {
+          "key": "0b_5",
+          "piv_deg": 4,
+          "piv_col": 9601
+        },
+        {
+          "key": "0d_5",
+          "piv_deg": 4,
+          "piv_col": 9606
+        },
+        {
+          "key": "0f_5",
+          "piv_deg": 4,
+          "piv_col": 9607
+        },
+        {
+          "key": "13_5",
+          "piv_deg": 4,
+          "piv_col": 9609
+        },
+        {
+          "key": "15_5",
+          "piv_deg": 4,
+          "piv_col": 9611
+        },
+        {
+          "key": "17_5",
+          "piv_deg": 4,
+          "piv_col": 9610
+        },
+        {
+          "key": "19_5",
+          "piv_deg": 4,
+          "piv_col": 9608
+        },
+        {
+          "key": "1b_5",
+          "piv_deg": 4,
+          "piv_col": 9612
+        },
+        {
+          "key": "1d_5",
+          "piv_deg": 4,
+          "piv_col": 9613
+        },
+        {
+          "key": "1f_5",
+          "piv_deg": 4,
+          "piv_col": 9614
+        },
+        {
+          "key": "25_5",
+          "piv_deg": 4,
+          "piv_col": 9616
+        },
+        {
+          "key": "27_5",
+          "piv_deg": 4,
+          "piv_col": 9615
+        },
+        {
+          "key": "2b_5",
+          "piv_deg": 4,
+          "piv_col": 9618
+        },
+        {
+          "key": "2d_5",
+          "piv_deg": 4,
+          "piv_col": 9617
+        },
+        {
+          "key": "2f_5",
+          "piv_deg": 4,
+          "piv_col": 9620
+        },
+        {
+          "key": "35_5",
+          "piv_deg": 4,
+          "piv_col": 9619
+        },
+        {
+          "key": "37_5",
+          "piv_deg": 4,
+          "piv_col": 9622
+        },
+        {
+          "key": "3b_5",
+          "piv_deg": 4,
+          "piv_col": 9621
+        },
+        {
+          "key": "3d_5",
+          "piv_deg": 4,
+          "piv_col": 9624
+        },
+        {
+          "key": "3f_5",
+          "piv_deg": 4,
+          "piv_col": 9623
+        },
+        {
+          "key": "57_5",
+          "piv_deg": 4,
+          "piv_col": 9625
+        },
+        {
+          "key": "5b_5",
+          "piv_deg": 4,
+          "piv_col": 9630
+        },
+        {
+          "key": "5f_5",
+          "piv_deg": 4,
+          "piv_col": 9629
+        },
+        {
+          "key": "6f_5",
+          "piv_deg": 4,
+          "piv_col": 9626
+        },
+        {
+          "key": "7f_5",
+          "piv_deg": 4,
+          "piv_col": 9628
+        },
+        {
+          "key": "ff_pure_000",
+          "piv_deg": 2,
+          "piv_col": 17552
+        },
+        {
+          "key": "55_pure_000",
+          "piv_deg": 4,
+          "piv_col": 9627
+        }
+      ],
+      "feedback": {
+        "n_drop_seeds": 1,
+        "new_rank": 24,
+        "new_by_deg": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 24,
+          "4": 0
+        }
+      },
+      "degree": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0,
+        "4": 31
+      },
+      "drops": 1,
+      "mismatches": 0,
+      "unsat": false,
+      "n_input": 10017,
+      "n_cols": 17902
+    },
+    {
+      "n": 28,
+      "seed": 45281,
+      "base": {
+        "rank": 10714,
+        "by_deg": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 372,
+          "4": 10342
+        },
+        "unsat": false,
+        "time_s": 2.11
+      },
+      "new": 32,
+      "details": [
+        {
+          "key": "01_5",
+          "piv_deg": 4,
+          "piv_col": 10344
+        },
+        {
+          "key": "03_5",
+          "piv_deg": 4,
+          "piv_col": 10343
+        },
+        {
+          "key": "05_5",
+          "piv_deg": 4,
+          "piv_col": 10341
+        },
+        {
+          "key": "07_5",
+          "piv_deg": 4,
+          "piv_col": 10346
+        },
+        {
+          "key": "09_5",
+          "piv_deg": 4,
+          "piv_col": 10345
+        },
+        {
+          "key": "0b_5",
+          "piv_deg": 4,
+          "piv_col": 10348
+        },
+        {
+          "key": "0d_5",
+          "piv_deg": 4,
+          "piv_col": 10349
+        },
+        {
+          "key": "0f_5",
+          "piv_deg": 4,
+          "piv_col": 10347
+        },
+        {
+          "key": "13_5",
+          "piv_deg": 4,
+          "piv_col": 10350
+        },
+        {
+          "key": "15_5",
+          "piv_deg": 4,
+          "piv_col": 10351
+        },
+        {
+          "key": "17_5",
+          "piv_deg": 4,
+          "piv_col": 10352
+        },
+        {
+          "key": "19_5",
+          "piv_deg": 4,
+          "piv_col": 10353
+        },
+        {
+          "key": "1b_5",
+          "piv_deg": 4,
+          "piv_col": 10356
+        },
+        {
+          "key": "1d_5",
+          "piv_deg": 4,
+          "piv_col": 10355
+        },
+        {
+          "key": "1f_5",
+          "piv_deg": 4,
+          "piv_col": 10357
+        },
+        {
+          "key": "25_5",
+          "piv_deg": 4,
+          "piv_col": 10354
+        },
+        {
+          "key": "27_5",
+          "piv_deg": 4,
+          "piv_col": 10358
+        },
+        {
+          "key": "2b_5",
+          "piv_deg": 4,
+          "piv_col": 10362
+        },
+        {
+          "key": "2d_5",
+          "piv_deg": 4,
+          "piv_col": 10359
+        },
+        {
+          "key": "2f_5",
+          "piv_deg": 4,
+          "piv_col": 10363
+        },
+        {
+          "key": "35_5",
+          "piv_deg": 4,
+          "piv_col": 10365
+        },
+        {
+          "key": "37_5",
+          "piv_deg": 4,
+          "piv_col": 10367
+        },
+        {
+          "key": "3b_5",
+          "piv_deg": 4,
+          "piv_col": 10366
+        },
+        {
+          "key": "3d_5",
+          "piv_deg": 4,
+          "piv_col": 10360
+        },
+        {
+          "key": "3f_5",
+          "piv_deg": 4,
+          "piv_col": 10361
+        },
+        {
+          "key": "57_5",
+          "piv_deg": 4,
+          "piv_col": 10364
+        },
+        {
+          "key": "5b_5",
+          "piv_deg": 4,
+          "piv_col": 10370
+        },
+        {
+          "key": "5f_5",
+          "piv_deg": 4,
+          "piv_col": 10368
+        },
+        {
+          "key": "6f_5",
+          "piv_deg": 4,
+          "piv_col": 10371
+        },
+        {
+          "key": "7f_5",
+          "piv_deg": 4,
+          "piv_col": 10369
+        },
+        {
+          "key": "ff_pure_000",
+          "piv_deg": 2,
+          "piv_col": 23751
+        },
+        {
+          "key": "55_pure_000",
+          "piv_deg": 4,
+          "piv_col": 10372
+        }
+      ],
+      "feedback": {
+        "n_drop_seeds": 1,
+        "new_rank": 26,
+        "new_by_deg": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 26,
+          "4": 0
+        }
+      },
+      "degree": {
+        "0": 0,
+        "1": 0,
+        "2": 1,
+        "3": 0,
+        "4": 31
+      },
+      "drops": 1,
+      "mismatches": 0,
+      "unsat": false,
+      "n_input": 10759,
+      "n_cols": 24158
+    }
+  ]
+}
