@@ -37,7 +37,7 @@ jobs:
         if: inputs.job_filter == 'ALL' || inputs.job_filter == '' || inputs.job_filter == matrix.job
         run: |
           set -o pipefail
-          OMP_NUM_THREADS=$(nproc) python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_H16_STRAT_PUSH.py \
+          PYTHONHASHSEED=0 OMP_NUM_THREADS=$(nproc) python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_H16_STRAT_PUSH.py \
             --job "${{ matrix.job }}" \
             --out-json "strat_push_${{ matrix.job }}.json" 2>&1 | tee "strat_push_${{ matrix.job }}.log"
       - uses: actions/upload-artifact@v4

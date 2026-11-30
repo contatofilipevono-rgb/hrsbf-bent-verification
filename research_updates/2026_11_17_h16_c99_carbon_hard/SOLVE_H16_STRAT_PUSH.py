@@ -387,15 +387,19 @@ def run_b011_20surv_hidden(libs):
         r["rep"] = e_val
         r["s9_dim"] = 111 - len(sr_e["_lin_pivs"])
         rows.append(r)
-        if r["unsat"] or r["by_deg"]["1"] > 0 or r["new_deg2_beyond_in_q"] > 0:
+        bdeg = r["by_deg"]
+        d0 = bdeg.get(0, bdeg.get("0", 0))
+        d1 = bdeg.get(1, bdeg.get("1", 0))
+        d2 = bdeg.get(2, bdeg.get("2", 0))
+        if r["unsat"] or d1 > 0 or r["new_deg2_beyond_in_q"] > 0:
             hidden_hits.append({
                 "rep": e_val, "s9_dim": r["s9_dim"], "in_q": r["in_q"],
-                "d0": r["by_deg"]["0"], "d1": r["by_deg"]["1"],
+                "d0": d0, "d1": d1,
                 "new_d2": r["new_deg2_beyond_in_q"], "unsat": r["unsat"],
             })
         print(
             f"  [e={e_val:3d}] dim={r['s9_dim']} in_q={r['in_q']} in_c={r['in_c']} -> "
-            f"d0={r['by_deg']['0']} d1={r['by_deg']['1']} d2={r['by_deg']['2']} (+{r['new_deg2_beyond_in_q']}Q) ({r['time_s']:.1f}s)",
+            f"d0={d0} d1={d1} d2={d2} (+{r['new_deg2_beyond_in_q']}Q) ({r['time_s']:.1f}s)",
             flush=True,
         )
 
@@ -447,7 +451,7 @@ def run_b011_e2_close(libs, gname):
         f"B011_e2_{gname}", 2, sr_ac, info, k_fix, 0, 1, workers,
         str(so_s9_path), tbl["n_col_words"], deadline, cert_dir,
     )
-    verdict = "BRANCH_FORMALLY_CLOSED_UNSAT_100%" if (cert.get("checked") == 256 and len(cert.get("open_branches", [])) == 0) else "PARTIAL_OR_OPEN"
+    verdict = "BRANCH_FORMALLY_CLOSED_UNSAT_100%" if (cert.get("branches_checked") == 256 and len(cert.get("open_survivors", [])) == 0) else "PARTIAL_OR_OPEN"
     payload = {
         "job": f"B011_E2_CLOSE_{'GP' if gname == 'gamma+' else 'GM'}",
         "cell": "B0_11",
