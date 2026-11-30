@@ -348,6 +348,17 @@ def run(args):
         validate_shard(prior)
         if not args.affine_remainder:
             args.kfix, args.fix_forms = prior["k_fix"], prior["fix_forms"]
+    checkpoint = None
+    if args.resume_affine:
+        require(args.affine_remainder and not args.pilot, "Resume requires an affine-remainder proof")
+        checkpoint = json.loads(args.resume_affine.read_text())
+        validate_shard(checkpoint)
+        require((checkpoint["e"], checkpoint["profile"], checkpoint["digit"],
+                 checkpoint["shard"], checkpoint["shards"]) ==
+                (e, name, args.digit, args.shard, args.shards)
+                and not checkpoint.get("early") and not checkpoint.get("diagnostic_only")
+                and checkpoint["prior_sha256"] == prior["sha256"], "Wrong archived remainder")
+        args.kfix, args.fix_forms = checkpoint["k_fix"], checkpoint["fix_forms"]
     targets = BETA[name] if is_beta else engine.gamma.GAMMA_TARGETS[name]
     libs = engine.poisson.compile_c_libs()
     _, lib9, _, lib_sh, lib_ac, lib_d4, _ = libs
@@ -532,6 +543,11 @@ def run(args):
     if args.pilot and pending:
         pending = list(dict.fromkeys(pending[i * (len(pending) - 1) // 7] for i in range(8)))
     report.update(selected=pending, diagnostic_only=args.pilot)
+    if checkpoint:
+        for key in ("base_pivots_sha256", "fix_forms", "remainder_constraints", "selected"):
+            require(report[key] == checkpoint[key], f"Resume differs at {key}")
+        report["resume_affine_sha256"] = checkpoint["sha256"]
+        pending = checkpoint["open_survivors"]
     continued = [int(f, 16) for f in args.pin_extension]
     require(len(engine.coordinates(forms + continued)) == len(forms) + len(continued),
             "Dependent continuation forms")
@@ -539,14 +555,16 @@ def run(args):
         report["continuation_forms"] = list(map(hex, continued))
     CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued, args.direct_only
     NESTED_LIB_SH = lib_sh
-    results = []
+    results = {r["rb"]: r for r in checkpoint["results"]} if checkpoint else {}
     def snapshot():
-        return {**report, "results": results,
-                "open_survivors": sorted(set(pending) - {r["rb"] for r in results if r["method"] != "open"}),
-                "method_counts": dict(Counter(r["method"] for r in results))}
+        ordered = [results[rb] for rb in report["selected"] if rb in results]
+        return {**report, "results": ordered,
+                "open_survivors": sorted(set(report["selected"]) -
+                                         {r["rb"] for r in ordered if r["method"] != "open"}),
+                "method_counts": dict(Counter(r["method"] for r in ordered))}
     with multiprocessing.get_context("fork").Pool(args.workers) as pool:
         for row in pool.imap(solve_leaf, pending):
-            results.append(row)
+            results[row["rb"]] = row
             print("BRANCH", e, name, row["rb"], row["method"], flush=True)
             engine.checkpoint(args.out, snapshot())
     return snapshot()
@@ -567,6 +585,7 @@ def main():
     p.add_argument("--w12-sector-ac", action="store_true")
     p.add_argument("--direct-only", action="store_true")
     p.add_argument("--prior", type=Path)
+    p.add_argument("--resume-affine", type=Path)
     p.add_argument("--prior-parity-mask")
     p.add_argument("--affine-remainder", action="store_true")
     p.add_argument("--part", type=int, default=0)

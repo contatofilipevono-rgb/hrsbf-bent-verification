@@ -1,0 +1,92 @@
+name: H16 B0_11 Class III e37 shared-partition checkpoint replay
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_beta_e37_resume.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {"profile":"h4","digit":0,"shard":0,"checkpoint":"8fc6be4e9a7d7675cd3922f945ac7efd3a5432ab9736d96ec048fb1ee3822242","depth":4}
+          - {"profile":"h4","digit":0,"shard":1,"checkpoint":"none","depth":0}
+          - {"profile":"h4","digit":1,"shard":1,"checkpoint":"bf494e551991d2998f2a2f6f3389a950375e7d9b78d3de8d8562772a40da92da","depth":0}
+          - {"profile":"h5","digit":0,"shard":0,"checkpoint":"cb7c6785c53d11187508619ce1fe4e768f4e9dd6f4a090052683b3625123f192","depth":4}
+          - {"profile":"h5","digit":1,"shard":1,"checkpoint":"56d44dbfa011f2376395f9d3262204c3ed99013bc4c33fa1944f7af3bc7147ff","depth":0}
+          - {"profile":"h8","digit":0,"shard":0,"checkpoint":"32be12dd163b05eeceae0db5b534d75090ab58572c60cf78990edd542a452d86","depth":4}
+          - {"profile":"h8","digit":0,"shard":1,"checkpoint":"a22c8f3d74a4689e5437ef3c7a194ed9bac5a99cda544b8528ca481e89733f5b","depth":4}
+          - {"profile":"h8","digit":1,"shard":0,"checkpoint":"none","depth":0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Repartition only a certified affine hull
+        working-directory: research_updates/2026_11_17_h16_c99_carbon_hard/
+        env:
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+          SHARD: ${{ matrix.shard }}
+          CHECKPOINT: ${{ matrix.checkpoint }}
+          DEPTH: ${{ matrix.depth }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          mkdir -p result
+          resume=()
+          if [ "$CHECKPOINT" != none ]; then resume=(--resume-affine "certs/b011_iii_iv_replay_evidence/$CHECKPOINT.json"); fi
+          forms=(0x40000800000000000000000 0x1a880100121005040000104140 0x80000080000080200000220088 0x30a002150441067d51011080460 0x5008200000e4870d1369d184000 0x90a000350441065550100080640 0x5040a8041014dc64959c371c0440)
+          timeout --kill-after=20s 49m python -u SOLVE_B011_CLASS3B_CLASS4.py \
+            --e 37 --profile "$PROFILE" --digit "$DIGIT" --propagate --kfix 7 --workers 4 --w12-cut --w12-selectors \
+            --prior "certs/b011_iii_iv_shards/b011_e37_${PROFILE}_digit${DIGIT}_s00.json" \
+            --affine-remainder --shard "$SHARD" --shards 2 --fix-forms "${forms[@]}" --nested "$DEPTH" "${resume[@]}" --out result/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e37-resume-${{ matrix.profile }}-d${{ matrix.digit }}-${{ matrix.shard }}
+          path: ${{ github.workspace }}/research_updates/2026_11_17_h16_c99_carbon_hard/result/report.json
+  archive:
+    needs: verify
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class3b-class4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e37-resume-*
+          path: downloads
+      - name: Validate replay hashes and publish
+        run: |
+          git pull --ff-only origin cert/b011-class3b-class4
+          dir="research_updates/2026_11_17_h16_c99_carbon_hard/"
+          for digest in 2acfbf46fd6bb62ea45e50a1c2136514470dfb13bf0f9dbf5ba7861368bda317 4af7952c08c56b5e8946c252aec012f93b4f5956acd7545f5f3ff188818d01e0 7ee0850e7e65f8a00b815b4376c54e833b7ec1b66899a0d5852879f81e09c9fc 828f3c74c10065ad2fb774a0bf745372f05eacb76212981617970a8bf8d93f7a; do
+            mkdir -p "downloads/reused-$digest"
+            cp "$dir/certs/b011_iii_iv_replay_evidence/$digest.json" "downloads/reused-$digest/report.json"
+          done
+          cat > "$RUNNER_TEMP/e37.json" <<'JSON'
+          {"37":[{"profile":"h8","digit":0,"shards":1},{"profile":"h8","digit":1,"shards":1},{"profile":"h4","digit":0,"shards":1},{"profile":"h4","digit":1,"shards":1},{"profile":"h5","digit":0,"shards":1},{"profile":"h5","digit":1,"shards":1},{"profile":"h14","digit":0,"shards":1},{"profile":"h14","digit":1,"shards":1},{"profile":"h15","digit":0,"shards":1},{"profile":"h15","digit":1,"shards":1}]}
+          JSON
+          python "$dir/MERGE_B011_III_IV_REPLAYS.py" --certs "$dir/certs" --downloads downloads \
+            --affine-remainder --plan "$RUNNER_TEMP/e37.json" --run-id "${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive e37 shared-partition replay evidence'
+          git pull --rebase origin cert/b011-class3b-class4
+          git push origin HEAD:refs/heads/cert/b011-class3b-class4
