@@ -1,0 +1,2599 @@
+{
+  "affine_propagation": [],
+  "base_pivots_sha256": "1b50935e98c90101a8c4474eb1f52726ff31a55a72eadc16bd367ca0cc0748a1",
+  "c99": 0,
+  "cell": "B0_11",
+  "coset_ideals": [
+    {
+      "admissible": 1536,
+      "degree2": 3,
+      "degree3": 31,
+      "mode": "exact",
+      "rank": 12,
+      "target": 0,
+      "verification": "verify: pts=1536 fails=0 rank=76 null=3 (init 3)",
+      "verification3": "verify: pts=1536 fails=0 rank=268 null=31 (init 31)",
+      "z": 51
+    },
+    {
+      "admissible": 1944,
+      "degree2": 1,
+      "degree3": 13,
+      "mode": "exact",
+      "rank": 12,
+      "target": 0,
+      "verification": "verify: pts=1944 fails=0 rank=78 null=1 (init 1)",
+      "verification3": "verify: pts=1944 fails=0 rank=286 null=13 (init 13)",
+      "z": 17
+    },
+    {
+      "admissible": 3888,
+      "degree2": 1,
+      "degree3": 14,
+      "mode": "exact",
+      "rank": 13,
+      "target": 0,
+      "verification": "verify: pts=3888 fails=0 rank=91 null=1 (init 1)",
+      "verification3": "verify: pts=3888 fails=0 rank=364 null=14 (init 14)",
+      "z": 119
+    },
+    {
+      "admissible": 2996,
+      "degree2": 1,
+      "degree3": 15,
+      "mode": "exact",
+      "rank": 14,
+      "target": 0,
+      "verification": "verify: pts=2996 fails=0 rank=105 null=1 (init 1)",
+      "verification3": "verify: pts=2996 fails=0 rank=455 null=15 (init 15)",
+      "z": 1
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "degree": 0,
+      "method": "integer_character_expansion",
+      "mode": "mod16",
+      "modulus": 16,
+      "rank": 27,
+      "target": 0,
+      "z": 15
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "degree": 0,
+      "method": "integer_character_expansion",
+      "mode": "mod16",
+      "modulus": 16,
+      "rank": 27,
+      "target": 0,
+      "z": 45
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "b1287de7fc4df12b2e4cadc35a23c4a65217f510c89af709bd415d1db2ebcd11",
+      "degree": 2,
+      "method": "integer_character_expansion",
+      "mode": "digit",
+      "modulus": 32,
+      "rank": 27,
+      "target": 0,
+      "z": 3
+    }
+  ],
+  "diagnostic_only": false,
+  "digit": 0,
+  "e": 37,
+  "empty_images": {
+    "gamma": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -128,
+          -128,
+          16
+        ],
+        [
+          -128,
+          0,
+          224
+        ],
+        [
+          -128,
+          128,
+          16
+        ],
+        [
+          128,
+          -128,
+          16
+        ],
+        [
+          128,
+          0,
+          224
+        ],
+        [
+          128,
+          128,
+          16
+        ]
+      ],
+      "rank": 9
+    }
+  },
+  "fibred": {
+    "accepted": 13,
+    "admissible": 146866176,
+    "degree2": 10,
+    "degree3": 283,
+    "rank": 31,
+    "rejected": 0,
+    "verification": [
+      "mode1: c=10 ka=18 kb=3 ng=504 |A_red|=129280 |B_red|=3680 gen_pts=432192\nverify: pts=432192 fails=0 rank=487 null=10 (init 10)",
+      "mode1: c=10 ka=18 kb=3 ng=504 |A_red|=672128 |B_red|=3888 gen_pts=2373648\nverify: pts=2373648 fails=0 rank=4709 null=283 (init 283)"
+    ]
+  },
+  "fix_forms": [
+    "0x40000800000000000000000",
+    "0x1a880100121005040000104140",
+    "0x80000080000080200000220088",
+    "0x30a002150441067d51011080460",
+    "0x5008200000e4870d1369d184000",
+    "0x90a000350441065550100080640",
+    "0x5040a8041014dc64959c371c0440"
+  ],
+  "fix_sha256": "23e3c93fb0c76644",
+  "force_k": -1,
+  "injected_sha256": "4082439816a2b91dad4a26d00b96e7fa417dc039579398a295d00d48ddb53e3e",
+  "k_fix": 7,
+  "low_bas_dim": 34,
+  "method_counts": {
+    "cascade": 16,
+    "open": 1,
+    "rescue": 47
+  },
+  "nW": 42,
+  "open_survivors": [
+    90
+  ],
+  "prior_sha256": "4ca9e9bf002b7518cc648e3926dfe6943d4ddcb92559a4bb292ee3d53cde85b0",
+  "profile": "h8",
+  "remainder_constraints": [
+    [
+      "0x500220000004fc21859c370d0000",
+      1
+    ]
+  ],
+  "results": [
+    {
+      "forms_hex": [
+        "0x5e684b47685042aa0bf0f4000080",
+        "0x712f2b0eb750693cb6b4f4000000",
+        "0x599ea19c6272218ce683b0000080",
+        "0x114819037520040002288000000"
+      ],
+      "method": "rescue",
+      "rb": 0,
+      "reasons": [
+        "xl_quad_has_one_round_4",
+        "xl_quad_has_one_round_6",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_6",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_7",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_3",
+        "cubic_drop_has_one_round_7",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_6",
+        "cubic_drop_has_one_round_7",
+        "xl_quad_has_one_round_3",
+        "xl_quad_has_one_round_6",
+        "cubic_drop_has_one_round_5"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0xc7a2a3251523366081100000000",
+        "0x49d00a181d77283538a500000000"
+      ],
+      "method": "rescue",
+      "rb": 2,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x2f476049df002b96bd4400000080",
+        "0x511080901552844000aaaa000000"
+      ],
+      "method": "rescue",
+      "rb": 4,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_9",
+        "cubic_drop_has_one_round_9"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x24b98127f477aa1f127c00000000",
+        "0x40e88850a08f044142c00000000"
+      ],
+      "method": "rescue",
+      "rb": 6,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x27ab2296cd6c631e4e5400000000",
+        "0xeda6b3871723944a14440000000"
+      ],
+      "method": "rescue",
+      "rb": 8,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 10,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x45182880105a010014a000000000",
+        "0x2993e2d1913b8109df6800000000"
+      ],
+      "method": "rescue",
+      "rb": 12,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 14,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x6f6e0fb4a726974b573c8000000",
+        "0x511080901552844000aaaa000000"
+      ],
+      "method": "rescue",
+      "rb": 16,
+      "reasons": [
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0xc7a2a3251523366081100000000",
+        "0x1f4498e3e3b1070ed1100000000"
+      ],
+      "method": "rescue",
+      "rb": 18,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x76d9c1d5bd720a1a5bc7b0000000",
+        "0x511080901552844000aaaa000000",
+        "0x6f6e0fb4a726974b573c8000000",
+        "0x114819037520040002288000000"
+      ],
+      "method": "rescue",
+      "rb": 20,
+      "reasons": [
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_6",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_7",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_7"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x657b829f955a9079a6d810000000",
+        "0x278f23f4e76c613cc64410000000"
+      ],
+      "method": "rescue",
+      "rb": 22,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x45e88a5f4125c800289800000000",
+        "0x40a89852808f044142c00000000"
+      ],
+      "method": "rescue",
+      "rb": 24,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 26,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x4f8a60084c201b53b9a400000000",
+        "0x45182880105a010014a000000000"
+      ],
+      "method": "rescue",
+      "rb": 28,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 30,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x6f5fc2dd9f5a9ad3adcc00000080",
+        "0x47ee484f4a78d263fdfb44000000"
+      ],
+      "method": "rescue",
+      "rb": 32,
+      "reasons": [
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x27ab2296cd6c631e4e5400000000",
+        "0xeda6b3871723944a14440000000"
+      ],
+      "method": "rescue",
+      "rb": 34,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x599ea19c6272218ce683b0000080",
+        "0x47ee484f4a78d263fdfb44000000"
+      ],
+      "method": "rescue",
+      "rb": 36,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_9",
+        "cubic_drop_has_one_round_9"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x45182880105a010014a000000000",
+        "0x2993e2d1913b8109df6800000000"
+      ],
+      "method": "rescue",
+      "rb": 38,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0xc7a2a3251523366081100000000",
+        "0x49d00a181d77283538a500000000"
+      ],
+      "method": "rescue",
+      "rb": 40,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 42,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x24b98127f477aa1f127c00000000",
+        "0x40e88850a08f044142c00000000"
+      ],
+      "method": "rescue",
+      "rb": 44,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 46,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "child_propagation": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "admissible": 0,
+            "rank": 1,
+            "spectrum_sha256": {
+              "51": "e93bafb793ecfbd858a55b147bd8488a5e7bb3d550408ea63ae2a3dd2b4eead7"
+            },
+            "zs": [
+              51
+            ]
+          }
+        ],
+        [
+          {
+            "admissible": 0,
+            "rank": 1,
+            "spectrum_sha256": {
+              "51": "e93bafb793ecfbd858a55b147bd8488a5e7bb3d550408ea63ae2a3dd2b4eead7"
+            },
+            "zs": [
+              51
+            ]
+          }
+        ],
+        [
+          {
+            "admissible": 0,
+            "rank": 1,
+            "spectrum_sha256": {
+              "119": "65f8f75a7f2d03327d5c0a064306d1e99067ae999c6e7c0424ff4c54812920e5"
+            },
+            "zs": [
+              119
+            ]
+          }
+        ],
+        [
+          {
+            "admissible": 0,
+            "rank": 1,
+            "spectrum_sha256": {
+              "119": "65f8f75a7f2d03327d5c0a064306d1e99067ae999c6e7c0424ff4c54812920e5"
+            },
+            "zs": [
+              119
+            ]
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "forms_hex": [
+        "0x13a8e97e3c28f975e15be0000000",
+        "0x283f21aee306630e6e2741000000",
+        "0x590481102354002080b1b1000000",
+        "0x448803501544272581489000000"
+      ],
+      "method": "rescue",
+      "propagation": [],
+      "rb": 48,
+      "reasons": [
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "exact affine profile",
+        "exact affine profile",
+        "exact affine profile",
+        "exact affine profile",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4",
+        "cubic_drop_has_one_round_4"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x45e88a5f4125c800289800000000",
+        "0x40a89852808f044142c00000000"
+      ],
+      "method": "rescue",
+      "rb": 50,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x364073497d28bbdf490ff0020000",
+        "0x213fa1bee252e72eee1ed2000000",
+        "0x17fec2ff1f7a5c71a55162000000",
+        "0x713ba0bec052632eee96f0000000"
+      ],
+      "method": "rescue",
+      "rb": 52,
+      "reasons": [
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_7",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_7",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_5",
+        "xl_quad_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_5"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x4f8a60084c201b53b9a400000000",
+        "0x45182880105a010014a000000000"
+      ],
+      "method": "rescue",
+      "rb": 54,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0xc7a2a3251523366081100000000",
+        "0x1f4498e3e3b1070ed1100000000"
+      ],
+      "method": "rescue",
+      "rb": 56,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 58,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x657b829f955a9079a6d810000000",
+        "0x278f23f4e76c613cc64410000000"
+      ],
+      "method": "rescue",
+      "rb": 60,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 62,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 64,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x605b08e9cd5a221e2ae000000000",
+        "0x2f3541ceaf07b25ff75a00000000"
+      ],
+      "method": "rescue",
+      "rb": 66,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 68,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x4b346337330fa105ddba00000000",
+        "0x404801013900704504a400000000"
+      ],
+      "method": "rescue",
+      "rb": 70,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x693bcbffa4467a5ebfd200000000",
+        "0x220fa8c89749db5b626800000000"
+      ],
+      "method": "rescue",
+      "rb": 72,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x1e70e9d3280af3ef1b78f4000080",
+        "0x36c16341fd28bb5f4b4fb0000000"
+      ],
+      "method": "rescue",
+      "rb": 74,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x4410a801410a1140508200000000",
+        "0x4c30a823410a1362589300000000"
+      ],
+      "method": "rescue",
+      "rb": 76,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x3e4f424d8a081e93ad66aa000080",
+        "0x511080901552844000aaaa000000"
+      ],
+      "method": "rescue",
+      "rb": 78,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_9",
+        "cubic_drop_has_one_round_9"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 80,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x289b6250c06b91499b4a00000000",
+        "0x605b08e9cd5a221e2ae000000000"
+      ],
+      "method": "rescue",
+      "rb": 82,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 84,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x4b346337330fa105ddba00000000",
+        "0x220ba9c8b549db5b626800000000"
+      ],
+      "method": "rescue",
+      "rb": 86,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x40ea835b387d2804789600000000",
+        "0x404c00011b00704504a400000000"
+      ],
+      "method": "rescue",
+      "rb": 88,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "dim": 85,
+      "method": "open",
+      "nested_closed_prefix": 4,
+      "nested_width": 4,
+      "propagation": [],
+      "quads": 241,
+      "rb": 90
+    },
+    {
+      "forms_hex": [
+        "0x4f6e4927625d9041ddba00000000",
+        "0x4410a801410a1140508200000000"
+      ],
+      "method": "rescue",
+      "rb": 92,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x36c16341fd28bb5f4b4fb0000000",
+        "0x702f212ef700636eeeb478000000"
+      ],
+      "method": "rescue",
+      "rb": 94,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 96,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x693bcbffa4467a5ebfd200000000",
+        "0x220fa8c89749db5b626800000000"
+      ],
+      "method": "rescue",
+      "rb": 98,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 100,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "forms_hex": [
+        "0x4410a801410a1140508200000000",
+        "0x4c30a823410a1362589300000000"
+      ],
+      "method": "rescue",
+      "rb": 102,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x605b08e9cd5a221e2ae000000000",
+        "0x2f3541ceaf07b25ff75a00000000"
+      ],
+      "method": "rescue",
+      "rb": 104,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x5ee84b47e8500aaa2bf4f0200080",
+        "0x76d9c1d5bd720a1a5bc7b0000000"
+      ],
+      "method": "rescue",
+      "rb": 106,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_7",
+        "cubic_drop_has_one_round_7"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x4b346337330fa105ddba00000000",
+        "0x404801013900704504a400000000"
+      ],
+      "method": "rescue",
+      "rb": 108,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x28b18a92d52248b0503744000080",
+        "0x712f2b0eb750693cb6b4f4000000"
+      ],
+      "method": "rescue",
+      "rb": 110,
+      "reasons": [
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_9",
+        "cubic_drop_has_one_round_9"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 112,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x40ea835b387d2804789600000000",
+        "0x404c00011b00704504a400000000"
+      ],
+      "method": "rescue",
+      "rb": 114,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 116,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "forms_hex": [
+        "0x4f6e4927625d9041ddba00000000",
+        "0x4410a801410a1140508200000000"
+      ],
+      "method": "rescue",
+      "rb": 118,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x289b6250c06b91499b4a00000000",
+        "0x605b08e9cd5a221e2ae000000000"
+      ],
+      "method": "rescue",
+      "rb": 120,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "child_propagation": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "admissible": 0,
+            "rank": 1,
+            "spectrum_sha256": {
+              "17": "65f8f75a7f2d03327d5c0a064306d1e99067ae999c6e7c0424ff4c54812920e5"
+            },
+            "zs": [
+              17
+            ]
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          {
+            "admissible": 0,
+            "rank": 1,
+            "spectrum_sha256": {
+              "17": "65f8f75a7f2d03327d5c0a064306d1e99067ae999c6e7c0424ff4c54812920e5"
+            },
+            "zs": [
+              17
+            ]
+          }
+        ],
+        [],
+        []
+      ],
+      "forms_hex": [
+        "0x78258b1ae300007872b168000000",
+        "0xd4800250000c652d82d1a000000",
+        "0x4010022000000000000000000",
+        "0x27cd40458a208e5a5b6d1a000000"
+      ],
+      "method": "rescue",
+      "propagation": [],
+      "rb": 122,
+      "reasons": [
+        "cubic_drop_has_one_round_4",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_5",
+        "exact affine profile",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_4",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "cubic_drop_has_one_round_5",
+        "exact affine profile",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_6"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x4b346337330fa105ddba00000000",
+        "0x220ba9c8b549db5b626800000000"
+      ],
+      "method": "rescue",
+      "rb": 124,
+      "reasons": [
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2",
+        "xl_quad_has_one_round_2"
+      ]
+    },
+    {
+      "forms_hex": [
+        "0x57e6606b5f20ed34b5d962000000",
+        "0x511080901552844000aaaa000000",
+        "0x76d9c1d5bd720a1a5bc7b0000000",
+        "0x114819037520040002288000000"
+      ],
+      "method": "rescue",
+      "rb": 126,
+      "reasons": [
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_5",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_5",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_5",
+        "xl_quad_has_one_round_4",
+        "cubic_drop_has_one_round_6",
+        "cubic_drop_has_one_round_5"
+      ]
+    }
+  ],
+  "resume_affine_sha256": "32be12dd163b05eeceae0db5b534d75090ab58572c60cf78990edd542a452d86",
+  "selected": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    42,
+    44,
+    46,
+    48,
+    50,
+    52,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    94,
+    96,
+    98,
+    100,
+    102,
+    104,
+    106,
+    108,
+    110,
+    112,
+    114,
+    116,
+    118,
+    120,
+    122,
+    124,
+    126
+  ],
+  "sha256": "a3d5c2158cf50cf5142af3c0650ca8ad618a54ec341286794e9653088bde37b0",
+  "shard": 0,
+  "shards": 2,
+  "state": {
+    "closed": false,
+    "cubs": 376,
+    "dim": 100,
+    "quads": 29
+  },
+  "verify_subst": true,
+  "w12": {
+    "after": {
+      "closed": false,
+      "cubs": 379,
+      "dim": 101,
+      "quads": 32
+    },
+    "before": {
+      "closed": false,
+      "cubs": 375,
+      "dim": 101,
+      "quads": 32
+    },
+    "charts": [
+      {
+        "admissible": 4,
+        "charts": [
+          {
+            "forms": [
+              "0x5019208000e00f0f372d93a4000",
+              "0x9908c02d0d600e07101003a4788",
+              "0x21210a0ac0540058f200d9000000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              3,
+              4,
+              4,
+              4
+            ],
+            "linears": [],
+            "points_sha256": "b2732974fff1d8fccdd95697e3b7dda062c472cb06e7a4b169feb178d0c1f9fb",
+            "projected_points": 4,
+            "quadratic_basis_sha256": "bd13bc35c8489b9c62f1ea8571544cc2b50da2993827ae65c8846a408d5ca3b8",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        ],
+        "cosets": [
+          255
+        ],
+        "joint_rank": 3
+      },
+      {
+        "admissible": 112,
+        "charts": [
+          {
+            "forms": [
+              "0x800000000000000000",
+              "0x40000000000000000000000",
+              "0x10082050514a00000000000520",
+              "0x1000a2040500a5258008c000000",
+              "0x60002000009021200268c000000",
+              "0x8808a02c05740b229018c3a42a8",
+              "0x5202aa204053bc110c8caa154000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              3,
+              10
+            ],
+            "linears": [],
+            "points_sha256": "b698cf68ca0da39dd0f498bdb3e91ab36aef4417197ca18f34c53b0385a1fb87",
+            "projected_points": 112,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "640f1c7a4fc55b58f30c0bc2c78d30d7293a75fa59905992bdc83e67894cb26b"
+          }
+        ],
+        "cosets": [
+          85
+        ],
+        "joint_rank": 7
+      },
+      {
+        "admissible": 1536,
+        "charts": [
+          {
+            "forms": [
+              "0x40000000",
+              "0x4000000000",
+              "0x60c406035410100000000",
+              "0xaaa530c524815c114151c0340",
+              "0x1242930c5c3911c00000154000",
+              "0x2242500c464015410115000340",
+              "0x140025040466001410100000340",
+              "0x243d8eb1c4c11f27215152f0660",
+              "0x400600319040900940000000000",
+              "0x80040c3001c19008101001c0000",
+              "0x2000000000000000000000000000",
+              "0x500330080004b4a1a798332f0000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              3,
+              31,
+              152,
+              487
+            ],
+            "linears": [],
+            "points_sha256": "458354623b15e982adb5ca59e3d1f3636444350a87e6c2299d18eebc8ebea124",
+            "projected_points": 1536,
+            "quadratic_basis_sha256": "92c54e26e1107895250e34350009211f065b606ad799d4d049b38b98eb6ab25d",
+            "quartic_basis_sha256": "c41f68dbad49764f707001a25ef9f02204105717d8396b103ef21dc73595b7c9"
+          },
+          {
+            "s9_coupled": {
+              "forms": [
+                "0x40000000",
+                "0x4000000000",
+                "0x60c406035410100000000",
+                "0xaaa530c524815c114151c0340",
+                "0x1242930c5c3911c00000154000",
+                "0x2242500c464015410115000340",
+                "0x140025040466001410100000340",
+                "0x243d8eb1c4c11f27215152f0660",
+                "0x400600319040900940000000000",
+                "0x80040c3001c19008101001c0000",
+                "0x2000000000000000000000000000",
+                "0x500330080004b4a1a798332f0000"
+              ],
+              "projected_points_after": 1536,
+              "projected_points_before": 1536,
+              "projected_s9_rows": 3,
+              "s9_rows_sha256": "2ec48c1fb2fb3854748b4e0425e9561031ce51304965e1a202370abfa1f4b890"
+            }
+          }
+        ],
+        "cosets": [
+          51
+        ],
+        "joint_rank": 12
+      },
+      {
+        "admissible": 1944,
+        "charts": [
+          {
+            "forms": [
+              "0x4000000",
+              "0x400000000",
+              "0x800000000000000",
+              "0x4000000000000000",
+              "0x8000000000000000000",
+              "0x4000000000000000000000",
+              "0xa8803001530230c0000110220",
+              "0x42880410102045100000110440",
+              "0x112a80250563061540000154700",
+              "0x2122022000710250c0000044340",
+              "0x8022000000030010501000d0000",
+              "0x50122000000394070c8822044160"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              1,
+              13,
+              75,
+              270
+            ],
+            "linears": [],
+            "points_sha256": "a42802cdf5166f48e0573c93e7c6dbd4a789c3a40959e2650b5360a6e01b67a4",
+            "projected_points": 1944,
+            "quadratic_basis_sha256": "9b836861d45419badc52c0236835c93573463152e028c87106db162f2f112d04",
+            "quartic_basis_sha256": "d3702f3fb89ff3aef17e0fd6d03f6f2f8ecd1ac02bf08a7411fdb3bcfcd8b8c9"
+          },
+          {
+            "s9_coupled": {
+              "forms": [
+                "0x4000000",
+                "0x400000000",
+                "0x800000000000000",
+                "0x4000000000000000",
+                "0x8000000000000000000",
+                "0x4000000000000000000000",
+                "0xa8803001530230c0000110220",
+                "0x42880410102045100000110440",
+                "0x112a80250563061540000154700",
+                "0x2122022000710250c0000044340",
+                "0x8022000000030010501000d0000",
+                "0x50122000000394070c8822044160"
+              ],
+              "kernel_gain_d0_to_d5": [
+                0,
+                0,
+                2,
+                18,
+                74,
+                184
+              ],
+              "projected_points_after": 1560,
+              "projected_points_before": 1944,
+              "projected_s9_rows": 3,
+              "quartic_basis_sha256": "36e0ceefa8e5dbb322fa5bdd7f9708051ed68a803e3f60cf515cb913d90742b8",
+              "s9_rows_sha256": "2d4b484517a0297a33e95d96226594d5023fd198073b2e10a0f8f5fd355f91aa"
+            }
+          }
+        ],
+        "cosets": [
+          17
+        ],
+        "joint_rank": 12
+      },
+      {
+        "admissible": 3888,
+        "charts": [
+          {
+            "forms": [
+              "0xc9245800000d13299184700",
+              "0xc60000020030503300000000",
+              "0x3566f15cd5ba47233992f0220",
+              "0x111008000760a6ab50552b4160",
+              "0x20009005d40020015051000700",
+              "0x4114f9405f7bd1e33200264160",
+              "0x8026b7889e0ba32c00043303c8",
+              "0x100060000000070006251184000",
+              "0x20972bb459708902a55c8264700",
+              "0x4004200000c00308163c8000000",
+              "0x801549815d360867b329d330160",
+              "0x2000040215c80030516300000000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              1,
+              10,
+              50
+            ],
+            "linears": [],
+            "points_sha256": "a2bdfbcf2a68be51a2bc09f777f51f9660e30b0b52a0e6ef5eb17422e7a2a36f",
+            "projected_points": 2968,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "d5015057d274cfa13854fcbbfb401e805cdbd3574e6b9fa25e37d2737518aa95"
+          },
+          {
+            "forms": [
+              "0xc60000020030503300000000",
+              "0x3566f15cd5ba47233992f0220",
+              "0x111008000760a6ab50552b4160",
+              "0x20009005d40020015051000700",
+              "0x4114f9405f7bd1e33200264160",
+              "0x8026b7889e0ba32c00043303c8",
+              "0x100060000000070006251184000",
+              "0x20972bb459708902a55c8264700",
+              "0x4004200000c00308163c8000000",
+              "0x801549815d360867b329d330160",
+              "0x2000040215c80030516300000000",
+              "0x5009506e458dcf9126d9ea374660"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              1,
+              10,
+              50
+            ],
+            "linears": [],
+            "points_sha256": "5a80fbffe82a13808cb2b237263ba40bad6903a5c98d8722be4ac710ebc68904",
+            "projected_points": 3024,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "a45f3968f7569f56c997badb3bc73e3329c39c44810d2ee1f7f6c28d7245438f"
+          }
+        ],
+        "cosets": [
+          119
+        ],
+        "joint_rank": 13
+      },
+      {
+        "admissible": 2996,
+        "charts": [
+          {
+            "forms": [
+              "0x6000000000060",
+              "0x3c00040402010000",
+              "0x4400000006000000",
+              "0x8800000c00000000",
+              "0x110000c0000000000",
+              "0x14028000000000000000000",
+              "0x200000001c00040402040000",
+              "0x2000000001001040000000000",
+              "0x400400a000000000000000000",
+              "0x8000100000c02000402000020",
+              "0x40000400000c02000402000020",
+              "0x200002000000c02000402000020"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "c64d3c29d2223fa3a360f560744a3147973b6642c360b5c73847cef80d10369d",
+            "projected_points": 2194,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "forms": [
+              "0x4400000006000000",
+              "0x8800000c00000000",
+              "0x110000c0000000000",
+              "0x14028000000000000000000",
+              "0x200000001c00040402040000",
+              "0x2000000001001040000000000",
+              "0x400400a000000000000000000",
+              "0x8000100000c02000402000020",
+              "0x40000400000c02000402000020",
+              "0x200002000000c02000402000020",
+              "0x1000000000000400000022000000",
+              "0x4000000000000800008400000000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              1,
+              12,
+              82
+            ],
+            "linears": [],
+            "points_sha256": "179ca60efaec9444d12852381a28e033b8efd7dac7ae1cc084b104994cd406ae",
+            "projected_points": 1974,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "2eaad8cfc62d48a79d443ddc0aa6c7edeae3bb5f8987cfc37e9f2787fd453f3d"
+          },
+          {
+            "s9_coupled": {
+              "forms": [
+                "0x4400000006000000",
+                "0x8800000c00000000",
+                "0x110000c0000000000",
+                "0x14028000000000000000000",
+                "0x200000001c00040402040000",
+                "0x2000000001001040000000000",
+                "0x400400a000000000000000000",
+                "0x8000100000c02000402000020",
+                "0x40000400000c02000402000020",
+                "0x200002000000c02000402000020",
+                "0x1000000000000400000022000000",
+                "0x4000000000000800008400000000"
+              ],
+              "projected_points_after": 1974,
+              "projected_points_before": 1974,
+              "projected_s9_rows": 0,
+              "s9_rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+            }
+          }
+        ],
+        "cosets": [
+          1
+        ],
+        "joint_rank": 14
+      },
+      {
+        "cosets": [
+          3
+        ],
+        "joint_rank": 27,
+        "skipped": true
+      },
+      {
+        "admissible": 224,
+        "charts": [
+          {
+            "forms": [
+              "0x800000000000000000",
+              "0x40000000000000000000000",
+              "0x10082050514a00000000000520",
+              "0x1000a2040500a5258008c000000",
+              "0x2019a28405708b0ab54d93a4000",
+              "0x4019828405e0aa2ab72553a4000",
+              "0x8808a02c05740b229018c3a42a8",
+              "0x2021002a80040a0aaa0055000000",
+              "0x500330080004b4a1a7d8732f0000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              3,
+              22,
+              78,
+              166
+            ],
+            "linears": [],
+            "points_sha256": "376ee463a2144cf074e356343d3ce4f9ca23806a64494ab0604198197e0e0c75",
+            "projected_points": 224,
+            "quadratic_basis_sha256": "bd13bc35c8489b9c62f1ea8571544cc2b50da2993827ae65c8846a408d5ca3b8",
+            "quartic_basis_sha256": "7e7fb63953bb4878fb93e922ca816c0589983a634dec0d5af6f297557db19183"
+          },
+          {
+            "s9_coupled": {
+              "forms": [
+                "0x800000000000000000",
+                "0x40000000000000000000000",
+                "0x10082050514a00000000000520",
+                "0x1000a2040500a5258008c000000",
+                "0x2019a28405708b0ab54d93a4000",
+                "0x4019828405e0aa2ab72553a4000",
+                "0x8808a02c05740b229018c3a42a8",
+                "0x2021002a80040a0aaa0055000000",
+                "0x500330080004b4a1a7d8732f0000"
+              ],
+              "linear_screen": {
+                "checked": 224,
+                "coefficient_sha256": "81a11d6dcdf1136da7a3d965e71088d019dbfde5ecbb68a4914f1751c166e9ec",
+                "survived": 224
+              },
+              "projected_points_after": 224,
+              "projected_points_before": 224,
+              "projected_s9_rows": 3,
+              "s9_rows_sha256": "6b1506334edd0c907600f7d9073329114b62f942ebf479748b0941e5bc5ea8f3"
+            }
+          }
+        ],
+        "cosets": [
+          255,
+          85
+        ],
+        "joint_rank": 9
+      },
+      {
+        "admissible": 6144,
+        "charts": [
+          {
+            "forms": [
+              "0x40000000",
+              "0x4000000000",
+              "0x60c406035410100000000",
+              "0x2ba51d51849bdd433153a4340",
+              "0x81002d94a01a8152700264000",
+              "0x10f8c2d94470ac1433152f0340",
+              "0x20f801d95e09a89532003a4000",
+              "0x41f05b594c69f12633993a4340",
+              "0x81c608108460bc83018c3304c8",
+              "0x101f20b190a09f06732993a4000",
+              "0x20092e1901831be8015992f0660",
+              "0x400600319040900940000000000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              1,
+              11,
+              56,
+              177
+            ],
+            "linears": [],
+            "points_sha256": "c765f6137bc65beeda481d156c2daca313e2b6abb559b5ca2b4a8e476004b27e",
+            "projected_points": 2944,
+            "quadratic_basis_sha256": "68f51d4eb08c1cd2e439edec68606f9074848fa16c6df23d3677e4bd6293660f",
+            "quartic_basis_sha256": "3d375bde3f8401bdfd3c6d9de507bb2159dd95be5597535afa8f8e53a9815fb3"
+          },
+          {
+            "forms": [
+              "0x2ba51d51849bdd433153a4340",
+              "0x81002d94a01a8152700264000",
+              "0x10f8c2d94470ac1433152f0340",
+              "0x20f801d95e09a89532003a4000",
+              "0x41f05b594c69f12633993a4340",
+              "0x81c608108460bc83018c3304c8",
+              "0x101f20b190a09f06732993a4000",
+              "0x20092e1901831be8015992f0660",
+              "0x400600319040900940000000000",
+              "0x80040c3001c19008101001c0000",
+              "0x2000000000000000000000000000",
+              "0x50018a59d51cfd1c73ab26154340"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "cdda4d418fac5663eea391d6d455d75503305f155dbb4795f70363f215616086",
+            "projected_points": 3840,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        ],
+        "cosets": [
+          255,
+          51
+        ],
+        "joint_rank": 15
+      },
+      {
+        "admissible": 7776,
+        "charts": [
+          {
+            "forms": [
+              "0x4000000",
+              "0x400000000",
+              "0x800000000000000",
+              "0x4000000000000000",
+              "0x8000000000000000000",
+              "0x4000000000000000000000",
+              "0xa8803001530230c0000110220",
+              "0x42880410102045100000110440",
+              "0x80040080800080200000220088",
+              "0x112a80250563061540000154700",
+              "0x2122022000710250c0000044340",
+              "0x4133a0a50583091a772d92f0700"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "linears": [],
+            "points_sha256": "717ce8257148bb01deb441ea1c07946aa8f5ecb144d97cde3d646552e53fce76",
+            "projected_points": 3800,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "forms": [
+              "0x4000000000000000",
+              "0x8000000000000000000",
+              "0x4000000000000000000000",
+              "0xa8803001530230c0000110220",
+              "0x42880410102045100000110440",
+              "0x80040080800080200000220088",
+              "0x112a80250563061540000154700",
+              "0x2122022000710250c0000044340",
+              "0x4133a0a50583091a772d92f0700",
+              "0x8022000000030010501000d0000",
+              "0x2033a20890023039a600d9154700",
+              "0x50122000000394070c8822044160"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              3,
+              32,
+              158,
+              479
+            ],
+            "linears": [],
+            "points_sha256": "aef9c0dab0d065ca28745bb01269d9ab8034d56e96992abdbfd55002744b5272",
+            "projected_points": 1792,
+            "quadratic_basis_sha256": "bd13bc35c8489b9c62f1ea8571544cc2b50da2993827ae65c8846a408d5ca3b8",
+            "quartic_basis_sha256": "46a03d9dd51f66246a211968a65a73eec95f8ef4c42c923d596ee0c051d6386e"
+          },
+          {
+            "s9_coupled": {
+              "forms": [
+                "0x4000000000000000",
+                "0x8000000000000000000",
+                "0x4000000000000000000000",
+                "0xa8803001530230c0000110220",
+                "0x42880410102045100000110440",
+                "0x80040080800080200000220088",
+                "0x112a80250563061540000154700",
+                "0x2122022000710250c0000044340",
+                "0x4133a0a50583091a772d92f0700",
+                "0x8022000000030010501000d0000",
+                "0x2033a20890023039a600d9154700",
+                "0x50122000000394070c8822044160"
+              ],
+              "kernel_gain_d0_to_d5": [
+                0,
+                0,
+                3,
+                26,
+                101,
+                236
+              ],
+              "projected_points_after": 1280,
+              "projected_points_before": 1792,
+              "projected_s9_rows": 6,
+              "quartic_basis_sha256": "7cae64ecab9451c41ce561492780d9b52aa693c50f0811af071ac2571cb64cd2",
+              "s9_rows_sha256": "0ee142e5840a4d165c58843b312303c8c096bc3097db8422b81b2042c3d46f56"
+            }
+          }
+        ],
+        "cosets": [
+          255,
+          17
+        ],
+        "joint_rank": 15
+      },
+      {
+        "admissible": 15552,
+        "charts": [
+          {
+            "forms": [
+              "0xc9245800000d13299184700",
+              "0x140295c800b8512300220000",
+              "0x22b7081e0b230c0004110340",
+              "0xc60000020030503300000000",
+              "0x1040a95c80038736340000000",
+              "0x2466715cd5b245073d90d0220",
+              "0x10000000076026891015094160",
+              "0x20009005d40020015051000700",
+              "0x4004f1405f7b51c17240044160",
+              "0x80040080800080200000220088",
+              "0x100060000000070006251184000",
+              "0x20840044d89033304158c154440"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "e8bc61b44de2d284d50c091e3727b50336f667f2c2909efb5990740b95f2e8ee",
+            "projected_points": 4096,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "forms": [
+              "0x1040a95c80038736340000000",
+              "0x2466715cd5b245073d90d0220",
+              "0x10000000076026891015094160",
+              "0x20009005d40020015051000700",
+              "0x4004f1405f7b51c17240044160",
+              "0x80040080800080200000220088",
+              "0x100060000000070006251184000",
+              "0x20840044d89033304158c154440",
+              "0x4004200000c00308163c8000000",
+              "0x800449015d360065972dd110160",
+              "0x2000040215c80030516300000000",
+              "0x50084066458dcf110499aa154660"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "1aa434bd2317e585a03af9d1ee73f6603623238a69c6ff3a9cd4dee5aac52e56",
+            "projected_points": 4072,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        ],
+        "cosets": [
+          255,
+          119
+        ],
+        "joint_rank": 16
+      },
+      {
+        "admissible": 86016,
+        "charts": [
+          {
+            "forms": [
+              "0x40000000",
+              "0x4000000000",
+              "0x800000000000000000",
+              "0x60c406035410100000000",
+              "0x40000000000000000000000",
+              "0x1f82b595a03a23f32153a4000",
+              "0x24ab35c0d7311c00000154520",
+              "0x8e0e0505f3b04011415094660",
+              "0x10082050514a00000000000520",
+              "0x2008e3504b3304810115154660",
+              "0x40087000166a5319018c000340",
+              "0x80cac1c04b59b2a8008c2642a8"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "aede84df457fdcf8de60386dd040bc712d1d1a3fbef59631571f02712456f1eb",
+            "projected_points": 4096,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "forms": [
+              "0x24ab35c0d7311c00000154520",
+              "0x8e0e0505f3b04011415094660",
+              "0x10082050514a00000000000520",
+              "0x2008e3504b3304810115154660",
+              "0x40087000166a5319018c000340",
+              "0x80cac1c04b59b2a8008c2642a8",
+              "0x1000a2040500a5258008c000000",
+              "0x2006203190d0b1294268c000000",
+              "0x400600319040900940000000000",
+              "0x80040c3001c19008101001c0000",
+              "0x2000000000000000000000000000",
+              "0x500082900553c41258aa26000520"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              9
+            ],
+            "linears": [],
+            "points_sha256": "aefbf25eaccfb519ab64f489babf8b800eff66572e3c77a9de7a30545a63835f",
+            "projected_points": 3840,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "cc0a1d530736112cefe5ca59220c28e583dae272d498767072580ffbce03c22c"
+          }
+        ],
+        "cosets": [
+          85,
+          51
+        ],
+        "joint_rank": 18
+      },
+      {
+        "admissible": 105600,
+        "charts": [
+          {
+            "forms": [
+              "0x4000000",
+              "0x400000000",
+              "0x800000000000000",
+              "0x4000000000000000",
+              "0x800000000000000000",
+              "0x8000000000000000000",
+              "0x4000000000000000000000",
+              "0x40000000000000000000000",
+              "0x2aa02405730330c0088154220",
+              "0x8220140420010000088044000",
+              "0x10082050510200000000000520",
+              "0x402206504710761c0088044660"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "eaa8228448abaaa9a50d2b2220bf993e2a5a91db84529cf197dffafbc36cca0b",
+            "projected_points": 4096,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          {
+            "forms": [
+              "0x4000000000000000000000",
+              "0x40000000000000000000000",
+              "0x2aa02405730330c0088154220",
+              "0x8220140420010000088044000",
+              "0x10082050510200000000000520",
+              "0x402206504710761c0088044660",
+              "0x80000080000080200000220088",
+              "0x1000a2040500252580088000000",
+              "0x200820010012216000088110440",
+              "0x400800010082004002200110440",
+              "0x8008a0240570032090188184220",
+              "0x500082221005a6340088aa110660"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "linears": [],
+            "points_sha256": "f2ae9496ad7ebe030b46f716428f6007506cdf4a2e231e52b07aba1adff90d03",
+            "projected_points": 4096,
+            "quadratic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "quartic_basis_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          }
+        ],
+        "cosets": [
+          85,
+          17
+        ],
+        "joint_rank": 18
+      },
+      {
+        "cosets": [
+          85,
+          119
+        ],
+        "joint_rank": 19,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          51,
+          17
+        ],
+        "joint_rank": 22,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          51,
+          119
+        ],
+        "joint_rank": 23,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          17,
+          119
+        ],
+        "joint_rank": 21,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          51
+        ],
+        "joint_rank": 19,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          17
+        ],
+        "joint_rank": 20,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          119
+        ],
+        "joint_rank": 21,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          51,
+          17
+        ],
+        "joint_rank": 25,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          51,
+          119
+        ],
+        "joint_rank": 26,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          17,
+          119
+        ],
+        "joint_rank": 23,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          85,
+          51,
+          17
+        ],
+        "joint_rank": 28,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          85,
+          51,
+          119
+        ],
+        "joint_rank": 29,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          85,
+          17,
+          119
+        ],
+        "joint_rank": 26,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          51,
+          17,
+          119
+        ],
+        "joint_rank": 30,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          51,
+          17
+        ],
+        "joint_rank": 29,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          51,
+          119
+        ],
+        "joint_rank": 30,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          17,
+          119
+        ],
+        "joint_rank": 27,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          51,
+          17,
+          119
+        ],
+        "joint_rank": 31,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          85,
+          51,
+          17,
+          119
+        ],
+        "joint_rank": 31,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          85,
+          51,
+          17,
+          119
+        ],
+        "joint_rank": 32,
+        "skipped": true
+      },
+      {
+        "admissible": 11984,
+        "charts": [
+          {
+            "forms": [
+              "0x14028000000000000000000",
+              "0x200000001c00040402040000",
+              "0x2000000001001040000000000",
+              "0x400400a000000000000000000",
+              "0x8000100000c02000402000020",
+              "0x40000400000c02000402000020",
+              "0x200002000000c02000402000020",
+              "0x5019208000e00f0f372d93a4000",
+              "0x9908c02d0d600e07101003a4788",
+              "0x1000000000000400000022000000",
+              "0x21210a0ac0540058f200d9000000",
+              "0x4000000000000800008400000000"
+            ],
+            "kernel_dim_d0_to_d5": [
+              0,
+              0,
+              3,
+              31,
+              148,
+              436
+            ],
+            "linears": [],
+            "points_sha256": "05c9f114c1693ea33427b3631cb69d9b668d33c2b8e6e4cfbc8d393264c0c8fe",
+            "projected_points": 2032,
+            "quadratic_basis_sha256": "bd13bc35c8489b9c62f1ea8571544cc2b50da2993827ae65c8846a408d5ca3b8",
+            "quartic_basis_sha256": "7a544f9dd5235692d54aa0c4817ef57a306c8eaa44efbae6fe71a87254746ce8"
+          },
+          {
+            "s9_coupled": {
+              "forms": [
+                "0x14028000000000000000000",
+                "0x200000001c00040402040000",
+                "0x2000000001001040000000000",
+                "0x400400a000000000000000000",
+                "0x8000100000c02000402000020",
+                "0x40000400000c02000402000020",
+                "0x200002000000c02000402000020",
+                "0x5019208000e00f0f372d93a4000",
+                "0x9908c02d0d600e07101003a4788",
+                "0x1000000000000400000022000000",
+                "0x21210a0ac0540058f200d9000000",
+                "0x4000000000000800008400000000"
+              ],
+              "projected_points_after": 2032,
+              "projected_points_before": 2032,
+              "projected_s9_rows": 3,
+              "s9_rows_sha256": "b0a1f28f67519cb113cebd8460c445a16cd712995c632694f2c47206b85aa95f"
+            }
+          }
+        ],
+        "cosets": [
+          255,
+          1
+        ],
+        "joint_rank": 17
+      },
+      {
+        "cosets": [
+          85,
+          1
+        ],
+        "joint_rank": 21,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          51,
+          1
+        ],
+        "joint_rank": 26,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          17,
+          1
+        ],
+        "joint_rank": 26,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          119,
+          1
+        ],
+        "joint_rank": 27,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          255,
+          3
+        ],
+        "joint_rank": 30,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          85,
+          3
+        ],
+        "joint_rank": 34,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          51,
+          3
+        ],
+        "joint_rank": 38,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          17,
+          3
+        ],
+        "joint_rank": 39,
+        "skipped": true
+      },
+      {
+        "cosets": [
+          119,
+          3
+        ],
+        "joint_rank": 40,
+        "skipped": true
+      },
+      {
+        "archived_open": 49,
+        "ff_interpolation": {
+          "ff_target_points": [
+            2,
+            4,
+            5,
+            7
+          ],
+          "lifted": 102,
+          "rank": 3,
+          "sections": [
+            {
+              "lifted": 26,
+              "selector": [
+                "0x0",
+                "0x1000000",
+                "0x10000000",
+                "0x100000000000",
+                "0x10000000000000",
+                "0x100000000000000000",
+                "0x1000000000000000000000000",
+                "0x100000000000000000000000000",
+                "0x20000000000",
+                "0x200000000000",
+                "0x200000000000000000000",
+                "0x20000000000000000000000",
+                "0x20000000000000000000000000",
+                "0x2000000000000000000000000000",
+                "0x40000000",
+                "0x400000000000",
+                "0x40000000000000",
+                "0x40000000000000000",
+                "0x400000000000000000",
+                "0x40000000000000000000",
+                "0x8000000",
+                "0x80000000",
+                "0x800000000000",
+                "0x8000000000000",
+                "0x80000000000000000000",
+                "0x800000000000000000000",
+                "0x80000000000000000000000"
+              ],
+              "sha256": "e022e2dbdf611fc3668331c1ba491e69b0862c974e4b678ed18856b8226f2a6f",
+              "state": {
+                "closed": false,
+                "cubs": 372,
+                "dim": 97,
+                "quads": 23
+              },
+              "value": 2
+            },
+            {
+              "lifted": 26,
+              "selector": [
+                "0x100000",
+                "0x1000000000",
+                "0x10000000000",
+                "0x100000000000000000",
+                "0x100000000000000000000000",
+                "0x20000",
+                "0x200000",
+                "0x200000000",
+                "0x2000000000",
+                "0x20000000000000",
+                "0x20000000000000000",
+                "0x200000000000000000000",
+                "0x20000000000000000000000000",
+                "0x2000000000000000000000000000",
+                "0x4000",
+                "0x4000000000",
+                "0x400000000000000000",
+                "0x40000000000000000000",
+                "0x400000000000000000000000000",
+                "0x80000",
+                "0x8000000000000",
+                "0x80000000000000",
+                "0x80000000000000000",
+                "0x80000000000000000000",
+                "0x80000000000000000000000",
+                "0x800000000000000000000000"
+              ],
+              "sha256": "150f579a07a543b33dfd3ceee41710456ceb1b33178b782ed97eef8d2ac86bf2",
+              "state": {
+                "closed": false,
+                "cubs": 372,
+                "dim": 97,
+                "quads": 23
+              },
+              "value": 4
+            },
+            {
+              "lifted": 26,
+              "selector": [
+                "0x0",
+                "0x100",
+                "0x100000000",
+                "0x1000000000",
+                "0x100000000000",
+                "0x10000000000000000000",
+                "0x100000000000000000000000",
+                "0x10000000000000000000000000",
+                "0x100000000000000000000000000",
+                "0x200",
+                "0x200000000",
+                "0x2000000000",
+                "0x200000000000",
+                "0x20000000000000000000000000",
+                "0x2000000000000000000000000000",
+                "0x400",
+                "0x4000000000",
+                "0x400000000000",
+                "0x40000000000000",
+                "0x40000000000000000",
+                "0x40000000000000000000000",
+                "0x400000000000000000000000000",
+                "0x8",
+                "0x80",
+                "0x8000000000000",
+                "0x80000000000000000",
+                "0x800000000000000000",
+                "0x80000000000000000000000000",
+                "0x800000000000000000000000000"
+              ],
+              "sha256": "f181ca359bb4d05079de45cdefe4ec50025b4b00ece5ecbcc195b3d879e58ecf",
+              "state": {
+                "closed": false,
+                "cubs": 372,
+                "dim": 97,
+                "quads": 23
+              },
+              "value": 5
+            },
+            {
+              "lifted": 27,
+              "selector": [
+                "0x0",
+                "0x100",
+                "0x100000",
+                "0x1000000",
+                "0x10000000",
+                "0x100000000",
+                "0x10000000000",
+                "0x10000000000000",
+                "0x10000000000000000000",
+                "0x1000000000000000000000000",
+                "0x10000000000000000000000000",
+                "0x200",
+                "0x20000",
+                "0x200000",
+                "0x20000000000",
+                "0x20000000000000",
+                "0x20000000000000000",
+                "0x20000000000000000000000",
+                "0x20000000000000000000000000",
+                "0x2000000000000000000000000000",
+                "0x400",
+                "0x4000",
+                "0x40000000",
+                "0x40000000000000000000000",
+                "0x8",
+                "0x80",
+                "0x80000",
+                "0x8000000",
+                "0x80000000",
+                "0x800000000000",
+                "0x8000000000000",
+                "0x80000000000000",
+                "0x800000000000000000",
+                "0x800000000000000000000",
+                "0x800000000000000000000000",
+                "0x80000000000000000000000000",
+                "0x800000000000000000000000000"
+              ],
+              "sha256": "e12025debef70db425158052a657467b5c5bbb8d081bab7abca521d3f28d5d29",
+              "state": {
+                "closed": false,
+                "cubs": 372,
+                "dim": 97,
+                "quads": 23
+              },
+              "value": 7
+            }
+          ]
+        },
+        "injected_rows": 87,
+        "open_after": [
+          132,
+          133,
+          137,
+          140,
+          146,
+          147,
+          154,
+          159,
+          164,
+          165,
+          169,
+          172,
+          178,
+          179,
+          186,
+          191,
+          196,
+          197,
+          201,
+          204,
+          210,
+          211,
+          218,
+          223,
+          228,
+          229,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ],
+        "open_after_charts": [
+          132,
+          133,
+          137,
+          140,
+          146,
+          147,
+          154,
+          159,
+          164,
+          165,
+          169,
+          172,
+          178,
+          179,
+          186,
+          191,
+          196,
+          197,
+          201,
+          204,
+          210,
+          211,
+          218,
+          223,
+          228,
+          229,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255
+        ],
+        "rows_sha256": "46c134302fdf3855471e8ac62804e1f5f0ea2bfddaa0e72c504c44f10f4735e2"
+      }
+    ],
+    "closed": false,
+    "exact_empty_cosets": null
+  },
+  "wff_linear": {
+    "admissible": 4,
+    "equations": [],
+    "pivot_gain": 0,
+    "rank": 3
+  }
+}
