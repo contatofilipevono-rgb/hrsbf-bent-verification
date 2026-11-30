@@ -397,6 +397,10 @@ def run(args):
                 (e, name, args.digit, args.shard, args.shards)
                 and not checkpoint.get("early") and not checkpoint.get("diagnostic_only")
                 and checkpoint["prior_sha256"] == prior["sha256"], "Wrong archived remainder")
+        section = checkpoint.get("w12_section")
+        require((section is None and args.w12_section is None) or
+                (section is not None and section["value"] == args.w12_section),
+                "Wrong archived W12 sector")
         args.kfix, args.fix_forms = checkpoint["k_fix"], checkpoint["fix_forms"]
     targets = BETA[name] if is_beta else engine.gamma.GAMMA_TARGETS[name]
     libs = engine.poisson.compile_c_libs()
@@ -613,7 +617,10 @@ def run(args):
         pending = list(dict.fromkeys(pending[i * (len(pending) - 1) // 7] for i in range(8)))
     report.update(selected=pending, diagnostic_only=args.pilot)
     if checkpoint:
-        for key in ("base_pivots_sha256", "fix_forms", "remainder_constraints", "selected"):
+        fields = ["base_pivots_sha256", "fix_forms", "remainder_constraints", "selected"]
+        if args.w12_section is not None:
+            fields.append("w12_section")
+        for key in fields:
             require(report[key] == checkpoint[key], f"Resume differs at {key}")
         report["resume_affine_sha256"] = checkpoint["sha256"]
         pending = checkpoint["open_survivors"]
@@ -672,7 +679,7 @@ def main():
     p.add_argument("--pin-extension", nargs="+", default=[])
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    require(args.w12_section is None or (args.w12_cut and not args.resume_affine and
+    require(args.w12_section is None or (args.w12_cut and
             ((args.e == 5 and args.profile == "h8") or
              (args.e == 37 and args.profile in {"h14", "h15"}) or
              (args.e == 54 and args.profile in {"h4", "h5", "h8"}))),
