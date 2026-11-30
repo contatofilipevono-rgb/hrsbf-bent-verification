@@ -1,0 +1,70 @@
+{
+  "job": "B011_E2_CLOSE_GP",
+  "cell": "B0_11",
+  "rep": 2,
+  "c5_free": true,
+  "profile": "gamma+",
+  "scan36_alpha_beta_dead_0s": true,
+  "gamma_zt": {
+    "file": "inj_e2_gamma+.json",
+    "active_vars_used": 100,
+    "fiber_active_vars": 100,
+    "pivot_leaks": 0,
+    "n_lin": 2,
+    "n_deg2": 63,
+    "n_deg3": 10,
+    "zt_q_matches": 168,
+    "zt_q_lin_violations": 0,
+    "poisson_ff55_zt": {
+      "admissible": 2517,
+      "admissible_violations": 0,
+      "inadmissible": 7483,
+      "caught_le2": 5028,
+      "caught_le3": 7483
+    }
+  },
+  "post_ac180": {
+    "closed": false,
+    "dim": 98,
+    "quads": 28,
+    "cubs": 379
+  },
+  "k_fix": 8,
+  "total_branches": 256,
+  "cert": {
+    "cell": "B0_00",
+    "eta": 2,
+    "k_fix": 8,
+    "nW": 42,
+    "low_bas_dim": 38,
+    "fix_sha256": "80bd1c347a23c9ea",
+    "fix_forms_hex": [
+      "0x4008000000000000000000",
+      "0x40000800000000000000000",
+      "0x42880410102045100000110440",
+      "0x113b098155630e1a772d92f0000",
+      "0x4122a0050583011042288050500",
+      "0x803300a00003081a65151270200",
+      "0x1011ba02d0705c58b554ff1e0780",
+      "0x40128a0ad074e8f9128c8c310780"
+    ],
+    "shard_idx": 0,
+    "n_shards": 1,
+    "lo": 0,
+    "hi": 256,
+    "total_branches_in_shard": 256,
+    "branches_checked": 256,
+    "direct_closed": 256,
+    "rec_closed": 0,
+    "open_survivors": [],
+    "zt_verified_endpoints": [
+      0,
+      255
+    ],
+    "elapsed_s": 1390.56,
+    "verdict": "ORBIT_FORMALLY_CLOSED_100%"
+  },
+  "verdict": "PARTIAL_OR_OPEN",
+  "elapsed_s": 1531.9,
+  "sha256": "fab25710ca69b8b3f6e899173ec3c9f4bbc6146d386405ac22febefda2a2fb2a"
+}

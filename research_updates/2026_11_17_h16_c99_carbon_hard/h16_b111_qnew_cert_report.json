@@ -1,0 +1,326 @@
+{
+  "b111_root_meta": {
+    "dim": 109,
+    "lin_pivs": {
+      "0": [
+        102722582038221332263979227043077,
+        1
+      ],
+      "4": [
+        46437651483950634278184032764016,
+        0
+      ]
+    },
+    "n_quads": 4,
+    "n_cubics": 387,
+    "q_b111_new_n_terms": 416
+  },
+  "ablations_ns28": {
+    "c_only": {
+      "q_idxs": [],
+      "q_max_deg": -1,
+      "M": 11223,
+      "rk": 11223,
+      "n_syz": 0,
+      "in_span": false,
+      "rem_deg": 2,
+      "by_deg": {
+        "4": 10836,
+        "3": 387,
+        "2": 0,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 8.12
+    },
+    "q_deg1_c": {
+      "q_idxs": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "q_max_deg": 1,
+      "M": 11339,
+      "rk": 11331,
+      "n_syz": 8,
+      "in_span": false,
+      "rem_deg": 2,
+      "by_deg": {
+        "4": 10836,
+        "3": 491,
+        "2": 4,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 8.04
+    },
+    "no_q0": {
+      "q_idxs": [
+        1,
+        2,
+        3
+      ],
+      "q_max_deg": 2,
+      "M": 12444,
+      "rk": 12227,
+      "n_syz": 217,
+      "in_span": false,
+      "rem_deg": 2,
+      "by_deg": {
+        "4": 11761,
+        "3": 463,
+        "2": 3,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 10.1
+    },
+    "no_q1": {
+      "q_idxs": [
+        0,
+        2,
+        3
+      ],
+      "q_max_deg": 2,
+      "M": 12444,
+      "rk": 12305,
+      "n_syz": 139,
+      "in_span": false,
+      "rem_deg": 2,
+      "by_deg": {
+        "4": 11829,
+        "3": 473,
+        "2": 3,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 9.54
+    },
+    "no_q2": {
+      "q_idxs": [
+        0,
+        1,
+        3
+      ],
+      "q_max_deg": 2,
+      "M": 12444,
+      "rk": 12331,
+      "n_syz": 113,
+      "in_span": false,
+      "rem_deg": 2,
+      "by_deg": {
+        "4": 11830,
+        "3": 497,
+        "2": 4,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 9.28
+    },
+    "no_q3": {
+      "q_idxs": [
+        0,
+        1,
+        2
+      ],
+      "q_max_deg": 2,
+      "M": 12444,
+      "rk": 12314,
+      "n_syz": 130,
+      "in_span": true,
+      "rem_deg": null,
+      "by_deg": {
+        "4": 11810,
+        "3": 499,
+        "2": 5,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 9.27,
+      "T_prov_summary": {
+        "total_active_rows": 2158,
+        "n_quads_used": 3,
+        "quad_details": {
+          "0": {
+            "n_terms": 198,
+            "max_deg": 2,
+            "by_deg": {
+              "0": 0,
+              "1": 18,
+              "2": 180
+            }
+          },
+          "1": {
+            "n_terms": 198,
+            "max_deg": 2,
+            "by_deg": {
+              "0": 0,
+              "1": 16,
+              "2": 182
+            }
+          },
+          "2": {
+            "n_terms": 160,
+            "max_deg": 2,
+            "by_deg": {
+              "0": 0,
+              "1": 15,
+              "2": 145
+            }
+          }
+        },
+        "n_cubics_used": 114,
+        "cubics_deg0_only": 0,
+        "cubics_with_deg1": 114,
+        "total_cubic_row_terms": 1602
+      }
+    },
+    "full": {
+      "q_idxs": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "q_max_deg": 2,
+      "M": 12851,
+      "rk": 12613,
+      "n_syz": 238,
+      "in_span": true,
+      "rem_deg": null,
+      "by_deg": {
+        "4": 12109,
+        "3": 499,
+        "2": 5,
+        "1": 0,
+        "0": 0
+      },
+      "time_s": 10.54,
+      "T_prov_summary": {
+        "total_active_rows": 2150,
+        "n_quads_used": 4,
+        "quad_details": {
+          "0": {
+            "n_terms": 198,
+            "max_deg": 2,
+            "by_deg": {
+              "0": 0,
+              "1": 18,
+              "2": 180
+            }
+          },
+          "1": {
+            "n_terms": 180,
+            "max_deg": 2,
+            "by_deg": {
+              "0": 0,
+              "1": 13,
+              "2": 167
+            }
+          },
+          "2": {
+            "n_terms": 156,
+            "max_deg": 2,
+            "by_deg": {
+              "0": 0,
+              "1": 11,
+              "2": 145
+            }
+          },
+          "3": {
+            "n_terms": 14,
+            "max_deg": 1,
+            "by_deg": {
+              "0": 0,
+              "1": 14,
+              "2": 0
+            }
+          }
+        },
+        "n_cubics_used": 114,
+        "cubics_deg0_only": 0,
+        "cubics_with_deg1": 114,
+        "total_cubic_row_terms": 1602
+      }
+    }
+  },
+  "syzygy_scaling": {
+    "mode": "q_012_deg2_c",
+    "s24": 114,
+    "s26": 122,
+    "s28": 130,
+    "formula": "18 + 4 * N_s",
+    "a0": 18,
+    "b_slope": 4
+  },
+  "global_lifting": {
+    "mode": "q_012_deg2_c",
+    "syzygy_law": "18 + 4 * N_s",
+    "k_W_anchors": 4,
+    "n_anc_tags_W": 34,
+    "n_tpl_tags": 4,
+    "need_quad_pairs": true,
+    "n_blocks": 45,
+    "n_blocks_ok": 45,
+    "extra_pads_used": 0,
+    "conflicts": 0,
+    "n_active_quads": 3,
+    "active_quads_stats": {
+      "0": {
+        "n_terms": 2902,
+        "max_deg": 2,
+        "by_deg": {
+          "0": 1,
+          "1": 54,
+          "2": 2847
+        }
+      },
+      "1": {
+        "n_terms": 1832,
+        "max_deg": 2,
+        "by_deg": {
+          "0": 1,
+          "1": 53,
+          "2": 1778
+        }
+      },
+      "2": {
+        "n_terms": 3019,
+        "max_deg": 2,
+        "by_deg": {
+          "0": 0,
+          "1": 54,
+          "2": 2965
+        }
+      }
+    },
+    "n_active_cubics": 114,
+    "active_cubics_const_only": 0,
+    "active_cubics_linear": 114,
+    "cubic_mult_len_min": 11,
+    "cubic_mult_len_max": 64,
+    "cubic_mult_len_mean": 50.46,
+    "total_multiplier_monomials": 13506,
+    "lifting_time_s": 128.02
+  },
+  "global_zt_verification": {
+    "n_unconstrained_random_pts": 256,
+    "numeric_mismatches": 0,
+    "nonzero_q_evals_hit": 305,
+    "nonzero_c_evals_hit": 14725,
+    "symbolic_exact_match_111vars": true,
+    "symbolic_n_terms_found": 416,
+    "symbolic_by_deg_found": {
+      "0": 0,
+      "1": 32,
+      "2": 384,
+      "3": 0,
+      "4": 0
+    },
+    "symbolic_expected_n_terms": 416,
+    "symbolic_diff_count": 0,
+    "time_s": 4.3
+  },
+  "total_elapsed_s": 244.98
+}
