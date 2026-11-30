@@ -1,0 +1,671 @@
+{
+  "canonical_36_reps": [
+    1,
+    2,
+    3,
+    5,
+    8,
+    9,
+    11,
+    13,
+    15,
+    19,
+    21,
+    22,
+    23,
+    27,
+    29,
+    31,
+    33,
+    34,
+    35,
+    37,
+    40,
+    41,
+    43,
+    45,
+    47,
+    51,
+    53,
+    54,
+    55,
+    59,
+    61,
+    63,
+    87,
+    93,
+    119,
+    125
+  ],
+  "closed_unsat_xl4_base_16": [
+    5,
+    8,
+    9,
+    15,
+    21,
+    23,
+    31,
+    37,
+    40,
+    41,
+    47,
+    53,
+    55,
+    63,
+    93,
+    125
+  ],
+  "survived_xl4_base_20": [
+    1,
+    2,
+    3,
+    11,
+    13,
+    19,
+    22,
+    27,
+    29,
+    33,
+    34,
+    35,
+    43,
+    45,
+    51,
+    54,
+    59,
+    61,
+    87,
+    119
+  ],
+  "rem11_detailed": {
+    "n_reps": 11,
+    "z_reps_36": [
+      2,
+      8,
+      22,
+      33,
+      34,
+      35,
+      40,
+      41,
+      93,
+      125,
+      54
+    ],
+    "reps": {
+      "e2": {
+        "e": 2,
+        "hex": "0x02",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "SURVIVED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17657,
+          "unsat_xl4": false,
+          "by_deg": {
+            "4": 16733,
+            "3": 904,
+            "2": 20,
+            "1": 0,
+            "0": 0
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.43
+        },
+        "Ns32_s0": null,
+        "Ns32_s1": null
+      },
+      "e8": {
+        "e": 8,
+        "hex": "0x08",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "CLOSED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17658,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 16735,
+            "3": 902,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.19
+        },
+        "Ns32_s0": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": 12210,
+          "unsat_c_only": false,
+          "time_s": 54.64
+        },
+        "Ns32_s1": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 40.57
+        }
+      },
+      "e22": {
+        "e": 22,
+        "hex": "0x16",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "SURVIVED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17657,
+          "unsat_xl4": false,
+          "by_deg": {
+            "4": 16735,
+            "3": 902,
+            "2": 20,
+            "1": 0,
+            "0": 0
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.03
+        },
+        "Ns32_s0": null,
+        "Ns32_s1": null
+      },
+      "e33": {
+        "e": 33,
+        "hex": "0x21",
+        "base": {
+          "closed_unsat": false,
+          "dim": 101,
+          "quads": 17,
+          "cubs": 370
+        },
+        "status": "SURVIVED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 863,
+          "unsat_xl3": false,
+          "rk_q4": 7136,
+          "unsat_q4": false,
+          "rk_xl4": 17479,
+          "unsat_xl4": false,
+          "by_deg": {
+            "4": 16575,
+            "3": 887,
+            "2": 17,
+            "1": 0,
+            "0": 0
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 12.78
+        },
+        "Ns32_s0": null,
+        "Ns32_s1": null
+      },
+      "e34": {
+        "e": 34,
+        "hex": "0x22",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "SURVIVED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17657,
+          "unsat_xl4": false,
+          "by_deg": {
+            "4": 16733,
+            "3": 904,
+            "2": 20,
+            "1": 0,
+            "0": 0
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 12.86
+        },
+        "Ns32_s0": null,
+        "Ns32_s1": null
+      },
+      "e35": {
+        "e": 35,
+        "hex": "0x23",
+        "base": {
+          "closed_unsat": false,
+          "dim": 101,
+          "quads": 17,
+          "cubs": 370
+        },
+        "status": "SURVIVED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 863,
+          "unsat_xl3": false,
+          "rk_q4": 7136,
+          "unsat_q4": false,
+          "rk_xl4": 17479,
+          "unsat_xl4": false,
+          "by_deg": {
+            "4": 16575,
+            "3": 887,
+            "2": 17,
+            "1": 0,
+            "0": 0
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 12.15
+        },
+        "Ns32_s0": null,
+        "Ns32_s1": null
+      },
+      "e40": {
+        "e": 40,
+        "hex": "0x28",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "CLOSED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17658,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 16735,
+            "3": 902,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.73
+        },
+        "Ns32_s0": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": 12210,
+          "unsat_c_only": false,
+          "time_s": 54.24
+        },
+        "Ns32_s1": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 39.35
+        }
+      },
+      "e41": {
+        "e": 41,
+        "hex": "0x29",
+        "base": {
+          "closed_unsat": false,
+          "dim": 101,
+          "quads": 17,
+          "cubs": 370
+        },
+        "status": "CLOSED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 863,
+          "unsat_xl3": false,
+          "rk_q4": 7136,
+          "unsat_q4": false,
+          "rk_xl4": 17480,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 16575,
+            "3": 887,
+            "2": 17,
+            "1": 0,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 12.83
+        },
+        "Ns32_s0": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 931,
+          "unsat_xl3": false,
+          "rk_q4": 9210,
+          "unsat_q4": false,
+          "rk_xl4": 21034,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20061,
+            "3": 955,
+            "2": 17,
+            "1": 0,
+            "0": 1
+          },
+          "rk_c_only": 12210,
+          "unsat_c_only": false,
+          "time_s": 54.41
+        },
+        "Ns32_s1": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 931,
+          "unsat_xl3": false,
+          "rk_q4": 9210,
+          "unsat_q4": false,
+          "rk_xl4": 21034,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20061,
+            "3": 955,
+            "2": 17,
+            "1": 0,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 39.91
+        }
+      },
+      "e93": {
+        "e": 93,
+        "hex": "0x5d",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "CLOSED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17658,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 16735,
+            "3": 902,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.23
+        },
+        "Ns32_s0": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": 12210,
+          "unsat_c_only": false,
+          "time_s": 52.76
+        },
+        "Ns32_s1": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 39.88
+        }
+      },
+      "e125": {
+        "e": 125,
+        "hex": "0x7d",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "CLOSED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17658,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 16735,
+            "3": 902,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.19
+        },
+        "Ns32_s0": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": 12210,
+          "unsat_c_only": false,
+          "time_s": 53.33
+        },
+        "Ns32_s1": {
+          "N_s": 32,
+          "N_col": 41449,
+          "rk_xl3": 956,
+          "unsat_xl3": false,
+          "rk_q4": 9478,
+          "unsat_q4": false,
+          "rk_xl4": 21302,
+          "unsat_xl4": true,
+          "by_deg": {
+            "4": 20307,
+            "3": 974,
+            "2": 19,
+            "1": 1,
+            "0": 1
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 40.6
+        }
+      },
+      "e54": {
+        "e": 54,
+        "hex": "0x36",
+        "base": {
+          "closed_unsat": false,
+          "dim": 100,
+          "quads": 18,
+          "cubs": 370
+        },
+        "status": "SURVIVED_XL4",
+        "Ns28": {
+          "N_s": 28,
+          "N_col": 24158,
+          "rk_xl3": 884,
+          "unsat_xl3": false,
+          "rk_q4": 7314,
+          "unsat_q4": false,
+          "rk_xl4": 17657,
+          "unsat_xl4": false,
+          "by_deg": {
+            "4": 16735,
+            "3": 902,
+            "2": 20,
+            "1": 0,
+            "0": 0
+          },
+          "rk_c_only": null,
+          "unsat_c_only": null,
+          "time_s": 13.33
+        },
+        "Ns32_s0": null,
+        "Ns32_s1": null
+      }
+    },
+    "summary": {
+      "closed_in_s9": [],
+      "closed_in_xl3": [],
+      "closed_in_xl4_ns28_and_ns32": [
+        8,
+        40,
+        41,
+        93,
+        125
+      ],
+      "survived_xl4": [
+        2,
+        22,
+        33,
+        34,
+        35,
+        54
+      ]
+    },
+    "elapsed_s": 678.89
+  }
+}
