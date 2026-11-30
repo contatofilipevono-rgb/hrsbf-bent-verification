@@ -1,0 +1,833 @@
+{
+  "part1_lowbits": {
+    "catalog_total": 52234,
+    "catalog_by_fam": {
+      "A7_b6": 8960,
+      "A7_b7": 8960,
+      "A6c_b7": 7168,
+      "A6s_b7": 23296,
+      "W4D_b7": 3850
+    },
+    "zt_mm_bent_nz": 0,
+    "nuclei": {
+      "b000_k1_e11": {
+        "tag": "B000_K1_E11",
+        "N_s": 28,
+        "N_col": 24158,
+        "base_rk": 18643,
+        "known_added": 77,
+        "nz_deg_le4_raw": 42591,
+        "dedup_deg_le4": 119,
+        "zt_verified": 119,
+        "zt_dropped": 0,
+        "new_higher_mod_all": 0,
+        "new_by_fam": {},
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "drop_le3_names": [],
+        "new_sample": [],
+        "fb": [
+          {
+            "round": 1,
+            "n_seeds": 2,
+            "new_rank": 56,
+            "by_deg": {
+              "4": 56,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          }
+        ],
+        "final_rk": 18776,
+        "final_unsat": false,
+        "time_s": 23.68
+      },
+      "b000_k1_e3": {
+        "tag": "B000_K1_E3",
+        "N_s": 28,
+        "N_col": 24158,
+        "base_rk": 19587,
+        "known_added": 77,
+        "nz_deg_le4_raw": 42591,
+        "dedup_deg_le4": 119,
+        "zt_verified": 119,
+        "zt_dropped": 0,
+        "new_higher_mod_all": 0,
+        "new_by_fam": {},
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "drop_le3_names": [],
+        "new_sample": [],
+        "fb": [
+          {
+            "round": 1,
+            "n_seeds": 1,
+            "new_rank": 28,
+            "by_deg": {
+              "4": 28,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          }
+        ],
+        "final_rk": 19692,
+        "final_unsat": false,
+        "time_s": 24.07
+      },
+      "b000_e0": {
+        "tag": "B000_E0",
+        "N_s": 28,
+        "N_col": 24158,
+        "base_rk": 10714,
+        "known_added": 66,
+        "nz_deg_le4_raw": 42195,
+        "dedup_deg_le4": 109,
+        "zt_verified": 109,
+        "zt_dropped": 0,
+        "new_higher_mod_all": 0,
+        "new_by_fam": {},
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "drop_le3_names": [],
+        "new_sample": [],
+        "fb": [],
+        "final_rk": 10780,
+        "final_unsat": false,
+        "time_s": 17.15
+      },
+      "b011_e3_h15": {
+        "tag": "B011_E3_H15",
+        "N_s": 30,
+        "N_col": 31931,
+        "base_rk": 25813,
+        "known_added": 66,
+        "nz_deg_le4_raw": 42591,
+        "dedup_deg_le4": 119,
+        "zt_verified": 119,
+        "zt_dropped": 0,
+        "new_higher_mod_all": 0,
+        "new_by_fam": {},
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "drop_le3_names": [],
+        "new_sample": [],
+        "fb": [
+          {
+            "round": 1,
+            "n_seeds": 2,
+            "new_rank": 60,
+            "by_deg": {
+              "4": 60,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          }
+        ],
+        "final_rk": 25939,
+        "final_unsat": false,
+        "time_s": 49.2
+      },
+      "b111_s11": {
+        "tag": "B111_S11",
+        "N_s": 32,
+        "N_col": 41449,
+        "base_rk": 33660,
+        "known_added": 74,
+        "nz_deg_le4_raw": 42591,
+        "dedup_deg_le4": 119,
+        "zt_verified": 119,
+        "zt_dropped": 0,
+        "new_higher_mod_all": 0,
+        "new_by_fam": {},
+        "new_by_deg": {
+          "4": 0,
+          "3": 0,
+          "2": 0,
+          "1": 0,
+          "0": 0
+        },
+        "drop_le3_names": [],
+        "new_sample": [],
+        "fb": [],
+        "final_rk": 33734,
+        "final_unsat": false,
+        "time_s": 103.32
+      }
+    }
+  },
+  "part2_pkg16_lq4": {
+    "b011_e54_beta": {
+      "Ns_28": {
+        "without_lq4": {
+          "tag": "E54_BETA_NO_LQ4_NS28",
+          "N_s": 28,
+          "N_col": 24158,
+          "underdet_gap": 4965,
+          "input_state": {
+            "dim": 100,
+            "quads": 22,
+            "cubs": 379
+          },
+          "zt_slice_anf_mismatches": 0,
+          "sq_eval_b4_s": 3.66,
+          "xl4_base": {
+            "rank": 19193,
+            "by_deg": {
+              "4": 18112,
+              "3": 1054,
+              "2": 27,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false,
+            "time_s": 8.67
+          },
+          "stage2_claude_tower": {
+            "n_in": 0,
+            "new_rank": 0,
+            "new_by_deg": {
+              "4": 0,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage3_cg13_16": {
+            "n_in": 45,
+            "new_rank": 43,
+            "new_by_deg": {
+              "4": 43,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage4_ac_w_d8": {
+            "n_in": 67,
+            "new_rank": 11,
+            "new_by_deg": {
+              "4": 10,
+              "3": 1,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "drop_names": [
+              {
+                "name": "AC_0x15_b7",
+                "piv_deg": 3,
+                "piv_col": 21529
+              }
+            ],
+            "unsat": false
+          },
+          "stage5_a5_bidual": {
+            "n_in": 165,
+            "new_rank": 8,
+            "new_by_deg": {
+              "4": 8,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "total_new_quartics_mod_xl4": 62,
+          "fb_rounds": [
+            {
+              "round": 1,
+              "n_drop_seeds": 1,
+              "new_rank": 28,
+              "new_by_deg": {
+                "4": 28,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            },
+            {
+              "round": 2,
+              "n_drop_seeds": 0,
+              "new_rank": 0,
+              "new_by_deg": {
+                "4": 0,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            }
+          ],
+          "final_rank": 19283,
+          "final_unsat": false,
+          "total_s": 20.64
+        },
+        "with_10_lq4": {
+          "tag": "E54_BETA_WITH_10LQ4_NS28",
+          "N_s": 28,
+          "N_col": 24158,
+          "underdet_gap": 4965,
+          "input_state": {
+            "dim": 100,
+            "quads": 22,
+            "cubs": 379
+          },
+          "zt_slice_anf_mismatches": 0,
+          "sq_eval_b4_s": 3.66,
+          "xl4_base": {
+            "rank": 19193,
+            "by_deg": {
+              "4": 18112,
+              "3": 1054,
+              "2": 27,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false,
+            "time_s": 9.62
+          },
+          "stage2_claude_tower": {
+            "n_in": 10,
+            "new_rank": 10,
+            "new_by_deg": {
+              "4": 8,
+              "3": 2,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage3_cg13_16": {
+            "n_in": 45,
+            "new_rank": 43,
+            "new_by_deg": {
+              "4": 43,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage4_ac_w_d8": {
+            "n_in": 67,
+            "new_rank": 11,
+            "new_by_deg": {
+              "4": 10,
+              "3": 1,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "drop_names": [
+              {
+                "name": "AC_0x15_b7",
+                "piv_deg": 3,
+                "piv_col": 21530
+              }
+            ],
+            "unsat": false
+          },
+          "stage5_a5_bidual": {
+            "n_in": 165,
+            "new_rank": 8,
+            "new_by_deg": {
+              "4": 8,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "total_new_quartics_mod_xl4": 72,
+          "fb_rounds": [
+            {
+              "round": 1,
+              "n_drop_seeds": 3,
+              "new_rank": 84,
+              "new_by_deg": {
+                "4": 84,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            },
+            {
+              "round": 2,
+              "n_drop_seeds": 0,
+              "new_rank": 0,
+              "new_by_deg": {
+                "4": 0,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            }
+          ],
+          "final_rank": 19349,
+          "final_unsat": false,
+          "total_s": 21.8
+        }
+      },
+      "Ns_32": {
+        "without_lq4": {
+          "tag": "E54_BETA_NO_LQ4_NS32",
+          "N_s": 32,
+          "N_col": 41449,
+          "underdet_gap": 18120,
+          "input_state": {
+            "dim": 100,
+            "quads": 22,
+            "cubs": 379
+          },
+          "zt_slice_anf_mismatches": 0,
+          "sq_eval_b4_s": 6.2,
+          "xl4_base": {
+            "rank": 23329,
+            "by_deg": {
+              "4": 22160,
+              "3": 1142,
+              "2": 27,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false,
+            "time_s": 35.27
+          },
+          "stage2_claude_tower": {
+            "n_in": 0,
+            "new_rank": 0,
+            "new_by_deg": {
+              "4": 0,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage3_cg13_16": {
+            "n_in": 45,
+            "new_rank": 43,
+            "new_by_deg": {
+              "4": 43,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage4_ac_w_d8": {
+            "n_in": 67,
+            "new_rank": 11,
+            "new_by_deg": {
+              "4": 10,
+              "3": 1,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "drop_names": [
+              {
+                "name": "AC_0x15_b7",
+                "piv_deg": 3,
+                "piv_col": 37098
+              }
+            ],
+            "unsat": false
+          },
+          "stage5_a5_bidual": {
+            "n_in": 165,
+            "new_rank": 8,
+            "new_by_deg": {
+              "4": 8,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "total_new_quartics_mod_xl4": 62,
+          "fb_rounds": [
+            {
+              "round": 1,
+              "n_drop_seeds": 1,
+              "new_rank": 32,
+              "new_by_deg": {
+                "4": 32,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            },
+            {
+              "round": 2,
+              "n_drop_seeds": 0,
+              "new_rank": 0,
+              "new_by_deg": {
+                "4": 0,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            }
+          ],
+          "final_rank": 23423,
+          "final_unsat": false,
+          "total_s": 57.36
+        },
+        "with_10_lq4": {
+          "tag": "E54_BETA_WITH_10LQ4_NS32",
+          "N_s": 32,
+          "N_col": 41449,
+          "underdet_gap": 18120,
+          "input_state": {
+            "dim": 100,
+            "quads": 22,
+            "cubs": 379
+          },
+          "zt_slice_anf_mismatches": 0,
+          "sq_eval_b4_s": 6.15,
+          "xl4_base": {
+            "rank": 23329,
+            "by_deg": {
+              "4": 22160,
+              "3": 1142,
+              "2": 27,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false,
+            "time_s": 35.07
+          },
+          "stage2_claude_tower": {
+            "n_in": 10,
+            "new_rank": 10,
+            "new_by_deg": {
+              "4": 8,
+              "3": 2,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage3_cg13_16": {
+            "n_in": 45,
+            "new_rank": 43,
+            "new_by_deg": {
+              "4": 43,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "stage4_ac_w_d8": {
+            "n_in": 67,
+            "new_rank": 11,
+            "new_by_deg": {
+              "4": 10,
+              "3": 1,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "drop_names": [
+              {
+                "name": "AC_0x15_b7",
+                "piv_deg": 3,
+                "piv_col": 37098
+              }
+            ],
+            "unsat": false
+          },
+          "stage5_a5_bidual": {
+            "n_in": 165,
+            "new_rank": 8,
+            "new_by_deg": {
+              "4": 8,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          },
+          "total_new_quartics_mod_xl4": 72,
+          "fb_rounds": [
+            {
+              "round": 1,
+              "n_drop_seeds": 3,
+              "new_rank": 96,
+              "new_by_deg": {
+                "4": 96,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            },
+            {
+              "round": 2,
+              "n_drop_seeds": 0,
+              "new_rank": 0,
+              "new_by_deg": {
+                "4": 0,
+                "3": 0,
+                "2": 0,
+                "1": 0,
+                "0": 0
+              },
+              "unsat": false
+            }
+          ],
+          "final_rank": 23497,
+          "final_unsat": false,
+          "total_s": 56.55
+        }
+      }
+    },
+    "b000_e0_base": {
+      "n_lq4": 1,
+      "without_lq4": {
+        "tag": "E0_BASE_NO_LQ4_NS28",
+        "N_s": 28,
+        "N_col": 24158,
+        "underdet_gap": 13444,
+        "input_state": {
+          "dim": 102,
+          "quads": 0,
+          "cubs": 371
+        },
+        "zt_slice_anf_mismatches": 0,
+        "sq_eval_b4_s": 3.67,
+        "xl4_base": {
+          "rank": 10714,
+          "by_deg": {
+            "4": 10342,
+            "3": 372,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false,
+          "time_s": 3.47
+        },
+        "stage2_claude_tower": {
+          "n_in": 33,
+          "new_rank": 33,
+          "new_by_deg": {
+            "4": 33,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false
+        },
+        "stage3_cg13_16": {
+          "n_in": 45,
+          "new_rank": 31,
+          "new_by_deg": {
+            "4": 31,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false
+        },
+        "stage4_ac_w_d8": {
+          "n_in": 32,
+          "new_rank": 0,
+          "new_by_deg": {
+            "4": 0,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "drop_names": [],
+          "unsat": false
+        },
+        "stage5_a5_bidual": {
+          "n_in": 128,
+          "new_rank": 0,
+          "new_by_deg": {
+            "4": 0,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false
+        },
+        "total_new_quartics_mod_xl4": 64,
+        "fb_rounds": [
+          {
+            "round": 1,
+            "n_drop_seeds": 0,
+            "new_rank": 0,
+            "new_by_deg": {
+              "4": 0,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          }
+        ],
+        "final_rank": 10778,
+        "final_unsat": false,
+        "total_s": 14.34
+      },
+      "with_lq4": {
+        "tag": "E0_BASE_WITH_LQ4_NS28",
+        "N_s": 28,
+        "N_col": 24158,
+        "underdet_gap": 13444,
+        "input_state": {
+          "dim": 102,
+          "quads": 0,
+          "cubs": 371
+        },
+        "zt_slice_anf_mismatches": 0,
+        "sq_eval_b4_s": 3.64,
+        "xl4_base": {
+          "rank": 10714,
+          "by_deg": {
+            "4": 10342,
+            "3": 372,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false,
+          "time_s": 3.36
+        },
+        "stage2_claude_tower": {
+          "n_in": 1,
+          "new_rank": 1,
+          "new_by_deg": {
+            "4": 1,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false
+        },
+        "stage3_cg13_16": {
+          "n_in": 45,
+          "new_rank": 43,
+          "new_by_deg": {
+            "4": 43,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false
+        },
+        "stage4_ac_w_d8": {
+          "n_in": 32,
+          "new_rank": 0,
+          "new_by_deg": {
+            "4": 0,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "drop_names": [],
+          "unsat": false
+        },
+        "stage5_a5_bidual": {
+          "n_in": 128,
+          "new_rank": 8,
+          "new_by_deg": {
+            "4": 8,
+            "3": 0,
+            "2": 0,
+            "1": 0,
+            "0": 0
+          },
+          "unsat": false
+        },
+        "total_new_quartics_mod_xl4": 52,
+        "fb_rounds": [
+          {
+            "round": 1,
+            "n_drop_seeds": 0,
+            "new_rank": 0,
+            "new_by_deg": {
+              "4": 0,
+              "3": 0,
+              "2": 0,
+              "1": 0,
+              "0": 0
+            },
+            "unsat": false
+          }
+        ],
+        "final_rank": 10766,
+        "final_unsat": false,
+        "total_s": 14.14
+      }
+    }
+  },
+  "elapsed_s": 650.16
+}
