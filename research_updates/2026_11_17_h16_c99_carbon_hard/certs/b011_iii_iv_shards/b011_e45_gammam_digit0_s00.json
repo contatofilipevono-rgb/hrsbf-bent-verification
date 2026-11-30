@@ -214,10 +214,6 @@
   "injected_sha256": "84f0938af9b4f47aee993c8a19ca681f7f2f67545d7fe0660271f89eb22d9d55",
   "k_fix": 8,
   "low_bas_dim": 39,
-  "method_counts": {
-    "cascade": 164,
-    "open": 24
-  },
   "nW": 39,
   "open_survivors": [
     0,
@@ -227,7 +223,6 @@
     33,
     44,
     49,
-    56,
     60,
     67,
     78,
@@ -244,76 +239,30 @@
     163,
     174,
     179,
-    188,
-    189,
     190,
-    191,
-    192,
     193,
-    194,
-    195,
-    196,
-    197,
-    198,
-    199,
-    200,
-    201,
-    202,
-    203,
     204,
-    205,
-    206,
-    207,
-    208,
     209,
-    210,
-    211,
-    212,
-    213,
-    214,
-    215,
-    216,
-    217,
-    218,
-    219,
     220,
-    221,
-    222,
-    223,
     224,
-    225,
-    226,
-    227,
-    228,
-    229,
-    230,
-    231,
-    232,
-    233,
-    234,
-    235,
-    236,
     237,
-    238,
-    239,
     240,
-    241,
-    242,
-    243,
-    244,
-    245,
-    246,
-    247,
-    248,
-    249,
-    250,
-    251,
-    252,
-    253,
-    254,
-    255
+    253
   ],
   "profile": "gamma-",
+  "replay_evidence": {
+    "prior": "020c8a9a42e7f665db3a4ad14321af15190d329d5edd69e0b99873e06df48e1c",
+    "sources": [
+      "11babe0194ed76c48559cd11b97d79a511fdaae7d1169684f12afa09dd525d62",
+      "12027e30cf54827a6bb9c15ff98d0c7f054ced83566920b7b8994b33a3defc0e",
+      "2ed5e2ca94e1ae8f180ccc23ae85ed97434a0a9d689c13cc8dfa73f19878b684",
+      "2f8697bd25adcf7c2c8601fbaf5fef0b5bd3182d2670398ddc59a71defafdca4",
+      "5f4fbe555b8e2e9fc85861d075ccd9c57becebfa731e0174d7e4f7ce292cde87",
+      "9f9e8d797eaec227981d0207b9dd29a762972b834cdd5c56893d0cbf82adfa2f",
+      "dcf0c9be22a80d3705f93136e82633e4202f6725293e6f9e907bc03bac6ce1e3",
+      "e09d04873ce2dc85cfb48d3ee03aeabf4c5064ed6e52103d1de77ebbf3c5f9b3"
+    ]
+  },
   "results": [
     {
       "method": "open",
@@ -596,9 +545,25 @@
       "reason": "cubic_drop_has_one_round_1"
     },
     {
-      "method": "open",
+      "child_propagation": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "forms_hex": [
+        "0x5d5208940452900194abb8000400",
+        "0x80c23147740a54584291a000000"
+      ],
+      "method": "rescue",
+      "propagation": [],
       "rb": 56,
-      "reason": "direct cascade inconclusive"
+      "reasons": [
+        "cubic_drop_has_one_round_3",
+        "cubic_drop_has_one_round_3",
+        "cubic_drop_has_one_round_3",
+        "cubic_drop_has_one_round_2"
+      ]
     },
     {
       "method": "cascade",
@@ -1254,6 +1219,362 @@
       "method": "cascade",
       "rb": 187,
       "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 188,
+      "reason": "cubic_drop_has_one_round_12"
+    },
+    {
+      "method": "cascade",
+      "rb": 189,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "open",
+      "rb": 190,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 191,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 192,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "open",
+      "rb": 193,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 194,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 195,
+      "reason": "cubic_drop_has_one_round_14"
+    },
+    {
+      "method": "cascade",
+      "rb": 196,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 197,
+      "reason": "cubic_drop_has_one_round_12"
+    },
+    {
+      "method": "cascade",
+      "rb": 198,
+      "reason": "cubic_drop_has_one_round_9"
+    },
+    {
+      "method": "cascade",
+      "rb": 199,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "child_propagation": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "forms_hex": [
+        "0x5d5208940452900194abb8000400",
+        "0x80c23147740a54584291a000000"
+      ],
+      "method": "rescue",
+      "propagation": [],
+      "rb": 200,
+      "reasons": [
+        "cubic_drop_has_one_round_3",
+        "cubic_drop_has_one_round_3",
+        "cubic_drop_has_one_round_3",
+        "cubic_drop_has_one_round_2"
+      ]
+    },
+    {
+      "method": "cascade",
+      "rb": 201,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 202,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 203,
+      "reason": "cubic_drop_has_one_round_9"
+    },
+    {
+      "method": "open",
+      "rb": 204,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 205,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 206,
+      "reason": "xl_quad_has_one_round_14"
+    },
+    {
+      "method": "cascade",
+      "rb": 207,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 208,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "open",
+      "rb": 209,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 210,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 211,
+      "reason": "cubic_drop_has_one_round_14"
+    },
+    {
+      "method": "cascade",
+      "rb": 212,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 213,
+      "reason": "cubic_drop_has_one_round_11"
+    },
+    {
+      "method": "cascade",
+      "rb": 214,
+      "reason": "cubic_drop_has_one_round_9"
+    },
+    {
+      "method": "cascade",
+      "rb": 215,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 216,
+      "reason": "cubic_drop_has_one_round_11"
+    },
+    {
+      "method": "cascade",
+      "rb": 217,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 218,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 219,
+      "reason": "cubic_drop_has_one_round_9"
+    },
+    {
+      "method": "open",
+      "rb": 220,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 221,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 222,
+      "reason": "xl_quad_has_one_round_14"
+    },
+    {
+      "method": "cascade",
+      "rb": 223,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "open",
+      "rb": 224,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 225,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 226,
+      "reason": "cubic_drop_has_one_round_11"
+    },
+    {
+      "method": "cascade",
+      "rb": 227,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 228,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 229,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 230,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 231,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 232,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 233,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 234,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 235,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 236,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "open",
+      "rb": 237,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 238,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 239,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "open",
+      "rb": 240,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 241,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 242,
+      "reason": "cubic_drop_has_one_round_12"
+    },
+    {
+      "method": "cascade",
+      "rb": 243,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 244,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 245,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 246,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 247,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 248,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 249,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 250,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 251,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 252,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "open",
+      "rb": 253,
+      "reason": "unprocessed original assignment"
+    },
+    {
+      "method": "cascade",
+      "rb": 254,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 255,
+      "reason": "cubic_drop_has_one_round_12"
     }
   ],
   "selected": [
@@ -1514,7 +1835,7 @@
     254,
     255
   ],
-  "sha256": "020c8a9a42e7f665db3a4ad14321af15190d329d5edd69e0b99873e06df48e1c",
+  "sha256": "62f2133056a22452ba37af026c12e3252aed5b395664a502fd73bc05b7e0fdbb",
   "shard": 0,
   "shards": 1,
   "state": {
