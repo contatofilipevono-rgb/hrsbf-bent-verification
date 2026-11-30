@@ -252,7 +252,7 @@ def remainder_constraints(prior):
 
 
 def solve_leaf(rb):
-    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation, direct, leaf_w12 = CONTEXT
+    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation, direct, leaf_w12, leaf_ac = CONTEXT
     if direct:
         assigned = [(f, (rb >> i) & 1) for i, f in enumerate(forms)]
         sub = engine.cascade(state, assigned, lib9, tbl, 25)
@@ -288,6 +288,23 @@ def solve_leaf(rb):
     if contradiction:
         return {"rb": rb, "method": "cascade", "reason": "exact affine profile", "propagation": trace}
 
+    if leaf_ac:
+        lib_ac, lib_d4 = leaf_ac
+        origin, basis, active, _ = engine.image(env, sub, ())
+        out = {}
+        before = engine.gamma.state_sig(sub)
+        engine.ac.run_autocorr_and_parseval_suite(
+            origin, basis, active, sub, env["all_shifts_u16"], env["all_shifts_py"],
+            env["d8_shifts"], env["struct_set"], env["struct_indices"], env["c8_idx_256"],
+            env["z_reps_36"], env["z_reps_py"], lib_ac, lib_d4, lib9, tbl, env["coord_subs"],
+            tag=f"residual_rb{rb}", seed=23900 + rb, vq_ctx=None, do_deg4_compare=False, out_states=out)
+        sub = out.get("sub_ac", sub)
+        after = engine.gamma.state_sig(sub)
+        print("LEAF_AC180", rb, json.dumps({"before": before, "after": after}), flush=True)
+        trace.append({"leaf_ac180": {"before": before, "after": after}})
+        if sub["closed_unsat"]:
+            return {"rb": rb, "method": "cascade", "reason": "exact AC180 in the residual leaf",
+                    "propagation": trace}
     if leaf_w12:
         from SOLVE_B011_BETA_W12 import exact_pilot, ff_interpolation
 
@@ -605,7 +622,7 @@ def run(args):
             "Dependent continuation forms")
     if continued:
         report["continuation_forms"] = list(map(hex, continued))
-    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued, args.direct_only, args.leaf_w12
+    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued, args.direct_only, args.leaf_w12, (lib_ac, lib_d4) if args.leaf_ac180 else None
     NESTED_LIB_SH = lib_sh
     results = {r["rb"]: r for r in checkpoint["results"]} if checkpoint else {}
     def snapshot():
@@ -632,6 +649,7 @@ def main():
     p.add_argument("--w12-pilot", action="store_true")
     p.add_argument("--w12-cut", action="store_true")
     p.add_argument("--leaf-w12", action="store_true")
+    p.add_argument("--leaf-ac180", action="store_true")
     p.add_argument("--w12-section", type=int, choices=(0, 1))
     p.add_argument("--pkg15", action="store_true")
     p.add_argument("--w12-archived", type=Path)
@@ -659,6 +677,7 @@ def main():
              (args.e == 37 and args.profile in {"h14", "h15"}) or
              (args.e == 54 and args.profile in {"h4", "h5", "h8"}))),
             "W12 sectors require an audited beta chart")
+    require(not args.leaf_ac180 or args.leaf_w12, "Residual AC180 requires the exact W12 pass")
     require(not args.leaf_w12 or (args.w12_cut and args.resume_affine and args.nested),
             "Leaf W12 requires a checked residual checkpoint")
     require(not args.pkg15 or (args.w12_pilot and not args.no_fibred),
