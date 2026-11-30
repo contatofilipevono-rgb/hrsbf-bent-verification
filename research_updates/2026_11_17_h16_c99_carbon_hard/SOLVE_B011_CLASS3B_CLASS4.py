@@ -510,6 +510,17 @@ def run(args):
     if args.affine_remainder:
         if args.w12_section is None:
             eqs = remainder_constraints(prior)
+        elif e == 5:
+            compatible = report["w12"]["charts"][-1]["open_after"]
+            section = args.w12_section
+            mask = 0x0e
+            subset = [v for v in compatible if (v & mask).bit_count() % 2 == section]
+            report["w12_section"] = {"split_mask": hex(mask), "value": section,
+                                     "compatible_assignments": subset}
+            if not subset:
+                return {**report, "early": {"method": "empty W12 sector"}, "open_survivors": []}
+            eqs = remainder_constraints({**prior, "open_survivors": subset})
+            require(bool(eqs), "The e5 sector must supply a proper affine hull")
         else:
             compatible = report["w12"]["charts"][-1]["open_after"]
             section = args.w12_section
@@ -620,9 +631,10 @@ def main():
     p.add_argument("--pin-extension", nargs="+", default=[])
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
-    require(args.w12_section is None or (args.e == 54 and args.w12_cut and not args.resume_affine
-                                           and args.profile in {"h4", "h5", "h8"}),
-            "W12 sections require the certified e54 beta chart")
+    require(args.w12_section is None or (args.w12_cut and not args.resume_affine and
+            ((args.e == 5 and args.profile == "h8") or
+             (args.e == 54 and args.profile in {"h4", "h5", "h8"}))),
+            "W12 sectors require an audited beta chart")
     require(not args.pkg15 or (args.w12_pilot and not args.no_fibred),
             "pkg15 requires exact beta pilot with fibred membership checks")
     require(not args.w12_sector_ac or (args.w12_selectors and args.w12_pilot),

@@ -102,6 +102,7 @@ def merge_remainder(prior, patches, evidence):
     records, sources = [], []
     seen = set()
     for patch in sorted(patches, key=lambda x: x["shard"]):
+        require("w12_section" not in patch, "Sector results require a dedicated cover verifier")
         authenticate(patch)
         validate(patch)
         require(tuple(patch[k] for k in ("e", "profile", "digit"))
