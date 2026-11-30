@@ -457,7 +457,19 @@ def run(args):
         closed = empty is not None or state["closed_unsat"]
         if args.w12_selectors and not closed:
             from SOLVE_B011_BETA_W12 import ff_interpolation, project_partition
-            state, selected = ff_interpolation(env, state, lib9, tbl)
+            def sector_ac(child, value):
+                source, affine_basis, variables, _ = engine.image(env, child, ())
+                out = {}
+                engine.ac.run_autocorr_and_parseval_suite(
+                    source, affine_basis, variables, child, env["all_shifts_u16"],
+                    env["all_shifts_py"], env["d8_shifts"], env["struct_set"], env["struct_indices"],
+                    env["c8_idx_256"], env["z_reps_36"], env["z_reps_py"], lib_ac, lib_d4, lib9,
+                    tbl, env["coord_subs"], tag=f"b011_e{e}_{name}_Wff{value}",
+                    seed=22100 + 10 * e + value, vq_ctx=None, do_deg4_compare=False, out_states=out)
+                return out.get("sub_ac", child)
+
+            state, selected = ff_interpolation(
+                env, state, lib9, tbl, sector_ac if args.w12_sector_ac else None)
             closed = state["closed_unsat"] or selected.get("exact_empty", False)
             charts[-1]["ff_interpolation"] = selected
             if archived and charts[-1].get("open_after") is not None:
@@ -543,6 +555,7 @@ def main():
     p.add_argument("--w12-cut", action="store_true")
     p.add_argument("--w12-archived", type=Path)
     p.add_argument("--w12-selectors", action="store_true")
+    p.add_argument("--w12-sector-ac", action="store_true")
     p.add_argument("--direct-only", action="store_true")
     p.add_argument("--prior", type=Path)
     p.add_argument("--prior-parity-mask")
@@ -559,6 +572,8 @@ def main():
     p.add_argument("--pin-extension", nargs="+", default=[])
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
+    require(not args.w12_sector_ac or (args.w12_selectors and args.w12_pilot),
+            "Sector AC requires diagnostic affine-selector mode")
     require(0 <= args.part < args.parts, "Invalid recovery partition")
     require(args.prior or args.parts == 1, "Partial replay needs a prior checkpoint")
     require(args.prior or args.prior_parity_mask is None, "Parity filter requires archived assignments")

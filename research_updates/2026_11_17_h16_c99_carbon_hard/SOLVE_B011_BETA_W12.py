@@ -371,7 +371,7 @@ def affine_selectors(points, width):
     return [dual[i] for i in range(len(points))] if len(dual) == len(points) else []
 
 
-def ff_interpolation(env, state, lib9, tbl):
+def ff_interpolation(env, state, lib9, tbl, refine_child=None):
     """Pull back sectionwise s9 consequences using affine selectors on W_ff=128."""
     _, _, _, tables = engine.image(env, state, (0xff,))
     pivots = engine.coordinates(tables[0xff][1])
@@ -399,6 +399,9 @@ def ff_interpolation(env, state, lib9, tbl):
         section = {"value": value, "selector": sorted(map(hex, local)),
                    "state": engine.gamma.state_sig(child)}
         info["sections"].append(section)
+        if refine_child is not None and not child["closed_unsat"]:
+            child = refine_child(child, value)
+            section["after_sector_ac"] = engine.gamma.state_sig(child)
         if child["closed_unsat"]:
             lifted.add(frozenset(local))
             section["reason"] = child["closed_by"]
