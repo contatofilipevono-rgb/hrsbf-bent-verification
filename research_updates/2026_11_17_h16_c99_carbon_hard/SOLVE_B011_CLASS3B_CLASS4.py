@@ -508,7 +508,26 @@ def run(args):
         if closed:
             return {**report, "early": {"method": "exact W12 algebraic cuts"}, "open_survivors": []}
     if args.affine_remainder:
-        eqs = remainder_constraints(prior)
+        if args.w12_section is None:
+            eqs = remainder_constraints(prior)
+        else:
+            compatible = report["w12"]["charts"][-1]["open_after"]
+            section = args.w12_section
+            mask = 0x76 if section else 0x6c
+            fixed = [int(f, 16) for f in prior["fix_forms"]]
+            require(len(fixed) == 8, "Wrong e54 W12 partition width")
+            subset = [v for v in compatible if (v >> 7) == section]
+            require(all((v & mask).bit_count() % 2 == section for v in subset),
+                    "A W12 point violates the proposed quadratic cover")
+            cut = 0
+            for i, f in enumerate(fixed):
+                if mask >> i & 1:
+                    cut ^= f
+            eqs = [(fixed[7], section), (cut, section)]
+            report["w12_section"] = {"bit": 7, "value": section, "parity_mask": hex(mask),
+                                     "compatible_assignments": subset}
+            if not subset:
+                return {**report, "early": {"method": "empty W12 sector"}, "open_survivors": []}
         require(bool(eqs), "Prior remainder spans the entire partition")
         report.update(prior_sha256=prior["sha256"], remainder_constraints=[[hex(f), r] for f, r in eqs])
         print("AFFINE_REMAINDER", json.dumps(report["remainder_constraints"]), flush=True)
@@ -579,6 +598,7 @@ def main():
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--w12-pilot", action="store_true")
     p.add_argument("--w12-cut", action="store_true")
+    p.add_argument("--w12-section", type=int, choices=(0, 1))
     p.add_argument("--pkg15", action="store_true")
     p.add_argument("--w12-archived", type=Path)
     p.add_argument("--w12-selectors", action="store_true")
@@ -600,6 +620,9 @@ def main():
     p.add_argument("--pin-extension", nargs="+", default=[])
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
+    require(args.w12_section is None or (args.e == 54 and args.w12_cut and not args.resume_affine
+                                           and args.profile in {"h4", "h5", "h8"}),
+            "W12 sections require the certified e54 beta chart")
     require(not args.pkg15 or (args.w12_pilot and not args.no_fibred),
             "pkg15 requires exact beta pilot with fibred membership checks")
     require(not args.w12_sector_ac or (args.w12_selectors and args.w12_pilot),

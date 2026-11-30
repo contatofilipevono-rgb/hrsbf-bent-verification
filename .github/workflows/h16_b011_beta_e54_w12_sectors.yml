@@ -1,0 +1,49 @@
+name: H16 B0_11 Class III e54 two affine sectors of the W12 quadratic
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_beta_e54_w12_sectors.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {"digit":0,"section":0}
+          - {"digit":0,"section":1}
+          - {"digit":1,"section":0}
+          - {"digit":1,"section":1}
+    name: e54 h8 d${{ matrix.digit }} sector ${{ matrix.section }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Repartition only a certified affine hull
+        working-directory: research_updates/2026_11_17_h16_c99_carbon_hard/
+        env:
+          SECTION: ${{ matrix.section }}
+          DIGIT: ${{ matrix.digit }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          mkdir -p result
+          timeout --kill-after=20s 49m python -u SOLVE_B011_CLASS3B_CLASS4.py \
+            --e 54 --profile h8 --digit "$DIGIT" --kfix 6 --workers 4 --w12-cut --w12-selectors \
+            --prior "certs/b011_iii_iv_shards/b011_e54_h8_digit${DIGIT}_s00.json" \
+            --affine-remainder --w12-section "$SECTION" --out result/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e54-h8-d${{ matrix.digit }}-sector-${{ matrix.section }}
+          path: ${{ github.workspace }}/research_updates/2026_11_17_h16_c99_carbon_hard/result/report.json
