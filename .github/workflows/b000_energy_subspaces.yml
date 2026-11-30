@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [branches, k1]
+        target: [k1-rank]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -24,4 +24,4 @@ jobs:
           OMP_NUM_THREADS: '4'
         run: |
           cd h16_b000_censo_polar/algebra_e0/xl4/subspaces
-          if [[ "$TARGET" == branches ]]; then python -u branches.py; else python -u short.py k1; fi
+          python -u k1_rank.py

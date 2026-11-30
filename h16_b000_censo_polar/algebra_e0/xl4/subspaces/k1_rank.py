@@ -1,0 +1,24 @@
+from relations import *
+from gram import gram_audit
+def main():
+    o,b,sr,tbl,active=k1chart()
+    from SOLVE_B000_K0_RECERT_GAPS import s9
+    rec=json.loads((HERE/'k1_energy.json').read_text())['short']
+    piv={}
+    def add(poly):
+        q=set(poly)
+        while q:
+            k=max(q)
+            if k not in piv:piv[k]=q;return True
+            q^=piv[k]
+        return False
+    for idx in sr['_quad_ids']:
+        assert add(s9.row_to_pset(sr['_buf'],idx,tbl))
+    before=len(piv);novel=[]
+    for z,row in rec.items():
+        if not row['extracted']:continue
+        forms=[sum(1<<active[i] for i in bits(int(m,16))) for m in row['forms']]
+        for poly in row['relations']:novel.append([z,add(expand(forms,poly))])
+    print('SPAN_JSON '+json.dumps(dict(base=before,rank=len(piv),novel=novel)),flush=True)
+    gram_audit(o,b,'e11')
+if __name__=='__main__':main()
