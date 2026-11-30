@@ -1,0 +1,167 @@
+name: H16 B0_11 Sharded C5-Free Formal Closure Batch (e=27, e=59, e=22/e=54 alpha)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_filter:
+        description: "Optional job tag filter (blank = run all 12 shards)"
+        required: false
+        default: ""
+
+jobs:
+  close_shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: E27_GP_S0
+            rep: 27
+            profile: "gamma+"
+            shard: 0
+            n_shards: 2
+          - tag: E27_GP_S1
+            rep: 27
+            profile: "gamma+"
+            shard: 1
+            n_shards: 2
+          - tag: E27_GM_S0
+            rep: 27
+            profile: "gamma-"
+            shard: 0
+            n_shards: 2
+          - tag: E27_GM_S1
+            rep: 27
+            profile: "gamma-"
+            shard: 1
+            n_shards: 2
+          - tag: E59_GP_S0
+            rep: 59
+            profile: "gamma+"
+            shard: 0
+            n_shards: 2
+          - tag: E59_GP_S1
+            rep: 59
+            profile: "gamma+"
+            shard: 1
+            n_shards: 2
+          - tag: E59_GM_S0
+            rep: 59
+            profile: "gamma-"
+            shard: 0
+            n_shards: 2
+          - tag: E59_GM_S1
+            rep: 59
+            profile: "gamma-"
+            shard: 1
+            n_shards: 2
+          - tag: E22_AU_S0
+            rep: 22
+            profile: "alpha_union"
+            shard: 0
+            n_shards: 2
+          - tag: E22_AU_S1
+            rep: 22
+            profile: "alpha_union"
+            shard: 1
+            n_shards: 2
+          - tag: E54_AU_S0
+            rep: 54
+            profile: "alpha_union"
+            shard: 0
+            n_shards: 2
+          - tag: E54_AU_S1
+            rep: 54
+            profile: "alpha_union"
+            shard: 1
+            n_shards: 2
+
+    steps:
+      - name: Skip if filtered out
+        if: ${{ github.event.inputs.tag_filter != '' && github.event.inputs.tag_filter != matrix.tag }}
+        run: echo "Skipping ${{ matrix.tag }}"
+
+      - name: Checkout
+        if: ${{ github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag }}
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        if: ${{ github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python deps
+        if: ${{ github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag }}
+        run: pip install -q numpy
+
+      - name: Run ${{ matrix.tag }}
+        if: ${{ github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag }}
+        env:
+          PYTHONHASHSEED: "0"
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_H16_B011_CLOSE_BATCH.py \
+            --rep ${{ matrix.rep }} \
+            --profile "${{ matrix.profile }}" \
+            --shard ${{ matrix.shard }} \
+            --n-shards ${{ matrix.n_shards }} \
+            --max-seconds 2700 \
+            --out-json "b011_close_${{ matrix.tag }}.json" \
+            2>&1 | tee "b011_close_${{ matrix.tag }}.log"
+
+      - name: Upload shard artifact
+        if: ${{ always() && (github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: b011-close-${{ matrix.tag }}
+          path: |
+            b011_close_${{ matrix.tag }}.json
+            b011_close_${{ matrix.tag }}.log
+          if-no-files-found: warn
+
+  aggregate_b011_close_batch:
+    needs: close_shard
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all_shards
+      - name: Verify & Summarize Sharded Closures
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib
+          groups = {}
+          for p in sorted(pathlib.Path("all_shards").rglob("b011_close_*.json")):
+              d = json.loads(p.read_text())
+              key = f"e{d['rep']}_{d['profile']}"
+              groups.setdefault(key, []).append(d)
+          summary = {}
+          for k, items in sorted(groups.items()):
+              items.sort(key=lambda x: x["shard_idx"])
+              fix_hashes = {x["cert"]["fix_sha256"] for x in items if x.get("cert")}
+              tot_checked = sum(x["cert"]["branches_checked"] for x in items if x.get("cert"))
+              tot_direct = sum(x["cert"]["direct_closed"] for x in items if x.get("cert"))
+              tot_open = sum(len(x["cert"]["open_survivors"]) for x in items if x.get("cert"))
+              k_fix = items[0].get("k_fix")
+              expected = (1 << k_fix) if k_fix is not None else None
+              all_closed = (len(fix_hashes) == 1 and tot_checked == expected and tot_open == 0)
+              summary[k] = {
+                  "n_shards_present": len(items),
+                  "k_fix": k_fix,
+                  "expected_branches": expected,
+                  "checked_branches": tot_checked,
+                  "direct_closed": tot_direct,
+                  "open_survivors": tot_open,
+                  "fix_sha256_set": sorted(fix_hashes),
+                  "verdict": "PROFILE_FORMALLY_CLOSED_UNSAT_100%" if all_closed else "INCOMPLETE_OR_OPEN",
+              }
+          print(json.dumps(summary, indent=2))
+          pathlib.Path("b011_close_batch_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b011-close-batch-summary
+          path: b011_close_batch_summary.json
