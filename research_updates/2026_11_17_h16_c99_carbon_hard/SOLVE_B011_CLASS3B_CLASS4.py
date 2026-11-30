@@ -252,7 +252,7 @@ def remainder_constraints(prior):
 
 
 def solve_leaf(rb):
-    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation, direct = CONTEXT
+    state, env, forms, targets, lib9, tbl, rescue, digit, depth, continuation, direct, leaf_w12 = CONTEXT
     if direct:
         assigned = [(f, (rb >> i) & 1) for i, f in enumerate(forms)]
         sub = engine.cascade(state, assigned, lib9, tbl, 25)
@@ -288,6 +288,28 @@ def solve_leaf(rb):
     if contradiction:
         return {"rb": rb, "method": "cascade", "reason": "exact affine profile", "propagation": trace}
 
+    if leaf_w12:
+        from SOLVE_B011_BETA_W12 import exact_pilot, ff_interpolation
+
+        sub, charts, empty = exact_pilot(env, sub, targets, lib9, tbl, NESTED_LIB_SH, digit=digit)
+        trace.append({"leaf_w12": charts, "empty": empty})
+        if empty is not None or sub["closed_unsat"]:
+            return {"rb": rb, "method": "cascade", "reason": "exact W12 on the residual leaf",
+                    "propagation": trace}
+        sub, sections = ff_interpolation(env, sub, lib9, tbl)
+        trace.append({"leaf_selectors": sections})
+        if sub["closed_unsat"] or sections.get("exact_empty"):
+            return {"rb": rb, "method": "cascade", "reason": "exact W_ff residual interpolation",
+                    "propagation": trace}
+        try:
+            proof = engine.residual_proof(env, sub, targets, joint=True)
+        except ValueError as exc:
+            if "exceeds" not in str(exc):
+                raise
+            trace.append({"leaf_joint_budget": str(exc)})
+            proof = None
+        if proof:
+            return {"rb": rb, **proof, "propagation": trace}
     qps = [engine.minrank.s9.row_to_pset(sub["_buf"], i, tbl) for i in sub["_quad_ids"]]
     w = engine.minrank.s16.analyze_quad_system(qps)["W_piv"] if qps else {}
     # Keep the low-rank directions free in the new residual, then extend
@@ -583,7 +605,7 @@ def run(args):
             "Dependent continuation forms")
     if continued:
         report["continuation_forms"] = list(map(hex, continued))
-    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued, args.direct_only
+    CONTEXT = state, env, forms, targets, lib9, tbl, rescue, args.digit, args.nested, continued, args.direct_only, args.leaf_w12
     NESTED_LIB_SH = lib_sh
     results = {r["rb"]: r for r in checkpoint["results"]} if checkpoint else {}
     def snapshot():
@@ -609,6 +631,7 @@ def main():
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--w12-pilot", action="store_true")
     p.add_argument("--w12-cut", action="store_true")
+    p.add_argument("--leaf-w12", action="store_true")
     p.add_argument("--w12-section", type=int, choices=(0, 1))
     p.add_argument("--pkg15", action="store_true")
     p.add_argument("--w12-archived", type=Path)
@@ -636,6 +659,8 @@ def main():
              (args.e == 37 and args.profile in {"h14", "h15"}) or
              (args.e == 54 and args.profile in {"h4", "h5", "h8"}))),
             "W12 sectors require an audited beta chart")
+    require(not args.leaf_w12 or (args.w12_cut and args.resume_affine and args.nested),
+            "Leaf W12 requires a checked residual checkpoint")
     require(not args.pkg15 or (args.w12_pilot and not args.no_fibred),
             "pkg15 requires exact beta pilot with fibred membership checks")
     require(not args.w12_sector_ac or (args.w12_selectors and args.w12_pilot),

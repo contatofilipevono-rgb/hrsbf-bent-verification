@@ -1,0 +1,51 @@
+name: H16 B0_11 Class III e37 exact W12 on two hard leaves
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_beta_e37_leaf_w12.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {"profile":"h8","digit":0,"shard":1,"checkpoint":"a22c8f3d74a4689e5437ef3c7a194ed9bac5a99cda544b8528ca481e89733f5b","depth":2}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Repartition only a certified affine hull
+        working-directory: research_updates/2026_11_17_h16_c99_carbon_hard/
+        env:
+          PROFILE: ${{ matrix.profile }}
+          DIGIT: ${{ matrix.digit }}
+          SHARD: ${{ matrix.shard }}
+          CHECKPOINT: ${{ matrix.checkpoint }}
+          DEPTH: ${{ matrix.depth }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          mkdir -p result
+          resume=()
+          if [ "$CHECKPOINT" != none ]; then resume=(--resume-affine "certs/b011_iii_iv_replay_evidence/$CHECKPOINT.json"); fi
+          forms=(0x40000800000000000000000 0x1a880100121005040000104140 0x80000080000080200000220088 0x30a002150441067d51011080460 0x5008200000e4870d1369d184000 0x90a000350441065550100080640 0x5040a8041014dc64959c371c0440)
+          timeout --kill-after=20s 49m python -u SOLVE_B011_CLASS3B_CLASS4.py \
+            --e 37 --profile "$PROFILE" --digit "$DIGIT" --propagate --kfix 7 --workers 4 --w12-cut --w12-selectors --leaf-w12 \
+            --prior "certs/b011_iii_iv_shards/b011_e37_${PROFILE}_digit${DIGIT}_s00.json" \
+            --affine-remainder --shard "$SHARD" --shards 2 --fix-forms "${forms[@]}" --nested "$DEPTH" "${resume[@]}" --out result/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e37-leaf-w12-${{ matrix.profile }}-d${{ matrix.digit }}-${{ matrix.shard }}
+          path: ${{ github.workspace }}/research_updates/2026_11_17_h16_c99_carbon_hard/result/report.json
