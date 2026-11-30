@@ -334,6 +334,8 @@ def run(args):
     e, name = args.e, args.profile
     is_beta = e in III and name in BETA
     require(not args.w12_pilot or (is_beta and not args.prior), "W12 pilot requires a fresh beta root")
+    require(not args.w12_cut or (is_beta and args.affine_remainder and not args.w12_pilot),
+            "Verified W12 cuts require a beta affine-remainder replay")
     require(is_beta or (e in IV and name in engine.gamma.GAMMA_TARGETS), "Outside III-beta and IV")
     require(0 <= args.shard < args.shards and args.workers > 0, "Invalid shard or worker count")
     prior = None
@@ -364,12 +366,13 @@ def run(args):
     opposite = {"gamma": ((0, 64),)} if is_beta else {"alpha": engine.ALPHA, "beta": engine.BETA}
     report["empty_images"] = {name: engine.short_profile(im, pairs) for name, pairs in opposite.items()}
     require(all(p["admissible"] == 0 for p in report["empty_images"].values()), "Expected profile exclusion")
-    if args.w12_pilot:
+    if args.w12_pilot or args.w12_cut:
         from SOLVE_B011_BETA_W12 import ff_linear
         state, report["wff_linear"] = ff_linear(env, state, lib9, tbl)
         print("WFF_LINEAR", json.dumps(report["wff_linear"]), flush=True)
         if state["closed_unsat"] or report["wff_linear"].get("admissible") == 0:
-            return {**report, "diagnostic_only": True, "w12": {"closed": True, "stage": "W_ff"}}
+            return {**report, "diagnostic_only": args.w12_pilot, "w12": {"closed": True, "stage": "W_ff"},
+                    "early": {"method": "exact W_ff affine image"}, "open_survivors": []}
         o, b, active, _ = engine.image(env, state, ())
     admissible = {(targets[255], targets[85])}
     ideal = engine.poisson.extract_poisson_joint_ideal(o, b, active, admissible, max_deg=3, seed=18300 + e)
@@ -414,7 +417,7 @@ def run(args):
         high.extend(p3)
         trace.append(info)
         print("PROJECTION", json.dumps(info), flush=True)
-    if is_beta and not args.w12_pilot:
+    if is_beta and not (args.w12_pilot or args.w12_cut):
         accepted, audit = audited_beta_injector(e, name, active, low)
         if audit is not None:
             low = accepted + low
@@ -442,10 +445,10 @@ def run(args):
         print("AFFINE_PROPAGATION", len(trace), contradicted, flush=True)
         if contradicted:
             return {**report, "early": {"method": "exact_projected_affine_propagation"}, "open_survivors": []}
-    if args.w12_pilot:
+    if args.w12_pilot or args.w12_cut:
         from SOLVE_B011_BETA_W12 import exact_pilot
         before = engine.gamma.state_sig(state)
-        archived = json.loads(args.w12_archived.read_text()) if args.w12_archived else None
+        archived = json.loads(args.w12_archived.read_text()) if args.w12_archived else prior
         if archived:
             validate_shard(archived)
             require((archived["e"], archived["profile"], archived["digit"], archived["base_pivots_sha256"])
@@ -467,8 +470,12 @@ def run(args):
         print("W12_PILOT", json.dumps({"e": e, "profile": name, "digit": args.digit,
                                      "before": before, "after": after, "closed": closed,
                                      "empty_cosets": empty, "cuts": charts[-1] if not empty else None}), flush=True)
-        return {**report, "diagnostic_only": True, "w12": {"before": before, "after": after,
-                "closed": closed, "exact_empty_cosets": empty, "charts": charts}}
+        report["w12"] = {"before": before, "after": after, "closed": closed,
+                         "exact_empty_cosets": empty, "charts": charts}
+        if args.w12_pilot:
+            return {**report, "diagnostic_only": True}
+        if closed:
+            return {**report, "early": {"method": "exact W12 algebraic cuts"}, "open_survivors": []}
     if args.affine_remainder:
         eqs = remainder_constraints(prior)
         require(bool(eqs), "Prior remainder spans the entire partition")
@@ -533,6 +540,7 @@ def main():
     p.add_argument("--no-fibred", action="store_true")
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--w12-pilot", action="store_true")
+    p.add_argument("--w12-cut", action="store_true")
     p.add_argument("--w12-archived", type=Path)
     p.add_argument("--w12-selectors", action="store_true")
     p.add_argument("--direct-only", action="store_true")
