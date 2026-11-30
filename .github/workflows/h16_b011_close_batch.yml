@@ -94,7 +94,7 @@ jobs:
 
       - name: Install Python deps
         if: ${{ github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag }}
-        run: pip install -q numpy
+        run: pip install -q numpy python-sat
 
       - name: Run ${{ matrix.tag }}
         if: ${{ github.event.inputs.tag_filter == '' || github.event.inputs.tag_filter == matrix.tag }}
