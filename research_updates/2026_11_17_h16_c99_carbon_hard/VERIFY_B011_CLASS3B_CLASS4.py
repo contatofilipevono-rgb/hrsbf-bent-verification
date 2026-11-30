@@ -19,7 +19,8 @@ def gather(target, rows, e, profile, digit, n):
     covered, records = [], []
     tag = profile.replace("+", "p").replace("-", "m")
     for row in selected:
-        require(not row.get("diagnostic_only"), "Pilot leaves cannot certify a full case")
+        require(not row.get("diagnostic_only") and "w12_section" not in row,
+                "A pilot or individual W12 sector cannot certify a full case")
         require(row["shards"] == n and 0 <= row["shard"] < n, "Unexpected shard manifest")
         proved = validate(row)
         if row.get("early", {}).get("method") != "base":
