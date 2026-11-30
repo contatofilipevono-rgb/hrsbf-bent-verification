@@ -510,17 +510,17 @@ def run(args):
     if args.affine_remainder:
         if args.w12_section is None:
             eqs = remainder_constraints(prior)
-        elif e == 5:
+        elif e in (5, 37):
             compatible = report["w12"]["charts"][-1]["open_after"]
             section = args.w12_section
-            mask = 0x0e
+            mask = 0x0e if e == 5 else 0x4b
             subset = [v for v in compatible if (v & mask).bit_count() % 2 == section]
             report["w12_section"] = {"split_mask": hex(mask), "value": section,
                                      "compatible_assignments": subset}
             if not subset:
                 return {**report, "early": {"method": "empty W12 sector"}, "open_survivors": []}
             eqs = remainder_constraints({**prior, "open_survivors": subset})
-            require(bool(eqs), "The e5 sector must supply a proper affine hull")
+            require(bool(eqs), "The beta sector must supply a proper affine hull")
         else:
             compatible = report["w12"]["charts"][-1]["open_after"]
             section = args.w12_section
@@ -633,6 +633,7 @@ def main():
     args = p.parse_args()
     require(args.w12_section is None or (args.w12_cut and not args.resume_affine and
             ((args.e == 5 and args.profile == "h8") or
+             (args.e == 37 and args.profile in {"h14", "h15"}) or
              (args.e == 54 and args.profile in {"h4", "h5", "h8"}))),
             "W12 sectors require an audited beta chart")
     require(not args.pkg15 or (args.w12_pilot and not args.no_fibred),
