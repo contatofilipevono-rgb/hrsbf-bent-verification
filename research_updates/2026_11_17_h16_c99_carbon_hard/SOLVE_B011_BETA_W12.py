@@ -285,7 +285,8 @@ def exact_pilot(env, state, targets, lib9, tbl, lib_sh=None, archived=None, digi
                 blocks = coefficient_rows(ary, count, keys, tbl)
                 screened = reject_inconsistent_points(blocks, filtered)
                 linear_screen = {"checked": len(filtered), "survived": len(screened),
-                                 "coefficient_sha256": engine.digest(blocks)}
+                                 "coefficient_sha256": engine.digest([{m: hex(row) for m, row in block.items()}
+                                                                      for block in blocks])}
                 filtered = screened
                 tested += 1
             local_info = {"forms": list(map(hex, forms)), "projected_s9_rows": len(local),
