@@ -359,3 +359,67 @@ def project_partition(case, state, tables):
         if not pending:
             break
     return sorted(pending)
+
+def affine_selectors(points, width):
+    """Find an affine basis dual to every point of the exact four-point image."""
+    dual = {}
+    for coefs in range(1 << (width + 1)):
+        image = [((coefs & (y | (1 << width))).bit_count() & 1) for y in points]
+        if sum(image) == 1:
+            dual.setdefault(image.index(1), coefs)
+    return [dual[i] for i in range(len(points))] if len(dual) == len(points) else []
+
+
+def ff_interpolation(env, state, lib9, tbl):
+    """Pull back sectionwise s9 consequences using affine selectors on W_ff=128."""
+    _, _, _, tables = engine.image(env, state, (0xff,))
+    pivots = engine.coordinates(tables[0xff][1])
+    width = len(pivots)
+    if width > 3:
+        return state, {"rank": width, "skipped": True}
+    forms = [pivots[p] for p in sorted(pivots)]
+    points = np.flatnonzero(engine.projected_spectrum(tables[0xff][1], pivots) == 128).tolist()
+    dual = affine_selectors(points, width)
+    info = {"rank": width, "ff_target_points": points, "sections": []}
+    if not points:
+        return state, {**info, "exact_empty": True}
+    if not dual:
+        return state, {**info, "skipped": True}
+    s9 = engine.minrank.s9
+    old_pivots = set(state["_lin_pivs"])
+    lifted = set()
+    for value, gate in zip(points, dual):
+        local = {0} if gate >> width else set()
+        for j, form in enumerate(forms):
+            if (gate >> j) & 1:
+                local ^= set(engine.bits(form))
+        constraints = [(form, (value >> j) & 1) for j, form in enumerate(forms)]
+        child = engine.cascade(state, constraints, lib9, tbl, 40)
+        section = {"value": value, "selector": sorted(map(hex, local)),
+                   "state": engine.gamma.state_sig(child)}
+        info["sections"].append(section)
+        if child["closed_unsat"]:
+            lifted.add(frozenset(local))
+            section["reason"] = child["closed_by"]
+            continue
+        engine.require("_lin_pivs" in child, "Section cascade did not settle")
+        implications = [
+            set(engine.bits(mask)) ^ ({0} if rhs else set())
+            for i, (mask, rhs) in child["_lin_pivs"].items() if i not in old_pivots
+        ]
+        implications += [s9.row_to_pset(child["_buf"], i, tbl) for i in child["_quad_ids"]]
+        kept = set()
+        for row in implications:
+            product = set()
+            for m in local:
+                for term in row:
+                    product.symmetric_difference_update((m | term,))
+            if product:
+                kept.add(frozenset(product))
+        section["lifted"] = len(kept)
+        section["sha256"] = engine.digest(sorted(sorted(p) for p in kept))
+        lifted.update(kept)
+    if lifted:
+        rows = [set(p) for p in sorted(tuple(sorted(row)) for row in lifted)]
+        state, _ = engine.affine.inject_psets_into_s9(state, rows, lib9, tbl, verify_subst=True)
+    return state, {**info, "lifted": len(lifted)}

@@ -452,6 +452,14 @@ def run(args):
                     == (e, name, args.digit, report["base_pivots_sha256"]), "Wrong W12 baseline")
         state, charts, empty = exact_pilot(env, state, targets, lib9, tbl, lib_sh, archived, args.digit)
         closed = empty is not None or state["closed_unsat"]
+        if args.w12_selectors and not closed:
+            from SOLVE_B011_BETA_W12 import ff_interpolation, project_partition
+            state, selected = ff_interpolation(env, state, lib9, tbl)
+            closed = state["closed_unsat"] or selected.get("exact_empty", False)
+            charts[-1]["ff_interpolation"] = selected
+            if archived and charts[-1].get("open_after") is not None:
+                remaining = [] if closed else project_partition(archived, state, [([], np.array([0]))])
+                charts[-1]["open_after"] = sorted(set(charts[-1]["open_after"]) & set(remaining))
         after = None if closed else engine.gamma.state_sig(state)
         print("W12_OUTER_SCREEN", json.dumps([chart["s9_coupled"]["linear_screen"]
             for group in charts for chart in group.get("charts", [])
@@ -526,6 +534,7 @@ def main():
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--w12-pilot", action="store_true")
     p.add_argument("--w12-archived", type=Path)
+    p.add_argument("--w12-selectors", action="store_true")
     p.add_argument("--direct-only", action="store_true")
     p.add_argument("--prior", type=Path)
     p.add_argument("--prior-parity-mask")
