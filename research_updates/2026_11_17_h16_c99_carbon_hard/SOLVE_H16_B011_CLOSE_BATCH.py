@@ -19,10 +19,10 @@ sys.path.insert(0, str(WORK_DIR))
 import SOLVE_STEP45A_B000_PARALLEL_CLOSER as s45a
 import SOLVE_STEP60C_DEG4_V13_WALSH_XL as s60c
 import SOLVE_STEP63A_EXACT_AUTOCORR_PARSEVAL_MOD32_64 as s63a
-import SOLVE_B011_B111_POISSON_S9 as spois
-import SOLVE_B111_E1_5COSET_SIGNATURES as ssig
-import SOLVE_H16_INJECT_B8_ALL_PROFILES as sib8
-import SOLVE_B011_GAMMA8_DIG16 as sb011d16
+import SOLVE_B111_B011_POISSON_ALGEBRA as spois
+import SOLVE_B111_SIG_INJECT as ssig
+import SOLVE_B111_S11_DEEP_AND_B011_IB8 as sib8
+import SOLVE_B011_CLASS1_DIG16 as sb011d16
 
 
 def run_gamma_shard(libs, rep: int, profile: str, shard_idx: int, n_shards: int, max_seconds: float, max_kfix: int):
