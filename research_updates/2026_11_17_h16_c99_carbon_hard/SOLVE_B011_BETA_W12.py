@@ -77,8 +77,8 @@ def ff_linear(env, state, lib9, tbl):
                    "pivot_gain": None if state.get("closed_unsat") else len(state["_lin_pivs"]) - before}
 
 
-def chart_equations(state, forms, lib_sh, tbl):
-    """Intersect the exact reduced s9 row space with polynomials in a chart."""
+def shear_state(state, forms, lib_sh, tbl):
+    """Rewrite reduced s9 equations in the chart and the remaining variables."""
     coords = engine.coordinates(forms)
     engine.require([coords[k] for k in sorted(coords)] == forms, "Chart basis is not RREF")
     keys = sorted(coords)
@@ -95,6 +95,12 @@ def chart_equations(state, forms, lib_sh, tbl):
                 ary, len(ids), tbl["n_col_words"], n, tbl["off2"], tbl["off1"], tbl["off0"],
                 tbl["col2_base"], tbl["col3_base"], tbl["col_deg"], tbl["col_v0"],
                 tbl["col_v1"], tbl["col_v2"], p, tail & mask64, tail >> 64)
+    return ary, len(ids), keys
+
+
+def chart_equations(ary, count, keys, tbl):
+    """Intersect the exact reduced s9 row space with polynomials in a chart."""
+    n, size = tbl["n"], tbl["n_col_words"] * 8
     mono = {}
     for degree in range(4):
         for indices in combinations(range(len(keys)), degree):
@@ -112,7 +118,7 @@ def chart_equations(state, forms, lib_sh, tbl):
     outside = ~sum(mono)
     pivots = {}
     local = []
-    for i in range(len(ids)):
+    for i in range(count):
         row = int.from_bytes(ctypes.string_at(ctypes.byref(ary, i * size), size), "little")
         while v := row & outside:
             lead = v.bit_length()
@@ -124,6 +130,63 @@ def chart_equations(state, forms, lib_sh, tbl):
             if row:
                 local.append([mono[b] for b in engine.bits(row)])
     return local
+
+
+def reject_inconsistent_points(rows, points):
+    """Keep points where the specialized s9 row span does not contain one."""
+    static_basis, variable = {}, []
+
+    def insert(row, pivots):
+        while row:
+            if row == 1:
+                return False
+            lead = row.bit_length()
+            if lead not in pivots:
+                pivots[lead] = row
+                break
+            row ^= pivots[lead]
+        return True
+
+    for coefficients in rows:
+        if len(coefficients) != 1 or 0 not in coefficients:
+            variable.append(tuple(coefficients.items()))
+        elif not insert(coefficients[0], static_basis):
+            return points[:0]
+    accepted = []
+    for value in points:
+        point = int(value)
+        pivots = dict(static_basis)
+        for coefficients in variable:
+            row = 0
+            for monomial, vector in coefficients:
+                if point & monomial == monomial:
+                    row ^= vector
+            if not insert(row, pivots):
+                break
+        else:
+            accepted.append(point)
+    return np.array(accepted, dtype=points.dtype)
+
+
+def coefficient_rows(ary, count, keys, tbl):
+    """Encode local monomials with an independent symbol for each outer monomial."""
+    local = {1 << p: 1 << i for i, p in enumerate(keys)}
+    local_mask = sum(local)
+    outer = {0: 1}
+    blocks = []
+    s9 = engine.minrank.s9
+    for i in range(count):
+        coefficients = {}
+        for m in sorted(s9.row_to_pset(ary, i, tbl)):
+            inner = sum(local[b] for b in engine.bits(m & local_mask))
+            external = m & ~local_mask
+            vector = outer.get(external)
+            if vector is None:
+                vector = 1 << len(outer)
+                outer[external] = vector
+            coefficients[inner] = coefficients.get(inner, 0) ^ vector
+        blocks.append(coefficients)
+    return blocks
 
 
 def lift_low(engine_rows, forms):
@@ -155,14 +218,16 @@ def lift_low(engine_rows, forms):
     return rows
 
 
-def exact_pilot(env, state, targets, lib9, tbl, lib_sh=None, archived=None):
+def exact_pilot(env, state, targets, lib9, tbl, lib_sh=None, archived=None, digit=None):
     """Use joint exact targets; project out extra dimensions existentially."""
-    _, _, _, tables = engine.image(env, state, COSETS)
+    cosets = COSETS + (1,) + ((3,) if digit is not None else ())
+    _, _, _, tables = engine.image(env, state, cosets)
     trace = []
     polys = set()
     # Keep W_ff first so its possible linear consequences are separately auditable.
-    groups = [(z,) for z in COSETS]
+    groups = [(z,) for z in cosets]
     groups.extend(group for size in range(2, 6) for group in combinations(COSETS, size))
+    groups.extend((z, extra) for extra in cosets[len(COSETS):] for z in COSETS)
     evaluated = set()
     local_candidates = []
     images = []
@@ -175,7 +240,8 @@ def exact_pilot(env, state, targets, lib9, tbl, lib_sh=None, archived=None):
         forms = [pivots[p] for p in sorted(pivots)]
         valid = np.ones(1 << width, dtype=np.bool_)
         for z in group:
-            valid &= engine.projected_spectrum(tables[z][1], pivots) == targets[z]
+            values = engine.projected_spectrum(tables[z][1], pivots)
+            valid &= ((values >> 4) & 1) == digit if z == 3 else values == targets[z]
         points = np.flatnonzero(valid)
         entry = {"cosets": group, "joint_rank": width, "admissible": len(points), "charts": []}
         trace.append(entry)
@@ -202,11 +268,11 @@ def exact_pilot(env, state, targets, lib9, tbl, lib_sh=None, archived=None):
                 "quartic_basis_sha256": engine.digest(quartics),
             })
     if lib_sh is not None:
+        tested = 0
         for _, forms, candidates, entries, prev_dims in sorted(
                 local_candidates, key=lambda x: (x[0], len(x[1])))[:6]:
-            local = chart_equations(state, forms, lib_sh, tbl)
-            if not local:
-                continue
+            ary, count, keys = shear_state(state, forms, lib_sh, tbl)
+            local = chart_equations(ary, count, keys, tbl)
             keep = np.ones(len(candidates), dtype=np.bool_)
             for poly in local:
                 value = np.zeros(len(candidates), dtype=np.bool_)
@@ -214,9 +280,19 @@ def exact_pilot(env, state, targets, lib9, tbl, lib_sh=None, archived=None):
                     value ^= (candidates & m) == m
                 keep &= ~value
             filtered = candidates[keep]
+            linear_screen = None
+            if tested < 2 and 0 < len(filtered) <= 256 and len(keys) >= 6:
+                blocks = coefficient_rows(ary, count, keys, tbl)
+                screened = reject_inconsistent_points(blocks, filtered)
+                linear_screen = {"checked": len(filtered), "survived": len(screened),
+                                 "coefficient_sha256": engine.digest(blocks)}
+                filtered = screened
+                tested += 1
             local_info = {"forms": list(map(hex, forms)), "projected_s9_rows": len(local),
                           "s9_rows_sha256": engine.digest(local),
                           "projected_points_before": len(candidates), "projected_points_after": len(filtered)}
+            if linear_screen is not None:
+                local_info["linear_screen"] = linear_screen
             entries.append({"s9_coupled": local_info})
             images.append((forms, filtered))
             if not len(filtered):

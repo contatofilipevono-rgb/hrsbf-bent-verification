@@ -450,9 +450,12 @@ def run(args):
             validate_shard(archived)
             require((archived["e"], archived["profile"], archived["digit"], archived["base_pivots_sha256"])
                     == (e, name, args.digit, report["base_pivots_sha256"]), "Wrong W12 baseline")
-        state, charts, empty = exact_pilot(env, state, targets, lib9, tbl, lib_sh, archived)
+        state, charts, empty = exact_pilot(env, state, targets, lib9, tbl, lib_sh, archived, args.digit)
         closed = empty is not None or state["closed_unsat"]
         after = None if closed else engine.gamma.state_sig(state)
+        print("W12_OUTER_SCREEN", json.dumps([chart["s9_coupled"]["linear_screen"]
+            for group in charts for chart in group.get("charts", [])
+            if "linear_screen" in chart.get("s9_coupled", {})]), flush=True)
         print("W12_PILOT", json.dumps({"e": e, "profile": name, "digit": args.digit,
                                      "before": before, "after": after, "closed": closed,
                                      "empty_cosets": empty, "cuts": charts[-1] if not empty else None}), flush=True)
