@@ -1,0 +1,64 @@
+name: H16 B0_11 Pinned Completion Batch (e=59 gamma+ S0, e=22 alpha S0, e=54 alpha k8)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  close_pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tag: E59_GP_S0_PIN
+            rep: 59
+            profile: "gamma+"
+            shard: 0
+            n_shards: 2
+            force_kfix: 8
+            pin_fix_forms: "0x40000800000000000000000,0x1100800004880224444220000,0x1a809145121005542288000440,0x42880410102045100000110440,0x80000080000080200000220088,0x108200150446864d114150d0440,0x802200200007801841515050200,0x500220000004fc21859c370d0000"
+          - tag: E22_AU_S0_PIN
+            rep: 22
+            profile: "alpha_union"
+            shard: 0
+            n_shards: 2
+            force_kfix: 10
+            pin_fix_forms: "0x89045000000502288104500,0x1100800004880224444220000,0x58000510023040140000014500,0x862100a20e8471301a0b244000,0x112a0901556786185369d0d0000,0x412229015583011540000154000,0x8022008802078890705042d0080,0x1010a29015501450442222044000,0x2032b202900230b90550883f4500,0x401282901554e871c1be15094000"
+          - tag: E54_AU_K8_FULL
+            rep: 54
+            profile: "alpha_union"
+            shard: 0
+            n_shards: 1
+            force_kfix: 8
+            pin_fix_forms: ""
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q numpy python-sat
+      - name: Run ${{ matrix.tag }}
+        env:
+          PYTHONHASHSEED: "0"
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_11_17_h16_c99_carbon_hard/SOLVE_H16_B011_CLOSE_BATCH.py \
+            --rep ${{ matrix.rep }} \
+            --profile "${{ matrix.profile }}" \
+            --shard ${{ matrix.shard }} \
+            --n-shards ${{ matrix.n_shards }} \
+            --force-kfix ${{ matrix.force_kfix }} \
+            --pin-fix-forms "${{ matrix.pin_fix_forms }}" \
+            --max-seconds 2700 \
+            --out-json "b011_pin3_${{ matrix.tag }}.json" \
+            2>&1 | tee "b011_pin3_${{ matrix.tag }}.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b011-pin3-${{ matrix.tag }}
+          path: |
+            b011_pin3_${{ matrix.tag }}.json
+            b011_pin3_${{ matrix.tag }}.log
+          if-no-files-found: warn

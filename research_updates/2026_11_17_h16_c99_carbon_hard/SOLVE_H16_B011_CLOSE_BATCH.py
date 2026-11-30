@@ -25,7 +25,23 @@ import SOLVE_B111_S11_DEEP_AND_B011_IB8 as sib8
 import SOLVE_B011_CLASS1_DIG16 as sb011d16
 
 
-def run_gamma_shard(libs, rep: int, profile: str, shard_idx: int, n_shards: int, max_seconds: float, max_kfix: int):
+def install_pinned_fix_forms(pin_hex_csv: str):
+    if not pin_hex_csv:
+        return
+    pinned = [int(tok.strip(), 16) for tok in pin_hex_csv.split(",") if tok.strip()]
+    pin_sha = hashlib.sha256(",".join(hex(f) for f in pinned).encode()).hexdigest()[:16]
+    orig_fn = s45a.build_fix_and_rescue_forms
+
+    def _pinned_builder(info, k_fix):
+        assert len(pinned) == int(k_fix), f"Pinned len {len(pinned)} != k_fix {k_fix}"
+        _, rescue_forms, _ = orig_fn(info, k_fix)
+        return list(pinned), rescue_forms, pin_sha
+
+    s45a.build_fix_and_rescue_forms = _pinned_builder
+    print(f"  [PINNED FIX_FORMS] k_fix={len(pinned)}, fix_sha256={pin_sha}", flush=True)
+
+
+def run_gamma_shard(libs, rep: int, profile: str, shard_idx: int, n_shards: int, max_seconds: float, max_kfix: int, force_kfix: int = 0):
     t0 = time.perf_counter()
     lib_diag, lib9, lib_cg, lib_sh, lib_ac, lib_d4, lib63 = libs
     lib_exp = ssig.compile_compact_expander()
@@ -48,9 +64,13 @@ def run_gamma_shard(libs, rep: int, profile: str, shard_idx: int, n_shards: int,
     else:
         seed = 30030 + rep * 100
         info = s45a.extract_minrank_basis_for_state(tag, sr_g, lib9, lib_sh, tbl, rng_seed=seed)
-        th = s45a.find_kfix_threshold(tag, sr_g, info, lib9, tbl, rng_seed=seed)
-        k_fix = int(th[0]) if th is not None else 8
-        print(f"  [{tag}] k_fix={k_fix}, th={th}", flush=True)
+        if force_kfix > 0:
+            k_fix = int(force_kfix)
+            print(f"  [{tag}] forced k_fix={k_fix}", flush=True)
+        else:
+            th = s45a.find_kfix_threshold(tag, sr_g, info, lib9, tbl, rng_seed=seed)
+            k_fix = int(th[0]) if th is not None else 8
+            print(f"  [{tag}] k_fix={k_fix}, th={th}", flush=True)
         if k_fix <= max_kfix:
             so_s9_path = WORK_DIR / "libspois_s9.so"
             cert_dir = Path(f"cert_b011_e{rep}_{profile.replace('+', 'p').replace('-', 'm')}_s{shard_idx}of{n_shards}")
@@ -85,7 +105,7 @@ def run_gamma_shard(libs, rep: int, profile: str, shard_idx: int, n_shards: int,
     return payload
 
 
-def run_alpha_union_shard(libs, rep: int, shard_idx: int, n_shards: int, max_seconds: float, max_kfix: int):
+def run_alpha_union_shard(libs, rep: int, shard_idx: int, n_shards: int, max_seconds: float, max_kfix: int, force_kfix: int = 0):
     t0 = time.perf_counter()
     lib_diag, lib9, lib_cg, lib_sh, lib_ac, lib_d4, lib63 = libs
     env = spois.build_cell_root_sound("B0_11", libs)
@@ -123,9 +143,13 @@ def run_alpha_union_shard(libs, rep: int, shard_idx: int, n_shards: int, max_sec
         verdict = "SHARD_FORMALLY_CLOSED_UNSAT_100%"
     else:
         info = s45a.extract_minrank_basis_for_state(tag, sr_ac, lib9, lib_sh, tbl, rng_seed=seed_base + 3)
-        th = s45a.find_kfix_threshold(tag, sr_ac, info, lib9, tbl, rng_seed=seed_base + 3)
-        k_fix = int(th[0]) if th is not None else 10
-        print(f"  [{tag}] k_fix={k_fix}, th={th}", flush=True)
+        if force_kfix > 0:
+            k_fix = int(force_kfix)
+            print(f"  [{tag}] forced k_fix={k_fix}", flush=True)
+        else:
+            th = s45a.find_kfix_threshold(tag, sr_ac, info, lib9, tbl, rng_seed=seed_base + 3)
+            k_fix = int(th[0]) if th is not None else 10
+            print(f"  [{tag}] k_fix={k_fix}, th={th}", flush=True)
         if k_fix <= max_kfix:
             so_s9_path = WORK_DIR / "libspois_s9.so"
             cert_dir = Path(f"cert_b011_e{rep}_alpha_u_s{shard_idx}of{n_shards}")
@@ -168,14 +192,17 @@ def main():
     ap.add_argument("--n-shards", type=int, default=2)
     ap.add_argument("--max-seconds", type=float, default=2700.0)
     ap.add_argument("--max-kfix", type=int, default=10)
+    ap.add_argument("--force-kfix", type=int, default=0)
+    ap.add_argument("--pin-fix-forms", type=str, default="")
     ap.add_argument("--out-json", required=True)
     args = ap.parse_args()
 
+    install_pinned_fix_forms(args.pin_fix_forms)
     libs = spois.compile_c_libs()
     if args.profile in ("gamma+", "gamma-"):
-        res = run_gamma_shard(libs, args.rep, args.profile, args.shard, args.n_shards, args.max_seconds, args.max_kfix)
+        res = run_gamma_shard(libs, args.rep, args.profile, args.shard, args.n_shards, args.max_seconds, args.max_kfix, args.force_kfix)
     else:
-        res = run_alpha_union_shard(libs, args.rep, args.shard, args.n_shards, args.max_seconds, args.max_kfix)
+        res = run_alpha_union_shard(libs, args.rep, args.shard, args.n_shards, args.max_seconds, args.max_kfix, args.force_kfix)
 
     Path(args.out_json).write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     print(f"\n=== WRITTEN TO {args.out_json} (verdict={res['verdict']}) ===", flush=True)
