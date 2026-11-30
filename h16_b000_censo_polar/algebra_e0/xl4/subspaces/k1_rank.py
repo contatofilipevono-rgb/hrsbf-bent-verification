@@ -20,5 +20,12 @@ def main():
         forms=[sum(1<<active[i] for i in bits(int(m,16))) for m in row['forms']]
         for poly in row['relations']:novel.append([z,add(expand(forms,poly))])
     print('SPAN_JSON '+json.dumps(dict(base=before,rank=len(piv),novel=novel)),flush=True)
-    gram_audit(o,b,'e11')
+    grams=gram_audit(o,b,'e11')
+    gramrows={}
+    for k,row in grams.items():
+        forms=[sum(1<<active[j] for j in bits(int(mask,16))) for mask in row['forms']]
+        eq=expand(forms,row['poly'])
+        assert max((m.bit_count() for m in eq),default=0)<=2
+        gramrows[k]=(len(eq),add(eq))
+    print('GRAM_SPAN '+json.dumps(dict(rank=len(piv),rows=gramrows)),flush=True)
 if __name__=='__main__':main()
