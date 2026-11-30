@@ -1,0 +1,76 @@
+name: H16 B0_11 Class IV e45 digit-zero exact replay
+
+on:
+  push:
+    branches: ['cert/b011-class3b-class4']
+    paths: ['.github/workflows/h16_b011_iv_e45_replay.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ['gamma+', 'gamma-']
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet numpy python-sat
+      - name: Replay the archived open assignments with verified substitutions
+        working-directory: research_updates/2026_11_17_h16_c99_carbon_hard/
+        env:
+          PROFILE: ${{ matrix.profile }}
+          PART: ${{ matrix.part }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          tag=gammap
+          if [ "$PROFILE" = 'gamma-' ]; then tag=gammam; fi
+          mkdir -p result
+          timeout --kill-after=20s 49m python -u SOLVE_B011_CLASS3B_CLASS4.py \
+            --e 45 --profile "$PROFILE" --digit 0 --propagate --nested 2 --workers 4 \
+            --prior "certs/b011_iii_iv_shards/b011_e45_${tag}_digit0_s00.json" \
+            --part "$PART" --parts 8 --out result/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e45-replay-${{ matrix.profile == 'gamma+' && 'gp' || 'gm' }}-${{ matrix.part }}
+          path: ${{ github.workspace }}/research_updates/2026_11_17_h16_c99_carbon_hard/result/report.json
+  archive:
+    needs: verify
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'cert/b011-class3b-class4'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e45-replay-*
+          path: downloads
+      - name: Validate replay hashes and publish
+        run: |
+          git pull --ff-only origin cert/b011-class3b-class4
+          dir="research_updates/2026_11_17_h16_c99_carbon_hard/"
+          cat > "$RUNNER_TEMP/e45.json" <<'JSON'
+          {"45":[{"profile":"gamma+","digit":0,"shards":1},{"profile":"gamma+","digit":1,"shards":1},{"profile":"gamma-","digit":0,"shards":1},{"profile":"gamma-","digit":1,"shards":1}]}
+          JSON
+          python "$dir/MERGE_B011_III_IV_REPLAYS.py" --certs "$dir/certs" --downloads downloads \
+            --plan "$RUNNER_TEMP/e45.json" --run-id "${{ github.run_id }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$dir/certs"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Archive exact e45 digit-zero replay evidence'
+          git pull --rebase origin cert/b011-class3b-class4
+          git push origin HEAD:refs/heads/cert/b011-class3b-class4
