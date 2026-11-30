@@ -379,6 +379,12 @@ def run(args):
     if ideal.get("closed_directly"):
         return {**report, "early": engine.short_profile(im, admissible), "open_survivors": []}
     low, high = list(ideal["psets_le2"]), list(ideal["psets_deg3"])
+    pkg_rows = []
+    if args.pkg15:
+        from SOLVE_B011_BETA_PKG15 import load_cuts
+        local, pkg_rows, report["pkg15"] = load_cuts(e, name, env, state, targets)
+        for row in local:
+            (high if any(m.bit_count() == 3 for m in row) else low).append(row)
     if not args.no_fibred:
         try:
             injector = ROOT / "gamma_inj" / f"inj_e{e}_{name}.json"
@@ -390,12 +396,14 @@ def run(args):
                 require(all(all(bit.bit_length()-1 in active for m in row for bit in engine.bits(m))
                             for row in known), "Injected row references inactive variable")
                 report["injector_sha256"] = hashlib.sha256(injector.read_bytes()).hexdigest()
-            rows, audit, _ = engine.exact_gamma_rows(known, o, b, active, targets, lib9, tbl)
+            rows, audit, _ = engine.exact_gamma_rows(known, o, b, active, targets, lib9, tbl, checked_extra=pkg_rows)
         except ValueError as exc:
             if "exceeds budget" not in str(exc):
                 raise
             rows, audit = [], {"status": str(exc)}
         report["fibred"] = audit
+        if args.pkg15:
+            print("PKG15_AUDIT", json.dumps({**report["pkg15"], "fibred": audit}), flush=True)
         if audit.get("admissible") == 0:
             return {**report, "early": {"method": "empty fibred image"}, "open_survivors": []}
         for row in rows:
@@ -425,7 +433,7 @@ def run(args):
     report["coset_ideals"] = trace
     report["injected_sha256"] = engine.digest([sorted(map(sorted, low)), sorted(map(sorted, high))])
     for phase, equations in (("degree2", low), ("degree3", high)):
-        state, _ = engine.affine.inject_psets_into_s9(state, equations, lib9, tbl)
+        state, _ = engine.affine.inject_psets_into_s9(state, equations, lib9, tbl, verify_subst=args.pkg15)
         if state["closed_unsat"]:
             return {**report, "early": {"method": phase, "reason": state["closed_by"]}, "open_survivors": []}
     orig, bf, vs, _ = engine.image(env, state, ())
@@ -553,6 +561,7 @@ def main():
     p.add_argument("--propagate", action="store_true")
     p.add_argument("--w12-pilot", action="store_true")
     p.add_argument("--w12-cut", action="store_true")
+    p.add_argument("--pkg15", action="store_true")
     p.add_argument("--w12-archived", type=Path)
     p.add_argument("--w12-selectors", action="store_true")
     p.add_argument("--w12-sector-ac", action="store_true")
@@ -572,6 +581,8 @@ def main():
     p.add_argument("--pin-extension", nargs="+", default=[])
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
+    require(not args.pkg15 or (args.w12_pilot and not args.no_fibred),
+            "pkg15 requires exact beta pilot with fibred membership checks")
     require(not args.w12_sector_ac or (args.w12_selectors and args.w12_pilot),
             "Sector AC requires diagnostic affine-selector mode")
     require(0 <= args.part < args.parts, "Invalid recovery partition")

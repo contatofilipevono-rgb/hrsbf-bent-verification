@@ -189,7 +189,7 @@ def coefficient_rows(ary, count, keys, tbl):
     return blocks
 
 
-def lift_low(engine_rows, forms):
+def lift_low(engine_rows, forms, offset=0):
     """Lift local degree at most three to the current affine variables."""
     def multiply(left, right):
         product = set()
@@ -200,7 +200,7 @@ def lift_low(engine_rows, forms):
 
     terms = {0: {0}}
     for i, form in enumerate(forms):
-        terms[1 << i] = set(engine.bits(form))
+        terms[1 << i] = set(engine.bits(form)) ^ ({0} if (offset >> i) & 1 else set())
     rows = []
     for poly in engine_rows:
         result = set()

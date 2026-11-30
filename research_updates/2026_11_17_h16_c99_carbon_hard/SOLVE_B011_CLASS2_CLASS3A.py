@@ -121,7 +121,7 @@ def gamma_join(origin, basis, variables, targets):
     return coords, np.stack([ya, aa], axis=1), np.stack([yb, ab], axis=1), cardinality
 
 
-def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
+def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl, *, checked_extra=()):
     """Audit the shipped equations against the exact degree-three fibred-join ideal."""
     joined = gamma_join(origin, basis, variables, targets)
     if joined is None:
@@ -146,7 +146,7 @@ def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
                          "projection_forms": coords["forms_111"], "compact_cubics": compact}
     common = {"rank": k, "admissible": cardinality, "degree2": len(ideal2["polys"]),
               "degree3": len(ideal3["polys"]), "verification": [log2, log3]}
-    if rows is None:
+    if rows is None and not checked_extra:
         info = {**common, "accepted": len(generated), "rejected": 0}
         print("EXACT_GAMMA_AUDIT", json.dumps(info), flush=True)
         return generated, info, generated_payload
@@ -167,7 +167,8 @@ def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
             vector ^= pivot_rows[p]
     accepted = []
     row_buffer = (ctypes.c_uint64 * tbl["n_col_words"])()
-    for row in rows:
+    checks = rows if rows is not None else checked_extra
+    for row in checks:
         ctypes.memset(row_buffer, 0, width)
         minrank.s9.pset_to_row(row, row_buffer, 0, tbl)
         vector = int.from_bytes(bytes(row_buffer), "little")
@@ -175,7 +176,10 @@ def exact_gamma_rows(rows, origin, basis, variables, targets, lib9, tbl):
             vector ^= pivot_rows[p]
         if not vector:
             accepted.append(row)
-    info = {**common, "accepted": len(accepted), "rejected": len(rows) - len(accepted)}
+    info = {**common, "accepted": len(accepted), "rejected": len(checks) - len(accepted)}
+    if rows is None:
+        info["source_generated"] = len(generated)
+        accepted = generated + accepted
     print("EXACT_GAMMA_AUDIT", json.dumps(info), flush=True)
     return accepted, info, generated_payload
 
