@@ -110,3 +110,17 @@ def k1chart():
     active=sorted(set(range(111))-set(sr['_lin_pivs']))
     o,b,_,_=lib.s60c.build_affine_tt_basis(O,B,sr['_lin_pivs'],active)
     return np.array(o,dtype=np.uint8).reshape(65536),np.array(b,dtype=np.uint8).reshape(99,65536),sr,tbl,active
+
+def subgroup_energy(signs, generators):
+    """Any linear H, via Walsh power on its annihilator, with exact division."""
+    generators=list(generators)
+    if any(v<0 or v>=65536 for v in generators):
+        raise ValueError('Expected 16-bit generators')
+    orth=radical_basis(generators,16)
+    pts=np.zeros(1,dtype=np.uint16)
+    for v in orth:pts=np.concatenate((pts,pts^v))
+    spectrum=walsh(np.asarray(signs,dtype=np.int64))
+    numerator=int(spectrum[pts]@spectrum[pts])
+    value,remainder=divmod(numerator,len(pts))
+    assert remainder==0
+    return value-65536
