@@ -1,0 +1,632 @@
+{
+  "affine_propagation": [],
+  "base_pivots_sha256": "31df105ee53a52220f5e409660a21309d42e84364871f379b57a6a4d07661554",
+  "c99": 0,
+  "cell": "B0_11",
+  "coset_ideals": [
+    {
+      "admissible": 1632,
+      "degree2": 12,
+      "degree3": 67,
+      "mode": "exact",
+      "rank": 12,
+      "target": 0,
+      "verification": "verify: pts=1632 fails=0 rank=67 null=12 (init 12)",
+      "verification3": "verify: pts=1632 fails=0 rank=232 null=67 (init 67)",
+      "z": 51
+    },
+    {
+      "admissible": 1116,
+      "degree2": 1,
+      "degree3": 17,
+      "mode": "exact",
+      "rank": 12,
+      "target": 32,
+      "verification": "verify: pts=1116 fails=0 rank=78 null=1 (init 1)",
+      "verification3": "verify: pts=1116 fails=0 rank=282 null=17 (init 17)",
+      "z": 17
+    },
+    {
+      "admissible": 1984,
+      "degree2": 1,
+      "degree3": 18,
+      "mode": "exact",
+      "rank": 13,
+      "target": -32,
+      "verification": "verify: pts=1984 fails=0 rank=91 null=1 (init 1)",
+      "verification3": "verify: pts=1984 fails=0 rank=360 null=18 (init 18)",
+      "z": 119
+    },
+    {
+      "admissible": 3266,
+      "degree2": 1,
+      "degree3": 15,
+      "mode": "exact",
+      "rank": 14,
+      "target": 0,
+      "verification": "verify: pts=3266 fails=0 rank=105 null=1 (init 1)",
+      "verification3": "verify: pts=3266 fails=0 rank=455 null=15 (init 15)",
+      "z": 1
+    },
+    {
+      "admissible": 43746304,
+      "degree2": 1,
+      "mode": "exact",
+      "rank": 27,
+      "target": 0,
+      "verification": "verify: pts=43746304 fails=0 rank=378 null=1 (init 1)",
+      "z": 15
+    },
+    {
+      "admissible": 43746304,
+      "degree2": 1,
+      "mode": "exact",
+      "rank": 27,
+      "target": 0,
+      "verification": "verify: pts=43746304 fails=0 rank=378 null=1 (init 1)",
+      "z": 45
+    },
+    {
+      "bit_weight": 16,
+      "coeff_sha256": "cf68edcada6026da46927990180b7d8f7c1fecc4eefe332952f2bee8f7d34364",
+      "degree": 2,
+      "method": "integer_character_expansion",
+      "mode": "digit",
+      "modulus": 32,
+      "rank": 27,
+      "target": 0,
+      "z": 3
+    }
+  ],
+  "diagnostic_only": false,
+  "digit": 0,
+  "e": 45,
+  "empty_images": {
+    "alpha": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -256,
+          -64,
+          16
+        ],
+        [
+          -256,
+          0,
+          32
+        ],
+        [
+          -256,
+          64,
+          16
+        ],
+        [
+          0,
+          -64,
+          96
+        ],
+        [
+          0,
+          0,
+          192
+        ],
+        [
+          0,
+          64,
+          96
+        ],
+        [
+          256,
+          -64,
+          16
+        ],
+        [
+          256,
+          0,
+          32
+        ],
+        [
+          256,
+          64,
+          16
+        ]
+      ],
+      "rank": 9
+    },
+    "beta": {
+      "admissible": 0,
+      "domain": 512,
+      "image": [
+        [
+          -256,
+          -64,
+          16
+        ],
+        [
+          -256,
+          0,
+          32
+        ],
+        [
+          -256,
+          64,
+          16
+        ],
+        [
+          0,
+          -64,
+          96
+        ],
+        [
+          0,
+          0,
+          192
+        ],
+        [
+          0,
+          64,
+          96
+        ],
+        [
+          256,
+          -64,
+          16
+        ],
+        [
+          256,
+          0,
+          32
+        ],
+        [
+          256,
+          64,
+          16
+        ]
+      ],
+      "rank": 9
+    }
+  },
+  "fibred": {
+    "accepted": 74,
+    "admissible": 26555904,
+    "degree2": 64,
+    "degree3": 994,
+    "rank": 31,
+    "rejected": 0,
+    "verification": [
+      "mode1: c=10 ka=18 kb=3 ng=256 |A_red|=78336 |B_red|=1984 gen_pts=146880\nverify: pts=146880 fails=0 rank=433 null=64 (init 64)",
+      "mode1: c=10 ka=18 kb=3 ng=256 |A_red|=411648 |B_red|=1984 gen_pts=771776\nverify: pts=771776 fails=0 rank=3998 null=994 (init 994)"
+    ]
+  },
+  "fix_forms": [
+    "0x10020000000004040000000",
+    "0x40000800000000000000000",
+    "0x1b90d94d1210857662c8220440",
+    "0xcc0a45cb444c242074c7300040",
+    "0x14bb80d405400a1e350513e0000",
+    "0x400000001108004000800100040",
+    "0x80b924b595ad891a67fdd224600",
+    "0x500b9209515e14b1a7f2fb2a4400"
+  ],
+  "fix_sha256": "d1ce521dba22b300",
+  "force_k": -1,
+  "injected_sha256": "436395058cfa11a7241e1bbbbd07ecd0ae2a393771a93eaf75888e53056f438d",
+  "k_fix": 8,
+  "low_bas_dim": 38,
+  "method_counts": {
+    "cascade": 64
+  },
+  "nW": 38,
+  "open_survivors": [],
+  "prior_sha256": "1691bb374c2fc639602057bee9c3d365afdeac07e87e0fa1b640143e64ace895",
+  "profile": "gamma+",
+  "remainder_constraints": [
+    [
+      "0x948849705d132009c339901c700",
+      0
+    ],
+    [
+      "0x59189d550278c06666cc330000",
+      0
+    ]
+  ],
+  "results": [
+    {
+      "method": "cascade",
+      "rb": 3,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 7,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 11,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 15,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 19,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 23,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 27,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 31,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 35,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 39,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 43,
+      "reason": "cubic_drop_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 47,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 51,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 55,
+      "reason": "cubic_drop_has_one_round_9"
+    },
+    {
+      "method": "cascade",
+      "rb": 59,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 63,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 67,
+      "reason": "xl_quad_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 71,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 75,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 79,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 83,
+      "reason": "cubic_drop_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 87,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 91,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 95,
+      "reason": "cubic_drop_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 99,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 103,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 107,
+      "reason": "cubic_drop_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 111,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 115,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 119,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 123,
+      "reason": "xl_quad_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 127,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 131,
+      "reason": "cubic_drop_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 135,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 139,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 143,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 147,
+      "reason": "xl_quad_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 151,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 155,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 159,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 163,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 167,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 171,
+      "reason": "xl_quad_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 175,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 179,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 183,
+      "reason": "cubic_drop_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 187,
+      "reason": "cubic_drop_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 191,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 195,
+      "reason": "cubic_drop_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 199,
+      "reason": "xl_quad_has_one_round_6"
+    },
+    {
+      "method": "cascade",
+      "rb": 203,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 207,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 211,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 215,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 219,
+      "reason": "cubic_drop_has_one_round_7"
+    },
+    {
+      "method": "cascade",
+      "rb": 223,
+      "reason": "cubic_drop_has_one_round_10"
+    },
+    {
+      "method": "cascade",
+      "rb": 227,
+      "reason": "cubic_drop_has_one_round_1"
+    },
+    {
+      "method": "cascade",
+      "rb": 231,
+      "reason": "cubic_drop_has_one_round_9"
+    },
+    {
+      "method": "cascade",
+      "rb": 235,
+      "reason": "xl_quad_has_one_round_4"
+    },
+    {
+      "method": "cascade",
+      "rb": 239,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 243,
+      "reason": "xl_quad_has_one_round_5"
+    },
+    {
+      "method": "cascade",
+      "rb": 247,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 251,
+      "reason": "cubic_drop_has_one_round_8"
+    },
+    {
+      "method": "cascade",
+      "rb": 255,
+      "reason": "cubic_drop_has_one_round_1"
+    }
+  ],
+  "selected": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31,
+    35,
+    39,
+    43,
+    47,
+    51,
+    55,
+    59,
+    63,
+    67,
+    71,
+    75,
+    79,
+    83,
+    87,
+    91,
+    95,
+    99,
+    103,
+    107,
+    111,
+    115,
+    119,
+    123,
+    127,
+    131,
+    135,
+    139,
+    143,
+    147,
+    151,
+    155,
+    159,
+    163,
+    167,
+    171,
+    175,
+    179,
+    183,
+    187,
+    191,
+    195,
+    199,
+    203,
+    207,
+    211,
+    215,
+    219,
+    223,
+    227,
+    231,
+    235,
+    239,
+    243,
+    247,
+    251,
+    255
+  ],
+  "sha256": "4db4f048dc9f6749b72ee947a2715194089c4620048e8824911f235f6b3940fc",
+  "shard": 3,
+  "shards": 4,
+  "state": {
+    "closed": false,
+    "cubs": 369,
+    "dim": 97,
+    "quads": 42
+  },
+  "verify_subst": true
+}
