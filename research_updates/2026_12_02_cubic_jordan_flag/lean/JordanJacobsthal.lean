@@ -421,4 +421,92 @@ end Transfer
 
 #print axioms transfer_selfAdjoint
 
+section CyclicCoordinates
+
+/-- Rotation of a binary word by a prescribed number of coordinates. -/
+def shiftIndex {m : ℕ} (r : ℕ) (i : Fin m) : Fin m :=
+  ⟨(i.val + r) % m, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+
+theorem shiftIndex_zero {m : ℕ} (i : Fin m) : shiftIndex 0 i = i := by
+  apply Fin.ext
+  simp [shiftIndex, Nat.mod_eq_of_lt i.isLt]
+
+theorem shiftIndex_period {m : ℕ} (i : Fin m) : shiftIndex m i = i := by
+  apply Fin.ext
+  change (i.val + m) % m = i.val
+  simpa [Nat.add_mod, Nat.mod_eq_of_lt i.isLt]
+  
+theorem shiftIndex_add {m : ℕ} (a b : ℕ) (i : Fin m) :
+    shiftIndex b (shiftIndex a i) = shiftIndex (a + b) i := by
+  apply Fin.ext
+  change ((i.val + a) % m + b) % m = (i.val + (a + b)) % m
+  rw [← Nat.add_assoc, Nat.mod_add_mod]
+
+def rotateBy (m r : ℕ) : Module.End (ZMod 2) (Word m) where
+  toFun s i := s (shiftIndex r i)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+theorem rotateBy_mul (m a b : ℕ) :
+    rotateBy m a * rotateBy m b = rotateBy m (a + b) := by
+  ext s i
+  change s (shiftIndex b (shiftIndex a i)) = s (shiftIndex (a + b) i)
+  rw [shiftIndex_add]
+
+theorem rotateBy_zero (m : ℕ) : rotateBy m 0 = 1 := by
+  ext s i
+  change s (shiftIndex 0 i) = s i
+  rw [shiftIndex_zero]
+
+theorem rotateBy_period (m : ℕ) : rotateBy m m = 1 := by
+  ext s i
+  change s (shiftIndex m i) = s i
+  rw [shiftIndex_period]
+
+theorem rotation_pow (m r : ℕ) : rotateBy m 1 ^ r = rotateBy m r := by
+  induction r with
+  | zero => simp [rotateBy_zero]
+  | succ r ih =>
+      rw [pow_succ, ih, rotateBy_mul]
+
+theorem end_add_self (m : ℕ) (L : Module.End (ZMod 2) (Word m)) :
+    L + L = 0 := by
+  ext s i
+  exact (bit_add_eq_zero (L s i) (L s i)).mpr rfl
+
+theorem end_shift_pow (m k : ℕ) (L : Module.End (ZMod 2) (Word m)) :
+    (L + 1) ^ (2 ^ k) = L ^ (2 ^ k) + 1 := by
+  have hs (X : Module.End (ZMod 2) (Word m)) :
+      (X + 1) * (X + 1) = X * X + 1 := by
+    simp only [add_mul, mul_add, one_mul, mul_one]
+    calc
+      X * X + X + (X + 1) = X * X + (X + X) + 1 := by abel
+      _ = _ := by rw [end_add_self, add_zero]
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ (2 : ℕ), pow_mul, pow_mul, ih, pow_two, pow_two, hs]
+
+/-- A one-coordinate rotation of a word of length 2^k, plus the identity,
+is nilpotent. -/
+theorem cyclic_shift_nilpotent (k : ℕ) :
+    (rotateBy (2 ^ k) 1 + 1) ^ (2 ^ k) = 0 := by
+  rw [end_shift_pow, rotation_pow, rotateBy_period, end_add_self]
+
+open scoped BigOperators
+
+/-- Concrete Walsh sufficiency for the kernel flag of the cyclic shift. -/
+theorem binary_bent_of_cyclicFlag (k : ℕ)
+    (f : Word (2 ^ k) → Word (2 ^ k)) (c : Word (2 ^ k) → ZMod 2)
+    (hf : StrictPerturbation (kernelFlag (rotateBy (2 ^ k) 1 + 1)) f)
+    (u v : Word (2 ^ k)) :
+    |∑ t : Word (2 ^ k), ∑ s : Word (2 ^ k),
+      sign (dot s u + dot s (f t) + (c t + dot t v))| =
+      (Fintype.card (Word (2 ^ k)) : ℤ) :=
+  binary_bent_of_nilpotentFlag _ _ (cyclic_shift_nilpotent k) f c hf u v
+
+end CyclicCoordinates
+
+#print axioms binary_bent_of_cyclicFlag
+
 end JordanJacobsthal
