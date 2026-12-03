@@ -856,4 +856,123 @@ end HilbertSum
 #print axioms hilbert_low_sum_mod_six_two
 #print axioms hilbert_low_sum_mod_six_four
 
+section HilbertCoefficientCounting
+
+private def evenDegreeMonomialsEquiv (r : ℕ) :
+    CentralMonomials (2 * r + 1) ≃ Fin (r / 3) where
+  toFun p := ⟨p.val.2 / 2, by
+    have hp := p.property
+    change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * r + 1 at hp
+    omega⟩
+  invFun i := ⟨(r - (3 * i.val + 3), 2 * i.val + 1), by
+    have hi := i.isLt
+    change 2 * (r - (3 * i.val + 3)) + 3 * (2 * i.val + 1) + 4 = 2 * r + 1
+    omega⟩
+  left_inv p := by
+    apply Subtype.ext
+    apply Prod.ext
+    · have hp := p.property
+      change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * r + 1 at hp
+      change r - (3 * (p.val.2 / 2) + 3) = p.val.1
+      omega
+    · have hp := p.property
+      change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * r + 1 at hp
+      change 2 * (p.val.2 / 2) + 1 = p.val.2
+      omega
+  right_inv i := by
+    apply Fin.ext
+    change (2 * i.val + 1) / 2 = i.val
+    omega
+
+theorem hilbertCoeff_counts_monomials (d : ℕ) :
+    Nat.card (CentralMonomials (d + 1)) = hilbertCoeff d := by
+  by_cases hd : d % 2 = 0
+  · have he : d = 2 * (d / 2) := by omega
+    conv_lhs => rw [he]
+    conv_rhs => rw [he]
+    rw [hilbertEven]
+    simpa using Nat.card_congr (evenDegreeMonomialsEquiv (d / 2))
+  · let r := d / 2
+    have he : d = 2 * r + 1 := by dsimp [r]; omega
+    rw [he, hilbertOdd]
+    by_cases hr : r = 0
+    · rw [hr]
+      haveI : IsEmpty (CentralMonomials (2 * 0 + 1 + 1)) := ⟨fun p => by
+        have hp := p.property
+        change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * 0 + 1 + 1 at hp
+        omega⟩
+      simp
+    · have he' : 2 * r + 1 + 1 = 2 * (r - 1) + 4 := by omega
+      rw [he', card_centralMonomials]
+      omega
+
+end HilbertCoefficientCounting
+
+#print axioms hilbertCoeff_counts_monomials
+
+section NilpotentChain
+
+open scoped BigOperators
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+/-- A nilpotent chain with nonzero last vector has independent members,
+expressed as the vanishing of the coefficients in a finite relation. -/
+theorem nilpotent_chain_coefficients (N : Module.End K V) (x : V) (m : ℕ)
+    (hz : (N ^ m) x = 0) (ht : (N ^ (m - 1)) x ≠ 0)
+    (c : ℕ → K)
+    (hc : (∑ i ∈ Finset.range m, c i • (N ^ i) x) = 0) :
+    ∀ j < m, c j = 0 := by
+  have vanishes (r : ℕ) (hr : m ≤ r) : (N ^ r) x = 0 := by
+    obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_le hr
+    rw [ha, Nat.add_comm m a, pow_add]
+    change (N ^ a) ((N ^ m) x) = 0
+    rw [hz, map_zero]
+  intro j
+  induction j using Nat.strongRecOn with
+  | ind j ih =>
+    intro hj
+    let a := m - 1 - j
+    have he : a + j = m - 1 := by dsimp [a]; omega
+    have hh := congrArg (fun v : V => (N ^ a) v) hc
+    change (N ^ a) (∑ i ∈ Finset.range m, c i • (N ^ i) x) = _ at hh
+    simp only [map_sum, map_smul, map_zero] at hh
+    have hsum : (∑ i ∈ Finset.range m, c i • (N ^ a) ((N ^ i) x)) =
+        c j • (N ^ (m - 1)) x := by
+      rw [Finset.sum_eq_single j]
+      · change c j • (N ^ a * N ^ j) x = _
+        rw [← pow_add, he]
+      · intro i hi hne
+        by_cases hij : i < j
+        · rw [ih i hij (by omega), zero_smul]
+        · change c i • (N ^ a * N ^ i) x = _
+          rw [← pow_add, vanishes _ (by dsimp [a]; omega), smul_zero]
+      · intro hj'
+        exact (hj' (Finset.mem_range.mpr hj)).elim
+    rw [hsum] at hh
+    exact (smul_eq_zero.mp hh).resolve_right ht
+
+/-- Independence of a full chain for the concrete power-of-two rotation. -/
+theorem cyclic_jordan_chain (k : ℕ) :
+    ∃ x : Word (2 ^ k), ∀ c : ℕ → ZMod 2,
+      (∑ i ∈ Finset.range (2 ^ k), c i •
+        ((rotateBy (2 ^ k) 1 + 1) ^ i) x) = 0 →
+      ∀ j < 2 ^ k, c j = 0 := by
+  classical
+  let N := rotateBy (2 ^ k) 1 + 1
+  have hN : N ^ (2 ^ k) = 0 := cyclic_shift_nilpotent k
+  have ht : ∃ x, (N ^ (2 ^ k - 1)) x ≠ 0 := by
+    by_contra! h
+    apply cyclic_top_power_ne_zero (2 ^ k) (by positivity)
+    apply LinearMap.ext
+    intro x
+    exact h x
+  obtain ⟨x, hx⟩ := ht
+  exact ⟨x, fun c hc => nilpotent_chain_coefficients N x (2 ^ k)
+    (by rw [hN, LinearMap.zero_apply]) hx c hc⟩
+
+end NilpotentChain
+
+#print axioms cyclic_jordan_chain
+
 end JordanJacobsthal
