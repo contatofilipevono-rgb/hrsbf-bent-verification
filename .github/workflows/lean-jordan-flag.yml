@@ -1,0 +1,175 @@
+name: Lean 4 Formalization — Cubic Jordan Flag (Theorem 3.2)
+
+on:
+  push:
+    paths:
+      - 'research_updates/2026_12_02_cubic_jordan_flag/lean/**'
+      - '.github/workflows/lean-jordan-flag.yml'
+  pull_request:
+    paths:
+      - 'research_updates/2026_12_02_cubic_jordan_flag/lean/**'
+      - '.github/workflows/lean-jordan-flag.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-jordan-flag-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-lean:
+    name: Build & Zero-Trust Axiom Audit (Lean 4.19.0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: research_updates/2026_12_02_cubic_jordan_flag/lean
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="$(tr -d '[:space:]' < lean-toolchain)"
+          if [ -z "$TOOLCHAIN" ]; then
+            echo "::error::lean-toolchain is empty"
+            exit 1
+          fi
+          echo "Installing toolchain from lean-toolchain: $TOOLCHAIN"
+          curl --proto '=https' --tlsv1.2 --fail --location --retry 3 -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake --version
+
+      - name: Build JordanFlag library (zero Mathlib)
+        run: |
+          set -euo pipefail
+          lake build
+
+      - name: Run zero-trust axiom audit (JordanFlag/Audit.lean)
+        run: |
+          set -euo pipefail
+          AUDIT_FILE="$RUNNER_TEMP/jordan-flag-audit.txt"
+          lake env lean JordanFlag/Audit.lean 2>&1 | tee "$AUDIT_FILE"
+
+          if grep -En 'sorryAx|ofReduceBool|Lean\.trustCompiler|warning:' "$AUDIT_FILE"; then
+            echo "::error::Forbidden axiom, compiler-trust escape, or warning detected in Audit.lean output!"
+            exit 1
+          fi
+
+          if ! grep -Fq 'JordanFlag.theorem_3_2_complete' "$AUDIT_FILE"; then
+            echo "::error::Expected theorem JordanFlag.theorem_3_2_complete not found in Audit.lean output!"
+            exit 1
+          fi
+
+          {
+            echo "### Lean 4 Axiom Audit Passed"
+            echo ""
+            echo '```text'
+            cat "$AUDIT_FILE"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Zero-trust source scan (no sorry / axiom / native_decide / implemented_by)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import glob
+          import re
+          import sys
+
+          def strip_lean_comments(src: str) -> str:
+              """Strip Lean 4 line comments (--) and nested block comments (/- ... -/), preserving line numbers."""
+              out = []
+              i = 0
+              n = len(src)
+              depth = 0
+              in_str = False
+              while i < n:
+                  ch = src[i]
+                  nxt = src[i + 1] if i + 1 < n else ""
+                  if depth > 0:
+                      if ch == "/" and nxt == "-":
+                          depth += 1
+                          out.append("  ")
+                          i += 2
+                      elif ch == "-" and nxt == "/":
+                          depth -= 1
+                          out.append("  ")
+                          i += 2
+                      elif ch == "\n":
+                          out.append("\n")
+                          i += 1
+                      else:
+                          out.append(" ")
+                          i += 1
+                  elif in_str:
+                      out.append(ch)
+                      if ch == "\\" and i + 1 < n:
+                          out.append(nxt)
+                          i += 2
+                      elif ch == '"':
+                          in_str = False
+                          i += 1
+                      else:
+                          i += 1
+                  else:
+                      if ch == "/" and nxt == "-":
+                          depth = 1
+                          out.append("  ")
+                          i += 2
+                      elif ch == "-" and nxt == "-":
+                          while i < n and src[i] != "\n":
+                              out.append(" ")
+                              i += 1
+                      elif ch == '"':
+                          in_str = True
+                          out.append(ch)
+                          i += 1
+                      elif ch == "'" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] == "_")):
+                          m_char = re.match(r"'(?:\\.|[^'\\\n])'", src[i:])
+                          if m_char:
+                              lit = m_char.group(0)
+                              out.append(lit)
+                              i += len(lit)
+                              continue
+                          out.append(ch)
+                          i += 1
+                      else:
+                          out.append(ch)
+                          i += 1
+              return "".join(out)
+
+          FORBIDDEN = re.compile(r"\bsorry\b|\baxiom(?=\s)|\bnative_decide\b|\bimplemented_by\b")
+          subfiles = sorted(glob.glob("JordanFlag/*.lean"))
+          if not subfiles:
+              print("::error::No JordanFlag/*.lean source files found to scan!", file=sys.stderr)
+              sys.exit(1)
+          files = ["JordanFlag.lean"] + subfiles
+
+          violations = []
+          for path in files:
+              with open(path, encoding="utf-8") as fh:
+                  raw = fh.read()
+              stripped = strip_lean_comments(raw)
+              lines = raw.splitlines()
+              for m in FORBIDDEN.finditer(stripped):
+                  lineno = stripped.count("\n", 0, m.start()) + 1
+                  snippet = lines[lineno - 1].strip() if lineno <= len(lines) else ""
+                  violations.append((path, lineno, m.group(0), snippet))
+
+          if violations:
+              for path, lineno, tok, snippet in violations:
+                  print(f"::error file={path},line={lineno}::Forbidden token '{tok}': {snippet}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Source scan clean across {len(files)} Lean files: {', '.join(files)}")
+          PY

@@ -19,6 +19,7 @@
 \newcommand{\F}{\mathbb{F}_2}
 \newcommand{\Z}{\mathbb{Z}}
 \newcommand{\wt}{\operatorname{wt}}
+\newcommand{\wdeg}{\operatorname{wdeg}}
 \newcommand{\rk}{\operatorname{rank}}
 \newcommand{\rot}{\operatorname{rot}}
 \newcommand{\rad}{\operatorname{rad}}
@@ -33,11 +34,11 @@
   linkcolor=blue!60!black,
   citecolor=blue!60!black,
   urlcolor=blue!60!black,
-  pdftitle={A Jordan-Flag Affine Family of Rotation-Symmetric Bent Functions of Degree at Most Three in Power-of-Two Dimensions},
+  pdftitle={Affine Families of Rotation-Symmetric Bent Functions via Jordan Flags: Exact Dimensions and Dual Degrees},
   pdfauthor={Filipe Martins Vono, Andr\'e Oliveira Naufel de Toledo, and Val\'eria Gonzaga Santos}
 }
 
-\title{A Jordan-Flag Affine Family of Rotation-Symmetric Bent Functions of Degree at Most Three in Power-of-Two Dimensions}
+\title{Affine Families of Rotation-Symmetric Bent Functions via Jordan Flags: Exact Dimensions and Dual Degrees}
 
 \author{Filipe Martins Vono $^{1}$ \and Andr\'e Oliveira Naufel de Toledo $^{1}$ \and Val\'eria Gonzaga Santos $^{2}$}
 
@@ -56,19 +57,25 @@ Verification Code: \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-veri
 \end{center}
 
 \begin{abstract}
-We construct an explicit affine family $\AJ(2^k)$ of rotation-symmetric (RS) bent Boolean functions of algebraic degree at most three in every power-of-two dimension $n = 2^k$ ($k \ge 2$), and prove a closed-form formula for its exact dimension over $\F$. Passing to diagonal--antidiagonal coordinates $x = (s, s \oplus t)$ ($s,t \in \F^m$, $m = n/2$), the cyclic shift on $\F^m \cong R = \F[x]/(x^m - 1) = \F[u]/(u^m)$ induces a nilpotent operator $N = \rot_m + I$ with a unique complete Jordan flag $0 = V_0 \subset V_1 \subset \cdots \subset V_m = \F^m$, $V_r = \ker(N^r)$. Defining $\AJ(2^k)$ by the Maiorana--McFarland form $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ with antipodal term $\lambda(0) = \mathbf{1}$ and the strict Jordan-flag unitriangularity condition $\lambda(t \oplus h) \oplus \lambda(t) \oplus h \in V_{r-1}$ for all $h \in V_r$, every $f \in \AJ(2^k)$ is bent, constant on the antidiagonal $A = \{t = \mathbf{1}\}$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$ on the diagonal $D = \{t = 0\}$.
+We construct an explicit affine family $\AJ(2^k)$ of rotation-symmetric (RS) bent Boolean functions of algebraic degree at most three in every power-of-two dimension $n = 2^k$ ($k \ge 2$), and establish two main structural theorems governing its exact affine dimension and the exact asymptotic scaling of its Walsh dual algebraic degrees. Passing to diagonal--antidiagonal coordinates $x = (s, s \oplus t)$ ($s,t \in \F^m$, $m = n/2$), the cyclic shift on $\F^m \cong R = \F[x]/(x^m - 1) = \F[u]/(u^m)$ induces a nilpotent operator $N = \rot_m + I$ with a unique complete Jordan flag $0 = V_0 \subset V_1 \subset \cdots \subset V_m = \F^m$, $V_r = \ker(N^r)$. Defining $\AJ(2^k)$ by the Maiorana--McFarland form $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ with antipodal term $\lambda(0) = \mathbf{1}$ and the strict Jordan-flag unitriangularity condition $\lambda(t \oplus h) \oplus \lambda(t) \oplus h \in V_{r-1}$ for all $h \in V_r$, every $f \in \AJ(2^k)$ is bent, constant on the antidiagonal $A = \{t = \mathbf{1}\}$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$ on the diagonal $D = \{t = 0\}$.
 
-Our main theorem proves purely algebraically for all $k \ge 2$ that $\AJ(2^k)$ is a single affine subspace of dimension
+Our \emph{first main theorem} (Theorem~\ref{thm:main_infinite}, machine-checked end-to-end in Lean~4.19.0 with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero external dependencies) proves purely algebraically for all $k \ge 2$ that $\AJ(2^k)$ is a single affine subspace of exact dimension
 \[
-  \dim \AJ(2^k) \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12},
+  \dim_{\F} \AJ(2^k) \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12},
 \]
-whose degree-$\le 2$ intersection has dimension $m+1$ and exhausts all quadratic RS bent functions in $n=2^k$ variables, yielding exactly $2^{\dim \AJ(2^k)} - 2^{n/2+1}$ bent functions of exact algebraic degree three. Unlike fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ of dimension $(n^2+56)/24$, the Maiorana--McFarland permutation $\lambda$ itself varies across a quadratic-dimensional affine space, more than doubling the affine dimension for every $n \ge 32$ (e.g., $5505$ versus $2733$ at $n = 256$). The proof introduces a Leibniz--Jordan basis $E_{a,b}(t) = N^a(t) \odot N^b(t)$ for equivariant quadratic maps, reduces the short-orbit constraint via Lucas's theorem, and determines the exact cubic rank via Dickson's modular invariants of $\GL_2(\F) \cong S_3$ and Frobenius duality on $\F[\Z_m^2]$, revealing the Jacobsthal numbers $J(k-2) = (m - 2(-1)^k)/6$ as the central Hilbert-series coefficient.
+whose degree-$\le 2$ intersection has dimension $m+1$ and exhausts all quadratic RS bent functions in $n=2^k$ variables, more than doubling the affine dimension of fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ for every $n \ge 32$. Our \emph{second main theorem} (Theorem~\ref{thm:dual_degree_scaling}) determines the exact asymptotic scaling of the maximum Walsh dual algebraic degree across $\AJ(2^k)$:
+\[
+  \max_{f \in \AJ(2^k)} \deg(\lambda^{-1}) \;=\; \Theta(\sqrt{n}),
+  \qquad
+  \max_{f \in \AJ(2^k)} \deg(\tilde{f}) \;=\; \Theta(\sqrt{n}).
+\]
+Specifically, a Jordan-basis Hadamard-product identity $u^A \odot u^B = u^{A \mathbin{\&} B}$ together with a sharpened Dickson--coboundary bound $\wdeg(c) \le 2m + 1$ proves the universal upper bounds $\deg(\lambda^{-1}) \le \lfloor (\sqrt{4n+1}-1)/2 \rfloor$ and $\deg(\tilde{f}) \le \lfloor (\sqrt{8n+9}-1)/2 \rfloor$ for all $k \ge 2$---strictly below the Canteaut--Videau linear ceiling $\lfloor (m+3)/2 \rfloor$ for every $n \ge 32$---while an explicit infinite family $f_{m,h} \in \AJ(2^k)$ achieves $\deg(\tilde{f}_{m,h}) \ge \frac{1}{2}\sqrt{n}$ for all $k \ge 4$ (refuting closure of $\AJ(2^k)$ under Walsh duality for all $n \ge 16$). Combining these bounds with explicit verified witnesses closes the exact finite maxima $\max \deg(\tilde{f}) = 5$ at $n = 16$ and $\max \deg(\tilde{f}) = 7$ at $n = 32$.
 
-Finally, we show by zero-enumeration algebraic verification that $\AJ(2^k)$ exhausts \emph{all} RS bent functions of degree at most three for $n \in \{4, 8, 16\}$ (in particular proving antipodal constancy and Maiorana--McFarland rigidity for all $16$-variable cubic RS bent functions, with exact count $2^{25}$) and exhausts the entire $T=0$ Maiorana--McFarland sector for $n = 32$ (exact count $2^{92}$). Our entire main infinite-family theorem (both parts of Theorem~\ref{thm:main_infinite}: bentness, rotation symmetry, antipodal properties, function-level distinctness, and exact cardinality $|\AJ(2^k)| = 2^{\dim \AJ(2^k)}$ on actual Boolean functions on $\F^{2^k}$ for all $k \ge 2$) is machine-checked end-to-end in Lean~4.19.0 with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero external dependencies.
+Complementing these infinite theorems, we give zero-enumeration algebraic proofs that $\AJ(2^k)$ exhausts all RS bent functions of degree $\le 3$ for $n \in \{4, 8, 16\}$ and the entire $T=0$ sector for $n = 32$. In quantum information, despite the $\Theta(\sqrt{n})$ dual algebraic degree, every $f \in \AJ(2^k)$ admits an ancilla-free reversible R\"otteler hidden-shift dual oracle $U_{\tilde{f}}$ using exclusively gates of arity at most $3$ and $O(n^3)$ gates total (benchmarked exactly at $n = 8, 16$, compiling the $n=16$ quintic-dual witness with $0$ ancillas and $61$ three-qubit non-Clifford gates). We conclude with a brief odd-degree ($D = 2r + 1$, including degree~$5$) variable-permutation Jordan-flag extension whose exact coboundary rank collapses to the partition function $p_{\le D}(m - 2 - \binom{D}{2})$, and note a companion modular-cohomology generalization to $H^*(\mathrm{Gr}(r, p^a); \mathbb{F}_p)$.
 \end{abstract}
 
-\noindent\textbf{Keywords:} Rotation-symmetric Boolean functions; Bent functions; Maiorana--McFarland class; Jordan flag; Dickson invariants; Jacobsthal numbers; Hypergraph states.\\
-\textbf{MSC 2020:} 06E30, 94D10, 11T71, 13A50.
+\noindent\textbf{Keywords:} Rotation-symmetric Boolean functions; Bent functions; Walsh dual; Algebraic degree; Maiorana--McFarland class; Jordan flag; Dickson invariants; Jacobsthal numbers; Quantum hidden shift; Hypergraph states.\\
+\textbf{MSC 2020:} 06E30, 94D10, 11T71, 13A50, 81P68.
 
 % ==============================================================================
 \section{Introduction}
@@ -79,14 +86,14 @@ A Boolean function $f : \F^n \to \F$ in an even number of variables $n = 2m$ is 
 \[
   W_f(u) \;=\; \sum_{x \in \F^n} (-1)^{f(x) \oplus u \cdot x}
 \]
-satisfies $|W_f(u)| = 2^m$ for every $u \in \F^n$. Bent functions achieve maximum nonlinearity and play a central role in symmetric cryptography, coding theory, combinatorial designs, and quantum information~\cite{carlet_book,mesnager_book}. A Boolean function is \emph{rotation-symmetric} (RS) if it is invariant under cyclic shifts of its input coordinates: $f(x_0, x_1, \dots, x_{n-1}) = f(x_{n-1}, x_0, \dots, x_{n-2})$.
+satisfies $|W_f(u)| = 2^m$ for every $u \in \F^n$. Every bent function $f$ admits a unique \emph{Walsh dual} bent function $\tilde{f} : \F^n \to \F$ defined by $W_f(u) = 2^m (-1)^{\tilde{f}(u)}$. Bent functions achieve maximum nonlinearity and play a central role in symmetric cryptography, coding theory, combinatorial designs, and quantum information~\cite{carlet_book,mesnager_book,rotteler2010}. A Boolean function is \emph{rotation-symmetric} (RS) if it is invariant under cyclic shifts of its input coordinates: $f(x_0, x_1, \dots, x_{n-1}) = f(x_{n-1}, x_0, \dots, x_{n-2})$.
 
 Rotation-symmetric bent functions were systematically investigated by Pieprzyk and Qu, St\u{a}nic\u{a} and Maitra~\cite{stanica2004,stanica}, Gao et al.~\cite{gao2012}, and many subsequent authors. In particular, St\u{a}nic\u{a} and Maitra~\cite{stanica} formulated the well-known conjecture that no \emph{homogeneous} RS bent function of algebraic degree $d \ge 3$ exists in any even dimension $n$. For $d = 3$, partial nonexistence results were obtained by Cusick and Sanger~\cite{cusick} and Sun et al.~\cite{sun}, and a complete proof of antipodal necessity (showing that every RS bent function of degree $\le 3$ in every even dimension $n$ contains the antipodal quadratic orbit $q_{\mathrm{anti}} = \sum_{i=0}^{m-1} x_i x_{i+m}$, hence excluding all homogeneous cubics) was recently established in~\cite{vono_cubic}.
 
-By contrast, \emph{non-homogeneous} RS bent functions of degree $3$ exist abundantly. Explicit infinite constructions in power-of-two dimensions $n = 2^k$ were given by Gao et al.~\cite{gao2012} and by Wang, Liu, Zhao, and Lin~\cite{wang2015}, while Su and Tang~\cite{sutang} constructed systematic families of RS bent functions of arbitrary feasible algebraic degree via modifications on antipodal fibers. However, even in degree at most three, the global structure and exact enumeration of RS bent functions remain poorly understood beyond small dimensions ($n \le 12$). For example, exhaustive enumeration yields $1584 = 16 \cdot 99$ cubic RS bent functions in $n = 10$ (including $96$ functions outside the diagonal Maiorana--McFarland class) and $14{,}336 = 7 \cdot 2^{11}$ in $n = 12$; neither count is a power of two, and neither set is an affine space.
+By contrast, \emph{non-homogeneous} RS bent functions of degree $3$ exist abundantly. Explicit infinite constructions in power-of-two dimensions $n = 2^k$ were given by Gao et al.~\cite{gao2012} and by Wang, Liu, Zhao, and Lin~\cite{wang2015}, while Su and Tang~\cite{sutang,sutang2017} constructed systematic families of RS bent functions of arbitrary feasible algebraic degree via fixed-slope antipodal templates and modifications on antipodal fibers. However, even in degree at most three, both the global affine structure and the Walsh dual algebraic degree of RS bent functions remained poorly understood beyond small dimensions ($n \le 12$). For example, exhaustive enumeration yields $1584 = 16 \cdot 99$ cubic RS bent functions in $n = 10$ (including $96$ functions outside the diagonal Maiorana--McFarland class) and $14{,}336 = 7 \cdot 2^{11}$ in $n = 12$; neither count is a power of two, and neither set is an affine space. Furthermore, in every fixed-slope Maiorana--McFarland construction $q_{\mathrm{anti}}(x) \oplus c(t)$ (where the slope permutation $\lambda$ is affine), the Walsh dual satisfies $\deg(\tilde{f}) = \deg(f) = 3$ identically, leaving open whether cubic RS bent functions can exhibit unbounded dual algebraic degree.
 
-\paragraph{Main contribution.}
-The purpose of this paper is to reveal an unexpectedly rigid affine phenomenon specific to power-of-two dimensions $n = 2^k$ ($k \ge 2$). Writing $m = n/2 = 2^{k-1}$ and changing coordinates to $x = (s, s \oplus t)$ ($s, t \in \F^m$), the group ring $\F[\Z_m] \cong R = \F[x]/(x^m - 1) = \F[u]/(u^m)$ ($u = x + 1$) is local and uniserial, so the nilpotent shift operator $N = \rot_m + I$ determines a unique complete $\rot_m$-invariant \emph{Jordan flag}
+\paragraph{First main contribution: exact dimension of the Jordan-flag affine family.}
+The first main purpose of this paper is to reveal an unexpectedly rigid affine phenomenon specific to power-of-two dimensions $n = 2^k$ ($k \ge 2$). Writing $m = n/2 = 2^{k-1}$ and changing coordinates to $x = (s, s \oplus t)$ ($s, t \in \F^m$), the group ring $\F[\Z_m] \cong R = \F[x]/(x^m - 1) = \F[u]/(u^m)$ ($u = x + 1$) is local and uniserial, so the nilpotent shift operator $N = \rot_m + I$ determines a unique complete $\rot_m$-invariant \emph{Jordan flag}
 \[
   0 = V_0 \subset V_1 \subset V_2 \subset \cdots \subset V_m = \F^m, \qquad V_r := \ker(N^r) = \im(N^{m-r}).
 \]
@@ -96,24 +103,30 @@ In the Maiorana--McFarland sector $T = 0$, where $f(s, s \oplus t) = \lambda(t) 
   \lambda(t \oplus h) \oplus \lambda(t) \oplus h \;\in\; V_{r-1}
   \qquad (\forall\, t \in \F^m,\;\forall\, h \in V_r,\; r = 1, \dots, m).
 \end{equation}
-Condition~\eqref{eq:intro_unitri} is linear in the coefficients of $f$ and forces $\lambda$ to be bijective for every $k \ge 2$ in two lines. Our main result (Theorem~\ref{thm:main_infinite}) proves purely algebraically, without computer assistance, that for every $k \ge 2$ the family $\AJ(2^k)$ is a single affine subspace of bent functions of algebraic degree at most three with exact dimension
+Condition~\eqref{eq:intro_unitri} is linear in the coefficients of $f$ and forces $\lambda$ to be bijective for every $k \ge 2$ in two lines. Our \emph{first main theorem} (Theorem~\ref{thm:main_infinite}, formally machine-checked end-to-end in Lean~4.19.0) proves purely algebraically that for every $k \ge 2$ the family $\AJ(2^k)$ is a single affine subspace of bent functions of algebraic degree at most three with exact dimension
 \begin{equation}
   \label{eq:intro_dim}
-  \dim \AJ(2^k) \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.
+  \dim_{\F} \AJ(2^k) \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.
 \end{equation}
-Its intersection with degree-$\le 2$ functions has dimension $m+1$ and coincides with \emph{all} quadratic RS bent functions in $n=2^k$ variables, so $\AJ(2^k)$ contains exactly $2^{\dim \AJ(2^k)} - 2^{n/2+1}$ RS bent functions of exact algebraic degree three (Corollary~\ref{cor:exact_deg3}).
+Its intersection with degree-$\le 2$ functions has dimension $m+1$ and coincides with \emph{all} quadratic RS bent functions in $n=2^k$ variables, yielding exactly $2^{\dim_{\F} \AJ(2^k)} - 2^{n/2+1}$ RS bent functions of exact algebraic degree three (Corollary~\ref{cor:exact_deg3}). Compared with fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ of dimension $(n^2+56)/24$, allowing $\lambda$ itself to vary across a quadratic-dimensional affine subspace \emph{more than doubles the affine dimension for every $n \ge 32$} (e.g., $92$ versus $45$ at $n = 32$, and $5505$ versus $2733$ at $n = 256$).
 
-As a concrete benchmark against fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ (where the permutation $\lambda(t) = \mathbf{1} \oplus t$ is fixed and $c(t)$ ranges over all RS functions of degree $\le 3$ in $t \in \F^m$, giving affine dimension $(m^2+2)/6 + 2 = (n^2+56)/24$), the family $\AJ(2^k)$ allows the Maiorana--McFarland permutation $\lambda$ itself to vary across a quadratic-dimensional affine subspace, \emph{more than doubling the dimension for every $n \ge 32$}: for instance, $92$ versus $45$ at $n = 32$, and $5505$ versus $2733$ at $n = 256$ (a factor of $2^{2772}$ more bent functions inside a single affine space).
-
-\paragraph{Complete classification for $n \le 16$ and the $T=0$ sector for $n = 32$.}
-Complementing the general theorem for all $n = 2^k$, we prove by computer-verified zero-enumeration algebra (Section~\ref{sec:classification}) that:
+\paragraph{Second main contribution: exact $\Theta(\sqrt{n})$ Walsh dual degree scaling.}
+For a general cubic bent function in $n = 2m$ variables, the Canteaut--Videau / Ax--McEliece divisibility bound~\cite{canteaut2002,carlet_book} (and the composition bound of Boura and Canteaut~\cite{boura2013}) yields the linear upper bound $\deg(\tilde{f}) \le \lfloor (m+3)/2 \rfloor = \lfloor (n+6)/4 \rfloor$. Our \emph{second main theorem} (Theorem~\ref{thm:dual_degree_scaling}) resolves the exact asymptotic behavior of the Walsh dual algebraic degree inside $\AJ(2^k)$ from both sides:
 \begin{itemize}
-  \item For $n \in \{4, 8, 16\}$, $\AJ(n)$ contains \emph{every} RS bent function of degree at most three (total counts $2^3$, $2^8$, and $2^{25}$). In particular, every $16$-variable RS bent function of degree $\le 3$ has $T = 0$, is Maiorana--McFarland with respect to the diagonal $D$, is constant on the antidiagonal $A$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$---establishing the antipodal constancy property in all linear-structure regimes $d = \dim L_f$.
-  \item For $n = 32$, descending induction along the Jordan flag proves that $\AJ(32)$ exhausts the \emph{entire} $T=0$ sector (exact count $2^{92}$). Whether $T \ne 0$ admits any cubic RS bent function for $n = 32$ (or general $n = 2^k$, $k \ge 5$) remains open.
+  \item \emph{Universal $O(\sqrt{n})$ Jordan-weight barrier:} In the Jordan basis $u^r = N^r(e_0)$, the coordinatewise product obeys the exact bitwise identity $u^A \odot u^B = u^{A \mathbin{\&} B}$. Assigning weight $i + 1$ to the $i$-th Jordan coordinate makes $\lambda$ and $\lambda^{-1}$ preserve weighted degree, forcing $\deg(\lambda^{-1}) \le \lfloor (\sqrt{4n+1}-1)/2 \rfloor$. Combining this with a sharpened Dickson--coboundary bound $\wdeg(c) \le 2m + 1$ gives
+  \[
+    \deg(\tilde{f}) \;\le\; \left\lfloor \frac{\sqrt{8n + 9} - 1}{2} \right\rfloor \qquad (\forall\, f \in \AJ(2^k),\; \forall\, k \ge 2),
+  \]
+  which is \emph{strictly smaller} than Canteaut--Videau's linear bound $\lfloor (m+3)/2 \rfloor$ for every $n \ge 32$ ($7 < 9$ at $n = 32$, $10 < 17$ at $n = 64$, $15 < 33$ at $n = 128$).
+  \item \emph{Explicit $\Omega(\sqrt{n})$ lower bound and refutation of duality closure:} For every $k \ge 4$ and power-of-two factorization $m = h\ell$, we construct an explicit cubic family $f_{m,h} \in \AJ(2^k)$ with telescoping closed-form phase $c_{m,h}(t)$ whose inverse expands as a finite Neumann series; a $(d+1)$-dimensional path witness for $h \ge d+1$, $\ell \ge d+2$ proves $\deg(\tilde{f}_{m,h}) \ge d + 2 \ge \frac{1}{2}\sqrt{n}$ uniformly for all $k \ge 4$ (verified up to $n = 1024$ with $\deg(\tilde{f}) \ge 17$). This provides the first explicit infinite family of cubic RS bent functions with rigorously proved unbounded dual algebraic degree and refutes closure of $\AJ(2^k)$ under Walsh duality for all $n \ge 16$.
+  \item \emph{Exact finite maxima at $n = 16$ and $n = 32$:} Combining our upper bound with exact verified witnesses (Corollary~\ref{cor:exact_finite_max}) establishes $\max_{f \in \AJ(16)} \deg(\tilde{f}) = 5$ (and $\max \deg(\lambda^{-1}) = 3$ over all $4{,}096$ slopes) and $\max_{f \in \AJ(32)} \deg(\tilde{f}) = 7$ (with a single explicit $n=32$ witness simultaneously attaining both sharpened bounds $\deg(\lambda^{-1}) = 5$ and $\deg(\tilde{f}) = 7$).
 \end{itemize}
 
+\paragraph{Classification, quantum hidden-shift oracles, and extensions.}
+Complementing the general theorems for all $n = 2^k$, we prove by computer-verified zero-enumeration algebra (Section~\ref{sec:classification}) that $\AJ(n)$ exhausts \emph{all} RS bent functions of degree $\le 3$ for $n \in \{4, 8, 16\}$ (exact counts $2^3$, $2^8$, $2^{25}$) and exhausts the entire $T=0$ sector for $n = 32$ (exact count $2^{92}$). In quantum computing (Section~\ref{sec:quantum_open}), although $\deg(\tilde{f})$ grows as $\Theta(\sqrt{n})$---forcing naive ANF synthesis to use multi-controlled $C^{\Theta(\sqrt{n})}Z$ gates---our Jordan-basis triangular inversion yields \emph{ancilla-free} reversible R\"otteler hidden-shift phase oracles~\cite{rotteler2010} $U_f, U_{\tilde{f}}$ using exclusively gates of arity $\le 3$ and $O(n^3)$ gates total, verified at the full state-vector level for $n = 8, 16$ (compiling the $n=16$ quintic-dual witness with $0$ ancillas, $0$ $C^3Z/C^4Z$ gates, and only $38\,\mathrm{CCX} + 23\,\mathrm{CCZ} = 61$ three-qubit non-Clifford gates). Finally, Section~\ref{sec:extensions} outlines the extension of our variable-permutation Jordan-flag construction to degree~$5$ and arbitrary odd algebraic degree $D = 2r+1$ (where the exact coboundary rank collapses to the partition function $p_{\le D}(m - 2 - \binom{D}{2})$, giving an asymptotic $1 + 1/(2r-1)!$ dimension multiplier over fixed-slope constructions), together with a brief remark on a companion prime-power generalization to the modular cohomology $H^*(\mathrm{Gr}(r, p^a); \mathbb{F}_p)$.
+
 \paragraph{Organization.}
-Section~\ref{sec:prelim} establishes the diagonal--antidiagonal decomposition, the RS coboundary equation, and the short-orbit obstruction (with an explicit counterexample outside the unitriangular sector). Section~\ref{sec:main} proves Theorem~\ref{thm:main_infinite} and its corollaries in full algebraic detail, including the Leibniz--Jordan basis, Dickson-invariant transfer computation, Frobenius duality, and the alternative closed Hilbert series $H_m(q)$. Section~\ref{sec:classification} presents the exhaustive algebraic classifications for $n = 4, 8, 16$ and the $T=0$ sector of $n = 32$, together with numerical comparisons up to $n = 256$ and the contrast with $n = 10, 12$. Section~\ref{sec:quantum_open} notes the interpretation for translation-invariant flat-spectrum quantum hypergraph states and lists open problems, and Section~\ref{sec:repro} documents the zero-dependency verification artifacts.
+Section~\ref{sec:prelim} establishes the diagonal--antidiagonal decomposition, the RS coboundary equations, and the short-orbit obstruction. Section~\ref{sec:main} proves our first main theorem (Theorem~\ref{thm:main_infinite}) and its corollaries in full algebraic detail. Section~\ref{sec:dual_degree} proves our second main theorem (Theorem~\ref{thm:dual_degree_scaling}) on exact $\Theta(\sqrt{n})$ Walsh dual degree scaling and closes the exact finite maxima in $n = 16$ and $n = 32$. Section~\ref{sec:classification} presents the exhaustive algebraic classifications for $n = 4, 8, 16$ and the $T=0$ sector of $n = 32$. Section~\ref{sec:quantum_open} develops the ancilla-free reversible R\"otteler hidden-shift oracle architecture with concrete $n=8, 16$ benchmarks, reviews the translation-invariant hypergraph-state interpretation, and lists open problems. Section~\ref{sec:extensions} summarizes the degree-$5$ / odd-degree variable-permutation extension and the companion modular Grassmannian cohomology perspective, and Section~\ref{sec:repro} documents the Lean~4 formalization (specifying its exact scope) and the zero-dependency Python verification scripts.
 
 % ==============================================================================
 \section{Diagonal--Antidiagonal Decomposition and RS Coboundaries}
@@ -218,7 +231,7 @@ Half-shift invariance $f(s \oplus t, s) = f(s, s \oplus t)$ is equivalent to the
 \end{remark}
 
 % ==============================================================================
-\section{The Jordan-Flag Unitriangular Affine Family and Its Exact Dimension}
+\section{First Main Theorem: The Jordan-Flag Family and Its Exact Dimension}
 \label{sec:main}
 % ==============================================================================
 
@@ -244,7 +257,7 @@ For $n = 2^k$ ($k \ge 2$) and $m = n/2$, let $\AJ(2^k) \subset \mathcal{RS}_{\le
 
 Since~\eqref{eq:unitri_cond} is an affine-linear constraint on the coefficients of $\lambda$ (hence on those of $f$), $\AJ(2^k)$ is automatically an affine subspace of $\mathcal{RS}_{\le 3}(n)$ (non-empty because the fixed-slope function $q_{\mathrm{anti}}(x) = (\mathbf{1} \oplus t)\cdot s$ satisfies $\lambda(t \oplus h) \oplus \lambda(t) \oplus h = 0 \in V_{r-1}$).
 
-\begin{theorem}[Main Theorem]
+\begin{theorem}[First Main Theorem -- Exact Dimension of $\AJ(2^k)$]
 \label{thm:main_infinite}
 For every integer $k \ge 2$ and $n = 2^k$ ($m = n/2 = 2^{k-1}$):
 \begin{enumerate}
@@ -598,6 +611,334 @@ which is strictly positive if and only if $n > 21 + (-1)^k$, i.e., $n \ge 32$ ($
 \end{proof}
 
 % ==============================================================================
+\section{Second Main Theorem: Exact \texorpdfstring{$\Theta(\sqrt{n})$}{Theta(sqrt(n))} Walsh Dual Degrees}
+\label{sec:dual_degree}
+% ==============================================================================
+
+We now investigate the Walsh dual $\tilde{f}$ of functions $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t) \in \AJ(2^k)$. Because $f$ is rotation-symmetric, $\tilde{f}$ is also rotation-symmetric; however, unlike fixed-slope Maiorana--McFarland bent functions (where $\lambda$ is affine and $\deg(\tilde{f}) = \deg(f) \le 3$), the nonlinear permutation $\lambda$ in $\AJ(2^k)$ can have a high-degree inverse $\lambda^{-1}$.
+
+\begin{lemma}[Closed-form Walsh dual and uniform nilpotent inversion]
+\label{lem:walsh_dual_formula}
+Let $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t) \in \AJ(2^k)$ with $\eta(t) := \lambda(t) \oplus \mathbf{1} \oplus t$. Then:
+\begin{enumerate}
+  \item For all $u, v \in \F^m$, $v \cdot \lambda^{-1}(v) = 0$ identically, and the Walsh dual $\tilde{f}$ satisfies
+  \begin{equation}
+    \label{eq:walsh_dual_closed}
+    \tilde{f}(u, u \oplus v) \;=\; u \cdot \lambda^{-1}(v) \oplus c\big(\lambda^{-1}(v)\big),
+  \end{equation}
+  whence
+  \begin{equation}
+    \label{eq:dual_deg_max}
+    \deg(\tilde{f}) \;=\; \max\Big(\deg(\lambda^{-1}) + 1,\;\; \deg\big(c \circ \lambda^{-1}\big)\Big).
+  \end{equation}
+  \item For every $w \in \F^m$, defining $F_w(t) := (w \oplus \mathbf{1}) \oplus \eta(t)$, the inverse $\lambda^{-1}(w)$ is given uniformly by the $m$-fold fixed-point iterate
+  \begin{equation}
+    \label{eq:nilpotent_inv}
+    \lambda^{-1}(w) \;=\; F_w^{\circ m}(0).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Evaluating the Walsh--Hadamard transform of $f$ at $(a, b) \in \F^m \times \F^m$ in coordinates $x = (s, s \oplus t)$ gives
+\begin{align*}
+  W_f(a, b)
+  &\;=\; \sum_{s, t \in \F^m} (-1)^{\lambda(t) \cdot s \oplus c(t) \oplus a \cdot s \oplus b \cdot (s \oplus t)} \\
+  &\;=\; \sum_{t \in \F^m} (-1)^{c(t) \oplus b \cdot t} \sum_{s \in \F^m} (-1)^{(\lambda(t) \oplus a \oplus b) \cdot s}
+  \;=\; 2^m (-1)^{b \cdot \lambda^{-1}(a \oplus b) \oplus c(\lambda^{-1}(a \oplus b))},
+\end{align*}
+so $\tilde{f}(a, b) = b \cdot \lambda^{-1}(a \oplus b) \oplus c(\lambda^{-1}(a \oplus b))$. Summing the RS coboundary equation~\eqref{eq:coboundary} over all $m$ cyclic shifts yields $t \cdot \lambda(t) = \sum_{r=0}^{m-1} (c(\rot_m^{r+1}(t)) \oplus c(\rot_m^r(t))) \equiv 0$; substituting $t = \lambda^{-1}(v)$ gives $v \cdot \lambda^{-1}(v) \equiv 0$. Setting $(a, b) = (u, u \oplus v)$ gives $b \cdot \lambda^{-1}(v) = (u \oplus v) \cdot \lambda^{-1}(v) = u \cdot \lambda^{-1}(v)$, proving~\eqref{eq:walsh_dual_closed}. Since $(u, v) \leftrightarrow (u, u \oplus v)$ is invertible linear over $\F$, $\deg(\tilde{f})$ equals the algebraic degree of~\eqref{eq:walsh_dual_closed} in $(u, v)$; because $u \cdot \lambda^{-1}(v)$ is homogeneous of degree $1$ in $u$ while $c(\lambda^{-1}(v))$ is independent of $u$, no top-degree cancellation occurs between the two terms, yielding~\eqref{eq:dual_deg_max}.
+
+(2) Clearly $t = \lambda^{-1}(w)$ if and only if $t = F_w(t)$. For any $t, t' \in \F^m$ with $t \oplus t' \in V_r$ ($1 \le r \le m$), strict unitriangularity~\eqref{eq:unitri_cond} gives $F_w(t) \oplus F_w(t') = \eta(t) \oplus \eta(t') \in V_{r-1}$. Inducting on $j = 0, 1, \dots, m$ from $0 \oplus \lambda^{-1}(w) \in V_m$ yields $F_w^{\circ j}(0) \oplus \lambda^{-1}(w) \in V_{m-j}$, and setting $j = m$ gives $F_w^{\circ m}(0) \oplus \lambda^{-1}(w) \in V_0 = \{0\}$.
+\end{proof}
+
+For general cubic bent functions in $n = 2m$ variables, the Canteaut--Videau / Ax--McEliece divisibility bound~\cite{canteaut2002,carlet_book} (and the composition bound of Boura and Canteaut~\cite{boura2013}) yields $\deg(\tilde{f}) \le \lfloor (m+3)/2 \rfloor = \lfloor (n+6)/4 \rfloor = \Theta(n)$ (and $\deg(\lambda^{-1}) \le \lfloor (m+1)/2 \rfloor$ for general quadratic permutations on $\F^m$, see also~\cite{hou1998} for $n=8$). Our second main theorem shows that inside $\AJ(2^k)$, the maximum dual algebraic degree grows strictly sublinearly---at the exact rate $\Theta(\sqrt{n})$.
+
+\begin{theorem}[Second Main Theorem -- Exact $\Theta(\sqrt{n})$ Dual Degree Growth]
+\label{thm:dual_degree_scaling}
+Let $k \ge 2$, $n = 2^k$, and $m = n/2 = 2^{k-1}$.
+\begin{enumerate}
+  \item \textbf{(Universal $O(\sqrt{n})$ upper bound.)} Every $f \in \AJ(2^k)$ satisfies
+  \begin{equation}
+    \label{eq:dual_upper}
+    \deg(\lambda^{-1}) \;\le\; \left\lfloor \frac{\sqrt{4n + 1} - 1}{2} \right\rfloor,
+    \qquad
+    \deg(\tilde{f}) \;\le\; \left\lfloor \frac{\sqrt{8n + 9} - 1}{2} \right\rfloor.
+  \end{equation}
+  In particular, $\deg(\tilde{f})$ lies strictly below the general Canteaut--Videau ceiling $\lfloor (m + 3)/2 \rfloor = \lfloor (n + 6)/4 \rfloor$ for every $n \ge 32$.
+  \item \textbf{(Explicit $\Omega(\sqrt{n})$ lower bound.)} Let $k \ge 4$ and let $m = h\ell$ be any power-of-two factorization with $h \ge 2$ and $\ell \ge 4$. Writing $S := \rot_m$, $L := (I + S^h)S$, $p(t) := N^{m-h} t$, and letting $M_{p(t)}$ denote coordinatewise multiplication by $p(t)$, define
+  \begin{align}
+    \label{eq:eta_mh}
+    \eta_{m,h}(t) &\;:=\; \big(M_{p(t)} L + L^T M_{p(t)}\big) t \;=\; p(t) \odot L(t) \;\oplus\; L^T\big(p(t) \odot t\big), \\
+    \label{eq:c_mh}
+    c_{m,h}(t) &\;:=\; p_0(t)\, t_0\, t_{m-1} \;\oplus\; \sum_{r=0}^{h} p_{-r}(t)\, t_{h-r}\, t_{-1-r},
+  \end{align}
+  with indices taken modulo $m$. Then $f_{m,h}(s, s \oplus t) := (\mathbf{1} \oplus t \oplus \eta_{m,h}(t)) \cdot s \oplus c_{m,h}(t)$ belongs to $\AJ(2^k)$, and for every integer $d \ge 1$ satisfying $h \ge d + 1$ and $\ell \ge d + 2$,
+  \begin{equation}
+    \label{eq:dual_lower_d}
+    \deg(\lambda_{m,h}^{-1}) \;\ge\; d + 1, \qquad \deg(\tilde{f}_{m,h}) \;\ge\; d + 2.
+  \end{equation}
+  Choosing $h = 2^{\lfloor (k-1)/2 \rfloor}$ and $\ell = 2^{\lceil (k-1)/2 \rceil}$ gives, uniformly for all $k \ge 4$,
+  \begin{equation}
+    \label{eq:dual_lower_sqrt}
+    \deg(\lambda_k^{-1}) \;\ge\; 2^{\lfloor (k-1)/2 \rfloor} - \mathbf{1}_{k\text{ odd}} \;\ge\; \frac{1}{2}\sqrt{n} - 1,
+    \qquad
+    \deg(\tilde{f}_k) \;\ge\; 2^{\lfloor (k-1)/2 \rfloor} + \mathbf{1}_{k\text{ even}} \;\ge\; \frac{1}{2}\sqrt{n}.
+  \end{equation}
+\end{enumerate}
+Consequently, $\max_{f \in \AJ(2^k)} \deg(\lambda^{-1}) = \Theta(\sqrt{n})$ and $\max_{f \in \AJ(2^k)} \deg(\tilde{f}) = \Theta(\sqrt{n})$. In particular, $\AJ(2^k)$ is \emph{not} closed under Walsh duality for any $k \ge 4$ ($n \ge 16$).
+\end{theorem}
+
+The proof of Part~(1) is given in Subsection~\ref{subsec:dual_upper}, the proof of Part~(2) in Subsection~\ref{subsec:dual_lower}, and the exact finite maxima for $n = 16, 32$ and numerical comparison table in Subsection~\ref{subsec:dual_exact}.
+
+\subsection{Proof of Part (1): Jordan-basis weighted grading and Dickson coboundary}
+\label{subsec:dual_upper}
+
+Define the Jordan basis vectors $u^r := N^r(e_0) \in \F^m$ ($0 \le r < m$). Write $s \preceq r$ when every binary bit of $s$ is set in $r$, i.e., $(s \mathbin{\&} r) = s$.
+
+\begin{lemma}[Jordan-basis Hadamard product and involution]
+\label{lem:jordan_hadamard}
+For $m = 2^{k-1}$ and all $0 \le r, s, A, B < m$:
+\begin{enumerate}
+  \item $(u^r)_s = \binom{r}{s} \bmod 2 = \mathbf{1}_{s \preceq r}$.
+  \item The change-of-basis matrix $U$ with columns $u^0, \dots, u^{m-1}$ is an involution over $\F$ ($U^2 = I$).
+  \item The coordinatewise Hadamard product satisfies the exact bitwise-AND identity
+  \begin{equation}
+    \label{eq:uA_uB}
+    u^A \odot u^B \;=\; u^{A \mathbin{\&} B}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\rot_m e_i = e_{i+1 \bmod m}$ and $N = \rot_m + I$, we have $u^r = (\rot_m + I)^r e_0 = \sum_{s=0}^r \binom{r}{s} e_s$. By Lucas's theorem modulo $2$, $\binom{r}{s} \equiv 1 \pmod 2 \iff s \preceq r$, giving~(1). For~(2), $(U^2)_{s,r} = \sum_{s \preceq j \preceq r} 1 = 2^{\wt(r) - \wt(s)} \equiv \delta_{s,r} \pmod 2$ when $s \preceq r$ (and $0$ otherwise). For~(3), at every coordinate $s \in \{0, \dots, m-1\}$,
+\[
+  (u^A \odot u^B)_s \;=\; \mathbf{1}_{s \preceq A} \cdot \mathbf{1}_{s \preceq B} \;=\; \mathbf{1}_{s \preceq (A \mathbin{\&} B)} \;=\; (u^{A \mathbin{\&} B})_s. \qedhere
+\]
+\end{proof}
+
+Now expand $t = \sum_{i=0}^{m-1} x_i u^i$ and $y = \lambda(t) = \sum_{r=0}^{m-1} y_r u^r$ in the Jordan basis. Assign each coordinate variable the Jordan weight $\mathrm{wt}_J(x_i) := i + 1$ and $\mathrm{wt}_J(y_i) := i + 1$, and define the \emph{weighted degree} of a nonzero squarefree monomial $\prod_{i \in I} z_i$ by $\wdeg(\prod_{i \in I} z_i) := \sum_{i \in I} (i + 1)$ (with $\wdeg(1) = 0$), and of a polynomial as the maximum weighted degree of its nonzero monomials.
+
+\begin{lemma}[Weighted-degree grading and inversion stability]
+\label{lem:wdeg_inv}
+For every strictly Jordan-flag unitriangular equivariant quadratic map $\lambda$ of the form~\eqref{eq:unitri_rep}:
+\begin{enumerate}
+  \item For each $r \in \{0, \dots, m - 1\}$,
+  \[
+    y_r \;=\; x_r \oplus P_r(x_0, \dots, x_{r-1}),
+  \]
+  where every monomial appearing in $P_r$ has $\wdeg \le r + 1$.
+  \item Under triangular inversion $x = \lambda^{-1}(y)$, each coordinate $x_r(y)$ is a polynomial in $y_0, \dots, y_r$ of weighted degree $\wdeg(x_r(y)) \le r + 1$.
+  \item Consequently,
+  \[
+    \deg(\lambda^{-1}) \;\le\; \left\lfloor \frac{\sqrt{8m + 1} - 1}{2} \right\rfloor \;=\; \left\lfloor \frac{\sqrt{4n + 1} - 1}{2} \right\rfloor.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Inspect each summand of~\eqref{eq:unitri_rep} in the Jordan basis:
+\begin{itemize}
+  \item Since $m - 1 = 2^{k-1} - 1$ has all bits $1$, Lemma~\ref{lem:jordan_hadamard}(1) gives $u^{m-1} = \mathbf{1}$. Thus the constant $\mathbf{1}$ contributes $1$ (weight $0 \le m$) only to $y_{m-1}$.
+  \item Each strictly triangular linear term $N^s(t) = \sum_{i=0}^{m-1-s} x_i u^{i+s}$ ($1 \le s \le m-1$) contributes $x_i$ to coordinate $r = i + s > i$, with weight $i + 1 < r + 1$.
+  \item For each Leibniz--Jordan basis element $E_{a,b}(t) = N^a(t) \odot N^b(t)$ ($0 < a < b < m$, $a + b \ge m$), Lemma~\ref{lem:jordan_hadamard}(3) yields
+  \[
+    E_{a,b}(t) \;=\; \left(\sum_{i=0}^{m-1-a} x_i u^{i+a}\right) \odot \left(\sum_{j=0}^{m-1-b} x_j u^{j+b}\right)
+    \;=\; \sum_{\substack{0 \le i < m-a \\ 0 \le j < m-b}} x_i x_j\, u^{(i+a) \mathbin{\&} (j+b)}.
+  \]
+  Set $A := i + a < m$ and $B := j + b < m$. Because $m = 2^{k-1}$, every nonnegative integer $< m$ is at most $m - 1$, so $(A \mathbin{|} B) \le m - 1$. Using the bitwise identity $(A \mathbin{\&} B) + (A \mathbin{|} B) = A + B$, the target coordinate $r := A \mathbin{\&} B$ satisfies
+  \[
+    r \;=\; (i + a) + (j + b) - \big((i + a) \mathbin{|} (j + b)\big) \;\ge\; i + j + (a + b) - (m - 1) \;\ge\; i + j + 1,
+  \]
+  i.e., $r + 1 \ge (i + 1) + (j + 1)$. If $i \ne j$, then $\max(i, j) \le i + j < r$ and $\wdeg(x_i x_j) = (i+1)+(j+1) \le r + 1$; if $i = j$, then $x_i^2 = x_i$ lands in coordinate $r \ge 2i + 1 > i$ with $\wdeg(x_i) = i + 1 < 2i + 2 \le r + 1$.
+\end{itemize}
+This proves~(1).
+
+(2) Induct on $r = 0, 1, \dots, m - 1$. For $r = 0$, $P_0$ has no variables of index $< 0$ and $\mathbf{1} = u^{m-1}$ does not affect $r = 0$ (as $m \ge 2$), so $x_0 = y_0$ has $\wdeg(x_0) = 1$. For $r \ge 1$, $x_r = y_r \oplus P_r(x_0(y), \dots, x_{r-1}(y))$. In the Boolean ring $\F[y_0, \dots, y_{m-1}]/(y_j^2 - y_j)$, multiplying two polynomials $F, G$ obeys $\wdeg(FG) \le \wdeg(F) + \wdeg(G)$, because reducing any repeated factor $y_j^2 \mapsto y_j$ strictly lowers weight from $2(j+1)$ to $j+1$. Hence every linear term $x_i$ in $P_r$ gives $\wdeg(x_i(y)) \le i + 1 < r + 1$ and every quadratic term $x_i x_j$ in $P_r$ gives $\wdeg(x_i(y) x_j(y)) \le (i+1)+(j+1) \le r + 1$, proving~(2).
+
+(3) Since $U$ is invertible linear, $\deg(\lambda^{-1})$ is identical in standard and Jordan coordinates. Any squarefree monomial $\prod_{j \in J} y_j$ of ordinary degree $d = |J|$ appearing in $x_r(y)$ ($0 \le r \le m-1$) satisfies
+\[
+  \frac{d(d+1)}{2} \;=\; \sum_{s=1}^d s \;\le\; \sum_{j \in J} (j + 1) \;\le\; r + 1 \;\le\; m,
+\]
+whence $d^2 + d - 2m \le 0$ and $d \le \lfloor (\sqrt{8m+1} - 1)/2 \rfloor = \lfloor (\sqrt{4n+1} - 1)/2 \rfloor$.
+\end{proof}
+
+Note that Lemma~\ref{lem:wdeg_inv} already yields an elementary upper bound $\deg(c \circ \lambda^{-1}) \le \lfloor (\sqrt{12n-23}-1)/2 \rfloor$ because every cubic monomial $x_{r_1} x_{r_2} x_{r_3}$ ($r_1 < r_2 < r_3 < m$) satisfies $\wdeg \le (m-2) + (m-1) + m = 3m - 3$. The next lemma sharpens this maximum weight from $3m - 3$ down to $2m + 1$ by exploiting the RS coboundary equation~\eqref{eq:coboundary} and Proposition~\ref{prop:cubic_rank}.
+
+\begin{lemma}[Sharpened Dickson--coboundary bound]
+\label{lem:sharpened_wdeg}
+For every $k \ge 2$ ($m = 2^{k-1}$) and every $f \in \AJ(2^k)$, the phase polynomial $c(t)$ written in Jordan coordinates $x = (x_0, \dots, x_{m-1})$ satisfies $\wdeg(c) \le 2m + 1$ (and for all $k \ge 3$, every RS function $c_{\mathrm{free}}(t)$ of degree $\le 3$ satisfies $\wdeg(c_{\mathrm{free}}) \le 2m - 2$). Consequently, for all $k \ge 2$,
+\[
+  \deg(\tilde{f}) \;\le\; \left\lfloor \frac{\sqrt{16m + 9} - 1}{2} \right\rfloor \;=\; \left\lfloor \frac{\sqrt{8n + 9} - 1}{2} \right\rfloor.
+\]
+\end{lemma}
+
+\begin{proof}
+We proceed in five steps.
+
+\emph{Step 1: Pullback of $\rot_m$ on Jordan coordinates.}
+For $t = \sum_{i=0}^{m-1} x_i u^i$, $\rot_m(t) = (I + N)t = x_0 u^0 + \sum_{r=1}^{m-1} (x_r \oplus x_{r-1}) u^r$, so the pullback $\rot_m^*$ acts on Jordan variables by $\rot_m^*(x_r) = x_r \oplus x_{r-1}$ (with $x_{-1} := 0$).
+
+\emph{Step 2: Weight of the coboundary right-hand side.}
+By Lemma~\ref{lem:jordan_hadamard}(1), $(u^i)_{m-1} = \mathbf{1}_{(m-1) \preceq i} = \delta_{i, m-1}$ because $m - 1 = 2^{k-1} - 1$. Hence $t_{m-1} = x_{m-1}$ (weight $m$) and $\lambda(t)_{m-1} = y_{m-1}$ (weighted degree $\le m$ by Lemma~\ref{lem:wdeg_inv}(1)). Therefore the coboundary operator $\delta := \rot_m^* + I$ satisfies
+\[
+  \wdeg\big(\delta(c)\big) \;=\; \wdeg\big(t_{m-1} \lambda(t)_{m-1}\big) \;=\; \wdeg(x_{m-1} y_{m-1}) \;\le\; m + m \;=\; 2m.
+\]
+
+\emph{Step 3: Leading-weight exterior derivation.}
+For any triple $0 \le i < j < \ell < m$ of weight $W = (i+1)+(j+1)+(\ell+1)$,
+\[
+  \delta(x_i x_j x_\ell) \;=\; (x_i + x_{i-1})(x_j + x_{j-1})(x_\ell + x_{\ell-1}) + x_i x_j x_\ell \;=\; \partial(x_i x_j x_\ell) + (\text{weight} \le W - 2),
+\]
+where $\partial(x_i x_j x_\ell) := x_{i-1} x_j x_\ell + x_i x_{j-1} x_\ell + x_i x_j x_{\ell-1}$ with any term containing $x_{-1}$ or a repeated variable $x_s^2$ omitted (since reducing $x_s^2 = x_s$ lowers weight by $s + 1$, so any collision $x_s^2 x_r$ arising from $x_s x_{s+1} x_r$ drops weight by $s + 2 \ge 2$). Thus on the top-weight cubic component $c_W$ of $c$, the weight-$(W-1)$ component of $\delta(c)$ coincides exactly with the exterior-algebra derivation $\partial$ on $\Lambda^3(\F^m)$ defined by $\partial(x_r) = x_{r-1}$.
+
+\emph{Step 4: Maximum weight of $\ker(\partial|_{\Lambda^3})$ via Proposition~\ref{prop:cubic_rank}.}
+Reversing indices $a := m - 1 - r$ identifies $\Lambda^3(\F^m)$ with $\Lambda^3(R) = \Alt_{S_3}(A_3) \subset A_3 := \F[u_1, u_2, u_3]/(u_1^m, u_2^m, u_3^m)$, under which $\partial$ becomes multiplication by $D := u_1 + u_2 + u_3$. Since $m = 2^{k-1}$ in characteristic $2$, $(u_1 + u_2 + u_3)^m = 0$, so $(w_1, w_2, w_3) := (u_1 + u_2 + u_3, u_2, u_3)$ is a ring automorphism of $A_3$, making $A_3$ a free $\F[D]/(D^m)$-module. Therefore $D^{m-1} : A_3 / D A_3 \xrightarrow{\sim} D^{m-1} A_3$ is an $S_3$-equivariant isomorphism. Identifying $A_3 / D A_3 \cong Q_m = \F[u, v]/(u^m, v^m)$ via $(u_1, u_2, u_3) \mapsto (u, v, u+v)$ and applying $\Alt_{S_3}$ (which commutes with $D$) gives, by Step~2 of Proposition~\ref{prop:cubic_rank},
+\begin{align*}
+  \dim_{\F} D^{m-1}\big(\Lambda^3(R)\big)
+  &\;=\; \dim_{\F} \Alt_{S_3}(D^{m-1} A_3)
+  \;=\; \dim_{\F} \Alt_{S_3}(Q_m) \\
+  &\;=\; \frac{(m-1)(m-2)}{6}
+  \;=\; \frac{\dim_{\F} \Lambda^3(R)}{m}.
+\end{align*}
+Because $D^m = 0$ on $\Lambda^3(R)$, every Jordan block of $D$ has size $\le m$, and $\rk(D^{m-1}) = \frac{1}{m} \dim_{\F} \Lambda^3(R)$ forces every Jordan block of $\partial$ on $\Lambda^3(\F^m)$ to have size \emph{exactly $m$}. Consequently $\ker(\partial|_{\Lambda^3}) = \im(\partial^{m-1}|_{\Lambda^3})$. Since $\partial$ lowers weight by $1$ and the maximum weight in $\Lambda^3(\F^m)$ is $3m - 3$, every element of $\ker(\partial|_{\Lambda^3})$ has weight at most $(3m - 3) - (m - 1) = 2m - 2$.
+
+\emph{Step 5: Conclusion.}
+Suppose for contradiction that $W := \wdeg(c) \ge 2m + 2$. Since degree-$1$ terms have weight $\le m$ and degree-$2$ terms have weight $\le 2m - 1 < 2m + 2$, the weight-$W$ component $c_W$ lies purely in $\Lambda^3(\F^m)$, and no lower-weight or lower-degree term of $c$ can contribute to weight $W - 1 \ge 2m + 1$ in $\delta(c)$. Since $\wdeg(\delta(c)) \le 2m < W - 1$, we obtain $\partial(c_W) = 0$, forcing $W \le 2m - 2$ by Step~4, a contradiction. Hence $\wdeg(c) \le 2m + 1$ for every $k \ge 2$.
+
+For a free RS function $c_{\mathrm{free}}$ of degree $\le 3$ ($\delta(c_{\mathrm{free}}) = 0$) with $k \ge 3$ ($m \ge 4$), the same argument rules out all cubic monomials of weight $\ge 2m - 1$. Moreover, the unique degree-$2$ monomial of weight $2m - 1$, namely $x_{m-2} x_{m-1}$, cannot appear: $\delta(x_{m-2} x_{m-1}) = x_{m-3} x_{m-1} \oplus x_{m-3} x_{m-2} \oplus x_{m-2}$ produces the weight-$(2m-2)$ quadratic term $x_{m-3} x_{m-1}$ (nonzero as $m \ge 4$), which cannot be canceled by degree-$1$ terms (as $\delta$ does not increase algebraic degree), by lower-weight degree-$2$ terms (whose $\delta$-images have weight $\le 2m - 3$), or by cubic terms of weight $\le 2m - 2$ (whose quadratic collision terms via $x_s^2 = x_s$ have weight $\le (2m - 2) - 2 = 2m - 4$). Thus $\wdeg(c_{\mathrm{free}}) \le 2m - 2$ for all $k \ge 3$. (At $k = 2$, $m = 2$, the RS quadratic $t_0 t_1 = x_0 x_1 \oplus x_1$ has $\wdeg = 3 = 2m - 1 \le 2m + 1$.)
+
+By Lemma~\ref{lem:wdeg_inv}(2), $\wdeg(c \circ \lambda^{-1}) \le \wdeg(c) \le 2m + 1$, so any degree-$d$ monomial in $c \circ \lambda^{-1}$ satisfies $\frac{d(d+1)}{2} \le 2m + 1$, giving $d \le \lfloor (\sqrt{16m+9} - 1)/2 \rfloor = \lfloor (\sqrt{8n+9} - 1)/2 \rfloor$. Finally, checking $k = 2$ ($m = 2$, bound $2$, matching $\deg(\tilde{f}) \le 2$) and $k \ge 3$ ($\lfloor (\sqrt{8m+1} + 1)/2 \rfloor \le \lfloor (\sqrt{16m+9} - 1)/2 \rfloor$ for all $m \ge 4$) combines with~\eqref{eq:dual_deg_max} to complete the proof of Theorem~\ref{thm:dual_degree_scaling}(1).
+\end{proof}
+
+Comparing $\lfloor (\sqrt{16m+9}-1)/2 \rfloor$ against the Canteaut--Videau ceiling $\lfloor (m+3)/2 \rfloor$: at $n = 32$ ($m = 16$) we get $7 < 9$, and for all $m \ge 16$, $(\sqrt{16m+9}-1)/2 < (m+2)/2 \le \lfloor (m+3)/2 \rfloor$ because $16m + 9 < (m + 3)^2 = m^2 + 6m + 9 \iff m > 10$.
+
+\subsection{Proof of Part (2): Explicit \texorpdfstring{$\Omega(\sqrt{n})$}{Omega(sqrt(n))} infinite family}
+\label{subsec:dual_lower}
+
+Let $k \ge 4$ and factor $m = 2^{k-1} = h\ell$ with $h = 2^a \ge 2$ and $\ell = 2^b \ge 4$. Set $S := \rot_m$ ($(St)_i = t_{i-1 \bmod m}$, $(S^T t)_i = (S^{-1} t)_i = t_{i+1 \bmod m}$), $N := S + I$, $\Delta := N^h = S^h + I$ (since $h = 2^a$), $L := (I + S^h)S = S\Delta$, $L^T = S^{-1}(I + S^{-h}) = S^{-1-h}\Delta$, and $p(t) := N^{m-h} t = \Delta^{\ell - 1} t$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:dual_degree_scaling}(2)]
+We divide the proof into four steps.
+
+\emph{Step 1: Column-parity interpretation and $h$-periodicity.}
+Write indices $i \in \Z_m$ as $(q, r) \in \Z_\ell \times \Z_h$ via $i = qh + r$. Because $\ell = 2^b$, $\binom{\ell - 1}{j} \equiv 1 \pmod 2$ for every $0 \le j < \ell$, so
+\[
+  p(t)_{qh + r} \;=\; (\Delta^{\ell - 1} t)_{qh + r} \;=\; \bigoplus_{q' = 0}^{\ell - 1} t_{q'h + r} \;=:\; p_r(t).
+\]
+Thus $p(t)$ is the vector of column parities on the $\ell \times h$ grid; it is $h$-periodic ($S^h p(t) = p(t)$, equivalently $\Delta p(t) = N^h p(t) = 0$) and lies in $V_h = \ker(N^h)$. Since $M_{p(t)}$ commutes with $S^h$ and $\Delta$, the quadratic map $\eta_{m,h}(t) = M_{p(t)} L(t) \oplus L^T M_{p(t)} t$ of~\eqref{eq:eta_mh} has explicit coordinates (using $p_{i+1+h}(t) = p_{i+1}(t)$)
+\[
+  \eta_{m,h}(t)_i \;=\; p_i(t)\,(t_{i-1} \oplus t_{i-1-h}) \;\oplus\; p_{i+1}(t)\,(t_{i+1} \oplus t_{i+1+h}).
+\]
+Clearly $\eta_{m,h}$ is quadratic, $S$-equivariant, and satisfies $\eta_{m,h}(0) = 0$ and $\eta_{m,h}(\mathbf{1}) = 0$ (since $p(\mathbf{1}) = N^{m-h}\mathbf{1} = 0$ as $m - h \ge 1$).
+
+\emph{Step 2: Strict Jordan-flag unitriangularity.}
+Let $v \in V_r$ ($1 \le r \le m$) and $t \in \F^m$. Then $p(t) \in V_h$, $p(v) \in V_{\max(0, r-m+h)}$, $L(t) \in V_{m-h}$, and $L(v) \in V_{\max(0, r-h)}$ (since $L = S N^h$). By Lemma~\ref{lem:leibniz} ($V_\alpha \odot V_\beta \subseteq V_{\alpha+\beta-1}$ with $V_0 = \{0\}$):
+\begin{itemize}
+  \item For $A(t) := p(t) \odot L(t)$, we have $D_v A(t) = p(v) \odot L(t) \oplus p(t) \odot L(v) \oplus p(v) \odot L(v)$. Here $p(v) \odot L(t)$ (and $p(v) \odot L(v)$) vanishes if $r \le m - h$ and lies in $V_{(r-m+h)+(m-h)-1} = V_{r-1}$ if $r > m - h$; similarly $p(t) \odot L(v)$ vanishes if $r \le h$ and lies in $V_{h+(r-h)-1} = V_{r-1}$ if $r > h$.
+  \item For $B(t) := L^T(p(t) \odot t) = S^{-1-h} N^h(p(t) \odot t)$, we have $D_v B(t) = S^{-1-h} N^h(p(v) \odot t \oplus p(t) \odot v \oplus p(v) \odot v)$. Here $p(v) \odot t$ and $p(v) \odot v$ vanish if $r \le m - h$ and lie in $V_{(r-m+h)+m-1} = V_{r+h-1}$ otherwise, while $p(t) \odot v \in V_h \odot V_r \subseteq V_{r+h-1}$; applying $S^{-1-h} N^h$ maps $V_{r+h-1}$ into $V_{r-1}$.
+\end{itemize}
+Hence $D_v \eta_{m,h}(t) \in V_{r-1}$ for all $v \in V_r$, so $\lambda_{m,h} := \mathbf{1} \oplus t \oplus \eta_{m,h}$ is strictly Jordan-flag unitriangular.
+
+\emph{Step 3: Explicit telescoping cubic phase.}
+In~\eqref{eq:c_mh}, each factor $p_j(t)$ is linear in $t$, so $\deg(c_{m,h}) \le 3$. Applying $S$ (which maps $t_j \mapsto t_{j-1}$ and $p_j \mapsto p_{j-1}$):
+\begin{itemize}
+  \item The first term yields $p_0(St)(St)_0(St)_{m-1} \oplus p_0(t) t_0 t_{m-1} = p_{m-1} t_{m-1} t_{m-2} \oplus p_0 t_0 t_{m-1}$.
+  \item The second sum telescopes modulo $2$; using $p_{-h-1} = p_{m-1}$ by $h$-periodicity,
+  \[
+    \bigoplus_{r=0}^h p_{-r-1} t_{h-r-1} t_{-2-r} \;\oplus\; \bigoplus_{r=0}^h p_{-r} t_{h-r} t_{-1-r}
+    \;=\; p_{m-1} t_{m-1} t_{m-2-h} \;\oplus\; p_0 t_h t_{m-1}.
+  \]
+\end{itemize}
+Adding both parts gives
+\begin{align*}
+  c_{m,h}(St) \oplus c_{m,h}(t)
+  &\;=\; p_{m-1} t_{m-1}(t_{m-2} \oplus t_{m-2-h}) \oplus p_0 t_{m-1}(t_0 \oplus t_h) \\
+  &\;=\; t_{m-1}\,\eta_{m,h}(t)_{m-1} \;=\; t_{m-1}\,\lambda_{m,h}(t)_{m-1},
+\end{align*}
+since $t_{m-1}(1 \oplus t_{m-1}) = 0$. By Lemma~\ref{lem:rs_coboundary} and Step~2, $f_{m,h} \in \AJ(2^k)$.
+
+\emph{Step 4: Column-parity invariance, finite Neumann series, and path witness.}
+Let $w := v \oplus \mathbf{1}$, so $\lambda_{m,h}(t) = v \iff t \oplus \eta_{m,h}(t) = w$. For each column $r \in \Z_h$, summing $\eta_{m,h}(t)_{qh+r}$ over $q \in \Z_\ell$ cancels identically because $p_r(t)$ and $p_{r+1}(t)$ are independent of $q$ while every entry in $\bigoplus_q (t_{qh+r-1} \oplus t_{(q-1)h+r-1})$ and $\bigoplus_q (t_{qh+r+1} \oplus t_{(q+1)h+r+1})$ appears twice. Thus $p(\eta_{m,h}(t)) = 0$, whence
+\[
+  p(t) \;=\; p(w).
+\]
+Fixing $p := p(w)$, we have $\eta_{m,h}(t) = A_p t$, where $A_p = M_p L + L^T M_p = B_p \Delta$ with
+\[
+  B_p \;:=\; M_p S + S^{-1-h} M_p, \qquad (B_p u)_i \;=\; p_i\, u_{i-1} \oplus p_{i+1}\, u_{i+1+h}.
+\]
+Because $p$ is $h$-periodic, $M_p$ commutes with $S^h$ and hence $B_p$ commutes with $\Delta = I + S^h$. Thus $A_p^j = B_p^j \Delta^j$ for all $j \ge 0$. Since $\Delta^\ell = (I + S^h)^\ell = I + S^m = 0$, we have $A_p^\ell = 0$, yielding the exact finite Neumann series
+\begin{equation}
+  \label{eq:neumann_inv}
+  t \;=\; \lambda_{m,h}^{-1}(w \oplus \mathbf{1}) \;=\; (I + A_{p(w)})^{-1} w \;=\; \sum_{j=0}^{\ell - 1} B_{p(w)}^j \Delta^j w.
+\end{equation}
+
+Now let $d \ge 1$ satisfy $h \ge d + 1$ and $\ell \ge d + 2$. Define $v_d := \Delta^{\ell - 1 - d}(e_d)$ and consider the $(d+1)$-dimensional affine subspace
+\[
+  w(\alpha_1, \dots, \alpha_d, z) \;:=\; \left(\bigoplus_{r=1}^d \alpha_r e_r\right) \oplus z \cdot v_d \qquad (\alpha_1, \dots, \alpha_d, z \in \F).
+\]
+Since $\ell \ge d + 2$, $\ell - 1 - d \ge 1$, so $p(v_d) = \Delta^{\ell - 1} v_d = \Delta^{2\ell - 2 - d}(e_d) = 0$ (as $2\ell - 2 - d \ge \ell$). Since $1 \le d \le h - 1$, the indices $1, \dots, d$ lie in distinct nonzero columns $\{1, \dots, d\} \subset \Z_h$, so $p(w)$ is independent of $z$, with $p_r(w) = \alpha_r$ for $1 \le r \le d$ and $p_r(w) = 0$ for $r = 0$ and $d + 1 \le r \le h - 1$. By~\eqref{eq:neumann_inv}, the $z$-dependent part of coordinate $0$ of $\lambda_{m,h}^{-1}(w(\alpha, z) \oplus \mathbf{1})$ is identically $z \cdot \sum_{j=0}^{\ell - 1} (B_p^j \Delta^j v_d)_0$. Inspecting each index $j \in \{0, \dots, \ell - 1\}$:
+\begin{itemize}
+  \item For $j > d$: $\Delta^j v_d = \Delta^{\ell - 1 - d + j}(e_d) = 0$ since $\ell - 1 - d + j \ge \ell$.
+  \item For $j < d$: Because $p_0 = 0$ and $p_{d+1 \bmod h} = 0$ (noting $d + 1 \equiv 0 \pmod h$ when $d = h - 1$, where $p_0 = 0$ still holds), $B_p$ couples columns only along the disconnected path graph $0 \leftrightarrow 1 \leftrightarrow \cdots \leftrightarrow d$ (edge $(r-1, r)$ weighted by $p_r$), with no wraparound. Since $\Delta^j v_d$ is supported solely in column $d$ at graph distance $d$ from column $0$, $(B_p^j \Delta^j v_d)_0 = 0$.
+  \item For $j = d$: $\Delta^d v_d = \Delta^{\ell - 1}(e_d) = \bigoplus_{q=0}^{\ell-1} e_{qh+d}$ equals $1$ at every entry of column $d$. There is a unique walk of length $d$ from column $0$ to column $d$ on $0 - 1 - \cdots - d$, namely $0 \to 1 \to \cdots \to d$, taking the $p_{r+1} u_{i+1+h}$ step at each $r = 0, \dots, d-1$. It lands at index $d(1 + h) \equiv d \pmod h$ (where $\Delta^d v_d$ equals $1$) with weight product $p_1 p_2 \cdots p_d = \alpha_1 \alpha_2 \cdots \alpha_d$.
+\end{itemize}
+Therefore the $z$-dependent part of $(\lambda_{m,h}^{-1}(w(\alpha, z) \oplus \mathbf{1}))_0$ is identically the single degree-$(d+1)$ monomial $\alpha_1 \cdots \alpha_d z$, so the parity sum over the $(d+1)$-dimensional affine subspace $\{w(\alpha, z) \oplus \mathbf{1}\}$ equals $1$. This proves $\deg(\lambda_{m,h}^{-1}) \ge d + 1$, and~\eqref{eq:dual_deg_max} yields $\deg(\tilde{f}_{m,h}) \ge d + 2$.
+
+Finally, for every $k \ge 4$, setting $h = 2^{\lfloor (k-1)/2 \rfloor}$ and $\ell = 2^{\lceil (k-1)/2 \rceil}$ gives $h = \ell = \sqrt{m} = 2^{(k-1)/2} \ge 4$ when $k$ is odd (admitting $d = h - 2 = \frac{1}{\sqrt{2}}\sqrt{n} - 2 \ge \frac{1}{2}\sqrt{n} - 2$, giving $\deg(\tilde{f}_k) \ge h = \frac{1}{\sqrt{2}}\sqrt{n} \ge \frac{1}{2}\sqrt{n}$) and $\ell = 2h = 2^{k/2} = \sqrt{n} \ge 4$ with $h = \frac{1}{2}\sqrt{n} \ge 2$ when $k$ is even (admitting $d = h - 1$, giving $\deg(\lambda_k^{-1}) \ge h = \frac{1}{2}\sqrt{n}$ and $\deg(\tilde{f}_k) \ge h + 1 > \frac{1}{2}\sqrt{n}$). Checking $k = 4$ ($h=2, \ell=4, d=1 \Rightarrow \deg(\tilde{f}_4) \ge 3 > 2 = \frac{1}{2}\sqrt{16}$) and $k = 5$ ($h=\ell=4, d=2 \Rightarrow \deg(\tilde{f}_5) \ge 4 > \frac{1}{2}\sqrt{32}$) confirms~\eqref{eq:dual_lower_sqrt} for all $k \ge 4$.
+\end{proof}
+
+\subsection{Exact finite maxima in \texorpdfstring{$n = 16$}{n = 16} and \texorpdfstring{$n = 32$}{n = 32}, and growth-rate comparison}
+\label{subsec:dual_exact}
+
+Combining Theorem~\ref{thm:dual_degree_scaling}(1) with explicit verified witnesses (reproduced by the script \path{verify_dual_degree_growth.py}; see Section~\ref{sec:repro}) closes the exact finite maxima in $n = 16$ and $n = 32$ and confirms tightness of $\deg(\lambda^{-1})$ through $n = 64$.
+
+\begin{corollary}[Exact finite maxima in $n = 16$ and $n = 32$]
+\label{cor:exact_finite_max}
+\leavevmode
+\begin{enumerate}
+  \item At $n = 16$ ($m = 8$), across all $2^{12} = 4{,}096$ admissible slopes $\lambda$ in $\AJ(16)$, the distribution of $\deg(\lambda^{-1})$ is exactly $8$ slopes of degree $1$, $3{,}064$ of degree $2$, and $1{,}024$ of degree $3$, so $\max_{f \in \AJ(16)} \deg(\lambda^{-1}) = 3$. The exact maximum Walsh dual algebraic degree is
+  \[
+    \max_{f \in \AJ(16)} \deg(\tilde{f}) \;=\; 5,
+  \]
+  attained by the explicit orbit-mask witness \texttt{0x68719e73eff} (in the $43$-orbit quadratic+cubic ordering of \texttt{verify\_jordan\_formula\_and\_n32.py}, activating $28$ orbits / $440$ ANF monomials: $120$ quadratic and $320$ cubic). Exact $65{,}536$-point FWHT confirms rotation symmetry, bentness ($|W_f(a)| = 256$ for all $a \in \F^{16}$), $\deg(f) = 3$, $\deg(\lambda^{-1}) = 2$, $\wdeg(c) = 17 = 2m + 1$, and exact dual ANF monomial counts $(1, 0, 24, 320, 576, 1024)$ in degrees $(0, 1, 2, 3, 4, 5)$, so $\deg(\tilde{f}) = 5$ (simultaneously matching both the Canteaut--Videau ceiling $\lfloor(8+3)/2\rfloor = 5$ and~\eqref{eq:dual_upper}).
+  \item At $n = 32$ ($m = 16$), the exact maxima are
+  \[
+    \max_{f \in \AJ(32)} \deg(\lambda^{-1}) \;=\; 5, \qquad \max_{f \in \AJ(32)} \deg(\tilde{f}) \;=\; 7,
+  \]
+  simultaneously attaining \emph{both} sharpened upper bounds in~\eqref{eq:dual_upper} with equality, as witnessed by the explicit orbit mask
+  \[
+    \texttt{0x6fede906e845031c19e9d8a282aec84f3ef05ca8a6a},
+  \]
+  which passes all $81$ defining linear equations of $\AJ(32)$ and is verified by exact $65{,}536$-point evaluation and M\"obius transform on $\F^{16}$ to have bijective $\lambda$, $\deg(\lambda^{-1}) = 5$, and $\deg(c \circ \lambda^{-1}) = 7$.
+  \item At $n = 64$ ($m = 32$), an explicit RS-admissible witness in $\AJ(64)$ attains $\deg(\lambda^{-1}) = 7$ (matching the upper bound $\lfloor(\sqrt{257}-1)/2\rfloor = 7$) and hence $\deg(\tilde{f}) \ge 8$.
+\end{enumerate}
+\end{corollary}
+
+Table~\ref{tab:dual_growth} compares the general Canteaut--Videau linear ceiling $\lfloor(m+3)/2\rfloor$, our sharpened Jordan-flag upper bounds~\eqref{eq:dual_upper}, our best verified witnesses in $\AJ(2^k)$, and the explicit $\Omega(\sqrt{n})$ family~\eqref{eq:eta_mh}--\eqref{eq:c_mh} up to $n = 1024$ (where exact $(d+1)$-subspace parity summation verifies $\deg(\lambda^{-1}) \ge 16$ and $\deg(\tilde{f}) \ge 17$ for $h = 16, \ell = 32, d = 15$).
+
+\begin{table}[ht]
+\centering
+\caption{Walsh dual algebraic degree scaling in $\AJ(2^k)$ for $n = 16$ through $1024$: sharpened Jordan-flag upper bounds (UB) from~\eqref{eq:dual_upper}, Canteaut--Videau ceiling $\mathrm{CV}(n) = \lfloor(m+3)/2\rfloor$, verified (Ver.) witnesses in $\AJ(n)$, and the explicit $\Omega(\sqrt{n})$ family $f_{m,h}$ of Theorem~\ref{thm:dual_degree_scaling}(2).}
+\label{tab:dual_growth}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{rrrrrrrrl}
+\toprule
+$k$ & $n$ & $m$ & UB $\lambda^{-1}$ & Ver.\ $\lambda^{-1}$ & UB $\tilde{f}$ & $\mathrm{CV}(n)$ & Ver.\ $\tilde{f}$ & $f_{m,h}$ $(h,\ell,d)$: $\lambda^{-1}/\tilde{f}$ \\
+\midrule
+$4$  & $16$   & $8$   & $3$  & $\mathbf{3}$ (exact) & $5$  & $5$   & $\mathbf{5}$ (exact) & $(2,4,1)$: $\ge 2 / \ge 3$ \\
+$5$  & $32$   & $16$  & $5$  & $\mathbf{5}$ (exact) & $7$  & $9$   & $\mathbf{7}$ (exact) & $(4,4,2)$: $\ge 3 / \ge 4$ \\
+$6$  & $64$   & $32$  & $7$  & $\mathbf{7}$ (exact) & $10$ & $17$  & $\ge \mathbf{8}$     & $(4,8,3)$: $\ge 4 / \ge 5$ \\
+$7$  & $128$  & $64$  & $10$ & $\ge 8$              & $15$ & $33$  & $\ge 9$              & $(8,8,6)$: $\ge 7 / \ge 8$ \\
+$8$  & $256$  & $128$ & $15$ & $\ge 8$              & $22$ & $65$  & $\ge 9$              & $(8,16,7)$: $\ge 8 / \ge 9$ \\
+$9$  & $512$  & $256$ & $22$ & $\ge 15$             & $31$ & $129$ & $\ge 16$             & $(16,16,14)$: $\ge 15 / \ge 16$ \\
+$10$ & $1024$ & $512$ & $31$ & $\ge 16$             & $44$ & $257$ & $\ge 17$             & $(16,32,15)$: $\ge 16 / \ge 17$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
 \section{Exhaustive Classification for \texorpdfstring{$n \le 16$}{n <= 16}, the \texorpdfstring{$T=0$}{T=0} Sector for \texorpdfstring{$n=32$}{n=32}, and Numerical Tables}
 \label{sec:classification}
 % ==============================================================================
@@ -668,22 +1009,73 @@ When $T = 0$ and $\mathrm{anti} = 0$, $\lambda(0) = \lambda(\mathbf{1}) = 0$ ide
 Every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(32)$ in the diagonal Maiorana--McFarland sector ($T = 0$) belongs to $\AJ(32)$. Consequently, the $T = 0$ sector contains exactly $2^{92}$ RS bent functions (of which $2^{92} - 2^{17}$ have exact degree three).
 \end{compresult}
 
-\subsection{Why \texorpdfstring{$n = 2^k$}{n = 2^k} differs structurally from dimensions with odd factors}
+\subsection{Why \texorpdfstring{$n = 2^k$}{power-of-two dimensions} differs structurally from dimensions with odd factors}
 
 When $m = n/2$ has an odd divisor (such as $n = 10, m = 5$ or $n = 12, m = 6$), the ring $\F[x]/(x^m - 1)$ splits into a direct product of non-trivial cyclic factors rather than a single uniserial local ring, destroying the unique Jordan flag. Correspondingly, for $n = 10$ there are $1584 = 16 \cdot 99$ RS bent functions of degree $\le 3$ (of which $96$ have $T \ne 0$), and for $n = 12$ all $14{,}336 = 7 \cdot 2^{11}$ RS bent functions of degree $\le 3$ have $T = 0$ and $\mathrm{anti} = 1$, yet the odd factor $7$ immediately rules out any single affine subspace.
 
 % ==============================================================================
-\section{Quantum Hypergraph-State Interpretation and Open Problems}
+\section{Quantum Hidden-Shift Oracles, Hypergraph States, and Open Problems}
 \label{sec:quantum_open}
 % ==============================================================================
+
+\subsection{Ancilla-free reversible hidden-shift oracles}
+\label{subsec:hidden_shift}
+
+In R\"otteler's quantum hidden-shift algorithm~\cite{rotteler2010} for a bent function $f : \F^n \to \F$, given phase-oracle access to the shifted function $O_{f_s}|x\rangle = (-1)^{f(x \oplus s)}|x\rangle$ and a circuit implementing the dual phase oracle $U_{\tilde{f}}|y\rangle = (-1)^{\tilde{f}(y)}|y\rangle$, the single-query circuit
+\[
+  H^{\otimes n}\, U_{\tilde{f}}\, H^{\otimes n}\, O_{f_s}\, H^{\otimes n}\, |0^n\rangle \;=\; |s\rangle
+\]
+recovers the hidden shift $s \in \F^n$ with probability $1$, achieving an exponential query separation over classical algorithms. Because Theorem~\ref{thm:dual_degree_scaling} proves $\deg(\tilde{f})$ can grow as $\Theta(\sqrt{n})$ inside $\AJ(2^k)$, synthesizing $U_{\tilde{f}}$ directly from the algebraic normal form of $\tilde{f}$ would require multi-controlled $C^{\Theta(\sqrt{n})}Z$ gates. Remarkably, the Jordan-basis triangular structure of Lemma~\ref{lem:wdeg_inv} eliminates all high-arity gates and all ancilla qubits simultaneously.
+
+\paragraph{General $0$-ancilla, arity-$\le 3$, $O(m^3)$-gate architecture.}
+Split the $n = 2m$ qubits into two $m$-qubit registers $|a\rangle|b\rangle$ (with zero ancillas). Using $\tilde{f}(a, b) = a \cdot \lambda^{-1}(a \oplus b) \oplus c(\lambda^{-1}(a \oplus b))$ (Lemma~\ref{lem:walsh_dual_formula}(1)):
+\begin{enumerate}
+  \item \emph{Diagonal--antidiagonal transform ($m$ CNOTs):} $|a\rangle|b\rangle \mapsto |a\rangle|a \oplus b\rangle = |a\rangle|v\rangle$.
+  \item \emph{Jordan butterfly $U$ ($\frac{m}{2}\log_2 m$ CNOTs):} Apply the upper M\"obius butterfly implementing $|v\rangle \mapsto |Uv\rangle = |y\rangle$ in-place ($U^2 = I$ by Lemma~\ref{lem:jordan_hadamard}(2)).
+  \item \emph{In-place triangular inversion $\lambda_J^{-1}$ (ascending pass $r = 0, \dots, m-1$):} By Lemma~\ref{lem:wdeg_inv}(1), $x_r = y_r \oplus P_r(x_0, \dots, x_{r-1})$ with $\deg(P_r) \le 2$ and $i + j + 1 \le r$ for every quadratic term $x_i x_j$. Updating qubits in ascending order $r = 0, \dots, m-1$ replaces $|y_r\rangle \mapsto |x_r\rangle$ completely in-place using only $\mathrm{X}$, $\mathrm{CNOT}$, and $\mathrm{CCX}$ (Toffoli) gates---at most $\sum_{0 \le i < j} (m - 1 - i - j) \le m^3 / 24$ Toffolis per pass.
+  \item \emph{Cubic phase and inner product:} Apply $c_J(x) := c(Ux)$ on the second register via $\mathrm{Z}$, $\mathrm{CZ}$, $\mathrm{CCZ}$ ($\le \binom{m}{3}$ $\mathrm{CCZ}$ gates), apply $U$ ($|x\rangle \mapsto |t\rangle$), apply $m$ parallel $\mathrm{CZ}(a_i, t_i)$ gates to imprint $(-1)^{a \cdot t}$, and uncompute $U$ ($|t\rangle \mapsto |x\rangle$). (Alternatively, one may apply $c(t)$ in standard coordinates while in $|t\rangle$, choosing whichever representation uses fewer $\mathrm{CCZ}$ gates.)
+  \item \emph{Uncomputation:} Apply $\lambda_J$ in descending order $r = m-1, \dots, 0$, uncompute $U$, and uncompute the $m$ CNOTs, restoring $|a\rangle|b\rangle$ with exact phase $(-1)^{\tilde{f}(a,b)}$.
+\end{enumerate}
+The forward oracle $U_f$ has the exact same symmetric complexity (at most $O(m^3) = O(n^3)$ gates of arity $\le 3$ and $0$ ancillas).
+
+\paragraph{Verified concrete benchmarks for $n = 8$ and $n = 16$.}
+Table~\ref{tab:quantum_bench} summarizes full gate-level state-vector simulations (verified across all $2^8 = 256$ and $2^{16} = 65{,}536$ amplitudes by \texttt{verify\_dual\_degree\_growth.py}):
+\begin{itemize}
+  \item \emph{Linear-slope benchmark:} $f(x, y) = x \cdot y \oplus c_m(x \oplus y)$ with $c_m(t) = \sum_{i=0}^{m-1} t_i t_{i+1} t_{i+2}$ at $n = 8$ and $n = 16$ compiles $U_f$ in exactly $m\,\mathrm{CCZ} + m\,\mathrm{CZ} + 2m\,\mathrm{CNOT}$ ($+ 2m\,\mathrm{X}$ for $U_{\tilde{f}}$), recovering hidden shifts $s = \texttt{0xb5}$ ($n=8$) and $s = \texttt{0xb5ca}$ ($n=16$) with probability $1$.
+  \item \emph{Quintic-dual benchmark (\texttt{0x68719e73eff}, $n = 16$, $\deg(\tilde{f}) = 5$):} Whereas naive dual-ANF synthesis requires $1{,}024\,C^4Z + 576\,C^3Z + 320\,\mathrm{CCZ}$ non-Clifford gates, our Jordan-basis inversion compiles \emph{both} $U_f$ and $U_{\tilde{f}}$ with $0$ ancillas, $0$ $C^3Z/C^4Z$ gates, and only $38\,\mathrm{CCX} + 23\,\mathrm{CCZ} = 61$ three-qubit non-Clifford gates ($198$ gates total: $38\,\mathrm{CCX} + 23\,\mathrm{CCZ} + 30\,\mathrm{CZ} + 98\,\mathrm{CNOT} + 2\,\mathrm{X} + 7\,\mathrm{Z}$; or $71$ three-qubit gates and $207$ total using standard $c(t)$). Full $65{,}536$-amplitude simulation of R\"otteler's circuit recovers the hidden shift $s = \texttt{0xcafe}$ with probability $1$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Verified ancilla-free reversible phase oracle benchmarks for R\"otteler's hidden-shift algorithm at $n = 8$ and $n = 16$ ($\mathrm{CX} = \mathrm{CNOT}$; all verified on $2^n$ amplitudes with probability-$1$ shift recovery).}
+\label{tab:quantum_bench}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrlll}
+\toprule
+Instance & $n$ & $\deg f/\tilde{f}$ & Naive dual non-Clifford & $0$-ancilla $U_{\tilde{f}}$ gates & Shift $s$ \\
+\midrule
+Linear $c_4(t)$ & $8$ & $3/3$ & $4\,\mathrm{CCZ}$ & $4\,\mathrm{CCZ}{+}4\,\mathrm{CZ}{+}8\,\mathrm{CX}{+}8\,\mathrm{X}$ ($24$) & \texttt{0xb5} \\
+Linear $c_8(t)$ & $16$ & $3/3$ & $8\,\mathrm{CCZ}$ & $8\,\mathrm{CCZ}{+}8\,\mathrm{CZ}{+}16\,\mathrm{CX}{+}16\,\mathrm{X}$ ($48$) & \texttt{0xb5ca} \\
+\texttt{0x68719e73eff} ($c_J$) & $16$ & $3/\mathbf{5}$ & $1024\,C^4Z{+}576\,C^3Z{+}320\,\mathrm{CCZ}$ & $38\,\mathrm{CCX}{+}23\,\mathrm{CCZ}$ ($61$ 3q; $198$ tot.) & \texttt{0xcafe} \\
+\texttt{0x68719e73eff} ($c$) & $16$ & $3/\mathbf{5}$ & $1024\,C^4Z{+}576\,C^3Z{+}320\,\mathrm{CCZ}$ & $38\,\mathrm{CCX}{+}33\,\mathrm{CCZ}$ ($71$ 3q; $207$ tot.) & \texttt{0xcafe} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Translation-invariant quantum hypergraph states}
+\label{subsec:hypergraph}
 
 Every Boolean function $f : \F^n \to \F$ of algebraic degree at most three defines an $n$-qubit \emph{quantum hypergraph state}~\cite{rossi2013}
 \[
   |\psi_f\rangle \;=\; \frac{1}{\sqrt{2^n}} \sum_{x \in \F^n} (-1)^{f(x)} |x\rangle,
 \]
-prepared from $|+\rangle^{\otimes n}$ by commuting diagonal gates $Z, CZ, CCZ$ (the third level of the Clifford hierarchy). Under this correspondence, rotation symmetry means the hypergraph is \emph{translation-invariant} on a ring of $n$ qubits, and bentness means $|\psi_f\rangle$ has a \emph{flat Hadamard spectrum} ($|\langle y | H^{\otimes n} | \psi_f \rangle| = 2^{-n/2}$ for every $y \in \F^n$). Theorem~\ref{thm:main_infinite} thus yields an explicit affine family of $2^{(n^2 + 2n + 14 - 2(-1)^k)/12}$ translation-invariant flat-spectrum hypergraph states of degree $\le 3$ on rings of $n = 2^k$ qubits, while Result~\ref{res:n16} provides a structural rigidity (no-go) theorem on $16$-qubit rings: every flat-spectrum translation-invariant degree-$\le 3$ hypergraph state on $16$ qubits is Maiorana--McFarland across the antipodal bipartition and carries a trivial (constant) phase on the antidiagonal $A$.
+prepared from $|+\rangle^{\otimes n}$ by commuting diagonal gates $Z, CZ, CCZ$ (the third level of the Clifford hierarchy). Under this correspondence, rotation symmetry means the hypergraph is \emph{translation-invariant} on a ring of $n$ qubits, and bentness means $|\psi_f\rangle$ has a \emph{flat Hadamard spectrum} ($|\langle y | H^{\otimes n} | \psi_f \rangle| = 2^{-n/2}$ for every $y \in \F^n$). Theorem~\ref{thm:main_infinite} thus yields an explicit affine family of $2^{(n^2 + 2n + 14 - 2(-1)^k)/12}$ translation-invariant flat-spectrum hypergraph states of degree $\le 3$ on rings of $n = 2^k$ qubits, while Theorem~\ref{thm:dual_degree_scaling} shows that applying $H^{\otimes n}$ maps states in $\AJ(2^k)$ to flat-spectrum hypergraph states whose interaction hyperedges have size up to $\Theta(\sqrt{n})$ (yet strictly bounded below the unrestricted $\lfloor(n+6)/4\rfloor$ ceiling for all $n \ge 32$). Result~\ref{res:n16} provides a structural rigidity theorem on $16$-qubit rings: every flat-spectrum translation-invariant degree-$\le 3$ hypergraph state on $16$ qubits is Maiorana--McFarland across the antipodal bipartition and carries a constant phase on the antidiagonal $A$.
 
-We conclude with three natural open problems:
+\subsection{Open problems}
+\label{subsec:open}
+
+We highlight four natural open problems raised by our results:
 \begin{conjecture}[Jordan-flag rigidity in the $T=0$ sector for all $n = 2^k$]
 \label{conj:t0_all}
 For every $k \ge 2$, every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(2^k)$ with $T = 0$ belongs to $\AJ(2^k)$.
@@ -698,21 +1090,96 @@ For every $k \ge 2$, every rotation-symmetric bent function $f \in \mathcal{RS}_
 \label{conj:p2}
 For every $k \ge 2$, every rotation-symmetric bent Boolean function $f : \F^{2^k} \to \F$ (of any algebraic degree) is constant on at least one of the two antipodal $m$-flats $D$ or $A$.
 \end{conjecture}
-We note that by a $2$-group fixed-point argument on the cyclic shift $\langle \rho \rangle$, Conjecture~\ref{conj:p2} is equivalent to the oddness of the number of $m$-dimensional affine flats on which $f$ is constant, and would in particular settle the quartic homogeneous conjecture $H(16,4) = \emptyset$.
+By a $2$-group fixed-point argument on the cyclic shift $\langle \rho \rangle$, Conjecture~\ref{conj:p2} is equivalent to the oddness of the number of $m$-dimensional affine flats on which $f$ is constant, and would in particular settle the quartic homogeneous conjecture $H(16,4) = \emptyset$.
+
+Finally, regarding dual algebraic degrees beyond $\AJ(2^k)$: does \emph{every} cubic RS bent function in $n = 2^k$ variables (including any potential $T \ne 0$ functions for $n \ge 32$) obey the sublinear barrier $\deg(\tilde{f}) = O(\sqrt{n})$, or can non-Jordan-flag cubic RS bent functions (e.g., for $n$ with odd factors or $T \ne 0$) approach the linear Canteaut--Videau ceiling $\Theta(n)$?
 
 % ==============================================================================
-\section{Reproducibility and Verification Artifacts}
+\section{Higher-Degree and Modular-Cohomology Extensions}
+\label{sec:extensions}
+% ==============================================================================
+
+\subsection{Degree-5 and general odd-degree variable-permutation Jordan-flag families}
+\label{subsec:deg5_ext}
+
+The cubic Jordan-flag construction of Section~\ref{sec:main} extends directly to degree~$5$ and arbitrary odd algebraic degree $D = d + 1 = 2r + 1 \ge 3$ in every power-of-two dimension $n = 2^k$ ($m = n/2 = 2^{k-1}$). For any strictly increasing $d$-tuple $A = (a_1, \dots, a_d)$ with $0 \le a_1 < \dots < a_d < m$, define the $d$-fold Leibniz--Jordan operator $E_A(t) := \bigodot_{a \in A} N^a(t)$. Iterating Lemma~\ref{lem:leibniz} ($V_{p_1} \odot \cdots \odot V_{p_d} \subseteq V_{\sum p_\ell - (d-1)}$) shows that the linear-sum threshold
+\begin{equation}
+  \label{eq:leibniz_thresh_d}
+  \sum_{a \in A} a \;\ge\; (d - 1)m - (d - 2) \;=\; (d - 1)(m - 1) + 1
+\end{equation}
+guarantees strict Jordan-flag unitriangularity ($D_h E_A(t) \in V_{r-1}$ for all $h \in V_r$) for every $d \ge 1$ and $m = 2^{k-1}$, and is sharp as a linear-sum threshold for $d = 4$ and all $m \ge 8$ (witnessed by $A = (3, m-3, m-2, m-1)$ of sum $3m - 3$). Writing $\mathrm{ops}_d(m)$ for the set of $d$-tuples satisfying~\eqref{eq:leibniz_thresh_d} and $\mathcal{L}_d := \mathrm{span}_{\F}\{E_A : A \in \mathrm{ops}_d(m)\}$, the substitution $b_i = m - 1 - a_{d+1-i}$ gives $N_d(m) := |\mathrm{ops}_d(m)| = [q^{m - 2 - \binom{d}{2}}]\, \frac{1}{(1-q)\prod_{j=1}^d (1-q^j)} = \frac{m^d}{(d!)^2} + O(m^{d-1})$. (Unlike $d = 2$, where $a + b \ge m$ is both necessary and sufficient, for $d \ge 3$ exact bitwise-OR containment in $V_{2^s}$ admits additional unitriangular operators below~\eqref{eq:leibniz_thresh_d}, e.g., $91$ vs.\ $53$ at $d = 4, m = 16$.)
+
+Because $t_i^2 = t_i$ over $\F$, $E_A(t)_0$ mixes degrees $1, \dots, d$. However, Lucas's theorem yields an explicit lower-degree correction $\widehat{E}_A \in \mathcal{L}_{\le d} := \bigoplus_{j=1}^d \mathcal{L}_j$ (with $\widehat{E}_A \equiv E_A \pmod{\mathcal{L}_{\le d-1}}$) such that $t_0 \widehat{E}_A(t)_0$ is \emph{identically purely $t$-homogeneous of degree $d + 1$}, block-diagonalizing the full RS coboundary system across degrees $1\dots 2, 3, \dots, d + 1$. For every \emph{odd} degree $D = d + 1 = 2r + 1 \ge 3$, the characteristic-$2$ ring automorphism $\Psi(u_i) := u_i + (e_2 + \cdots + e_D)$ on $\F[u_1, \dots, u_D]/(u_i^m)$ (generalizing Remark~\ref{rem:automorphism_hilbert}, using $D \equiv 1 \pmod 2$ to map $e_1 \mapsto e_1 + e_2 + \cdots + e_D$) proves that $\Lambda^D(R)$ is graded-free over $\F[e_1]/(e_1^m)$ with palindromic Hilbert series $H_{m,D}(q) = q^{\binom{D}{2}} \binom{m}{D}_q / [m]_q$, collapsing the exact degree-$D$ coboundary rank to a partition function:
+
+\begin{proposition}[Exact odd-degree coboundary rank and asymptotic multiplier]
+\label{prop:odd_deg_rank}
+For every $k \ge 2$ ($m = 2^{k-1}$) and every odd integer $D = d + 1 = 2r + 1 \ge 3$ with $D \le m$:
+\begin{enumerate}
+  \item The exact degree-$D$ RS coboundary rank on $\mathcal{L}_d$ (equivalently on $\widehat{\mathcal{L}}_d$) is
+  \[
+    \rk_D(m) \;=\; p_{\le D}\!\left(m - 2 - \binom{D}{2}\right) \;=\; \left[q^{m - 2 - \binom{D}{2}}\right] \frac{1}{\prod_{j=1}^D (1 - q^j)},
+  \]
+  leaving $N_d(m) - \rk_D(m) = \big[q^{m - 2 - \binom{d}{2}}\big] \frac{1}{(1-q)^2 (1-q^2)\cdots(1-q^{d-1})(1-q^{d+1})} = \frac{m^d}{(d-1)!\,(d+1)!} + O(m^{d-1})$ free degree-$d$ perturbation directions in $\lambda$. (At $D = 3$, $p_{\le 3}(m - 5) = \frac{m^2 - 4m + 2 + 2(-1)^k}{12}$ recovers Proposition~\ref{prop:cubic_rank}.)
+  \item Combining the odd-degree corrected blocks $\mathcal{L}_1^{\mathrm{RS}} \oplus \bigoplus_{j=1}^r \widehat{\mathcal{L}}_{2j}^{\mathrm{RS}}$ with $c(t) \in \mathcal{RS}_{\le 2r+1}(\F^m)$ yields a single affine space of RS bent functions of degree at most $2r + 1$ whose leading affine dimension exceeds fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$~\cite{sutang,sutang2017} (dimension $\sim \frac{m^{2r}}{(2r+1)!}$) by the exact asymptotic multiplier
+  \[
+    1 + \frac{1}{(2r - 1)!}
+  \]
+  ($2\times$ at $D = 3$, $\frac{7}{6}\times$ at $D = 5$, $\frac{121}{120}\times$ at $D = 7$), multiplying the total count of bent functions inside a single affine space by $2^{\frac{m^{2r}}{(2r-1)!(2r+1)!} + O(m^{2r-1})}$.
+\end{enumerate}
+\end{proposition}
+
+Table~\ref{tab:deg5} lists the verified degree-$5$ dimensions for $n = 16, 32, 64, 128$ (computed via \path{verify_deg5_jordan_family.py}, which also checks $\rk_7(32) = p_{\le 7}(9) = 28$ directly). Notably, even for the even layer $D = 4$, direct computation yields $\rk_4(m) = p_{\le 4}(m - 8)$ for $m \in \{8, 16, 32, 64\}$ ($1, 15, 169, 1{,}575$); proving this even-degree identity for all $k$ remains open. Explicit verified witnesses include:
+\begin{itemize}
+  \item \emph{$n = 32$ pure-$\mathcal{L}_4$ witness:} $\eta(t) = E_{(8,11,12,15)}(t) \oplus E_{(11,13,14,15)}(t)$, yielding a degree-$4$ permutation $\lambda$ ($954$ terms in $\lambda_0$, verified $65{,}536/65{,}536$ bijective) and an explicit $2{,}502$-term degree-$5$ RS coboundary phase $c(t)$.
+  \item \emph{$n = 16$ minimal corrected witness:} $\eta(t) = \widehat{E}_{(4,5,6,7)}(t) = E_{(4,5,6,7)}(t) \oplus E_{(5,6,7)}(t)$, with $26$ terms in $\lambda_0$ and a $16$-term purely degree-$5$ phase $c(t)$, verified exhaustively over all $65{,}536$ inputs of $\F^{16}$ (RS and $|W_f(u)| = 256$).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Verified degree-$5$ Jordan-flag affine family dimensions for $n = 16, 32, 64, 128$, compared with fixed-slope $\mathcal{RS}_{\le 5}(\F^m)$.}
+\label{tab:deg5}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+$n$ & $m$ & $N_4(m)$ & $\rk_5(m)$ & Pure-$\mathcal{L}_4$ dim & $\widehat{\mathcal{L}}_4$ dim & $\mathcal{L}_{\le 4}^{\mathrm{RS}}$ dim & Fixed-slope & Full $\AJ^{(5)}$ dim \\
+\midrule
+$16$  & $8$  & $1$       & $0$       & $0$        & $1$        & $19$       & $30$        & $\mathbf{49}$ \\
+$32$  & $16$ & $53$      & $5$       & $25$       & $48$       & $163$      & $434$       & $\mathbf{597}$ \\
+$64$  & $32$ & $1{,}292$ & $192$     & $905$      & $1{,}100$  & $1{,}896$  & $7{,}594$   & $\mathbf{9{,}490}$ \\
+$128$ & $64$ & $24{,}735$& $4{,}319$ & $18{,}916$ & $20{,}416$ & $26{,}319$ & $129{,}754$ & $\mathbf{156{,}073}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Remark on modular cohomology of Grassmannians}
+\label{subsec:grassmann_remark}
+
+\begin{remark}[Prime-power generalization to $H^*(\mathrm{Gr}(r, p^a); \mathbb{F}_p)$]
+The $S_D$-equivariant exterior-power automorphism underlying Remark~\ref{rem:automorphism_hilbert} and Proposition~\ref{prop:odd_deg_rank} generalizes to every prime power $m = p^a$ over $\mathbb{F}_p$: via the Pieri isomorphism $\Lambda^r(\mathbb{F}_p[u]/(u^m)) \cong H^*(\mathrm{Gr}(r, p^a); \mathbb{F}_p)$, multiplication by $e_1$ corresponds to cup-product multiplication by the hyperplane class $h \in H^2(\mathrm{Gr}(r, p^a); \mathbb{F}_p)$, and conjugation by the generalized automorphism $\Phi$ determines the complete graded Jordan canonical form of $h$ on $H^*(\mathrm{Gr}(r, p^a); \mathbb{F}_p)$---yielding exclusively full-size Jordan blocks of size $m$ whenever $p \nmid r$, and an exact graded classification of the exceptional blocks (sizes $1$ or $m - 1$) whenever $p \mid r$, extending the ungraded $p = 2, r = 2$ decomposition of Korhonen~\cite{korhonen2021}. This modular-representation-theoretic development is reserved for a separate companion paper.
+\end{remark}
+
+% ==============================================================================
+\section{Reproducibility, Lean 4 Formalization, and Verification Artifacts}
 \label{sec:repro}
 % ==============================================================================
 
-Two standalone, zero-dependency Python~3 scripts and a self-contained Lean~4 formalization archived under \path{research_updates/2026_12_02_cubic_jordan_flag/} in \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification} independently verify all algebraic, spectral, and computational claims:
+All machine-checked Lean~4 proofs and zero-dependency Python~3 verification scripts are publicly archived at \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification} under the subdirectories \path{research_updates/2026_12_02_cubic_jordan_flag/} (items~1--3) and \path{research_updates/2026_12_03_generalizations/} (items~4--5):
 \begin{enumerate}
-  \item \texttt{lean/} (Lean~4.19.0, $10$ modules, zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}) provides a complete, gap-free machine-checked kernel formalization of $44$ main theorems culminating in \texttt{theorem\_3\_2\_complete}, which proves \emph{both} parts of Theorem~\ref{thm:main_infinite} end-to-end on actual Boolean functions on $\F^{2^k}$ for every $k \ge 2$: nilpotency $N^{2^r} = 0$, the discrete Leibniz rule (Lemma~\ref{lem:leibniz}), injectivity and bijectivity of Jordan-flag unitriangular maps, character orthogonality and general Maiorana--McFarland bentness, the complete RS coboundary characterization and exact lift count (Lemma~\ref{lem:rs_coboundary}), Lucas's theorem mod~$2$ and the Leibniz--Jordan basis characterization (Lemma~\ref{lem:leibniz_basis}), short-orbit redundancy and linear-fiber surjectivity (Lemma~\ref{lem:short_orbit_redundant}), the graded $\mathrm{GL}_2(\F)$ Dickson-invariant theorem and $S_3$-invariant Frobenius duality on $\F[\Z_m^2]$ (Proposition~\ref{prop:cubic_rank}), the exact Hilbert partition count $\Delta(s)$ and central Jacobsthal coefficient $\Delta(m-1) = J(k-2)$, Corollaries~\ref{cor:codim_jacobsthal}--\ref{cor:fixed_slope}, function-level distinctness, and the exact cardinality $|\AJ(2^k)| = 2^{(n^2 + 2n + 14 - 2(-1)^k)/12}$. Running \texttt{lake build} and \texttt{lake env lean JordanFlag/Audit.lean} (logged verbatim in \texttt{lean/LEAN\_AUDIT\_LOG.txt}) confirms zero errors, zero warnings, and that all $44$ theorems depend exclusively on standard Lean axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, with $10$ theorems depending on no axioms at all).
-  \item \texttt{verify\_n16\_pure\_algebraic.py} reproduces Result~\ref{res:n16} in full ($224$ Tier~1, $24$ Tier~2, $4$ Tier~3A, and $2$ Tier~3B classes with $0$ enumerated points; $7$-step Jordan-flag necessity and $8$-layer unitriangular sufficiency for $T=0$ with $0$ DFS nodes; plus direct $2^{16}$ truth-table autocorrelation and FWHT witness checks) in approximately $34$\,s on a single CPU core.
-  \item \texttt{verify\_jordan\_formula\_and\_n32.py} reproduces Table~\ref{tab:dims} directly by $\F$-linear algebra from $n = 4$ through $n = 256$ (all seven dimensions matching~\eqref{eq:main_dim} exactly), executes the complete descending Jordan-flag closure of Result~\ref{res:n32} ($45/45$ equations in $1.28$\,s), and runs direct $65{,}536$-point bijection checks inside and outside $\AJ(32)$.
+  \item \textbf{Lean~4.19.0 formalization of Theorem~\ref{thm:main_infinite}(1)--(2)} (\path{lean/} and automated CI workflow \path{.github/workflows/lean-jordan-flag.yml}): a complete, self-contained, zero-Mathlib Lean~4.19.0 formalization ($10$ modules, $44$ main theorems, zero \texttt{sorry}, zero \texttt{native\_decide}) culminating in \texttt{theorem\_3\_2\_complete}, which proves \emph{both} parts of our first main theorem (Theorem~\ref{thm:main_infinite}) end-to-end on actual Boolean functions on $\F^{2^k}$ for every $k \ge 2$---covering nilpotency $N^{2^r} = 0$, the discrete Leibniz rule (Lemma~\ref{lem:leibniz}), injectivity and bijectivity of Jordan-flag unitriangular maps, character orthogonality and Maiorana--McFarland bentness, the RS coboundary characterization (Lemma~\ref{lem:rs_coboundary}), Lucas's theorem mod~$2$ and the Leibniz--Jordan basis (Lemma~\ref{lem:leibniz_basis}), short-orbit redundancy and linear-fiber surjectivity (Lemma~\ref{lem:short_orbit_redundant}), the graded $\GL_2(\F)$ Dickson-invariant theorem and $S_3$-invariant Frobenius duality (Proposition~\ref{prop:cubic_rank}), Corollaries~\ref{cor:codim_jacobsthal}--\ref{cor:fixed_slope}, function-level distinctness, and exact cardinality $|\AJ(2^k)| = 2^{(n^2+2n+14-2(-1)^k)/12}$. Running \texttt{lake build} and \texttt{lake env lean JordanFlag/Audit.lean} (logged verbatim in \path{lean/LEAN_AUDIT_LOG.txt} and verified automatically by GitHub Actions CI) confirms zero errors, zero warnings, and dependence exclusively on standard Lean axioms (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}). Machine-checked Lean formalization of the new $\Theta(\sqrt{n})$ dual-degree theorem (Theorem~\ref{thm:dual_degree_scaling}) and the odd-degree extension (Section~\ref{sec:extensions}) is left for future work.
+  \item \path{verify_n16_pure_algebraic.py}: reproduces Result~\ref{res:n16} in full ($224$ Tier~1, $24$ Tier~2, $4$ Tier~3A, and $2$ Tier~3B classes with $0$ enumerated points; $7$-step Jordan-flag necessity and $8$-layer unitriangular sufficiency for $T=0$ with $0$ DFS nodes; plus direct $2^{16}$ truth-table autocorrelation and FWHT witness checks) in approximately $34$\,s.
+  \item \path{verify_jordan_formula_and_n32.py}: reproduces Table~\ref{tab:dims} directly by $\F$-linear algebra from $n = 4$ through $n = 256$, executes the complete descending Jordan-flag closure of Result~\ref{res:n32} ($45/45$ equations in $1.28$\,s), and runs direct $65{,}536$-point bijection checks inside and outside $\AJ(32)$.
+  \item \path{verify_dual_degree_growth.py}: zero-dependency verifier reproducing Lemmas~\ref{lem:jordan_hadamard}--\ref{lem:sharpened_wdeg} (including exact $\max\wdeg(\ker\partial|_{\Lambda^3}) = 2m - 2$ for $m = 4, 8, 16$ and $\max \wdeg(c) = 2m + 1$ over all of $\AJ(16)$ and $\AJ(32)$), Corollary~\ref{cor:exact_finite_max} (exhaustive $4{,}096$-slope $n=16$ census, exact $65{,}536$-point FWHT of \texttt{0x68719e73eff}, exact $65{,}536$-point M\"obius check of the $n=32$ witness, and the $n=64$ witness), Table~\ref{tab:dual_growth} (exact $(d+1)$-subspace verification of $f_{m,h}$ up to $n = 1024$), and full state-vector simulations of all ancilla-free R\"otteler hidden-shift oracles in Table~\ref{tab:quantum_bench} (all checks passing in $\approx 23$\,s).
+  \item \path{verify_deg5_jordan_family.py}: zero-dependency verifier reproducing Table~\ref{tab:deg5} via both direct M\"obius orbit evaluation and Lucas block-diagonal decoupling, verifying $\rk_7(32) = 28$ at degree~$7$, and validating both the $n = 32$ pure-$\mathcal{L}_4$ witness and the $n = 16$ minimal corrected degree-$5$ witness (passing in $\approx 14$\,s).
 \end{enumerate}
 
-\begin{thebibliography}{16}
+\begin{thebibliography}{20}
+
+\bibitem{boura2013}
+C.~Boura and A.~Canteaut, On the influence of the algebraic degree of $F^{-1}$ on the algebraic degree of $G \circ F$, \emph{IEEE Transactions on Information Theory} 59(1) (2013), 691--702, \href{https://doi.org/10.1109/TIT.2012.2214203}{doi:10.1109/TIT.2012.2214203}.
+
+\bibitem{canteaut2002}
+A.~Canteaut and M.~Videau, Degree of composition of highly nonlinear functions and applications to higher order differential cryptanalysis, in \emph{Advances in Cryptology --- EUROCRYPT 2002}, LNCS 2332, Springer (2002), 518--533, \href{https://doi.org/10.1007/3-540-46035-7_34}{doi:10.1007/3-540-46035-7\_34}.
 
 \bibitem{carlet_book}
 C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, Cambridge (2021).
@@ -726,6 +1193,12 @@ L.~E.~Dickson, A fundamental system of invariants of the general modular linear 
 \bibitem{gao2012}
 G.~Gao, W.~Liu, X.~Zhang, and C.~Carlet, Constructions of quadratic and cubic rotation symmetric bent functions, \emph{IEEE Transactions on Information Theory} 58(7) (2012), 4908--4913.
 
+\bibitem{hou1998}
+X.-D.~Hou, Cubic bent functions, \emph{Discrete Mathematics} 189(1--3) (1998), 149--161, \href{https://doi.org/10.1016/S0012-365X(98)00008-9}{doi:10.1016/S0012-365X(98)00008-9}.
+
+\bibitem{korhonen2021}
+M.~Korhonen, Decomposition of exterior and symmetric squares in characteristic two, \emph{Linear Algebra and its Applications} 624 (2021), 349--363, \href{https://doi.org/10.1016/j.laa.2021.04.018}{doi:10.1016/j.laa.2021.04.018}.
+
 \bibitem{mesnager_book}
 S.~Mesnager, \emph{Bent Functions: Fundamentals and Results}, Springer, Cham (2016).
 
@@ -735,6 +1208,9 @@ M.~Rossi, M.~Huber, D.~Bru\ss, and C.~Macchiavello, Quantum hypergraph states, \
 \bibitem{rothaus}
 O.~S.~Rothaus, On ``bent'' functions, \emph{Journal of Combinatorial Theory, Series A} 20(3) (1976), 300--305.
 
+\bibitem{rotteler2010}
+M.~R\"otteler, Quantum algorithms for highly non-linear Boolean functions, in \emph{Proceedings of the Twenty-First Annual ACM--SIAM Symposium on Discrete Algorithms (SODA 2010)}, SIAM (2010), 448--457, \href{https://arxiv.org/abs/0811.3208}{arXiv:0811.3208}.
+
 \bibitem{stanica2004}
 P.~St\u{a}nic\u{a}, S.~Maitra, and J.~A.~Clark, Results on rotation symmetric bent and correlation immune Boolean functions, in \emph{Fast Software Encryption (FSE 2004)}, LNCS 3017, Springer (2004), 161--177.
 
@@ -743,6 +1219,9 @@ P.~St\u{a}nic\u{a} and S.~Maitra, Rotation symmetric Boolean functions---count a
 
 \bibitem{sutang}
 S.~Su and X.~Tang, On the systematic constructions of rotation symmetric bent functions with any possible algebraic degrees, \href{https://arxiv.org/abs/1505.02875}{arXiv:1505.02875} / IACR ePrint 2015/451 (2015).
+
+\bibitem{sutang2017}
+S.~Su and X.~Tang, Systematic constructions of rotation symmetric bent functions, $2$-rotation symmetric bent functions, and bent idempotent functions, \emph{IEEE Transactions on Information Theory} 63(7) (2017), 4658--4667, \href{https://doi.org/10.1109/TIT.2016.2621751}{doi:10.1109/TIT.2016.2621751}.
 
 \bibitem{sun}
 L.~Sun, Z.~Shi, J.~Liu, and F.-W.~Fu, On the conjecture about the nonexistence of homogeneous rotation symmetric bent functions, \emph{Designs, Codes and Cryptography} 94(4), article 93 (2026), \href{https://doi.org/10.1007/s10623-026-01848-4}{doi:10.1007/s10623-026-01848-4}.
