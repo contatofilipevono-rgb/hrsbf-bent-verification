@@ -394,8 +394,12 @@ def transfer (e : H → G ≃ G) (x : G → R) (g : G) : R :=
 theorem identityPairing_adjoint (e : G ≃ G)
     (he : ∀ g, e (g⁻¹) = (e g)⁻¹) (x y : G → R) :
     identityPairing (x ∘ e) y = identityPairing x (y ∘ e.symm) := by
-  simpa only [Function.comp_apply, Equiv.symm_apply_apply] using
-    identityPairing_equiv e he x (y ∘ e.symm)
+  have hc : (y ∘ e.symm) ∘ e = y := by
+    funext g
+    simp only [Function.comp_apply, Equiv.symm_apply_apply]
+  have hh := identityPairing_equiv e he x (y ∘ e.symm)
+  rw [hc] at hh
+  exact hh
 
 theorem transfer_selfAdjoint (e : H → G ≃ G) (invIndex : H ≃ H)
     (he : ∀ i g, e i (g⁻¹) = (e i g)⁻¹)
