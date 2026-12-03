@@ -1108,6 +1108,7 @@ def transferLinear (e : H → G ≃ G) : Module.End K (G → K) where
     exact (Finset.mul_sum _ _ _).symm
 
 /-- Rank duality for the actual transfer on finite group coefficient functions. -/
+set_option maxHeartbeats 800000 in
 theorem coefficient_transfer_rank_duality (e : H → G ≃ G) (invIndex : H ≃ H)
     (he : ∀ i g, e i (g⁻¹) = (e i g)⁻¹)
     (hi : ∀ i, e (invIndex i) = (e i).symm)
@@ -1116,9 +1117,14 @@ theorem coefficient_transfer_rank_duality (e : H → G ≃ G) (invIndex : H ≃ 
       Module.finrank K ↥(LinearMap.range (transferLinear (K := K) e) ⊓
         (identityBilinear : LinearMap.BilinForm K (G → K)).orthogonal I) =
         Module.finrank K ↥(LinearMap.range (transferLinear (K := K) e)) := by
-  apply rank_image_add_orthogonal_intersection identityBilinear identityBilinear_nondegenerate
-  intro x y
-  exact transfer_selfAdjoint e invIndex he hi x y
+  have hadj (x y : G → K) :
+      identityBilinear (transferLinear (K := K) e x) y =
+        identityBilinear x (transferLinear (K := K) e y) :=
+    transfer_selfAdjoint e invIndex he hi x y
+  exact rank_image_add_orthogonal_intersection
+    (identityBilinear : LinearMap.BilinForm K (G → K))
+    (identityBilinear_nondegenerate (G := G) (K := K))
+    (transferLinear (K := K) e) hadj I
 
 end TransferRank
 
