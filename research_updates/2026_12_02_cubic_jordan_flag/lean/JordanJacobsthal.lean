@@ -165,6 +165,9 @@ theorem char_sum {m : ℕ} (u : Word m) :
     simp only [if_neg hu]
     omega
 
+theorem bit_add_eq_zero (a b : ZMod 2) : a + b = 0 ↔ a = b := by
+  fin_cases a <;> fin_cases b <;> decide
+
 theorem character_orthogonality {m : ℕ} (u v : Word m) :
     (∑ x : Word m, sign (dot x u) * sign (dot x v)) =
       if u = v then (Fintype.card (Word m) : ℤ) else 0 := by
@@ -173,16 +176,10 @@ theorem character_orthogonality {m : ℕ} (u v : Word m) :
     constructor
     · intro h
       funext i
-      have hi : u i + v i = 0 := congrFun h i
-      revert hi
-      generalize u i = a
-      generalize v i = b
-      fin_cases a <;> fin_cases b <;> decide
+      exact (bit_add_eq_zero (u i) (v i)).mp (congrFun h i)
     · rintro rfl
       funext i
-      change u i + u i = 0
-      generalize u i = a
-      fin_cases a <;> decide
+      exact (bit_add_eq_zero (u i) (u i)).mpr rfl
   simpa only [← sign_add, ← dot_add_right, char_sum, h]
 
 /-- Absolute value of the actual binary Walsh sum of the fibre construction. -/
@@ -204,5 +201,131 @@ theorem binary_mm_abs {m : ℕ} (f : Word m → Word m) (c : Word m → ZMod 2)
 end BinaryWalsh
 
 #print axioms binary_mm_abs
+
+section Algebra
+
+open scoped BigOperators
+
+variable {G R : Type*} [Group G] [Fintype G] [CommRing R]
+
+/-- Coefficient of the group identity in the product of two group-algebra
+elements, represented as coefficient functions on a finite group. -/
+def identityPairing (x y : G → R) : R := ∑ g, x g * y g⁻¹
+
+theorem identityPairing_nondegenerate (x : G → R)
+    (h : ∀ y : G → R, identityPairing x y = 0) : x = 0 := by
+  classical
+  funext g
+  let y : G → R := fun a => if a = g⁻¹ then 1 else 0
+  have hy := h y
+  simpa [identityPairing, y, mul_ite] using hy
+
+theorem identityPairing_equiv (e : G ≃ G)
+    (he : ∀ g, e (g⁻¹) = (e g)⁻¹) (x y : G → R) :
+    identityPairing (x ∘ e) (y ∘ e) = identityPairing x y := by
+  simpa only [identityPairing, Function.comp_apply, he] using
+    (e.sum_comp (fun g => x g * y g⁻¹))
+
+variable {A S : Type*} [AddCommGroup A] [CommRing S]
+
+/-- Polarization cancels the arbitrary linear part before testing the flag. -/
+theorem polar_linear_mul (L p q : A →+ S) (t h : A) :
+    (L (t + h) + p (t + h) * q (t + h)) -
+        (L t + p t * q t) - (L h + p h * q h) =
+      p t * q h + p h * q t := by
+  simp only [map_add]
+  ring
+
+/-- The product identity for the difference of a ring endomorphism and the identity. -/
+theorem endomorphism_difference_mul (σ : S →+* S) (x y : S) :
+    σ (x * y) - x * y =
+      (σ x - x) * y + x * (σ y - y) + (σ x - x) * (σ y - y) := by
+  rw [map_mul]
+  ring
+
+end Algebra
+
+#print axioms identityPairing_nondegenerate
+#print axioms identityPairing_equiv
+#print axioms polar_linear_mul
+
+section Orbit
+
+open scoped BigOperators
+
+variable {A : Type*} [AddCommGroup A]
+
+/-- A periodic sequence is a cyclic difference exactly when its sum over
+one period vanishes. This applies separately to each monomial orbit. -/
+theorem exists_periodic_primitive_iff (a : ℕ → A) (m : ℕ)
+    (ha : ∀ n, a (m + n) = a n) :
+    (∃ c : ℕ → A, (∀ n, c (m + n) = c n) ∧
+        (∀ n, c (n + 1) - c n = a n)) ↔
+      (∑ i ∈ Finset.range m, a i) = 0 := by
+  constructor
+  · rintro ⟨c, hc, hd⟩
+    have ht (n : ℕ) : (∑ i ∈ Finset.range n, a i) = c n - c 0 := by
+      induction n with
+      | zero => simp
+      | succ n ih =>
+          rw [Finset.sum_range_succ, ih, ← hd n]
+          abel
+    have hcm : c m = c 0 := by simpa using hc 0
+    simpa [hcm] using ht m
+  · intro hs
+    let c : ℕ → A := fun n => ∑ i ∈ Finset.range n, a i
+    refine ⟨c, ?_, ?_⟩
+    · intro n
+      simp [c, Finset.sum_range_add, hs, ha]
+    · intro n
+      dsimp [c]
+      rw [Finset.sum_range_succ]
+      abel
+
+end Orbit
+
+#print axioms exists_periodic_primitive_iff
+
+section Hilbert
+
+/-- Weighted monomials contributing to the middle Hilbert coefficient. -/
+def CentralMonomials (m : ℕ) :=
+  {p : ℕ × ℕ // 2 * p.1 + 3 * p.2 + 4 = m}
+
+/-- For even degree, the exponent on the degree-three generator is even.
+Its half determines the other exponent. -/
+def centralMonomialsEquiv (j : ℕ) :
+    CentralMonomials (2 * j + 4) ≃ Fin (j / 3 + 1) where
+  toFun p := ⟨p.val.2 / 2, by
+    have hp := p.property
+    change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * j + 4 at hp
+    omega⟩
+  invFun i := ⟨(j - 3 * i.val, 2 * i.val), by
+    have hi := i.isLt
+    change 2 * (j - 3 * i.val) + 3 * (2 * i.val) + 4 = 2 * j + 4
+    omega⟩
+  left_inv p := by
+    apply Subtype.ext
+    apply Prod.ext
+    · have hp := p.property
+      change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * j + 4 at hp
+      change j - 3 * (p.val.2 / 2) = p.val.1
+      omega
+    · have hp := p.property
+      change 2 * p.val.1 + 3 * p.val.2 + 4 = 2 * j + 4 at hp
+      change 2 * (p.val.2 / 2) = p.val.2
+      omega
+  right_inv i := by
+    apply Fin.ext
+    change (2 * i.val) / 2 = i.val
+    omega
+
+theorem card_centralMonomials (j : ℕ) :
+    Nat.card (CentralMonomials (2 * j + 4)) = j / 3 + 1 := by
+  simpa using Nat.card_congr (centralMonomialsEquiv j)
+
+end Hilbert
+
+#print axioms card_centralMonomials
 
 end JordanJacobsthal
