@@ -633,9 +633,41 @@ def verify_section_2_finite_witnesses():
         f"deg(lam^-1)={d_inv32} (upper=5), deg(c o lam^-1)={d_cinv32} (upper=7) => deg(f_tilde)=7."
     )
 
-    # 2d. Exact n=64 (m=32) RS-admissible witness with deg(lam^-1) = 7 (upper=7) => deg(f_tilde) >= 8
-    m64 = 32
-    full64 = (1 << m64) - 1
+    # 2d & 2e. Compact single-generator S_3-coboundary witnesses for n=64 (m=32) and n=128 (m=64)
+    # with 100% EXACT algebraic verification of ALL RS coboundary equations (linear, long deg-2,
+    # short deg-2 d=m/2, and ALL cubic orbits)!
+    def verify_all_rs_coboundary_eqs_exact(m_val, q_pairs, l_js):
+        row0 = [0] * m_val
+        for r in range(m_val):
+            mask = 0
+            for i in range(m_val):
+                j = (-i) % m_val
+                if (j & r) == j:
+                    mask |= 1 << i
+            row0[r] = mask
+        alpha = 0
+        for j in l_js:
+            alpha ^= row0[j]
+        beta = [[0] * m_val for _ in range(m_val)]
+        for a_val, b_val in q_pairs:
+            ra, rb = row0[a_val], row0[b_val]
+            alpha ^= ra & rb
+            for p in range(m_val):
+                rp = (ra >> p) & 1
+                bp = (rb >> p) & 1
+                if rp or bp:
+                    for q in range(p + 1, m_val):
+                        if (rp & ((rb >> q) & 1)) ^ (bp & ((ra >> q) & 1)):
+                            beta[p][q] ^= 1
+        assert (alpha & 1) == 0, "RS deg-1 eq failed"
+        for d in range(1, m_val // 2):
+            assert (((alpha >> d) & 1) ^ ((alpha >> (m_val - d)) & 1) ^ beta[0][d] ^ beta[0][m_val - d]) == 0, f"RS deg-2 long d={d} failed"
+        assert (((alpha >> (m_val // 2)) & 1) ^ beta[0][m_val // 2]) == 0, "RS deg-2 short failed"
+        for a_val in range(1, m_val):
+            for b_val in range(a_val + 1, m_val):
+                p1, q1 = sorted([(-a_val) % m_val, (b_val - a_val) % m_val])
+                p2, q2 = sorted([(-b_val) % m_val, (a_val - b_val) % m_val])
+                assert (beta[a_val][b_val] ^ beta[p1][q1] ^ beta[p2][q2]) == 0, f"RS deg-3 orbit (0,{a_val},{b_val}) failed"
 
     def build_s3_coboundary_Q(m_val, a_val, b_val):
         u1a = [i for i in range(m_val) if (i & a_val) == i]
@@ -667,92 +699,106 @@ def verify_section_2_finite_witnesses():
                     out.append((p, q))
         return out
 
-    rng = random.Random(20261203)
-    q_set = set()
-    for _ in range(40):
-        aa = rng.randint(1, m64 - 2)
-        bb = rng.randint(max(aa + 1, m64 - aa), m64 - 1)
-        for p in build_s3_coboundary_Q(m64, aa, bb):
-            q_set.symmetric_difference_update((p,))
-    q_ps64 = sorted(q_set)
+    def solve_L_exact(m_val, q_pairs):
+        row0 = [sum((1 << i) for i in range(m_val) if apply_Nk(1 << i, m_val, r) & 1) for r in range(m_val)]
+        def E_syn(a_val, b_val):
+            ra, rb = row0[a_val], row0[b_val]
+            al = ra & rb
+            s = al & 1
+            for d in range(1, m_val // 2):
+                b0d = (((ra >> 0) & 1) & ((rb >> d) & 1)) ^ (((ra >> d) & 1) & ((rb >> 0) & 1))
+                b0md = (((ra >> 0) & 1) & ((rb >> (m_val - d)) & 1)) ^ (((ra >> (m_val - d)) & 1) & ((rb >> 0) & 1))
+                bit_v = ((al >> d) & 1) ^ ((al >> (m_val - d)) & 1) ^ b0d ^ b0md
+                s |= bit_v << d
+            return s
+        target = 0
+        for a_val, b_val in q_pairs:
+            target ^= E_syn(a_val, b_val)
+        L_syn = [
+            (row0[j] & 1) | sum((((((row0[j] >> d) & 1) ^ ((row0[j] >> (m_val - d)) & 1)) << d) for d in range(1, m_val // 2)))
+            for j in range(1, m_val)
+        ]
+        eqL = []
+        for bit in range(m_val // 2):
+            mk = sum((1 << j) for j in range(m_val - 1) if (L_syn[j] >> bit) & 1)
+            eqL.append((mk, (target >> bit) & 1))
+        l0, _ = affine_space(gf2_solve(eqL), m_val - 1)
+        return [j + 1 for j in range(m_val - 1) if (l0 >> j) & 1]
 
-    # Solve exact RS-admissible L_stri for q_ps64!
-    row0_64 = [sum((1 << i) for i in range(m64) if apply_Nk(1 << i, m64, r) & 1) for r in range(m64)]
+    def verify_cube_witness(m_val, gen_pair, v0, basis, expected_sum):
+        full_v = (1 << m_val) - 1
+        q_ps = build_s3_coboundary_Q(m_val, gen_pair[0], gen_pair[1])
+        l_js = solve_L_exact(m_val, q_ps)
+        verify_all_rs_coboundary_eqs_exact(m_val, q_ps, l_js)
 
-    def E_syn_64(a_val, b_val):
-        ra, rb = row0_64[a_val], row0_64[b_val]
-        al = ra & rb
-        s = al & 1
-        for d in range(1, m64 // 2):
-            b0d = (((ra >> 0) & 1) & ((rb >> d) & 1)) ^ (((ra >> d) & 1) & ((rb >> 0) & 1))
-            b0md = (((ra >> 0) & 1) & ((rb >> (m64 - d)) & 1)) ^ (((ra >> (m64 - d)) & 1) & ((rb >> 0) & 1))
-            bit_v = ((al >> d) & 1) ^ ((al >> (m64 - d)) & 1) ^ b0d ^ b0md
-            s |= bit_v << d
-        return s
+        def eval_eta_m(t):
+            N = [t]
+            cur = t
+            for _ in range(m_val - 1):
+                cur ^= ((cur << 1) & full_v) | (cur >> (m_val - 1))
+                N.append(cur)
+            y = 0
+            for j in l_js:
+                y ^= N[j]
+            for a_val, b_val in q_ps:
+                y ^= N[a_val] & N[b_val]
+            return y
 
-    target_syn = 0
-    for a_val, b_val in q_ps64:
-        target_syn ^= E_syn_64(a_val, b_val)
-    L_syn64 = [
-        (row0_64[j] & 1) | sum((((((row0_64[j] >> d) & 1) ^ ((row0_64[j] >> (m64 - d)) & 1)) << d) for d in range(1, m64 // 2)))
-        for j in range(1, m64)
-    ]
-    eqL = []
-    for bit in range(m64 // 2):
-        mk = sum((1 << j) for j in range(m64 - 1) if (L_syn64[j] >> bit) & 1)
-        eqL.append((mk, (target_syn >> bit) & 1))
-    l0_64, _ = affine_space(gf2_solve(eqL), m64 - 1)
-    l_js64 = [j + 1 for j in range(m64 - 1) if (l0_64 >> j) & 1]
+        assert eval_eta_m(full_v) == 0
 
-    # Verify deg-3 coboundary + deg <= 2 coboundary of (q_ps64, l_js64)!
-    def eval_eta64(t):
-        N = [t]
-        cur = t
-        for _ in range(m64 - 1):
-            cur ^= ((cur << 1) & full64) | (cur >> (m64 - 1))
-            N.append(cur)
-        y = 0
-        for j in l_js64:
-            y ^= N[j]
-        for a_val, b_val in q_ps64:
-            y ^= N[a_val] & N[b_val]
-        return y
+        def inv_m(v):
+            w = v ^ full_v
+            t = w
+            for _ in range(m_val + 2):
+                nt = w ^ eval_eta_m(t)
+                if nt == t:
+                    assert (full_v ^ t ^ eval_eta_m(t)) == v
+                    return t
+                t = nt
+            raise RuntimeError(f"m={m_val} inversion did not converge")
 
-    # Check t . eta(t) == 0 on 50 random points and eta(full) == 0 (RS liftability check!)
-    assert eval_eta64(full64) == 0
-    for _ in range(50):
-        tt = rng.getrandbits(m64)
-        assert par(tt & eval_eta64(tt)) == 0
-
-    def inv64(v):
-        w = v ^ full64
-        t = w
-        for _ in range(m64 + 2):
-            nt = w ^ eval_eta64(t)
-            if nt == t:
-                assert (full64 ^ t ^ eval_eta64(t)) == v
-                return t
-            t = nt
-        raise RuntimeError("n=64 inversion did not converge")
-
-    # Find a 7-dim affine subspace witness for deg(lam^-1) >= 7 (upper bound is 7!)
-    wit_found = False
-    for tr in range(25):
-        basis = [rng.getrandbits(m64) for _ in range(7)]
-        v0 = rng.getrandbits(m64)
         v = v0
-        acc = inv64(v) & 1
-        for step in range(1, 1 << 7):
+        acc = inv_m(v)
+        for step in range(1, 1 << len(basis)):
             lsb = (step & -step).bit_length() - 1
             v ^= basis[lsb]
-            acc ^= inv64(v) & 1
-        if acc == 1:
-            wit_found = True
-            break
-    assert wit_found
+            acc ^= inv_m(v)
+        assert acc == expected_sum and acc != 0
+        return q_ps, l_js
+
+    # 2d. Exact n=64 (m=32) certificate: S3-coboundary generator (11, 21) -> deg(lam^-1)=7 (upper=7)
+    q64, l64 = verify_cube_witness(
+        32,
+        (11, 21),
+        0x35bf992d,
+        [0x7ed4d57b, 0xc2ce6f44, 0x7311d8a3, 0x78e51061, 0xa6cecc1b, 0x612e7696, 0xc9e9c616],
+        0x66666666,
+    )
     print(
-        f"  [PASS] n=64 (m=32) RS-admissible witness ({len(q_ps64)} Q-terms, {len(l_js64)} L-terms): "
-        f"128-pt affine cube sum = 1 => deg(lam^-1) = 7 (attains upper=7!) => deg(f_tilde) >= 8."
+        f"  [PASS] n=64 (m=32) S3-coboundary (11,21) ({len(q64)} Q-terms, L={l64}, ALL RS eqs exact): "
+        f"128-pt 7-cube sum = 0x66666666 => deg(lam^-1) = 7 (attains upper=7!) => deg(f_tilde) >= 8."
+    )
+
+    # 2e. Exact n=128 (m=64) certificate: S3-coboundary generator (27, 39) -> deg(lam^-1)>=8, deg(f_tilde)>=9
+    q128, l128 = verify_cube_witness(
+        64,
+        (27, 39),
+        0x64d63e71a429af27,
+        [
+            0x70e9f528e871cb4b,
+            0xbdb34903b0a1885b,
+            0x2682b219ae4b50a2,
+            0x6c495e59bff8ab80,
+            0x2cc790db4e9a4344,
+            0x44eee4c38eb8d330,
+            0x70e5825c8fe8439f,
+            0x21a16d70867244be,
+        ],
+        0xebd8ebd8ebd8ebd8,
+    )
+    print(
+        f"  [PASS] n=128 (m=64) S3-coboundary (27,39) ({len(q128)} Q-terms, L={l128}, ALL RS eqs exact): "
+        f"256-pt 8-cube sum = 0xebd8ebd8ebd8ebd8 => deg(lam^-1) >= 8 => deg(f_tilde) >= 9."
     )
     print(f"  Section 2 completed in {time.perf_counter() - t0:.2f}s.\n")
 
