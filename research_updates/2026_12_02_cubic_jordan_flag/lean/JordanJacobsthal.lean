@@ -1112,10 +1112,10 @@ theorem coefficient_transfer_rank_duality (e : H → G ≃ G) (invIndex : H ≃ 
     (he : ∀ i g, e i (g⁻¹) = (e i g)⁻¹)
     (hi : ∀ i, e (invIndex i) = (e i).symm)
     (I : Submodule K (G → K)) :
-    Module.finrank K ↥(I.map (transferLinear e)) +
-      Module.finrank K ↥(LinearMap.range (transferLinear e) ⊓
+    Module.finrank K ↥(I.map (transferLinear (K := K) e)) +
+      Module.finrank K ↥(LinearMap.range (transferLinear (K := K) e) ⊓
         (identityBilinear : LinearMap.BilinForm K (G → K)).orthogonal I) =
-        Module.finrank K ↥(LinearMap.range (transferLinear e)) := by
+        Module.finrank K ↥(LinearMap.range (transferLinear (K := K) e)) := by
   apply rank_image_add_orthogonal_intersection identityBilinear identityBilinear_nondegenerate
   intro x y
   exact transfer_selfAdjoint e invIndex he hi x y
