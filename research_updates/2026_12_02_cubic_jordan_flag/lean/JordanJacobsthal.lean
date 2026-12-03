@@ -594,4 +594,58 @@ end ShortOrbit
 #print axioms leibniz_kernel_product
 #print axioms doubled_orbit_sum
 
+section RotationLift
+
+open scoped BigOperators
+
+def permuteWord {m : ℕ} (e : Fin m ≃ Fin m) (x : Word m) : Word m :=
+  fun i => x (e i)
+
+theorem dot_permute {m : ℕ} (e : Fin m ≃ Fin m) (x y : Word m) :
+    dot (permuteWord e x) (permuteWord e y) = dot x y :=
+  e.sum_comp (fun i => x i * y i)
+
+theorem dot_separates {m : ℕ} (u v : Word m)
+    (h : ∀ x, dot x u = dot x v) : u = v := by
+  classical
+  funext i
+  let w : Word m := fun j => if j = i then 1 else 0
+  simpa [dot, w, ite_mul] using h w
+
+/-- Rotation invariance in fibre coordinates is equivalent to covariance of
+the slope and the scalar coboundary condition. The rotation sends
+(s,t) to (permuteWord e s + j t, permuteWord e t). -/
+theorem fibre_rotation_iff {m : ℕ} (e : Fin m ≃ Fin m)
+    (j f : Word m → Word m) (c : Word m → ZMod 2) :
+    (∀ s t, dot (permuteWord e s + j t) (f (permuteWord e t)) +
+          c (permuteWord e t) = dot s (f t) + c t) ↔
+      (∀ t, f (permuteWord e t) = permuteWord e (f t)) ∧
+      (∀ t, dot (j t) (f (permuteWord e t)) + c (permuteWord e t) = c t) := by
+  have hz (t : Word m) : dot (0 : Word m) t = 0 := by simp [dot]
+  constructor
+  · intro h
+    have hp (t : Word m) :
+        dot (j t) (f (permuteWord e t)) + c (permuteWord e t) = c t := by
+      simpa [permuteWord, hz] using h 0 t
+    refine ⟨?_, hp⟩
+    intro t
+    apply dot_separates
+    intro x
+    let s := permuteWord e.symm x
+    have hs : permuteWord e s = x := by
+      funext i
+      simp [s, permuteWord]
+    have hg := h s t
+    rw [dot_add_left, add_assoc, hp t, hs] at hg
+    have hd := add_right_cancel hg
+    have he := dot_permute e s (f t)
+    rw [hs] at he
+    exact hd.trans he.symm
+  · rintro ⟨hf, hp⟩ s t
+    rw [dot_add_left, add_assoc, hp t, hf t, dot_permute]
+
+end RotationLift
+
+#print axioms fibre_rotation_iff
+
 end JordanJacobsthal
