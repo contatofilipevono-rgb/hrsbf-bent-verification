@@ -74,9 +74,21 @@ No anel $R = \mathbb{F}_2[x]/(x^m - 1) \cong \mathbb{F}_2[u]/(u^m)$ ($u = x + 1$
    palindrômica em torno de $s = m - 1$ com $H_m(1) = \frac{(m-1)(m-2)}{6} = \dim \mathcal{C}_3$ e coeficiente central $[q^{m-1}] H_m(q) = \frac{m - 2(-1)^k}{6} = J(k - 2)$. Logo $\mathrm{rk}(Q_{\mathrm{stri}, d_3}) = \frac{\dim \mathcal{C}_3 - J(k-2)}{2} = \frac{m^2 - 4m + 2 + 2(-1)^k}{12}$, resultando diretamente em:
    $$\dim \mathcal{A}_{\mathrm{Jordan}}(2^k) = \left(\frac{m}{2} - 1\right) + \frac{m(m-2)}{4} - \mathrm{rk}(Q_{\mathrm{stri}, d_3}) + \frac{m^2+2}{6} + 2 = \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.$$
 
-## 4. Reprodução
+## 4. Formalização em Lean 4 (`[VERIFICADO NO KERNEL — ZERO SORRY]`)
+
+O diretório [lean/](lean/) contém uma formalização autossuficiente em **Lean `v4.19.0`** (zero dependências de Mathlib, zero `sorry`, zero `native_decide` / `Lean.ofReduceBool`), compilada e auditada em máquina limpa (log integral em [lean/LEAN_AUDIT_LOG.txt](lean/LEAN_AUDIT_LOG.txt)):
+
+- **23 teoremas principais verificados pelo kernel**, cobrindo:
+  - `JordanFlag/Basic.lean`: $N^{2^r} = 0$, Regra de Leibniz discreta, triangularidade estrita de $E_{a,b}$ ($a+b \ge m$), injetividade unitriangular na bandeira de Jordan e constância antidiagonal ($\lambda(\mathbf{1}) = 0$).
+  - `JordanFlag/Bentness.lean`: casa dos pombos finita, ortogonalidade de caracteres, teorema geral Maiorana–McFarland bent e o teorema infinito principal para todo $n = 2^k$.
+  - `JordanFlag/DimensionFormula.lean`: redundância de Lucas para a órbita curta $d = m/2$, equivalência exata da série de Hilbert $\Delta(s) = \mathrm{count23}(s-3)$, coeficiente central Jacobsthal $\Delta(m-1) = J(k-2)$, montagem exata de $\dim \mathcal{A}_{\mathrm{Jordan}}(2^k) = \frac{n^2+2n+14-2(-1)^k}{12}$ para todo $k \ge 2$, gap de Jacobsthal $m/2 - J(k-2) = J(k-1)$, limiar $> 2\,d_{\mathrm{fix}}(2^k) \iff k \ge 5$, e tabela $n=4\dots 256$.
+  - `JordanFlag/DicksonTransfer.lean`: invariância $\mathrm{GL}_2(\mathbb{F}_2)$ de $c_{2,1}, c_{2,0}$, anulamento de $\operatorname{Tr}(f)$ nas 3 retas $u=0, v=0, u=v$, testemunha explícita $\operatorname{Tr}(uv^2) = c_{2,0}$, e o automorfismo $u_i \mapsto u_i + e_2 + e_3$ em característica 2.
+- **Auditoria de axiomas (`JordanFlag/Audit.lean`):** 10 teoremas sem nenhum axioma e 13 usando exclusivamente axiomas padrão do Lean (`propext`, `Quot.sound`, `Classical.choice`).
+
+## 5. Reprodução
 
 ```powershell
 python verify_n16_pure_algebraic.py
 python verify_jordan_formula_and_n32.py
+cd lean && lake build && lake env lean JordanFlag/Audit.lean
 ```
