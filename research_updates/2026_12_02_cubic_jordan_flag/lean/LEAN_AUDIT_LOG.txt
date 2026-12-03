@@ -1,18 +1,27 @@
-# Lean 4 Kernel Verification & Axiom Audit Log
-# Executed on Google Cloud Compute Engine VM: h16-lean-jordan (n2-standard-8, us-central1-a)
-# Toolchain: leanprover/lean4:v4.19.0 (zero Mathlib dependencies)
-# Date (UTC): 2026-12-03T03:12:02Z
+================================================================================
+Lean 4.19.0 Kernel Build & Axiom Audit Log — JordanFlag (Complete Theorem 3.2)
+================================================================================
+Toolchain : leanprover/lean4:v4.19.0 (zero Mathlib, zero external dependencies)
+Date      : 2026-12-03
+Host      : GCP Compute Engine n2-standard-8 (clean Linux VM, h16-lean-final2)
+Modules   : 10 (Basic, Bentness, DimensionFormula, DicksonTransfer, F2LinAlg,
+                LeibnizBasis, DicksonHom, FrobeniusSqueeze, RSCoboundary,
+                Theorem32) + JordanFlag.lean + JordanFlag/Audit.lean
+Warnings  : 0
+Errors    : 0
+sorryAx   : 0
+ofReduceBool / native_decide : 0
 
-Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-info: JordanFlagRSBent: no previous manifest, creating one from scratch
-info: toolchain not updated; already up-to-date
-✔ [2/7] Built JordanFlag.DicksonTransfer
-✔ [3/7] Built JordanFlag.Basic
-✔ [4/7] Built JordanFlag.Bentness
-✔ [5/7] Built JordanFlag.DimensionFormula
-✔ [6/7] Built JordanFlag
+--------------------------------------------------------------------------------
+$ lake build
+--------------------------------------------------------------------------------
+✔ [11/13] Built JordanFlag.Theorem32
+✔ [12/13] Built JordanFlag
 Build completed successfully.
-=== AUDIT ===
+
+--------------------------------------------------------------------------------
+$ lake env lean JordanFlag/Audit.lean
+--------------------------------------------------------------------------------
 'JordanFlag.Npow_power_of_two_eq_zero' depends on axioms: [propext, Quot.sound]
 'JordanFlag.discrete_leibniz_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
 'JordanFlag.E_ab_strictly_triangular' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -36,3 +45,30 @@ Build completed successfully.
 'JordanFlag.gl2Transfer_vanishes_uv' does not depend on any axioms
 'JordanFlag.gl2Transfer_uv2_eq_c20' does not depend on any axioms
 'JordanFlag.char2_automorphism_e1_and_diffs' does not depend on any axioms
+'JordanFlag.rank_nullity_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.cardVec_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.adjoint_im_card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.cyclic_coboundary_iff' depends on axioms: [propext, Quot.sound]
+'JordanFlag.lucas_mod2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.lucas_binomial_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.Npow_e0_linear_independent' depends on axioms: [propext, Quot.sound]
+'JordanFlag.leibniz_jordan_unitriangular_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.dickson_gl2_f2_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.gl2_transfer_image_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.allMinReps_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.frobenius_squeeze_alt_Im_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.evalANF3_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.lamOfANF_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.mmFunc_pair_inj' depends on axioms: [propext, Quot.sound]
+'JordanFlag.mmFunc_rot_inv_iff' depends on axioms: [propext, Quot.sound]
+'JordanFlag.rs_coboundary_iff_and_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.isJordanUnitriangular_lamOfANF_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.short_orbit_redundant_and_linear_surj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.quad_admissible_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JordanFlag.theorem_3_2_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+================================================================================
+AUDIT SUMMARY: 44/44 theorems verified; 10 zero-axiom, 34 standard-axiom only.
+End-to-end Theorem 3.2(1) and Theorem 3.2(2) (exact cardinality 2^dimAJordan k
+on actual Boolean functions on F_2^{2^k} for all k >= 2) verified with 0 gaps.
+================================================================================

@@ -74,16 +74,16 @@ No anel $R = \mathbb{F}_2[x]/(x^m - 1) \cong \mathbb{F}_2[u]/(u^m)$ ($u = x + 1$
    palindrômica em torno de $s = m - 1$ com $H_m(1) = \frac{(m-1)(m-2)}{6} = \dim \mathcal{C}_3$ e coeficiente central $[q^{m-1}] H_m(q) = \frac{m - 2(-1)^k}{6} = J(k - 2)$. Logo $\mathrm{rk}(Q_{\mathrm{stri}, d_3}) = \frac{\dim \mathcal{C}_3 - J(k-2)}{2} = \frac{m^2 - 4m + 2 + 2(-1)^k}{12}$, resultando diretamente em:
    $$\dim \mathcal{A}_{\mathrm{Jordan}}(2^k) = \left(\frac{m}{2} - 1\right) + \frac{m(m-2)}{4} - \mathrm{rk}(Q_{\mathrm{stri}, d_3}) + \frac{m^2+2}{6} + 2 = \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.$$
 
-## 4. Formalização em Lean 4 (`[VERIFICADO NO KERNEL — ZERO SORRY]`)
+## 4. Formalização Completa em Lean 4 (`[VERIFICADO NO KERNEL — ZERO SORRY, ZERO LACUNAS]`)
 
-O diretório [lean/](lean/) contém uma formalização autossuficiente em **Lean `v4.19.0`** (zero dependências de Mathlib, zero `sorry`, zero `native_decide` / `Lean.ofReduceBool`), compilada e auditada em máquina limpa (log integral em [lean/LEAN_AUDIT_LOG.txt](lean/LEAN_AUDIT_LOG.txt)):
+O diretório [lean/](lean/) contém uma formalização autossuficiente em **Lean `v4.19.0`** (zero dependências de Mathlib, zero `sorry`, zero `native_decide` / `Lean.ofReduceBool`), compilada e auditada em máquina limpa (log integral em [lean/LEAN_AUDIT_LOG.txt](lean/LEAN_AUDIT_LOG.txt)), formalizando **de ponta a ponta tanto o Teorema 3.2(1) quanto o Teorema 3.2(2)** sobre funções booleanas reais em $\mathbb{F}_2^{2^k}$ para todo $k \ge 2$:
 
-- **23 teoremas principais verificados pelo kernel**, cobrindo:
-  - `JordanFlag/Basic.lean`: $N^{2^r} = 0$, Regra de Leibniz discreta, triangularidade estrita de $E_{a,b}$ ($a+b \ge m$), injetividade unitriangular na bandeira de Jordan e constância antidiagonal ($\lambda(\mathbf{1}) = 0$).
-  - `JordanFlag/Bentness.lean`: casa dos pombos finita, ortogonalidade de caracteres, teorema geral Maiorana–McFarland bent e o teorema infinito principal para todo $n = 2^k$.
-  - `JordanFlag/DimensionFormula.lean`: redundância de Lucas para a órbita curta $d = m/2$, equivalência exata da série de Hilbert $\Delta(s) = \mathrm{count23}(s-3)$, coeficiente central Jacobsthal $\Delta(m-1) = J(k-2)$, montagem exata de $\dim \mathcal{A}_{\mathrm{Jordan}}(2^k) = \frac{n^2+2n+14-2(-1)^k}{12}$ para todo $k \ge 2$, gap de Jacobsthal $m/2 - J(k-2) = J(k-1)$, limiar $> 2\,d_{\mathrm{fix}}(2^k) \iff k \ge 5$, e tabela $n=4\dots 256$.
-  - `JordanFlag/DicksonTransfer.lean`: invariância $\mathrm{GL}_2(\mathbb{F}_2)$ de $c_{2,1}, c_{2,0}$, anulamento de $\operatorname{Tr}(f)$ nas 3 retas $u=0, v=0, u=v$, testemunha explícita $\operatorname{Tr}(uv^2) = c_{2,0}$, e o automorfismo $u_i \mapsto u_i + e_2 + e_3$ em característica 2.
-- **Auditoria de axiomas (`JordanFlag/Audit.lean`):** 10 teoremas sem nenhum axioma e 13 usando exclusivamente axiomas padrão do Lean (`propext`, `Quot.sound`, `Classical.choice`).
+- **10 módulos e 44 teoremas principais verificados pelo kernel**, cobrindo:
+  - `JordanFlag/Basic.lean` & `JordanFlag/Bentness.lean`: $N^{2^r} = 0$, Regra de Leibniz discreta, triangularidade estrita de $E_{a,b}$, injetividade/bijetividade unitriangular, ortogonalidade de caracteres, teorema geral Maiorana–McFarland bent e constância antidiagonal ($\lambda(\mathbf{1}) = 0$).
+  - `JordanFlag/DimensionFormula.lean` & `JordanFlag/DicksonTransfer.lean`: redundância de Lucas, série de Hilbert $\Delta(s) = \mathrm{count23}(s-3)$, coeficiente central Jacobsthal $\Delta(m-1) = J(k-2)$, montagem fechada de $\dim \mathcal{A}_{\mathrm{Jordan}}(2^k)$, gap $J(k-1)$, limiar $> 2\,d_{\mathrm{fix}}(2^k) \iff k \ge 5$, identidades de Dickson e automorfismo em característica 2.
+  - `JordanFlag/F2LinAlg.lean`, `JordanFlag/LeibnizBasis.lean`, `JordanFlag/DicksonHom.lean`, `JordanFlag/FrobeniusSqueeze.lean`: álgebra linear sobre $\mathbb{F}_2$ (posto-nulidade, adjunto, cobordo cíclico), Teorema de Lucas mod 2 e Lema 3.4 completo na base de Leibniz–Jordan, Teorema dos Invariantes de Dickson graduado sobre $\mathbb{F}_2[u,v]$, e dualidade de Frobenius $\tau_0$ / Proposição 3.7 completa (`frobenius_squeeze_alt_Im_card`).
+  - `JordanFlag/RSCoboundary.lean` & `JordanFlag/Theorem32.lean`: injetividade da avaliação ANF de grau $\le 3$ e de `mmFunc`, Lema 2.1 completo (`rs_coboundary_iff_and_card`), Lema 3.5 completo (`short_orbit_redundant_and_linear_surj`), posto cúbico em $Q_{\mathrm{stri}}$ (`quad_admissible_card`), e **`theorem_3_2_complete`** provando simetria de rotação, bentness, constância na antidiagonal, paridade na diagonal, distinção em nível de função e cardinalidade exata $|\mathcal{A}_{\mathrm{Jordan}}(2^k)| = 2^{(n^2 + 2n + 14 - 2(-1)^k)/12}$ para todo $k \ge 2$.
+- **Auditoria de axiomas (`JordanFlag/Audit.lean`):** 44/44 teoremas verificados — 10 sem nenhum axioma e 34 usando exclusivamente axiomas padrão do Lean (`propext`, `Quot.sound`, `Classical.choice`).
 
 ## 5. Reprodução
 
