@@ -975,4 +975,87 @@ end NilpotentChain
 
 #print axioms cyclic_jordan_chain
 
+section DicksonTransfer
+
+variable {R : Type*} [CommRing R] [CharP R 2]
+
+/-- Six evaluations for the linear action permuting u, v and u+v. -/
+def dicksonTransfer (f : R → R → R) (u v : R) : R :=
+  f u v + f v u + f u (u + v) + f (u + v) u + f v (u + v) + f (u + v) v
+
+private theorem two_eq_zero : (2 : R) = 0 := by
+  exact CharP.cast_eq_zero R 2
+
+private theorem add_self_zero (a : R) : a + a = 0 := by
+  rw [← two_mul, two_eq_zero, zero_mul]
+
+theorem dicksonTransfer_swap (f : R → R → R) (u v : R) :
+    dicksonTransfer f v u = dicksonTransfer f u v := by
+  unfold dicksonTransfer
+  rw [add_comm v u]
+  abel
+
+theorem dicksonTransfer_shear (f : R → R → R) (u v : R) :
+    dicksonTransfer f u (u + v) = dicksonTransfer f u v := by
+  have h : u + (u + v) = v := by rw [← add_assoc, add_self_zero, zero_add]
+  unfold dicksonTransfer
+  rw [h]
+  abel
+
+theorem dicksonTransfer_zero_left (f : R → R → R) (v : R) :
+    dicksonTransfer f 0 v = 0 := by
+  unfold dicksonTransfer
+  simp only [zero_add]
+  calc
+    _ = (f 0 v + f 0 v) + (f v 0 + f v 0) + (f v v + f v v) := by abel
+    _ = 0 := by simp only [add_self_zero, add_zero]
+
+theorem dicksonTransfer_zero_right (f : R → R → R) (u : R) :
+    dicksonTransfer f u 0 = 0 :=
+  (dicksonTransfer_swap f 0 u).trans (dicksonTransfer_zero_left f u)
+
+theorem dicksonTransfer_zero_diagonal (f : R → R → R) (u : R) :
+    dicksonTransfer f u u = 0 := by
+  have h := dicksonTransfer_shear f u u
+  rw [add_self_zero, dicksonTransfer_zero_right] at h
+  exact h.symm
+
+theorem dicksonTransfer_uv_sq (u v : R) :
+    dicksonTransfer (fun x y => x * y ^ 2) u v = u * v * (u + v) := by
+  unfold dicksonTransfer
+  calc
+    _ = u * v * (u + v) + 2 * (u ^ 3 + v ^ 3 + 2 * u ^ 2 * v + 2 * u * v ^ 2) := by ring
+    _ = _ := by rw [two_eq_zero, zero_mul, add_zero]
+
+def dicksonDegreeTwo (u v : R) : R := u ^ 2 + u * v + v ^ 2
+def dicksonDegreeThree (u v : R) : R := u * v * (u + v)
+
+theorem dicksonDegreeTwo_swap (u v : R) :
+    dicksonDegreeTwo v u = dicksonDegreeTwo u v := by
+  unfold dicksonDegreeTwo
+  ring
+
+theorem dicksonDegreeTwo_shear (u v : R) :
+    dicksonDegreeTwo u (u + v) = dicksonDegreeTwo u v := by
+  unfold dicksonDegreeTwo
+  calc
+    _ = (u ^ 2 + u * v + v ^ 2) + 2 * (u^2 + u*v) := by ring
+    _ = _ := by rw [two_eq_zero, zero_mul, add_zero]
+
+theorem dicksonDegreeThree_swap (u v : R) :
+    dicksonDegreeThree v u = dicksonDegreeThree u v := by
+  unfold dicksonDegreeThree
+  ring
+
+theorem dicksonDegreeThree_shear (u v : R) :
+    dicksonDegreeThree u (u + v) = dicksonDegreeThree u v := by
+  have h : u + (u + v) = v := by rw [← add_assoc, add_self_zero, zero_add]
+  unfold dicksonDegreeThree
+  rw [h]
+  ring
+
+end DicksonTransfer
+
+#print axioms dicksonTransfer_uv_sq
+
 end JordanJacobsthal
