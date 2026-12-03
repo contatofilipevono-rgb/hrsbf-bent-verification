@@ -1107,8 +1107,8 @@ def transferLinear (e : H → G ≃ G) : Module.End K (G → K) where
     funext g
     exact (Finset.mul_sum _ _ _).symm
 
-/-- Rank duality for the actual transfer on finite group coefficient functions. -/
 set_option maxHeartbeats 800000 in
+/-- Rank duality for the actual transfer on finite group coefficient functions. -/
 theorem coefficient_transfer_rank_duality (e : H → G ≃ G) (invIndex : H ≃ H)
     (he : ∀ i g, e i (g⁻¹) = (e i g)⁻¹)
     (hi : ∀ i, e (invIndex i) = (e i).symm)
