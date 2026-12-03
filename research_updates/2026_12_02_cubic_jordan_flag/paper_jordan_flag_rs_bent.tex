@@ -1,0 +1,746 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor,hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{compresult}[theorem]{Verified Algebraic Result}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\rot}{\operatorname{rot}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\AJ}{\mathcal{A}_{\mathrm{Jordan}}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={A Jordan-Flag Affine Family of Rotation-Symmetric Bent Functions of Degree at Most Three in Power-of-Two Dimensions},
+  pdfauthor={Filipe Martins Vono, Andr\'e Oliveira Naufel de Toledo, and Val\'eria Gonzaga Santos}
+}
+
+\title{A Jordan-Flag Affine Family of Rotation-Symmetric Bent Functions of Degree at Most Three in Power-of-Two Dimensions}
+
+\author{Filipe Martins Vono $^{1}$ \and Andr\'e Oliveira Naufel de Toledo $^{1}$ \and Val\'eria Gonzaga Santos $^{2}$}
+
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+\begin{center}\small
+$^{1}$ Centro Universit\'ario de Belo Horizonte (UniBH), Belo Horizonte, Brazil\\
+$^{2}$ American Global Tech University (AGTU)\\
+ORCID: \href{https://orcid.org/0009-0009-4994-8533}{0009-0009-4994-8533}\quad
+\href{https://orcid.org/0000-0002-0619-6820}{0000-0002-0619-6820}\quad
+\href{https://orcid.org/0009-0009-1333-2518}{0009-0009-1333-2518}\\
+Correspondence: \href{mailto:contatofilipevono@gmail.com}{contatofilipevono@gmail.com} \quad|\quad
+Verification Code: \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification}
+\end{center}
+
+\begin{abstract}
+We construct an explicit affine family $\AJ(2^k)$ of rotation-symmetric (RS) bent Boolean functions of algebraic degree at most three in every power-of-two dimension $n = 2^k$ ($k \ge 2$), and prove a closed-form formula for its exact dimension over $\F$. Passing to diagonal--antidiagonal coordinates $x = (s, s \oplus t)$ ($s,t \in \F^m$, $m = n/2$), the cyclic shift on $\F^m \cong R = \F[x]/(x^m - 1) = \F[u]/(u^m)$ induces a nilpotent operator $N = \rot_m + I$ with a unique complete Jordan flag $0 = V_0 \subset V_1 \subset \cdots \subset V_m = \F^m$, $V_r = \ker(N^r)$. Defining $\AJ(2^k)$ by the Maiorana--McFarland form $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ with antipodal term $\lambda(0) = \mathbf{1}$ and the strict Jordan-flag unitriangularity condition $\lambda(t \oplus h) \oplus \lambda(t) \oplus h \in V_{r-1}$ for all $h \in V_r$, every $f \in \AJ(2^k)$ is bent, constant on the antidiagonal $A = \{t = \mathbf{1}\}$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$ on the diagonal $D = \{t = 0\}$.
+
+Our main theorem proves purely algebraically for all $k \ge 2$ that $\AJ(2^k)$ is a single affine subspace of dimension
+\[
+  \dim \AJ(2^k) \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12},
+\]
+whose degree-$\le 2$ intersection has dimension $m+1$ and exhausts all quadratic RS bent functions in $n=2^k$ variables, yielding exactly $2^{\dim \AJ(2^k)} - 2^{n/2+1}$ bent functions of exact algebraic degree three. Unlike fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ of dimension $(n^2+56)/24$, the Maiorana--McFarland permutation $\lambda$ itself varies across a quadratic-dimensional affine space, more than doubling the affine dimension for every $n \ge 32$ (e.g., $5505$ versus $2733$ at $n = 256$). The proof introduces a Leibniz--Jordan basis $E_{a,b}(t) = N^a(t) \odot N^b(t)$ for equivariant quadratic maps, reduces the short-orbit constraint via Lucas's theorem, and determines the exact cubic rank via Dickson's modular invariants of $\GL_2(\F) \cong S_3$ and Frobenius duality on $\F[\Z_m^2]$, revealing the Jacobsthal numbers $J(k-2) = (m - 2(-1)^k)/6$ as the central Hilbert-series coefficient.
+
+Finally, we show by zero-enumeration algebraic verification that $\AJ(2^k)$ exhausts \emph{all} RS bent functions of degree at most three for $n \in \{4, 8, 16\}$ (in particular proving antipodal constancy and Maiorana--McFarland rigidity for all $16$-variable cubic RS bent functions, with exact count $2^{25}$) and exhausts the entire $T=0$ Maiorana--McFarland sector for $n = 32$ (exact count $2^{92}$).
+\end{abstract}
+
+\noindent\textbf{Keywords:} Rotation-symmetric Boolean functions; Bent functions; Maiorana--McFarland class; Jordan flag; Dickson invariants; Jacobsthal numbers; Hypergraph states.\\
+\textbf{MSC 2020:} 06E30, 94D10, 11T71, 13A50.
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+A Boolean function $f : \F^n \to \F$ in an even number of variables $n = 2m$ is called \emph{bent}~\cite{rothaus} if its Walsh--Hadamard transform
+\[
+  W_f(u) \;=\; \sum_{x \in \F^n} (-1)^{f(x) \oplus u \cdot x}
+\]
+satisfies $|W_f(u)| = 2^m$ for every $u \in \F^n$. Bent functions achieve maximum nonlinearity and play a central role in symmetric cryptography, coding theory, combinatorial designs, and quantum information~\cite{carlet_book,mesnager_book}. A Boolean function is \emph{rotation-symmetric} (RS) if it is invariant under cyclic shifts of its input coordinates: $f(x_0, x_1, \dots, x_{n-1}) = f(x_{n-1}, x_0, \dots, x_{n-2})$.
+
+Rotation-symmetric bent functions were systematically investigated by Pieprzyk and Qu, St\u{a}nic\u{a} and Maitra~\cite{stanica2004,stanica}, Gao et al.~\cite{gao2012}, and many subsequent authors. In particular, St\u{a}nic\u{a} and Maitra~\cite{stanica} formulated the well-known conjecture that no \emph{homogeneous} RS bent function of algebraic degree $d \ge 3$ exists in any even dimension $n$. For $d = 3$, partial nonexistence results were obtained by Cusick and Sanger~\cite{cusick} and Sun et al.~\cite{sun}, and a complete proof of antipodal necessity (showing that every RS bent function of degree $\le 3$ in every even dimension $n$ contains the antipodal quadratic orbit $q_{\mathrm{anti}} = \sum_{i=0}^{m-1} x_i x_{i+m}$, hence excluding all homogeneous cubics) was recently established in~\cite{vono_cubic}.
+
+By contrast, \emph{non-homogeneous} RS bent functions of degree $3$ exist abundantly. Explicit infinite constructions in power-of-two dimensions $n = 2^k$ were given by Gao et al.~\cite{gao2012} and by Wang, Liu, Zhao, and Lin~\cite{wang2015}, while Su and Tang~\cite{sutang} constructed systematic families of RS bent functions of arbitrary feasible algebraic degree via modifications on antipodal fibers. However, even in degree at most three, the global structure and exact enumeration of RS bent functions remain poorly understood beyond small dimensions ($n \le 12$). For example, exhaustive enumeration yields $1584 = 16 \cdot 99$ cubic RS bent functions in $n = 10$ (including $96$ functions outside the diagonal Maiorana--McFarland class) and $14{,}336 = 7 \cdot 2^{11}$ in $n = 12$; neither count is a power of two, and neither set is an affine space.
+
+\paragraph{Main contribution.}
+The purpose of this paper is to reveal an unexpectedly rigid affine phenomenon specific to power-of-two dimensions $n = 2^k$ ($k \ge 2$). Writing $m = n/2 = 2^{k-1}$ and changing coordinates to $x = (s, s \oplus t)$ ($s, t \in \F^m$), the group ring $\F[\Z_m] \cong R = \F[x]/(x^m - 1) = \F[u]/(u^m)$ ($u = x + 1$) is local and uniserial, so the nilpotent shift operator $N = \rot_m + I$ determines a unique complete $\rot_m$-invariant \emph{Jordan flag}
+\[
+  0 = V_0 \subset V_1 \subset V_2 \subset \cdots \subset V_m = \F^m, \qquad V_r := \ker(N^r) = \im(N^{m-r}).
+\]
+In the Maiorana--McFarland sector $T = 0$, where $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ for a $\rot_m$-equivariant map $\lambda : \F^m \to \F^m$ of algebraic degree at most $2$, we define $\AJ(2^k)$ by fixing the antipodal term $\lambda(0) = \mathbf{1}$ and requiring $\lambda$ to be \emph{strictly unitriangular along the Jordan flag}:
+\begin{equation}
+  \label{eq:intro_unitri}
+  \lambda(t \oplus h) \oplus \lambda(t) \oplus h \;\in\; V_{r-1}
+  \qquad (\forall\, t \in \F^m,\;\forall\, h \in V_r,\; r = 1, \dots, m).
+\end{equation}
+Condition~\eqref{eq:intro_unitri} is linear in the coefficients of $f$ and forces $\lambda$ to be bijective for every $k \ge 2$ in two lines. Our main result (Theorem~\ref{thm:main_infinite}) proves purely algebraically, without computer assistance, that for every $k \ge 2$ the family $\AJ(2^k)$ is a single affine subspace of bent functions of algebraic degree at most three with exact dimension
+\begin{equation}
+  \label{eq:intro_dim}
+  \dim \AJ(2^k) \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.
+\end{equation}
+Its intersection with degree-$\le 2$ functions has dimension $m+1$ and coincides with \emph{all} quadratic RS bent functions in $n=2^k$ variables, so $\AJ(2^k)$ contains exactly $2^{\dim \AJ(2^k)} - 2^{n/2+1}$ RS bent functions of exact algebraic degree three (Corollary~\ref{cor:exact_deg3}).
+
+As a concrete benchmark against fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ (where the permutation $\lambda(t) = \mathbf{1} \oplus t$ is fixed and $c(t)$ ranges over all RS functions of degree $\le 3$ in $t \in \F^m$, giving affine dimension $(m^2+2)/6 + 2 = (n^2+56)/24$), the family $\AJ(2^k)$ allows the Maiorana--McFarland permutation $\lambda$ itself to vary across a quadratic-dimensional affine subspace, \emph{more than doubling the dimension for every $n \ge 32$}: for instance, $92$ versus $45$ at $n = 32$, and $5505$ versus $2733$ at $n = 256$ (a factor of $2^{2772}$ more bent functions inside a single affine space).
+
+\paragraph{Complete classification for $n \le 16$ and the $T=0$ sector for $n = 32$.}
+Complementing the general theorem for all $n = 2^k$, we prove by computer-verified zero-enumeration algebra (Section~\ref{sec:classification}) that:
+\begin{itemize}
+  \item For $n \in \{4, 8, 16\}$, $\AJ(n)$ contains \emph{every} RS bent function of degree at most three (total counts $2^3$, $2^8$, and $2^{25}$). In particular, every $16$-variable RS bent function of degree $\le 3$ has $T = 0$, is Maiorana--McFarland with respect to the diagonal $D$, is constant on the antidiagonal $A$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$---establishing the antipodal constancy property in all linear-structure regimes $d = \dim L_f$.
+  \item For $n = 32$, descending induction along the Jordan flag proves that $\AJ(32)$ exhausts the \emph{entire} $T=0$ sector (exact count $2^{92}$). Whether $T \ne 0$ admits any cubic RS bent function for $n = 32$ (or general $n = 2^k$, $k \ge 5$) remains open.
+\end{itemize}
+
+\paragraph{Organization.}
+Section~\ref{sec:prelim} establishes the diagonal--antidiagonal decomposition, the RS coboundary equation, and the short-orbit obstruction (with an explicit counterexample outside the unitriangular sector). Section~\ref{sec:main} proves Theorem~\ref{thm:main_infinite} and its corollaries in full algebraic detail, including the Leibniz--Jordan basis, Dickson-invariant transfer computation, Frobenius duality, and the alternative closed Hilbert series $H_m(q)$. Section~\ref{sec:classification} presents the exhaustive algebraic classifications for $n = 4, 8, 16$ and the $T=0$ sector of $n = 32$, together with numerical comparisons up to $n = 256$ and the contrast with $n = 10, 12$. Section~\ref{sec:quantum_open} notes the interpretation for translation-invariant flat-spectrum quantum hypergraph states and lists open problems, and Section~\ref{sec:repro} documents the zero-dependency verification artifacts.
+
+% ==============================================================================
+\section{Diagonal--Antidiagonal Decomposition and RS Coboundary Equations}
+\label{sec:prelim}
+% ==============================================================================
+
+Throughout this paper, let $n = 2^k$ with $k \ge 2$ and $m = n/2 = 2^{k-1}$. We identify $\F^n$ with $\F^m \times \F^m$ via the invertible linear change of coordinates
+\[
+  x \;=\; (s,\, s \oplus t), \qquad s = (x_0, \dots, x_{m-1}) \in \F^m, \quad t = (x_0 \oplus x_m, \dots, x_{m-1} \oplus x_{2m-1}) \in \F^m.
+\]
+The $m$-dimensional subspaces $D := \{t = 0\} = \{(s,s)\}$ and $A := \{t = \mathbf{1}\} = \{(s, s \oplus \mathbf{1})\}$ are the \emph{diagonal} and \emph{antidiagonal}, respectively, where $\mathbf{1} = (1,\dots,1) \in \F^m$.
+
+Let $\rho : \F^{2m} \to \F^{2m}$ denote the cyclic shift $\rho(x_0, \dots, x_{2m-1}) = (x_{2m-1}, x_0, \dots, x_{2m-2})$, and let $\rot_m : \F^m \to \F^m$ denote the cyclic shift $\rot_m(v_0, \dots, v_{m-1}) = (v_{m-1}, v_0, \dots, v_{m-2})$. In $(s,t)$-coordinates, one checks immediately that
+\begin{equation}
+  \label{eq:rho_action}
+  \rho(s,\, s \oplus t) \;=\; \big(\rot_m(s) \oplus t_{m-1} e_0,\; (\rot_m(s) \oplus t_{m-1} e_0) \oplus \rot_m(t)\big),
+\end{equation}
+and the half-shift $\rho^m$ acts as $(s, t) \mapsto (s \oplus t, t)$.
+
+\subsection{The space of RS functions of degree at most three and the tensor $T$}
+
+Let $\mathcal{RS}_{\le 3}(n)$ denote the $\F$-vector space of all rotation-symmetric Boolean functions $f : \F^n \to \F$ of algebraic degree at most three. Counting cyclic orbits of subsets of $\Z_n$ of size $0, 1, 2, 3$ (noting that $\gcd(3, 2^k) = 1$, so all cubic orbits have full length $n$, while among quadratic orbits only the antipodal orbit $q_{\mathrm{anti}}(x) = \sum_{i=0}^{m-1} x_i x_{i+m}$ has length $m$), we have
+\begin{equation}
+  \label{eq:dim_K}
+  K(n) \;:=\; \dim_{\F} \mathcal{RS}_{\le 3}(n) \;=\; 1 + 1 + m + \frac{1}{2m}\binom{2m}{3} \;=\; 2 + m + \frac{(2m-1)(m-1)}{3}.
+\end{equation}
+For each $t \in \F^m$, consider the $t$-slice $q_t(s) := f(s, s \oplus t)$. Since $\deg f \le 3$, each $q_t$ has degree at most $3$ in $s$; in fact, the half-shift invariance $f(s \oplus t, s) = f(s, s \oplus t)$ implies $q_t(s \oplus t) = q_t(s)$, and because the cubic terms in $s$ cancel in pairs between indices $i$ and $i+m$ on $D$, every slice $q_t(s)$ is \emph{quadratic} in $s$:
+\[
+  q_t(s) \;=\; q_t(0) \oplus \lambda(t) \cdot s \oplus \sum_{0 \le i < j < m} B(t)_{i,j}\, s_i s_j.
+\]
+Here $B(t)$ is an alternating $m \times m$ matrix over $\F$ depending linearly on $t$, encoding a $\rot_m$-invariant alternating trilinear form $T$ on $\F^m$ (whose space has dimension $\frac{1}{m}\binom{m}{3} = \frac{(m-1)(m-2)}{6}$).
+
+On the diagonal $t = 0$, every cubic monomial pair $x_a x_b x_c$ and $x_{a+m} x_{b+m} x_{c+m}$ coincides and cancels modulo $2$, and likewise every non-antipodal quadratic orbit cancels, leaving only the constant term and the antipodal orbit:
+\begin{equation}
+  \label{eq:diag_restriction}
+  f(s, s) \;=\; \mathrm{anti}(f)\cdot \wt(s) \oplus f(0),
+\end{equation}
+where $\mathrm{anti}(f) \in \F$ is the coefficient of $q_{\mathrm{anti}}$ in $f$ and $\wt(s) = \sum_{i=0}^{m-1} s_i \bmod 2$ is the parity of $s$.
+
+\subsection{The $T=0$ sector and the RS coboundary equations}
+
+When $T = 0$ (equivalently $B(t) \equiv 0$), the function $f$ lies in the diagonal Maiorana--McFarland form
+\begin{equation}
+  \label{eq:mm_form}
+  f(s, s \oplus t) \;=\; \lambda(t) \cdot s \oplus c(t),
+\end{equation}
+where $\lambda : \F^m \to \F^m$ has algebraic degree at most $2$ and $c : \F^m \to \F$ has algebraic degree at most $3$. By the standard Maiorana--McFarland criterion~\cite{carlet_book}, such a function $f$ is bent if and only if $\lambda : \F^m \to \F^m$ is a bijection.
+
+\begin{lemma}[RS characterization in the $T = 0$ sector]
+\label{lem:rs_coboundary}
+A function $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ of degree at most $3$ with $\mathrm{anti}(f) = 1$ belongs to $\mathcal{RS}_{\le 3}(2m)$ if and only if:
+\begin{enumerate}
+  \item $\lambda$ is $\rot_m$-equivariant ($\lambda(\rot_m(t)) = \rot_m(\lambda(t))$) with $\lambda(0) = \mathbf{1}$; and
+  \item $c : \F^m \to \F$ satisfies the coboundary equation
+  \begin{equation}
+    \label{eq:coboundary}
+    c(\rot_m(t)) \oplus c(t) \;=\; t_{m-1}\, \lambda(t)_{m-1}.
+  \end{equation}
+\end{enumerate}
+Writing the $0$-th coordinate of $\lambda(t)$ as
+\begin{equation}
+  \label{eq:lam0_anf}
+  \lambda(t)_0 \;=\; 1 \oplus \sum_{a=0}^{m-1} \alpha_a\, t_a \oplus \sum_{0 \le a < b < m} \beta_{a,b}\, t_a t_b,
+\end{equation}
+equation~\eqref{eq:coboundary} admits a solution $c(t)$ of degree at most $3$ if and only if all orbit sums of $t_{m-1}\lambda(t)_{m-1}$ vanish:
+\begin{align}
+  \label{eq:rs_deg1}
+  \alpha_0 &\;=\; 1, \\
+  \label{eq:rs_deg2_long}
+  \alpha_d \oplus \alpha_{m-d} \oplus \beta_{0,d} \oplus \beta_{0,m-d} &\;=\; 0 \qquad (1 \le d < m/2), \\
+  \label{eq:rs_deg2_short}
+  \alpha_{m/2} \oplus \beta_{0,m/2} &\;=\; 0, \\
+  \label{eq:rs_deg3}
+  \beta_{a,b} \oplus \beta_{\{-a,\, b-a\}} \oplus \beta_{\{-b,\, a-b\}} &\;=\; 0 \qquad (\forall\text{ cubic }\Z_m\text{-orbit }\{0,a,b\}),
+\end{align}
+where indices in~\eqref{eq:rs_deg3} are reduced modulo $m$ and ordered ascendingly. Whenever~\eqref{eq:rs_deg1}--\eqref{eq:rs_deg3} hold, the set of solutions $c(t)$ is an affine space modeled on $\mathcal{RS}_{\le 3}(\F^m)$, of dimension
+\begin{equation}
+  \label{eq:dim_ct}
+  \dim_{\F} \mathcal{RS}_{\le 3}(\F^m) \;=\; 1 + 1 + \frac{m}{2} + \frac{(m-1)(m-2)}{6} \;=\; \frac{m^2 + 2}{6} + 2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:rho_action},
+\[
+  f(\rho(s, s \oplus t)) \;=\; \lambda(\rot_m(t)) \cdot \rot_m(s) \oplus t_{m-1}\,\lambda(\rot_m(t))_0 \oplus c(\rot_m(t)).
+\]
+Comparing the terms linear in $s$ with $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ yields $\rot_m^{-1}(\lambda(\rot_m(t))) = \lambda(t)$, i.e., $\rot_m$-equivariance, and then $\lambda(\rot_m(t))_0 = \lambda(t)_{m-1}$ yields~\eqref{eq:coboundary}. Conversely, since $\rho$ generates $\Z_{2m}$, equivariance of $\lambda$ together with~\eqref{eq:coboundary} implies $f \in \mathcal{RS}_{\le 3}(2m)$. Moreover, $\lambda(0) = \mathbf{1}$ is equivalent to $\mathrm{anti}(f) = 1$ by~\eqref{eq:diag_restriction}.
+
+For a polynomial $P(t)$ of degree $\le 3$ on $\F^m$, the linear map $c \mapsto c \circ \rot_m \oplus c$ acts independently on each $\rot_m$-orbit of monomials of degree $\le 3$, and its image on an orbit $\mathcal{O}$ consists precisely of those linear combinations whose coefficients sum to $0$ over $\mathcal{O}$. Shifting $t_{m-1}\lambda(t)_{m-1}$ by one step gives $t_0 \lambda(t)_0$, whose monomials are:
+\begin{itemize}
+  \item $t_0$ with coefficient $1 \oplus \alpha_0$ (orbit of size $m$, giving~\eqref{eq:rs_deg1});
+  \item $t_0 t_d$ with coefficient $\alpha_d \oplus \beta_{0,d}$ for $1 \le d \le m-1$. For $1 \le d < m/2$, the orbit of $t_0 t_d$ has length $m$ and contains both $t_0 t_d$ and $t_0 t_{m-d}$, yielding~\eqref{eq:rs_deg2_long}. For $d = m/2$, the antipodal orbit $\{t_i t_{i+m/2}\}$ has length $m/2$ and contains only $t_0 t_{m/2}$ among monomials divisible by $t_0$, yielding~\eqref{eq:rs_deg2_short};
+  \item $t_0 t_a t_b$ ($0 < a < b < m$) with coefficient $\beta_{a,b}$. Since $m = 2^{k-1}$ is not divisible by $3$, every cubic orbit has full length $m$ and contains exactly three monomials divisible by $t_0$, corresponding to the shifts by $0$, $-a$, and $-b$ modulo $m$; their sum gives~\eqref{eq:rs_deg3}.
+\end{itemize}
+Finally, the kernel of $c \mapsto c \circ \rot_m \oplus c$ on degree-$\le 3$ polynomials in $t \in \F^m$ is $\mathcal{RS}_{\le 3}(\F^m)$, which has $1$ constant orbit, $1$ linear orbit ($\wt(t)$), $m/2$ quadratic orbits, and $\frac{(m-1)(m-2)}{6}$ cubic orbits, giving~\eqref{eq:dim_ct}.
+\end{proof}
+
+\begin{remark}[Necessity of the short-orbit constraint~\eqref{eq:rs_deg2_short}]
+\label{rem:short_orbit_counterexample}
+Half-shift invariance $f(s \oplus t, s) = f(s, s \oplus t)$ is equivalent to the orthogonality identity $\lambda(t) \cdot t \equiv 0$, which enforces~\eqref{eq:rs_deg1}, \eqref{eq:rs_deg2_long}, and~\eqref{eq:rs_deg3}, but \emph{misses} the short-orbit constraint~\eqref{eq:rs_deg2_short} because the antipodal pair $t_0 t_{m/2}$ appears twice in $\sum_{i=0}^{m-1} t_i \lambda(t)_i$ and cancels modulo $2$. Indeed, for any $m = 2^{k-1} \ge 2$, the equivariant affine map $\lambda(t) = \mathbf{1} \oplus t \oplus \rot_m^{m/2}(t)$ satisfies $\lambda(0) = \mathbf{1}$ and $\lambda(t) \cdot t \equiv 0$, yet violates~\eqref{eq:rs_deg2_short} (since $\alpha_{m/2} = 1$, $\beta_{0,m/2} = 0$) and admits no RS lift $c(t)$. Inside the strictly unitriangular sector, however, Lemma~\ref{lem:short_orbit_redundant} proves that~\eqref{eq:rs_deg2_short} becomes automatically redundant.
+\end{remark}
+
+% ==============================================================================
+\section{The Jordan-Flag Unitriangular Affine Family and Its Exact Dimension}
+\label{sec:main}
+% ==============================================================================
+
+Identify $\F^m$ with the group algebra
+\[
+  R \;:=\; \F[\Z_m] \;\cong\; \frac{\F[x]}{(x^m - 1)} \;=\; \frac{\F[u]}{(u^m)}, \qquad u := x + 1,
+\]
+where $\rot_m$ acts as multiplication by $x = 1 + u$ and the nilpotent operator $N := \rot_m + I$ acts as multiplication by $u$. Because $m = 2^{k-1}$ is a power of two and $\operatorname{char}(\F) = 2$, $R$ is a uniserial local ring whose ideals form the unique complete $\rot_m$-invariant \emph{Jordan flag}
+\[
+  0 = V_0 \subset V_1 \subset V_2 \subset \cdots \subset V_m = R, \qquad V_r := \ker(N^r) = \im(N^{m-r}) = u^{m-r} R, \quad \dim_{\F} V_r = r.
+\]
+Note that $V_1 = \{0, \mathbf{1}\}$ and $V_{m-1} = \{v \in \F^m : \wt(v) = 0\}$.
+
+\begin{definition}[Jordan-flag unitriangular affine family]
+\label{def:AJ}
+For $n = 2^k$ ($k \ge 2$) and $m = n/2$, let $\AJ(2^k) \subset \mathcal{RS}_{\le 3}(n)$ be the set of all functions $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ in the $T=0$ sector with $\mathrm{anti}(f) = 1$ ($\lambda(0) = \mathbf{1}$) whose equivariant map $\lambda : \F^m \to \F^m$ satisfies the strict Jordan-flag unitriangularity condition
+\begin{equation}
+  \label{eq:unitri_cond}
+  \lambda(t \oplus h) \oplus \lambda(t) \oplus h \;\in\; V_{r-1}
+  \qquad (\forall\, t \in \F^m,\;\forall\, h \in V_r,\; r = 1, \dots, m).
+\end{equation}
+\end{definition}
+
+Since~\eqref{eq:unitri_cond} is an affine-linear constraint on the coefficients of $\lambda$ (hence on those of $f$), $\AJ(2^k)$ is automatically an affine subspace of $\mathcal{RS}_{\le 3}(n)$ (non-empty because the fixed-slope function $q_{\mathrm{anti}}(x) = (\mathbf{1} \oplus t)\cdot s$ satisfies $\lambda(t \oplus h) \oplus \lambda(t) \oplus h = 0 \in V_{r-1}$).
+
+\begin{theorem}[Main Theorem]
+\label{thm:main_infinite}
+For every integer $k \ge 2$ and $n = 2^k$ ($m = n/2 = 2^{k-1}$):
+\begin{enumerate}
+  \item Every function $f \in \AJ(2^k)$ is a rotation-symmetric bent function of algebraic degree at most three, constant on the antidiagonal $A = \{t = \mathbf{1}\}$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$ on the diagonal $D = \{t = 0\}$.
+  \item $\AJ(2^k)$ is an affine subspace of $\mathcal{RS}_{\le 3}(n)$ of exact dimension
+  \begin{equation}
+    \label{eq:main_dim}
+    \dim_{\F} \AJ(2^k) \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+The proof occupies Subsections~\ref{subsec:suff}--\ref{subsec:final_count}.
+
+\subsection{Sufficiency: bentness and antipodal constancy}
+\label{subsec:suff}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_infinite}(1)]
+Let $f \in \AJ(2^k)$ and suppose $h \in \F^m \setminus \{0\}$. Choose the smallest index $r \in \{1, \dots, m\}$ such that $h \in V_r$; then $h \notin V_{r-1}$. By~\eqref{eq:unitri_cond}, for every $t \in \F^m$,
+\[
+  \lambda(t \oplus h) \oplus \lambda(t) \;\equiv\; h \;\not\equiv\; 0 \pmod{V_{r-1}},
+\]
+so $\lambda(t \oplus h) \ne \lambda(t)$. Hence $\lambda : \F^m \to \F^m$ is injective, therefore bijective, which implies that $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t)$ is bent.
+
+Because $\lambda$ is $\rot_m$-equivariant, $\lambda(\mathbf{1})$ is fixed by $\rot_m$, so $\lambda(\mathbf{1}) \in V_1 = \{0, \mathbf{1}\}$. Since $\lambda(0) = \mathbf{1}$ and $\lambda$ is injective, we must have $\lambda(\mathbf{1}) = 0$, so $f(s, s \oplus \mathbf{1}) = c(\mathbf{1})$ is constant on $A$. Finally, $f(s, s) = \lambda(0) \cdot s \oplus c(0) = \wt(s) \oplus f(0)$ on $D$.
+\end{proof}
+
+\subsection{The Leibniz--Jordan basis for strictly unitriangular equivariant maps}
+\label{subsec:leibniz}
+
+Let $\odot$ denote the coordinatewise (Hadamard) product on $\F^m$. Define the $\binom{m}{2}$ $\rot_m$-equivariant quadratic maps
+\begin{equation}
+  \label{eq:E_ab}
+  E_{a,b}(t) \;:=\; N^a(t) \odot N^b(t) \qquad (0 \le a < b < m).
+\end{equation}
+Note that because $t_i^2 = t_i$ over $\F$, $E_{a,b}(t)$ may have both a linear and a quadratic part in $t$, with $E_{a,b}(0) = 0$.
+
+\begin{lemma}[Discrete Leibniz rule]
+\label{lem:leibniz}
+For all $p, q \ge 1$, if $x \in V_p$ and $y \in V_q$, then $x \odot y \in V_{\min(m,\, p+q-1)}$.
+\end{lemma}
+
+\begin{proof}
+We induct on $p + q \ge 2$. If $p = 1$, then $x \in \{0, \mathbf{1}\}$, so $x \odot y \in \{0, y\} \subseteq V_q = V_{p+q-1}$; similarly for $q = 1$. For $p, q \ge 2$, the identity $\rot_m(x \odot y) = \rot_m(x) \odot \rot_m(y)$ expands in terms of $N = \rot_m + I$ as
+\[
+  N(x \odot y) \;=\; N(x) \odot y \;\oplus\; x \odot N(y) \;\oplus\; N(x) \odot N(y).
+\]
+Since $N(x) \in V_{p-1}$ and $N(y) \in V_{q-1}$, the induction hypothesis places all three terms in $V_{p+q-2}$, whence $x \odot y \in \ker(N^{p+q-1}) = V_{p+q-1}$.
+\end{proof}
+
+\begin{lemma}[Leibniz--Jordan basis characterization]
+\label{lem:leibniz_basis}
+A $\rot_m$-equivariant map $\lambda : \F^m \to \F^m$ of algebraic degree at most $2$ with $\lambda(0) = \mathbf{1}$ satisfies the strict unitriangularity condition~\eqref{eq:unitri_cond} if and only if it has a unique representation
+\begin{equation}
+  \label{eq:unitri_rep}
+  \lambda(t) \;=\; \mathbf{1} \;\oplus\; t \;\oplus\; L_{\mathrm{stri}}(t) \;\oplus\; \sum_{\substack{0 < a < b < m \\ a + b \ge m}} c_{a,b}\, E_{a,b}(t),
+\end{equation}
+with $L_{\mathrm{stri}} \in uR = \mathrm{span}\{N^j : 1 \le j \le m-1\}$ and $c_{a,b} \in \F$. In particular, prior to imposing the RS coboundary equations~\eqref{eq:rs_deg1}--\eqref{eq:rs_deg3}, the strictly unitriangular equivariant maps form an affine space with linear part $L_{\mathrm{stri}}$ of dimension $m - 1$ and quadratic part $Q_{\mathrm{stri}} := \mathrm{span}\{E_{a,b} : 0 < a < b < m,\; a+b \ge m\}$ of dimension $\frac{m(m-2)}{4}$.
+\end{lemma}
+
+\begin{proof}
+Set $\eta(t) := \lambda(t) \oplus (\mathbf{1} \oplus t)$. Then $\eta(0) = 0$, $\deg \eta \le 2$, $\eta$ is $\rot_m$-equivariant, and~\eqref{eq:unitri_cond} reads $D_h \eta(t) := \eta(t \oplus h) \oplus \eta(t) \in V_{r-1}$ for all $h \in V_r$, $t \in \F^m$ ($r = 1, \dots, m$).
+
+First, the linear functionals $r_a(t) := (N^a t)_0$ ($0 \le a < m$) form a basis of $(\F^m)^*$ because $\{1, u, \dots, u^{m-1}\}$ is a basis of $R$. Consequently, the homogeneous quadratic parts of $E_{a,b}(t)_0 = r_a(t) r_b(t)$ correspond to the exterior basis $\{r_a \wedge r_b : 0 \le a < b < m\}$ of $\Lambda^2((\F^m)^*)$. Thus every $\rot_m$-equivariant map $\eta$ with $\eta(0) = 0$ and $\deg \eta \le 2$ admits a unique representation
+\[
+  \eta(t) \;=\; \widetilde{L}(t) \;\oplus\; \sum_{0 \le a < b < m} c_{a,b}\, E_{a,b}(t)
+\]
+for an arbitrary circulant linear operator $\widetilde{L} \in R$ and scalars $c_{a,b} \in \F$.
+
+\emph{Sufficiency.} If $a + b \ge m$ and $h \in V_r$, then $N^a(h) \in V_{\max(0,r-a)}$, $N^b(h) \in V_{\max(0,r-b)}$, $N^a(t) \in V_{m-a}$, and $N^b(t) \in V_{m-b}$. By Lemma~\ref{lem:leibniz}, every term of
+\[
+  D_h E_{a,b}(t) \;=\; N^a(h) \odot N^b(t) \;\oplus\; N^a(t) \odot N^b(h) \;\oplus\; N^a(h) \odot N^b(h)
+\]
+lies in $V_{r + m - 1 - (a+b)} \subseteq V_{r-1}$. Likewise, every $\widetilde{L} \in uR$ satisfies $D_h \widetilde{L}(t) = \widetilde{L}(h) \in u V_r = V_{r-1}$.
+
+\emph{Necessity.} Suppose $D_h \eta(t) \in V_{r-1}$ for all $h \in V_r$ and all $t \in \F^m$. Forming the polarization
+\[
+  P_h \eta(t) \;:=\; D_h \eta(t) \oplus D_h \eta(0) \;=\; \sum_{0 \le a < b < m} c_{a,b}\,\big(N^a(h) \odot N^b(t) \oplus N^a(t) \odot N^b(h)\big) \;\in\; V_{r-1}
+\]
+eliminates $\widetilde{L}$ and all $t$-independent terms without assuming anything about $\widetilde{L}$. We prove by induction on $a = 0, 1, \dots, m - 2$ that $c_{a,b} = 0$ whenever $a + b < m$. Assume $c_{a', b'} = 0$ for all $a' < a$ with $a' + b' < m$. Pick $h \in V_{a+1} \setminus V_a$ satisfying $N^a(h) = \mathbf{1}$ and $N^{a+1}(h) = 0$ (for example, $h = N^{m-1-a}(e_0)$). For $r = a + 1$:
+\begin{itemize}
+  \item if $a' > a$, then $b' > a' \ge a + 1$, so $N^{a'}(h) = N^{b'}(h) = 0$ and $P_h E_{a',b'}(t) = 0$;
+  \item if $a' < a$, then any nonzero term has $a' + b' \ge m$ by the induction hypothesis, so $P_h E_{a',b'}(t) \in V_a$ by Lemma~\ref{lem:leibniz};
+  \item if $a' = a$, then $b > a$ gives $N^b(h) = 0$, so $P_h E_{a,b}(t) = \mathbf{1} \odot N^b(t) = N^b(t)$.
+\end{itemize}
+Therefore $P_h \eta(t) \in V_a = \ker(N^a)$ for all $t \in \F^m$ reduces to $\sum_{b > a} c_{a,b}\, N^{a+b}(t) = 0$ for all $t \in \F^m$. Because $\{I, N, \dots, N^{m-1}\}$ are linearly independent over $\F$, we obtain $c_{a,b} = 0$ for every $b > a$ with $a + b < m$, completing the induction. Notice that $a + b \ge m$ with $b < m$ automatically forces $a \ge 1$.
+
+Now subtract the surviving sum $Q = \sum_{a+b \ge m} c_{a,b} E_{a,b}$, which already satisfies $D_h Q(t) \in V_{r-1}$ by the sufficiency proof above. The remaining condition $D_h \widetilde{L}(t) = \widetilde{L}(h) \in V_{r-1}$ for all $h \in V_r$ forces $\widetilde{L} \in uR = \mathrm{span}\{N^j : 1 \le j \le m-1\}$.
+
+Finally, counting pairs $(a,b)$ with $0 < a < b < m$ and $a + b \ge m$: for $1 \le a < m/2$ there are $a$ choices of $b \in [m-a, m-1]$, and for $m/2 \le a \le m-2$ there are $m - 1 - a$ choices of $b \in [a+1, m-1]$, giving
+\[
+  \dim_{\F} Q_{\mathrm{stri}} \;=\; \sum_{a=1}^{m/2 - 1} a + \sum_{a=m/2}^{m-2} (m - 1 - a) \;=\; \frac{(m/2 - 1)(m/2)}{2} + \frac{(m/2 - 1)(m/2)}{2} \;=\; \frac{m(m-2)}{4}. \qedhere
+\]
+\end{proof}
+
+\subsection{Redundancy of the short-orbit constraint and surjectivity of $L_{\mathrm{stri}}$}
+\label{subsec:deg2_decouple}
+
+We now impose the RS coboundary equations~\eqref{eq:rs_deg1}--\eqref{eq:rs_deg3} on $\lambda = \mathbf{1} \oplus t \oplus L_{\mathrm{stri}} \oplus Q$ with $L_{\mathrm{stri}} \in uR$ and $Q \in Q_{\mathrm{stri}}$. Since the base map $\lambda_{\mathrm{base}}(t) = \mathbf{1} \oplus t$ already satisfies~\eqref{eq:rs_deg1}--\eqref{eq:rs_deg3}, the homogeneous constraints on the deviation $\eta = L_{\mathrm{stri}} \oplus Q$ (with $0$-th coordinate $\sum_i \alpha_i t_i \oplus \sum_{i<j} \beta_{i,j} t_i t_j$) are:
+\begin{align}
+  \label{eq:hom_deg12}
+  \alpha_0 = 0, \qquad
+  \alpha_d \oplus \alpha_{m-d} \oplus \beta_{0,d} \oplus \beta_{0,m-d} = 0 \;\; (1 \le d < m/2), \qquad
+  \alpha_{m/2} \oplus \beta_{0,m/2} = 0,
+\end{align}
+together with the cubic equations~\eqref{eq:rs_deg3}, which depend \emph{only} on $Q \in Q_{\mathrm{stri}}$.
+
+\begin{lemma}[Decoupling of degree-$\le 2$ constraints]
+\label{lem:short_orbit_redundant}
+On $uR \oplus Q_{\mathrm{stri}}$:
+\begin{enumerate}
+  \item The short-orbit constraint $\alpha_{m/2} \oplus \beta_{0,m/2} = 0$ is identically equal to the $\F$-sum of the other $m/2$ equations in~\eqref{eq:hom_deg12}, hence is redundant.
+  \item The restriction of the remaining $m/2$ degree-$\le 2$ equations to $L_{\mathrm{stri}} \in uR$ is surjective onto $\F^{m/2}$.
+\end{enumerate}
+Consequently, for every $Q \in Q_{\mathrm{stri}}$ satisfying the cubic equations~\eqref{eq:rs_deg3}, the space of $L_{\mathrm{stri}} \in uR$ satisfying~\eqref{eq:hom_deg12} is an affine subspace of dimension $(m - 1) - \frac{m}{2} = \frac{m}{2} - 1$.
+\end{lemma}
+
+\begin{proof}
+(1) The $\F$-sum of all $\frac{m}{2} + 1$ left-hand sides in~\eqref{eq:hom_deg12} equals
+\[
+  \Sigma(\eta) \;:=\; \sum_{i=0}^{m-1} \alpha_i \;\oplus\; \sum_{d=1}^{m-1} \beta_{0,d}.
+\]
+For any $L_{\mathrm{stri}} = N^j$ ($1 \le j \le m - 1$), we have $\beta \equiv 0$ and $\sum_{i=0}^{m-1} \alpha_i = (N^j \mathbf{1})_0 = 0$, so $\Sigma(N^j) = 0$.
+
+Now consider a basis element $E_{a,b} \in Q_{\mathrm{stri}}$ ($1 \le a < b < m$, $a + b \ge m$). Write $(N^a t)_0 = \sum_{i=0}^{m-1} A_i t_i$ and $(N^b t)_0 = \sum_{i=0}^{m-1} B_i t_i$. Since $(N^a(e_i))_0 = \binom{a}{(-i)\bmod m} \bmod 2$, setting $j = (-i) \bmod m$ gives $A_0 = \binom{a}{0} = 1$, $B_0 = \binom{b}{0} = 1$, and $\sum_{i=0}^{m-1} A_i = (N^a \mathbf{1})_0 = 0 = \sum_{i=0}^{m-1} B_i$ (as $a, b \ge 1$). Expanding $E_{a,b}(t)_0 = \big(\sum A_i t_i\big)\big(\sum B_i t_i\big)$ gives $\alpha_i = A_i B_i$ and $\beta_{0,d} = A_0 B_d \oplus B_0 A_d = B_d \oplus A_d$ for $1 \le d \le m-1$. Therefore
+\[
+  \sum_{d=1}^{m-1} \beta_{0,d} \;=\; \sum_{d=1}^{m-1} B_d \;\oplus\; \sum_{d=1}^{m-1} A_d \;=\; B_0 \oplus A_0 \;=\; 1 \oplus 1 \;=\; 0.
+\]
+For the linear sum, Lucas's theorem states that $\binom{a}{j}\binom{b}{j} \equiv 1 \pmod 2$ if and only if every binary digit of $j$ is dominated by both $a$ and $b$, i.e., $j \preceq (a \mathbin{\&} b)$ bitwise. Thus
+\[
+  \sum_{i=0}^{m-1} \alpha_i \;=\; \sum_{j=0}^{m-1} \binom{a}{j}\binom{b}{j} \bmod 2 \;=\; 2^{\wt(a \mathbin{\&} b)} \bmod 2.
+\]
+Because $0 < a < b < m = 2^{k-1}$ and $a + b \ge m$, the binary representations of $a$ and $b$ cannot be disjoint (otherwise $a + b = a \mathbin{|} b \le m - 1 < m$). Hence $a \mathbin{\&} b \ne 0$, so $\wt(a \mathbin{\&} b) \ge 1$ and $2^{\wt(a \mathbin{\&} b)} \equiv 0 \pmod 2$. Thus $\Sigma(E_{a,b}) = 0$ for every $E_{a,b} \in Q_{\mathrm{stri}}$.
+
+(2) Given any target $(s_0, s_1, \dots, s_{m/2-1}) \in \F^{m/2}$, define $L(t)_0 = \sum_{i=0}^{m-1} \alpha_i t_i$ by setting $\alpha_0 = s_0$, $\alpha_d = s_d$ and $\alpha_{m-d} = 0$ for $1 \le d < m/2$, and $\alpha_{m/2} = s_0 \oplus \bigoplus_{d=1}^{m/2-1} s_d$. Then $\sum_{i=0}^{m-1} \alpha_i = 0$, so $L \in uR$, and $(\alpha_0,\, \alpha_1 \oplus \alpha_{m-1},\, \dots,\, \alpha_{m/2-1} \oplus \alpha_{m/2+1}) = (s_0, s_1, \dots, s_{m/2-1})$.
+\end{proof}
+
+\subsection{Exact cubic rank via Dickson invariants and Frobenius duality}
+\label{subsec:dickson}
+
+It remains to compute the rank of the cubic constraint map $\Phi : Q_{\mathrm{stri}} \to \mathcal{C}_3$ defined by~\eqref{eq:rs_deg3}, where $\mathcal{C}_3$ is the $\frac{(m-1)(m-2)}{6}$-dimensional space of cubic $\Z_m$-orbits on $\F^m$.
+
+Consider the commutative group algebra of dimension $m^2$:
+\[
+  B_m \;:=\; \frac{\F[X_1, X_2]}{(X_1^m - 1,\, X_2^m - 1)} \;\cong\; \frac{\F[u_1, u_2]}{(u_1^m,\, u_2^m)}, \qquad u_1 := 1 + X_1,\;\; u_2 := 1 + X_2.
+\]
+Let $X_3 := X_1^{-1} X_2^{-1} \in B_m$ and $u_3 := 1 + X_3$. The symmetric group $S_3$ acts on $B_m$ by ring automorphisms permuting $(X_1, X_2, X_3)$ (equivalently permuting $(u_1, u_2, u_3)$). Define the $S_3$-symmetrization (transfer) operator
+\[
+  \Alt : B_m \to B_m, \qquad \Alt(f) \;:=\; \sum_{\pi \in S_3} \pi(f),
+\]
+and the decreasing ideal filtration
+\[
+  I_s \;:=\; \mathrm{span}_{\F}\{u_1^a u_2^b : 0 \le a, b < m,\; a + b \ge s\} \qquad (0 \le s \le 2m - 1).
+\]
+
+\begin{lemma}[Identification of $\Phi$ with $\Alt|_{I_m}$]
+\label{lem:phi_alt}
+There is an isomorphism $\mathcal{C}_3 \cong \im(\Alt)$ under which $\im(\Phi)$ corresponds to $\Alt(I_m)$. Moreover, $\dim_{\F} \im(\Alt) = \frac{(m-1)(m-2)}{6}$.
+\end{lemma}
+
+\begin{proof}
+The group basis $\{X_1^i X_2^j : (i,j) \in \Z_m^2\}$ carries the permutation action of $S_3$ induced by permuting the three coordinates of $(0, i, j) \in \Z_m^3$ modulo simultaneous shifts $(r, r, r)$. Any $(i,j)$ with two equal coordinates among $\{0, i, j\}$ has nontrivial stabilizer in $S_3$, so its orbit sum under $\Alt$ is a sum of pairs of identical elements and vanishes in characteristic $2$. Since $3 \nmid m$, every triple of distinct indices $\{0, i, j\} \subset \Z_m$ has a free $S_3$-orbit of size $6$; its orbit sum is nonzero and uniquely indexed by the cubic $\Z_m$-orbit of $\{0, i, j\}$. Thus $\im(\Alt)$ has dimension $\frac{(m-1)(m-2)}{6}$ and is canonically isomorphic to $\mathcal{C}_3$.
+
+For any $0 \le a < b < m$, the coefficient of $X_1^i X_2^j$ in $u_1^a u_2^b = (1+X_1)^a(1+X_2)^b$ is $\binom{a}{i}\binom{b}{j} \bmod 2$. Applying $\Alt$ evaluates
+\[
+  [X_1^i X_2^j]\, \Alt(u_1^a u_2^b) \;=\; \sum_{\pi \in S_3} [X_1^{i_\pi} X_2^{j_\pi}](u_1^a u_2^b),
+\]
+where the six pairs $(i_\pi, j_\pi)$ are precisely the six ordered pairs arising from the shifts $\{0, i, j\} \mapsto \{0, -i, j-i\}, \{0, -j, i-j\}$ (in both orders). Since the quadratic coefficient $\beta_{p,q}$ of $E_{a,b}(t)_0 = (N^a t)_0 (N^b t)_0$ is $\binom{a}{-p}\binom{b}{-q} \oplus \binom{b}{-p}\binom{a}{-q}$ (the sum over the two orderings of $(p,q)$), the cubic constraint~\eqref{eq:rs_deg3} on $E_{a,b}$ equals $[X_1^{-i} X_2^{-j}]\, \Alt(u_1^a u_2^b)$. Up to the sign-flip automorphism $(X_1, X_2) \mapsto (X_1^{-1}, X_2^{-1})$ of $B_m$ (which preserves $I_m$), $\Phi(E_{a,b})$ coincides with $\Alt(u_1^a u_2^b)$. Finally, in $I_m = \mathrm{span}\{u_1^a u_2^b : a + b \ge m\}$, every diagonal monomial $u_1^a u_2^a$ is fixed by the transposition $(1\,2)$ and satisfies $\Alt(u_1^a u_2^a) = 0$ in characteristic $2$, while $a = 0$ forces $a + b = b < m$; hence $\Alt(I_m) = \mathrm{span}\{\Alt(u_1^a u_2^b) : 0 < a < b < m,\; a+b \ge m\} \cong \im(\Phi)$.
+\end{proof}
+
+\begin{proposition}[Exact cubic rank]
+\label{prop:cubic_rank}
+For every $k \ge 2$ and $m = 2^{k-1}$,
+\begin{equation}
+  \label{eq:rk_phi}
+  \rk(\Phi) \;=\; \dim_{\F} \Alt(I_m) \;=\; \frac{m^2 - 4m + 2 + 2(-1)^k}{12} \;=\; \frac{\dim_{\F} \mathcal{C}_3 - J(k-2)}{2},
+\end{equation}
+where $J(r) := \frac{2^r - (-1)^r}{3}$ denotes the $r$-th Jacobsthal number (so $J(k-2) = \frac{m - 2(-1)^k}{6}$).
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Filtration stability and Frobenius duality.}
+Since $X_3 = X_1^{-1} X_2^{-1} = (1+u_1)^{-1}(1+u_2)^{-1}$, we have
+\[
+  u_3 \;=\; 1 + X_3 \;=\; \frac{u_1 + u_2 + u_1 u_2}{(1+u_1)(1+u_2)} \;\equiv\; u_1 + u_2 \pmod{I_2}.
+\]
+Hence every $\pi \in S_3$ maps $I_1$ into $I_1$, and since $I_s = I_1^s$, each ideal $I_s$ is $S_3$-stable.
+
+Define the linear functional $\tau_0 : B_m \to \F$ extracting the coefficient of the group identity $X_1^0 X_2^0$ in the group basis $\{X_1^i X_2^j\}$. Because $S_3$ permutes the group basis while fixing $X_1^0 X_2^0$, $\tau_0$ is $S_3$-invariant: $\tau_0(\pi(f)) = \tau_0(f)$ for all $\pi \in S_3$. The symmetric bilinear pairing $\langle f, g \rangle := \tau_0(fg)$ on $B_m$ is non-degenerate (each $X_1^i X_2^j$ pairs nontrivially only with its inverse $X_1^{-i} X_2^{-j}$) and $S_3$-invariant, so $\Alt$ is self-adjoint:
+\[
+  \langle \Alt(f), g \rangle \;=\; \sum_{\pi \in S_3} \langle \pi(f), g \rangle \;=\; \sum_{\pi \in S_3} \langle f, \pi^{-1}(g) \rangle \;=\; \langle f, \Alt(g) \rangle.
+\]
+Moreover, $I_s \cdot I_{2m-1-s} \subseteq I_{2m-1} = 0$, so $\langle I_s, I_{2m-1-s} \rangle = 0$. Counting monomials $u_1^a u_2^b$ with $0 \le a, b < m$, the bijection $(a,b) \leftrightarrow (m-1-a, m-1-b)$ shows $\dim_{\F} I_s + \dim_{\F} I_{2m-1-s} = m^2 = \dim_{\F} B_m$; hence $I_s^\perp = I_{2m-1-s}$. By self-adjointness of $\Alt$,
+\[
+  \Alt(I_s)^\perp \;=\; \{g \in B_m : \Alt(g) \in I_s^\perp = I_{2m-1-s}\} \;=\; \Alt^{-1}(I_{2m-1-s}).
+\]
+Taking dimensions and using $\dim \Alt^{-1}(W) = \dim \ker(\Alt) + \dim(\im(\Alt) \cap W)$ gives, for every $s \in \Z$,
+\begin{equation}
+  \label{eq:frob_duality}
+  \dim_{\F} \Alt(I_s) \;+\; \dim_{\F}\big(\im(\Alt) \cap I_{2m-1-s}\big) \;=\; \dim_{\F} \im(\Alt) \;=\; \frac{(m-1)(m-2)}{6}.
+\end{equation}
+
+\emph{Step 2: Associated graded ring and Dickson invariants.}
+The associated graded ring of $(B_m, \{I_s\})$ is the truncated polynomial algebra
+\[
+  Q_m \;:=\; \operatorname{gr}(B_m) \;=\; \frac{\F[u, v]}{(u^m, v^m)} \;=\; \bigoplus_{s=0}^{2m-2} Q_{m,s},
+\]
+on which $S_3$ acts linearly via $u_3 = u + v$, identifying $S_3 \cong \GL_2(\F)$ acting naturally on $\F[u, v]$. Because $m = 2^{k-1}$ in characteristic $2$, $(u + v)^m = u^m + v^m$, so the ideal $(u^m, v^m)$ is $\GL_2(\F)$-invariant and the graded transfer map $\operatorname{gr}(\Alt) : Q_m \to Q_m$ is simply the induced $\GL_2(\F)$-transfer $\Tr(f) = \sum_{g \in \GL_2(\F)} g \cdot f$.
+
+By Dickson's theorem~\cite{dickson1911}, the invariant ring $\F[u, v]^{\GL_2(\F)}$ is the polynomial algebra $\F[c_{2,1}, c_{2,0}]$ generated by
+\[
+  c_{2,1} \;=\; u^2 + uv + v^2 \;\;(\deg 2), \qquad c_{2,0} \;=\; uv(u + v) \;\;(\deg 3).
+\]
+For every $f \in \F[u,v]$, $\Tr(f)$ is $\GL_2(\F)$-invariant and vanishes whenever $u = 0$, $v = 0$, or $u = v$ (each such specialization pairs the six terms of $\Tr(f)$ into identical pairs). Hence $\Tr(f)$ is divisible by $c_{2,0}$, so $\im(\Tr) \subseteq c_{2,0}\,\F[c_{2,1}, c_{2,0}]$. Conversely, $\Tr(uv^2) = uv^2 + u^2v + u(u+v)^2 + (u+v)u^2 + v(u+v)^2 + (u+v)v^2 = uv(u+v) = c_{2,0}$, and $\Tr$ is $\F[c_{2,1}, c_{2,0}]$-linear, so
+\[
+  \im\big(\Tr : \F[u,v] \to \F[u,v]\big) \;=\; c_{2,0}\,\F[c_{2,1}, c_{2,0}].
+\]
+Its Hilbert series is $\sum_{s \ge 0} \Delta(s) q^s := \frac{q^3}{(1-q^2)(1-q^3)}$. Passing to the quotient $Q_m = \F[u,v]/(u^m, v^m)$, the ideal $(u^m, v^m)$ vanishes identically in degrees $s \le m - 1$, whence
+\begin{equation}
+  \label{eq:gr_low}
+  \dim_{\F} \im\big(\operatorname{gr}_s(\Alt)\big) \;=\; \Delta(s) \qquad (0 \le s \le m - 1).
+\end{equation}
+On $Q_m$, the top-degree functional $\bar{\tau}_0 : Q_{m, 2m-2} \to \F$ induced by $\tau_0$ satisfies $\bar{\tau}_0(u^{m-1} v^{m-1}) = \tau_0\big(\sum_{i,j} X_1^i X_2^j\big) = 1$, giving a $\GL_2(\F)$-invariant perfect pairing $Q_{m,s} \times Q_{m,2m-2-s} \to \F$ under which $\operatorname{gr}_s(\Alt)$ and $\operatorname{gr}_{2m-2-s}(\Alt)$ are adjoint to each other. Since a linear operator and its adjoint have equal rank,
+\begin{equation}
+  \label{eq:gr_palin}
+  \dim_{\F} \im\big(\operatorname{gr}_{2m-2-s}(\Alt)\big) \;=\; \dim_{\F} \im\big(\operatorname{gr}_s(\Alt)\big) \;=\; \Delta(s) \qquad (0 \le s \le m - 2).
+\end{equation}
+
+\emph{Step 3: Strictness of $\Alt$ and exact rank.}
+From $\frac{1 - q^6}{(1-q^2)(1-q^3)} = \frac{1 + q^2 + q^4}{1 - q^3} = 1 + q^2 + q^3 + q^4 + q^5 + \sum_{j \ge 6} q^j$, we have $\Delta(s+6) = \Delta(s) + 1$ for all $s \ge 3$. Thus for each integer $j \ge 0$, the six values of $\Delta(s)$ on $s \in [6j+3, 6j+8]$ are $(j+1,\, j,\, j+1,\, j+1,\, j+1,\, j+1)$, summing to $6j + 5$. Since $m = 2^{k-1}$ satisfies $m \equiv 2 \pmod 6$ for $k$ even and $m \equiv 4 \pmod 6$ for $k$ odd:
+\begin{itemize}
+  \item If $k \ge 2$ is even, write $m = 6q + 2$ ($q \ge 0$). Then $m - 1 = 6q + 1$, so $\Delta(m - 1) = q = \frac{m - 2}{6}$ (checking $q = 0 \Rightarrow \Delta(1) = 0$). Summing $q$ complete blocks $[3, 6q+2]$ gives $\sum_{j=0}^{q-1} (6j+5) = 3q^2 + 2q$; subtracting $\Delta(6q+1) = q$ and $\Delta(6q+2) = q$ leaves $\sum_{s=0}^{m-2} \Delta(s) = 3q^2$. Hence
+  \[
+    2 \sum_{s=0}^{m-2} \Delta(s) + \Delta(m-1) \;=\; 6q^2 + q \;=\; \frac{(6q+1)(6q)}{6} \;=\; \frac{(m-1)(m-2)}{6}.
+  \]
+  \item If $k \ge 3$ is odd, write $m = 6q + 4$ ($q \ge 0$). Then $m - 1 = 6q + 3$, so $\Delta(m-1) = q + 1 = \frac{m + 2}{6}$, while $[3, m-2] = [3, 6q+2]$ consists of exactly $q$ complete blocks, giving $\sum_{s=0}^{m-2} \Delta(s) = 3q^2 + 2q$. Hence
+  \[
+    2 \sum_{s=0}^{m-2} \Delta(s) + \Delta(m-1) \;=\; 6q^2 + 5q + 1 \;=\; \frac{(6q+3)(6q+2)}{6} \;=\; \frac{(m-1)(m-2)}{6}.
+  \]
+\end{itemize}
+In both cases, $\Delta(m-1) = \frac{m - 2(-1)^k}{6} = J(k-2)$, and combining~\eqref{eq:gr_low}--\eqref{eq:gr_palin} yields
+\[
+  \sum_{s=0}^{2m-2} \dim_{\F} \im\big(\operatorname{gr}_s(\Alt)\big) \;=\; \frac{(m-1)(m-2)}{6} \;=\; \dim_{\F} \im(\Alt).
+\]
+For any filtered linear map $\Alt(I_s) \subseteq I_s$, one always has
+\[
+  \dim_{\F} \im\big(\operatorname{gr}_s(\Alt)\big) \;=\; \dim_{\F} \frac{\Alt(I_s) + I_{s+1}}{I_{s+1}} \;\le\; \dim_{\F} \frac{\im(\Alt) \cap I_s}{\im(\Alt) \cap I_{s+1}},
+\]
+and the sum of the right-hand sides over $s = 0, \dots, 2m-2$ equals $\dim_{\F} \im(\Alt)$. Equality of the totals therefore forces equality at every degree $s$, whence $\Alt(I_s) = \im(\Alt) \cap I_s$ for all $s$ and $\dim_{\F} \Alt(I_s) - \dim_{\F} \Alt(I_{s+1}) = \dim_{\F} \im(\operatorname{gr}_s(\Alt))$. Setting $s = m$ in~\eqref{eq:frob_duality} gives
+\[
+  \dim_{\F} \Alt(I_m) \;+\; \dim_{\F} \Alt(I_{m-1}) \;=\; \dim_{\F} \mathcal{C}_3,
+\]
+and since $\dim_{\F} \Alt(I_{m-1}) - \dim_{\F} \Alt(I_m) = \Delta(m-1) = J(k-2)$, subtracting yields
+\[
+  \dim_{\F} \Alt(I_m) \;=\; \frac{\dim_{\F} \mathcal{C}_3 - J(k-2)}{2} \;=\; \frac{\frac{(m-1)(m-2)}{6} - \frac{m - 2(-1)^k}{6}}{2} \;=\; \frac{m^2 - 4m + 2 + 2(-1)^k}{12}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}[Alternative proof via a ring automorphism and closed Hilbert series]
+\label{rem:automorphism_hilbert}
+An independent derivation of Proposition~\ref{prop:cubic_rank} works directly in $\Lambda^3(R)$ with elementary symmetric polynomials $e_1, e_2, e_3$ in $(u_1, u_2, u_3)$, where simultaneous rotation acts as multiplication by $1 + e_1 + e_2 + e_3$. In characteristic $2$, the substitution $u_i \mapsto u_i + e_2 + e_3$ defines an algebra automorphism of $\F[u_1, u_2, u_3]/(u_1^m, u_2^m, u_3^m)$ (since $(e_2 + e_3)^m = e_2^m + e_3^m = 0$) that preserves all differences $u_i - u_j$ (hence preserves alternants) and sends $e_1 \mapsto e_1 + e_2 + e_3$. This yields the complete closed Hilbert series of the quotient directly:
+\[
+  H_m(q) \;=\; \sum_{s=0}^{2m-2} \dim_{\F} \im\big(\operatorname{gr}_s(\Alt)\big)\, q^s \;=\; \frac{q^3(1 - q^{m-1})(1 - q^{m-2})}{(1 - q^2)(1 - q^3)},
+\]
+which is manifestly palindromic around $s = m - 1$, evaluates to $H_m(1) = \frac{(m-1)(m-2)}{6} = \dim_{\F}\mathcal{C}_3$ by L'H\^opital's rule, and has central coefficient $[q^{m-1}]H_m(q) = \Delta(m-1) = J(k-2)$.
+\end{remark}
+
+\subsection{Assembly of the exact dimension formula and corollaries}
+\label{subsec:final_count}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main_infinite}(2)]
+By Lemmas~\ref{lem:rs_coboundary}, \ref{lem:leibniz_basis}, and~\ref{lem:short_orbit_redundant} together with Proposition~\ref{prop:cubic_rank}, the affine dimension of $\AJ(2^k)$ is the sum of:
+\begin{itemize}
+  \item $\dim_{\F} Q_{\mathrm{stri}} - \rk(\Phi) = \frac{m(m-2)}{4} - \frac{m^2 - 4m + 2 + 2(-1)^k}{12}$ free quadratic $\lambda$-parameters;
+  \item $\frac{m}{2} - 1$ free linear $L_{\mathrm{stri}}$-parameters; and
+  \item $\frac{m^2 + 2}{6} + 2$ free parameters for $c(t) \in \mathcal{RS}_{\le 3}(\F^m)$.
+\end{itemize}
+Summing these three contributions gives
+\begin{align*}
+  \dim_{\F} \AJ(2^k)
+  &\;=\; \left(\frac{m}{2} - 1\right) + \frac{m(m-2)}{4} - \frac{m^2 - 4m + 2 + 2(-1)^k}{12} + \frac{m^2 + 2}{6} + 2 \\
+  &\;=\; \frac{6m - 12 + 3m^2 - 6m - m^2 + 4m - 2 - 2(-1)^k + 2m^2 + 4 + 24}{12} \\
+  &\;=\; \frac{4m^2 + 4m + 14 - 2(-1)^k}{12} \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{corollary}[Exact count of functions of degree three and quadratic exhaustion]
+\label{cor:exact_deg3}
+For every $k \ge 2$ and $n = 2^k$ ($m = n/2$):
+\begin{enumerate}
+  \item The degree-$\le 2$ intersection $\AJ^{\le 2}(2^k) := \{f \in \AJ(2^k) : \deg f \le 2\}$ is an affine subspace of dimension $m + 1 = \frac{n}{2} + 1$, and coincides with the set of \emph{all} quadratic rotation-symmetric bent functions in $n$ variables.
+  \item The exact number of functions in $\AJ(2^k)$ of algebraic degree \emph{strictly equal to three} is
+  \[
+    \big|\{f \in \AJ(2^k) : \deg f = 3\}\big| \;=\; 2^{\frac{n^2 + 2n + 14 - 2(-1)^k}{12}} \;-\; 2^{\frac{n}{2} + 1}.
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+A function $f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t) \in \AJ(2^k)$ has degree at most $2$ if and only if $Q = 0$ and the cubic part of $c(t)$ vanishes. This leaves precisely the $\frac{m}{2} - 1$ free linear parameters in $L_{\mathrm{stri}}$ and the $1 + 1 + \frac{m}{2}$ parameters of degree $\le 2$ in $c(t) \in \mathcal{RS}_{\le 2}(\F^m)$, for a total dimension of $(\frac{m}{2} - 1) + (\frac{m}{2} + 2) = m + 1$. On the other hand, a quadratic RS function in $n = 2m = 2^k$ variables has $m$ quadratic orbits, $1$ linear orbit, and $1$ constant orbit ($m + 2$ parameters), and its symmetric circulant polar matrix $B(x) = \sum_{d=1}^{m-1} a_d(x^d + x^{-d}) + a_m x^m \in \F[x]/(x+1)^{2m}$ is invertible if and only if $B(1) = a_m = 1$, i.e., $\mathrm{anti}(f) = 1$. Hence the set of all quadratic RS bent functions in $n = 2^k$ variables has cardinality $2^{m+1}$ and must equal $\AJ^{\le 2}(2^k)$. Statement~(2) follows immediately.
+\end{proof}
+
+\begin{corollary}[Codimension in the $T=0$ sector and Jacobsthal gap]
+\label{cor:codim_jacobsthal}
+Inside the normalized $T=0$, $\mathrm{anti}=1$ sector (of dimension $\dim \ker_{T=0} = \frac{(m-1)(m+2)}{2}$, with $\lambda$-rank $R_\lambda = \frac{2m^2 + 3m - 8}{6}$):
+\begin{enumerate}
+  \item Strict Jordan-flag unitriangularity imposes exactly
+  \[
+    \mathrm{unit\_eqs}(m) \;=\; \frac{m^2 + m - 1 + (-1)^k}{6}
+  \]
+  independent linear equations, leaving $\dim \lambda_{\mathrm{unit}} = R_\lambda - \mathrm{unit\_eqs}(m) = \frac{m^2 + 2m - 7 - (-1)^k}{6}$ free $\lambda$-parameters.
+  \item Relaxing strict unitriangularity to weak triangularity ($\lambda(t \oplus h) \oplus \lambda(t) \in V_r$ for all $h \in V_r$, $r = 1,\dots,m$) lowers the codimension by exactly the Jacobsthal number $J(k-1) = \frac{m + (-1)^k}{3}$:
+  \[
+    \mathrm{unit\_eqs}(m) - \mathrm{tri\_eqs}(m) \;=\; J(k-1).
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(1) follows immediately from $\dim \ker_{T=0} - (\dim \AJ(2^k) - 2) = \frac{(m-1)(m+2)}{2} - \frac{2m^2 + 2m - 5 - (-1)^k}{6} = \frac{m^2 + m - 1 + (-1)^k}{6}$.
+
+For~(2), an argument parallel to Lemma~\ref{lem:leibniz_basis} shows that weak triangularity enlarges the linear space from $uR$ ($\dim m-1$) to all of $R$ ($\dim m$), and enlarges the quadratic space from $Q_{\mathrm{stri}} = \mathrm{span}\{E_{a,b} : a + b \ge m\}$ to $Q_{\mathrm{tri}} := \mathrm{span}\{E_{a,b} : a + b \ge m - 1\}$, adding the $m/2$ diagonal basis elements $\{E_{a,b} : a + b = m - 1\}$. Over all of $R$, the $\frac{m}{2} + 1$ degree-$\le 2$ equations~\eqref{eq:hom_deg12} are linearly independent and surjectively covered by $L \in R$ (since $\alpha_{m/2}$ can now be chosen independently of $\alpha_0, \alpha_1 \oplus \alpha_{m-1}, \dots$), leaving $m - (\frac{m}{2} + 1) = \frac{m}{2} - 1$ free linear parameters---the same number as in $uR$. On the cubic side, strictness in Proposition~\ref{prop:cubic_rank} implies that enlarging $I_m$ to $I_{m-1}$ increases the cubic rank by exactly $\dim_{\F} \Alt(I_{m-1}) - \dim_{\F} \Alt(I_m) = \Delta(m-1) = J(k-2)$. Therefore the net dimension increase from strict unitriangularity to weak triangularity is
+\[
+  \mathrm{unit\_eqs}(m) - \mathrm{tri\_eqs}(m) \;=\; \frac{m}{2} - J(k-2) \;=\; \frac{m}{2} - \frac{m - 2(-1)^k}{6} \;=\; \frac{m + (-1)^k}{3} \;=\; J(k-1). \qedhere
+\]
+\end{proof}
+
+\begin{corollary}[Comparison with fixed-slope Maiorana--McFarland families]
+\label{cor:fixed_slope}
+The fixed-slope subfamily $\{q_{\mathrm{anti}}(x) \oplus c(t) : c \in \mathcal{RS}_{\le 3}(\F^m)\}$ has affine dimension $d_{\mathrm{fix}}(n) := \frac{m^2 + 2}{6} + 2 = \frac{n^2 + 56}{24}$. For every $n = 2^k \ge 32$ ($k \ge 5$),
+\[
+  \dim_{\F} \AJ(2^k) \;>\; 2\, d_{\mathrm{fix}}(2^k),
+\]
+with exact excess $\dim_{\F} \AJ(2^k) - 2 d_{\mathrm{fix}}(2^k) = \frac{n - 21 - (-1)^k}{6} > 0$.
+\end{corollary}
+
+\begin{proof}
+Direct subtraction gives
+\[
+  \dim_{\F} \AJ(2^k) - 2 d_{\mathrm{fix}}(2^k) \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} - \frac{2m^2 + 28}{6} \;=\; \frac{2m - 21 - (-1)^k}{6} \;=\; \frac{n - 21 - (-1)^k}{6},
+\]
+which is strictly positive if and only if $n > 21 + (-1)^k$, i.e., $n \ge 32$ ($k \ge 5$).
+\end{proof}
+
+% ==============================================================================
+\section{Exhaustive Classification for $n \le 16$, the $T=0$ Sector for $n=32$, and Numerical Tables}
+\label{sec:classification}
+% ==============================================================================
+
+Table~\ref{tab:dims} displays the exact parameters of Theorem~\ref{thm:main_infinite} and Corollaries~\ref{cor:exact_deg3}--\ref{cor:fixed_slope} for $n = 4, 8, 16, 32, 64, 128, 256$, all of which were also independently reproduced by direct $\F$-linear algebra on $\mathcal{RS}_{\le 3}(n)$ (Section~\ref{sec:repro}).
+
+\begin{table}[ht]
+\centering
+\caption{Exact dimensions of the Jordan-flag affine family $\AJ(2^k)$ for $n = 4$ through $256$, compared with the ambient space $K(n)$, the quadratic subfamily $m+1$, and the fixed-slope subfamily $d_{\mathrm{fix}}(n) = (m^2+2)/6 + 2$.}
+\label{tab:dims}
+\small
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+$k$ & $n = 2^k$ & $m$ & $K(n)$ & $\dim T$ & $\mathrm{tri\_eqs}$ & $\mathrm{unit\_eqs}$ & $J(k{-}1)$ & $d_{\mathrm{fix}}(n)$ & $\dim \AJ^{\le 2}$ & $\dim \AJ(n)$ \\
+\midrule
+$2$ & $4$   & $2$   & $5$      & $0$    & $0$    & $1$    & $1$  & $3$    & $3$   & $\mathbf{3}$ \\
+$3$ & $8$   & $4$   & $13$     & $1$    & $2$    & $3$    & $1$  & $5$    & $5$   & $\mathbf{8}$ \\
+$4$ & $16$  & $8$   & $45$     & $7$    & $9$    & $12$   & $3$  & $13$   & $9$   & $\mathbf{25}$ \\
+$5$ & $32$  & $16$  & $173$    & $35$   & $40$   & $45$   & $5$  & $45$   & $17$  & $\mathbf{92}$ \\
+$6$ & $64$  & $32$  & $685$    & $155$  & $165$  & $176$  & $11$ & $173$  & $33$  & $\mathbf{353}$ \\
+$7$ & $128$ & $64$  & $2733$   & $651$  & $672$  & $693$  & $21$ & $685$  & $65$  & $\mathbf{1388}$ \\
+$8$ & $256$ & $128$ & $10925$  & $2667$ & $2709$ & $2752$ & $43$ & $2733$ & $129$ & $\mathbf{5505}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Complete zero-enumeration algebraic classification in $n = 4, 8, 16$}
+
+For $n = 4$ and $n = 8$, exhaustive Walsh--Hadamard verification confirms that $\AJ(4)$ ($8$ functions, all quadratic) and $\AJ(8)$ ($256$ functions, of which $224$ have exact degree three) contain \emph{all} RS bent functions of degree at most three. In $n = 16$, the ambient space has $2^{45} \approx 3.5 \times 10^{13}$ functions, far too large for brute-force Walsh enumeration, yet the complete classification closes purely algebraically.
+
+\begin{compresult}[Complete classification in $n = 16$]
+\label{res:n16}
+Every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(16)$ belongs to $\AJ(16)$. In particular:
+\begin{enumerate}
+  \item $f$ has $T = 0$ and $\mathrm{anti}(f) = 1$, hence is Maiorana--McFarland with respect to $D$, constant on $A$, and satisfies $f(s,s) = \wt(s) \oplus f(0)$ on $D$;
+  \item the exact number of RS bent functions of degree $\le 3$ in $16$ variables is $2^{25} = 33{,}554{,}432$ (of which $2^{25} - 2^9 = 33{,}553{,}920$ have exact algebraic degree three, and $2^{23} = 8{,}388{,}608$ satisfy $f(0) = \mathrm{lin}(f) = 0$).
+\end{enumerate}
+\end{compresult}
+
+The algebraic proof (verified with zero point enumerations and zero backtracking search by \texttt{verify\_n16\_pure\_algebraic.py}) proceeds in two parts:
+
+\paragraph{Part 1: Exclusion of $T \ne 0$ across all $254$ classes ($55$ orbits under $\Z_{16}^\times$).}
+For any bent function $f$, every diagonal derivative $D_{(a,a)}f$ ($a \in \F^8 \setminus \{0\}$) must be balanced. Summing over slices $q_t(s) = f(s, s \oplus t)$ shows that $D_{(a,a)}f$ is balanced if and only if
+\begin{equation}
+  \label{eq:condA}
+  S_a(f) \;:=\; \sum_{t \in K_a} (-1)^{c_a(t)} \;=\; 0,
+\end{equation}
+where $K_a := \{t \in \F^8 : B(t)a = 0\}$ depends solely on $T$, and $c_a(t) := f(a, a \oplus t) \oplus f(0, t)$ is affine in the $35$ remaining free coefficients (with $c_a(a) \equiv 0$ by half-shift invariance and $c_a(0) = \mathrm{anti}(f)\cdot \wt(a)$). Across all $254$ classes $(T \ne 0,\, \mathrm{anti} \in \{0,1\})$ (covering $254 \cdot 2^{35} \approx 8.7 \times 10^{12}$ normalized functions):
+\begin{itemize}
+  \item \textbf{Tier 1 ($224/254$ classes, $46/55$ $\Z_{16}^\times$-orbits):} Directions with $|K_a| \le 4$ yield linear $\F$-equations ($c_a(b) = c_a(a \oplus b) = 1$ when $c_a(0) = 0$, or $c_a(b) \oplus c_a(a \oplus b) = 1$ when $c_a(0) = 1$) whose combined system derives $1 = 0$ directly over $\F$.
+  \item \textbf{Tier 2 ($24/254$ classes, $6/55$ orbits):} For a periodic direction $a \in \{17, 51\}$, exact complementary cancellation $(-1)^L + (-1)^{L \oplus 1} \equiv 0$ collapses $S_a(f)$ to a nonzero constant independent of all $35$ free coefficients ($S_a \equiv 4$ for $|K_a|=16$ in $16$ classes; $S_a \equiv 8$ for $|K_a|=64$ in $8$ classes).
+  \item \textbf{Tier 3A ($4/254$ classes: $T \in \{30, 77\}$, $2/55$ orbits of size $1$):} On $a = 85$, there exist two explicit linear forms $L_0, L_1$ such that violating $L_0$ collapses $S_{85} \equiv 16 \ne 0$ by complementary cancellation, and enforcing $L_0$ while violating $L_1$ collapses $S_{85}$ to the two-variable bent identity $16(1 + (-1)^u \pm (-1)^v \mp (-1)^{u \oplus v}) = \pm 32 \ne 0$. Hence $S_{85} = 0$ algebraically forces both $L_0$ and $L_1$; substituting them into $a = 17$ collapses $S_{17} \equiv 8 \ne 0$.
+  \item \textbf{Tier 3B ($2/254$ classes: $T = 83$, $1/55$ orbit of size $1$):} The same two steps on $a = 85$ force $L_0, L_1$; substituting them into $a = 17$ exposes two further linear forms $L_2, L_3$ whose individual violations collapse $S_{17} \equiv 16 \ne 0$; substituting all four linear equations into $a = 5$ collapses $S_5 \equiv 8 \ne 0$.
+\end{itemize}
+As an adversarial positive control, applying the exact same Tier~1--3 algebraic rules to $n = 10$ eliminates only the three $\mathrm{anti}=0$ classes and preserves all three $(T \ne 0, \mathrm{anti}=1)$ classes containing the $96$ genuine non-Maiorana--McFarland cubic RS bent functions in $10$ variables.
+
+\paragraph{Part 2: Necessity of Jordan-flag unitriangularity in $T = 0$ ($n = 16$ and $n = 32$).}
+When $T = 0$ and $\mathrm{anti} = 0$, $\lambda(0) = \lambda(\mathbf{1}) = 0$ identically, so no bijection exists. When $T = 0$ and $\mathrm{anti} = 1$, necessity of~\eqref{eq:unitri_cond} is proved by descending induction along the Jordan flag $V_m \supset V_{m-1} \supset \cdots \supset V_1$:
+\begin{itemize}
+  \item \emph{First step ($r = m$, valid for every $n = 2^k$, $k \ge 3$):} The component $q_{\mathbf{1}}(t) := \mathbf{1} \cdot \lambda(t) = \sum_{i=0}^{m-1} \lambda(\rot_m^{-i}(t))_0$ is a quadratic RS function on $\F^m$ whose antipodal quadratic term $t_0 t_{m/2}$ cancels identically in pairs ($i$ and $i + m/2$). Consequently, the polar matrix of any nonzero quadratic part of $q_{\mathbf{1}}$ has radical $V_r$ with $2 \le r \le m - 2$, on which every quadratic RS term without $d = m/2$ and the linear form $\wt(t)$ vanish identically. Hence $q_{\mathbf{1}}$ is balanced only if its quadratic part vanishes and its linear part equals $\wt(t)$, proving that every bijective equivariant $\lambda$ preserves $V_{m-1} = \{\wt(t) = 0\}$ for \emph{all} $k \ge 3$.
+  \item \emph{Remaining steps for $n = 16$ ($m = 8$):} Having proved that $\lambda$ bijects each coset of $V_r$ onto a coset of $V_r$, the component $q_{w_r}(t) = w_r \cdot \lambda(t)$ for $w_r = N^{r-1}(e_0) \in V_{r-1}^\perp \setminus V_r^\perp$ must be balanced on every coset $V_r \oplus c$. At $r = 7$ ($w_7 = \mathrm{0x55}$), $q_{w_7}|_{V_7}$ takes the exact three-parameter form $(p_0 \oplus 1) y_0 \oplus p_1 y_1(1 \oplus y_0) \oplus p_2\big(y_2(1 \oplus y_0 \oplus y_1) \oplus y_0 y_3\big)$ in Jordan coordinates: if $p_2 = 1$, it is balanced on $y_0 = 1$ and bent (unbalanced) on $y_0 = 0$; if $p_2 = 0, p_1 = 1$, it is bent in $(y_0, y_1)$; hence balance forces $p_2 = p_1 = p_0 = 0$ ($+3$ equations, total $7$), forcing preservation of $V_6$. At $r = 6, 5, 4, 3$, five explicit cosets have zero quadratic polar form and a single linear term $L_0 y_0$, forcing $L_0 = 1$ ($+5$ equations, total $12 = \mathrm{unit\_eqs}(8)$), closing $\AJ(16)$ with zero search.
+  \item \emph{Exact $T = 0$ closure for $n = 32$ ($m = 16$):} Running the same descending Jordan-flag induction on $V_{16}, \dots, V_1$ closes all $45/45 = \mathrm{unit\_eqs}(16)$ equations (verified by \texttt{verify\_jordan\_formula\_and\_n32.py} in $1.28$\,s, with five random samples checked bijective across all $65{,}536$ inputs of $\F^{16}$ and five $1$-bit perturbations outside $\AJ(32)$ confirmed non-bijective).
+\end{itemize}
+
+\begin{compresult}[Exact $T=0$ classification in $n = 32$]
+\label{res:n32}
+Every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(32)$ in the diagonal Maiorana--McFarland sector ($T = 0$) belongs to $\AJ(32)$. Consequently, the $T = 0$ sector contains exactly $2^{92}$ RS bent functions (of which $2^{92} - 2^{17}$ have exact degree three).
+\end{compresult}
+
+\subsection{Why $n = 2^k$ differs structurally from dimensions with odd factors}
+
+When $m = n/2$ has an odd divisor (such as $n = 10, m = 5$ or $n = 12, m = 6$), the ring $\F[x]/(x^m - 1)$ splits into a direct product of non-trivial cyclic factors rather than a single uniserial local ring, destroying the unique Jordan flag. Correspondingly, for $n = 10$ there are $1584 = 16 \cdot 99$ RS bent functions of degree $\le 3$ (of which $96$ have $T \ne 0$), and for $n = 12$ all $14{,}336 = 7 \cdot 2^{11}$ RS bent functions of degree $\le 3$ have $T = 0$ and $\mathrm{anti} = 1$, yet the odd factor $7$ immediately rules out any single affine subspace.
+
+% ==============================================================================
+\section{Quantum Hypergraph-State Interpretation and Open Problems}
+\label{sec:quantum_open}
+% ==============================================================================
+
+Every Boolean function $f : \F^n \to \F$ of algebraic degree at most three defines an $n$-qubit \emph{quantum hypergraph state}~\cite{rossi2013}
+\[
+  |\psi_f\rangle \;=\; \frac{1}{\sqrt{2^n}} \sum_{x \in \F^n} (-1)^{f(x)} |x\rangle,
+\]
+prepared from $|+\rangle^{\otimes n}$ by commuting diagonal gates $Z, CZ, CCZ$ (the third level of the Clifford hierarchy). Under this correspondence, rotation symmetry means the hypergraph is \emph{translation-invariant} on a ring of $n$ qubits, and bentness means $|\psi_f\rangle$ has a \emph{flat Hadamard spectrum} ($|\langle y | H^{\otimes n} | \psi_f \rangle| = 2^{-n/2}$ for every $y \in \F^n$). Theorem~\ref{thm:main_infinite} thus yields an explicit affine family of $2^{(n^2 + 2n + 14 - 2(-1)^k)/12}$ translation-invariant flat-spectrum hypergraph states of degree $\le 3$ on rings of $n = 2^k$ qubits, while Result~\ref{res:n16} provides a structural rigidity (no-go) theorem on $16$-qubit rings: every flat-spectrum translation-invariant degree-$\le 3$ hypergraph state on $16$ qubits is Maiorana--McFarland across the antipodal bipartition and carries a trivial (constant) phase on the antidiagonal $A$.
+
+We conclude with three natural open problems:
+\begin{conjecture}[Jordan-flag rigidity in the $T=0$ sector for all $n = 2^k$]
+\label{conj:t0_all}
+For every $k \ge 2$, every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(2^k)$ with $T = 0$ belongs to $\AJ(2^k)$.
+\end{conjecture}
+
+\begin{conjecture}[Global Maiorana--McFarland rigidity for cubic RS bent functions in $n = 2^k$]
+\label{conj:global_all}
+For every $k \ge 2$, every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(2^k)$ satisfies $T = 0$ (and hence, combined with Conjecture~\ref{conj:t0_all}, the set of all RS bent functions of degree $\le 3$ in $2^k$ variables equals the single affine space $\AJ(2^k)$).
+\end{conjecture}
+
+\begin{conjecture}[Antipodal constancy in higher degrees]
+\label{conj:p2}
+For every $k \ge 2$, every rotation-symmetric bent Boolean function $f : \F^{2^k} \to \F$ (of any algebraic degree) is constant on at least one of the two antipodal $m$-flats $D$ or $A$.
+\end{conjecture}
+We note that by a $2$-group fixed-point argument on the cyclic shift $\langle \rho \rangle$, Conjecture~\ref{conj:p2} is equivalent to the oddness of the number of $m$-dimensional affine flats on which $f$ is constant, and would in particular settle the quartic homogeneous conjecture $H(16,4) = \emptyset$.
+
+% ==============================================================================
+\section{Reproducibility and Verification Artifacts}
+\label{sec:repro}
+% ==============================================================================
+
+Two standalone, zero-dependency Python~3 scripts archived under \texttt{research\_updates/2026\_12\_02\_cubic\_jordan\_flag/} in \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification} independently verify all computational claims:
+\begin{enumerate}
+  \item \texttt{verify\_n16\_pure\_algebraic.py} reproduces Result~\ref{res:n16} in full ($224$ Tier~1, $24$ Tier~2, $4$ Tier~3A, and $2$ Tier~3B classes with $0$ enumerated points; $7$-step Jordan-flag necessity and $8$-layer unitriangular sufficiency for $T=0$ with $0$ DFS nodes; plus direct $2^{16}$ truth-table autocorrelation and FWHT witness checks) in approximately $34$\,s on a single CPU core.
+  \item \texttt{verify\_jordan\_formula\_and\_n32.py} reproduces Table~\ref{tab:dims} directly by $\F$-linear algebra from $n = 4$ through $n = 256$ (all seven dimensions matching~\eqref{eq:main_dim} exactly), executes the complete descending Jordan-flag closure of Result~\ref{res:n32} ($45/45$ equations in $1.28$\,s), and runs direct $65{,}536$-point bijection checks inside and outside $\AJ(32)$.
+\end{enumerate}
+
+\begin{thebibliography}{16}
+
+\bibitem{carlet_book}
+C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, Cambridge (2021).
+
+\bibitem{cusick}
+T.~W.~Cusick and E.~M.~Sanger, Rotation symmetric bent Boolean functions for $n=2p$, \href{https://arxiv.org/abs/1708.09313}{arXiv:1708.09313} (2017).
+
+\bibitem{dickson1911}
+L.~E.~Dickson, A fundamental system of invariants of the general modular linear group with a solution of the form problem, \emph{Transactions of the American Mathematical Society} 12(1) (1911), 75--98, \href{https://doi.org/10.2307/1988736}{doi:10.2307/1988736}.
+
+\bibitem{gao2012}
+G.~Gao, W.~Liu, X.~Zhang, and C.~Carlet, Constructions of quadratic and cubic rotation symmetric bent functions, \emph{IEEE Transactions on Information Theory} 58(7) (2012), 4908--4913.
+
+\bibitem{mesnager_book}
+S.~Mesnager, \emph{Bent Functions: Fundamentals and Results}, Springer, Cham (2016).
+
+\bibitem{rossi2013}
+M.~Rossi, M.~Huber, D.~Bru\ss, and C.~Macchiavello, Quantum hypergraph states, \emph{New Journal of Physics} 15 (2013), 113022, \href{https://doi.org/10.1088/1367-2630/15/11/113022}{doi:10.1088/1367-2630/15/11/113022}.
+
+\bibitem{rothaus}
+O.~S.~Rothaus, On ``bent'' functions, \emph{Journal of Combinatorial Theory, Series A} 20(3) (1976), 300--305.
+
+\bibitem{stanica2004}
+P.~St\u{a}nic\u{a}, S.~Maitra, and J.~A.~Clark, Results on rotation symmetric bent and correlation immune Boolean functions, in \emph{Fast Software Encryption (FSE 2004)}, LNCS 3017, Springer (2004), 161--177.
+
+\bibitem{stanica}
+P.~St\u{a}nic\u{a} and S.~Maitra, Rotation symmetric Boolean functions---count and cryptographic properties, \emph{Discrete Applied Mathematics} 156(10) (2008), 1567--1580.
+
+\bibitem{sutang}
+S.~Su and X.~Tang, On the systematic constructions of rotation symmetric bent functions with any possible algebraic degrees, \href{https://arxiv.org/abs/1505.02875}{arXiv:1505.02875} / IACR ePrint 2015/451 (2015).
+
+\bibitem{sun}
+L.~Sun, Z.~Shi, J.~Liu, and F.-W.~Fu, On the conjecture about the nonexistence of homogeneous rotation symmetric bent functions, \emph{Designs, Codes and Cryptography} 94(4), article 93 (2026), \href{https://doi.org/10.1007/s10623-026-01848-4}{doi:10.1007/s10623-026-01848-4}.
+
+\bibitem{vono_cubic}
+F.~M.~Vono, Antipodal necessity for rotation symmetric bent functions of degree at most three, preprint, version 4 (2026), \href{https://doi.org/10.6084/m9.figshare.34165260.v4}{doi:10.6084/m9.figshare.34165260.v4}.
+
+\bibitem{wang2015}
+T.~Wang, M.~Liu, S.~Zhao, and D.~Lin, Construction of cubic rotation symmetric bent functions in power-of-two variables, in \emph{Proceedings of the 2015 IEEE International Symposium on Information Theory (ISIT 2015)}, Hong Kong (2015), 486--490.
+
+\end{thebibliography}
+
+\end{document}
