@@ -166,7 +166,16 @@ theorem char_sum {m : ℕ} (u : Word m) :
     omega
 
 theorem bit_add_eq_zero (a b : ZMod 2) : a + b = 0 ↔ a = b := by
-  fin_cases a <;> fin_cases b <;> decide
+  have hh (x : ZMod 2) : x + x = 0 := by fin_cases x <;> decide
+  constructor
+  · intro h
+    calc
+      a = a + 0 := (add_zero _).symm
+      _ = a + (b + b) := by rw [hh]
+      _ = (a + b) + b := by rw [add_assoc]
+      _ = b := by rw [h, zero_add]
+  · rintro rfl
+    exact hh a
 
 theorem character_orthogonality {m : ℕ} (u v : Word m) :
     (∑ x : Word m, sign (dot x u) * sign (dot x v)) =
@@ -372,5 +381,40 @@ theorem rotation_difference_nilpotent {R : Type*}
 end NilpotentFlag
 
 #print axioms binary_bent_of_nilpotentFlag
+
+section Transfer
+
+open scoped BigOperators
+
+variable {G R H : Type*} [Group G] [Fintype G] [CommRing R] [Fintype H]
+
+def transfer (e : H → G ≃ G) (x : G → R) (g : G) : R :=
+  ∑ h, x (e h g)
+
+theorem identityPairing_adjoint (e : G ≃ G)
+    (he : ∀ g, e (g⁻¹) = (e g)⁻¹) (x y : G → R) :
+    identityPairing (x ∘ e) y = identityPairing x (y ∘ e.symm) := by
+  simpa only [Function.comp_apply, Equiv.symm_apply_apply] using
+    identityPairing_equiv e he x (y ∘ e.symm)
+
+theorem transfer_selfAdjoint (e : H → G ≃ G) (invIndex : H ≃ H)
+    (he : ∀ i g, e i (g⁻¹) = (e i g)⁻¹)
+    (hi : ∀ i, e (invIndex i) = (e i).symm) (x y : G → R) :
+    identityPairing (transfer e x) y = identityPairing x (transfer e y) := by
+  calc
+    _ = ∑ i, identityPairing (x ∘ e i) y := by
+      simp only [identityPairing, transfer, Finset.sum_mul, Function.comp_apply]
+      exact Finset.sum_comm
+    _ = ∑ i, identityPairing x (y ∘ (e i).symm) := by
+      exact Finset.sum_congr rfl (fun i _ => identityPairing_adjoint (e i) (he i) x y)
+    _ = ∑ i, identityPairing x (y ∘ e i) := by
+      exact Fintype.sum_equiv invIndex _ _ (fun i => by rw [hi i])
+    _ = _ := by
+      simp only [identityPairing, transfer, Finset.mul_sum, Function.comp_apply]
+      exact Finset.sum_comm
+
+end Transfer
+
+#print axioms transfer_selfAdjoint
 
 end JordanJacobsthal
