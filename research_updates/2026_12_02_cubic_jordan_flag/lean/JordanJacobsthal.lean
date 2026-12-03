@@ -328,4 +328,49 @@ end Hilbert
 
 #print axioms card_centralMonomials
 
+section NilpotentFlag
+
+open scoped BigOperators
+
+/-- The flag of kernels of the successive powers of a linear endomorphism. -/
+def kernelFlag {R A : Type*} [Ring R] [AddCommGroup A] [Module R A]
+    (N : Module.End R A) (r : ℕ) : AddSubgroup A :=
+  (LinearMap.ker (N ^ r)).toAddSubgroup
+
+theorem bijective_of_nilpotentFlag {R A : Type*}
+    [Ring R] [AddCommGroup A] [Module R A] [Finite A]
+    (N : Module.End R A) (d : ℕ) (hN : N ^ d = 0) (f : A → A)
+    (hf : StrictPerturbation (kernelFlag N) f) : Function.Bijective f := by
+  apply Function.Injective.bijective_of_finite
+  apply injective_of_exhaustiveFlag (kernelFlag N) f _ _ hf
+  · ext h
+    change (N ^ 0) h = 0 ↔ h ∈ (⊥ : AddSubgroup A)
+    simp
+  · intro h
+    refine ⟨d, ?_⟩
+    change (N ^ d) h = 0
+    simp [hN]
+
+theorem binary_bent_of_nilpotentFlag {m : ℕ}
+    (N : Module.End (ZMod 2) (Word m)) (d : ℕ) (hN : N ^ d = 0)
+    (f : Word m → Word m) (c : Word m → ZMod 2)
+    (hf : StrictPerturbation (kernelFlag N) f) (u v : Word m) :
+    |∑ t : Word m, ∑ s : Word m, sign (dot s u + dot s (f t) + (c t + dot t v))| =
+      (Fintype.card (Word m) : ℤ) :=
+  binary_mm_abs f c (bijective_of_nilpotentFlag N d hN f hf) u v
+
+/-- Nilpotence of the shifted rotation, using its power-of-two period. -/
+theorem rotation_difference_nilpotent {R : Type*}
+    [Semiring R] [ExpChar R 2] (S : R) (k : ℕ)
+    (hS : S ^ (2 ^ k) = 1) (h2 : (1 : R) + 1 = 0) :
+    (S + 1) ^ (2 ^ k) = 0 := by
+  have hc : Commute S (1 : R) := by
+    show S * 1 = 1 * S
+    simp
+  rw [add_pow_expChar_pow_of_commute 2 k hc, hS, one_pow, h2]
+
+end NilpotentFlag
+
+#print axioms binary_bent_of_nilpotentFlag
+
 end JordanJacobsthal
