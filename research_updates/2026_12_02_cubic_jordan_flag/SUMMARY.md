@@ -62,7 +62,24 @@ Para $n \in \{4, 8, 16, 32, 64, 128, 256\}$ (`7/7` conferidos exatamente):
 | 7 | 128 | 2.733 | 651 | 672 | 693 | 21 | **1.388** |
 | 8 | 256 | 10.925 | 2.667 | 2.709 | 2.752 | 43 | **5.505** |
 
-## 3. Reprodução
+## 3. Derivação Algébrica da Fórmula de Jacobsthal (Base de Leibniz–Jordan e Série de Hilbert)
+
+No anel $R = \mathbb{F}_2[x]/(x^m - 1) \cong \mathbb{F}_2[u]/(u^m)$ ($u = x + 1$, $N = \text{mult. por } u$, $V_r = \ker(N^r) = (u^{m-r})$):
+
+1. **`[PROVADO À MÃO]` Caracterização intrínseca de $\lambda$:** O espaço afim das aplicações $\lambda : R \to R$ oriundas de cúbicas RS com $T = 0, \mathrm{anti} = 1$ coincide exatamente com as aplicações quadráticas $\mathrm{rot}_m$-equivariantes satisfazendo $\lambda(0) = \mathbf{1}$ e a identidade de ortogonalidade $\lambda(t) \cdot t \equiv 0$ (dimensão $R_\lambda = \frac{2m^2 + 3m - 8}{6}$).
+2. **`[PROVADO À MÃO]` Base de Leibniz–Jordan:** Os $\binom{m}{2}$ operadores $E_{a,b}(t) := N^a(t) \odot N^b(t)$ ($0 \le a < b < m$) formam uma base de todas as aplicações quadráticas homogêneas equivariantes. Pela regra de Leibniz discreta ($V_p \odot V_q \subseteq V_{p+q-1}$), o subespaço triangular na bandeira de Jordan é exatamente $\mathrm{span}\{E_{a,b} : a + b \ge m - 1\}$ (dimensão $\frac{m^2}{4}$), e o estritamente triangular é $\mathrm{span}\{E_{a,b} : a + b \ge m\}$ (dimensão $\frac{m(m-2)}{4}$).
+3. **`[PROVADO À MÃO]` Desacoplamento linear/cúbico:** Os operadores lineares estritamente triangulares $\{N^j : 1 \le j \le m - 1\}$ mapeiam sobrejetivamente nos $m/2$ constrangimentos de grau $\le 2$ de $\lambda(t) \cdot t = 0$, deixando $\frac{m}{2} - 1$ parâmetros lineares livres e reduzindo a dimensão exata ao posto $\mathrm{rk}(Q_{\mathrm{stri}, d_3})$ das formas cúbicas $\Phi(0, a, b) = \mathbf{1} \cdot (t \odot N^a(t) \odot N^b(t))$ ($a + b \ge m$) no espaço $\mathcal{C}_3$ de 3-formas RS ($\dim \mathcal{C}_3 = \frac{(m-1)(m-2)}{6}$).
+4. **Origem do número de Jacobsthal (Série de Hilbert de $\Lambda^3(R)/(e_1)$):** A filtração de $\mathcal{C}_3$ por $s = a + b$ tem saltos de posto $\Delta_m(s)$ que (verificados exatamente para $m \in \{4, 8, 16, 32\}$):
+   - coincidem para $s \le m - 1$ com a série de Hilbert de $\Lambda^3(\mathbb{F}_2[u])/(e_1)$:
+     $$\sum_{s \ge 3} \Delta(s)\, q^s = \frac{q^3}{(1 - q^2)(1 - q^3)};$$
+   - são **exatamente palíndromos** em torno de $s = m - 1$: $\Delta_m(s) = \Delta_m(2m - 2 - s)$;
+   - têm termo central exatamente igual ao número de Jacobsthal:
+     $$\Delta_m(m - 1) = [q^{m-1}]\frac{q^3}{(1 - q^2)(1 - q^3)} = \frac{m - 2(-1)^k}{6} = J(k - 2).$$
+   Logo $\mathrm{rk}(Q_{\mathrm{stri}, d_3}) = \frac{\dim \mathcal{C}_3 - J(k-2)}{2} = \frac{m^2 - 4m + 2 + 2(-1)^k}{12}$, resultando diretamente em:
+   $$\dim \mathcal{A}_{\mathrm{Jordan}}(2^k) = \left(\frac{m}{2} - 1\right) + \frac{m(m-2)}{4} - \mathrm{rk}(Q_{\mathrm{stri}, d_3}) + \frac{m^2+2}{6} + 2 = \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.$$
+   *(Nota de rigor: a formalização completa do passo 4 para $m$ arbitrário — ausência de colapso em característica 2 na álgebra graduada associada de $\Lambda^3(R)/(N)$ — fica registrada como o lema técnico final para fechar o teorema infinito.)*
+
+## 4. Reprodução
 
 ```powershell
 python verify_n16_pure_algebraic.py
