@@ -719,6 +719,7 @@ theorem rank_image_add_orthogonal_intersection
   have h := LinearMap.BilinForm.finrank_orthogonal hB (I.map T)
   rw [ho, finrank_comap_eq_kernel_add] at h
   have ht := T.finrank_range_add_finrank_ker
+  have hle := Submodule.finrank_le (I.map T)
   omega
 
 end RankDuality
@@ -770,5 +771,89 @@ theorem cyclic_top_power_ne_zero (m : ℕ) (hm : 0 < m) :
 end CyclicJordanLength
 
 #print axioms cyclic_top_power_ne_zero
+
+section HilbertSum
+
+open scoped BigOperators
+
+/-- Closed coefficient sequence of q^3 / ((1-q^2)(1-q^3)). -/
+def hilbertCoeff (d : ℕ) : ℕ :=
+  if d % 2 = 0 then d / 6 else (d + 3) / 6
+
+private theorem hilbertEven (r : ℕ) : hilbertCoeff (2 * r) = r / 3 := by
+  unfold hilbertCoeff
+  rw [if_pos (by omega)]
+  omega
+
+private theorem hilbertOdd (r : ℕ) : hilbertCoeff (2 * r + 1) = (r + 2) / 3 := by
+  unfold hilbertCoeff
+  rw [if_neg (by omega)]
+  omega
+
+private def hilbertPair (r : ℕ) : ℤ :=
+  (r / 3 : ℕ) + ((r + 2) / 3 : ℕ)
+
+private theorem hilbertSumPairs (r : ℕ) :
+    (∑ d ∈ Finset.range (2 * r), (hilbertCoeff d : ℤ)) =
+      ∑ j ∈ Finset.range r, hilbertPair j := by
+  induction r with
+  | zero => simp
+  | succ r ih =>
+    have he : 2 * r.succ = 2 * r + 1 + 1 := by omega
+    rw [he, Finset.sum_range_succ, Finset.sum_range_succ, ih, hilbertOdd,
+      hilbertEven, Finset.sum_range_succ]
+    unfold hilbertPair
+    push_cast
+    ring
+
+private theorem hilbertPair0 (q : ℕ) : hilbertPair (3 * q) = 2 * (q : ℤ) := by
+  have h1 : 3 * q / 3 = q := by omega
+  have h2 : (3 * q + 2) / 3 = q := by omega
+  simp [hilbertPair, h1, h2]
+  <;> ring
+
+private theorem hilbertPair1 (q : ℕ) : hilbertPair (3 * q + 1) = 2 * (q : ℤ) + 1 := by
+  have h1 : (3 * q + 1) / 3 = q := by omega
+  have h2 : (3 * q + 1 + 2) / 3 = q + 1 := by omega
+  simp [hilbertPair, h1, h2]
+  <;> ring
+
+private theorem hilbertPair2 (q : ℕ) : hilbertPair (3 * q + 1 + 1) = 2 * (q : ℤ) + 1 := by
+  have h1 : (3 * q + 1 + 1) / 3 = q := by omega
+  have h2 : (3 * q + 1 + 1 + 2) / 3 = q + 1 := by omega
+  simp [hilbertPair, h1, h2]
+  <;> ring
+
+private theorem hilbertPairsBlocks (q : ℕ) :
+    (∑ j ∈ Finset.range (3 * q), hilbertPair j) = 3 * (q : ℤ)^2 - q := by
+  induction q with
+  | zero => simp
+  | succ q ih =>
+    have he : 3 * q.succ = 3 * q + 1 + 1 + 1 := by omega
+    rw [he, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+      ih, hilbertPair0, hilbertPair1, hilbertPair2]
+    push_cast
+    ring
+
+theorem hilbert_low_sum_mod_six_two (q : ℕ) :
+    (∑ d ∈ Finset.range (6 * q + 1), (hilbertCoeff d : ℤ)) = 3 * (q : ℤ)^2 := by
+  have he : 6 * q = 2 * (3 * q) := by omega
+  have hv : 3 * q / 3 = q := by omega
+  rw [Finset.sum_range_succ, he, hilbertSumPairs, hilbertPairsBlocks, hilbertEven, hv]
+  ring
+
+theorem hilbert_low_sum_mod_six_four (q : ℕ) :
+    (∑ d ∈ Finset.range (6 * q + 3), (hilbertCoeff d : ℤ)) =
+      3 * (q : ℤ)^2 + 2 * q := by
+  have he : 6 * q + 3 = 2 * (3 * q + 1) + 1 := by omega
+  have hv : (3 * q + 1) / 3 = q := by omega
+  rw [he, Finset.sum_range_succ, hilbertSumPairs, hilbertEven, hv, Finset.sum_range_succ,
+    hilbertPairsBlocks, hilbertPair0]
+  ring
+
+end HilbertSum
+
+#print axioms hilbert_low_sum_mod_six_two
+#print axioms hilbert_low_sum_mod_six_four
 
 end JordanJacobsthal
