@@ -1,5 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,array,xcolor,hyperref}
 
@@ -39,7 +41,7 @@
 
 \author{Filipe Martins Vono $^{1}$ \and Andr\'e Oliveira Naufel de Toledo $^{1}$ \and Val\'eria Gonzaga Santos $^{2}$}
 
-\date{December 2, 2026}
+\date{December 3, 2026}
 
 \begin{document}
 \maketitle
@@ -62,7 +64,7 @@ Our main theorem proves purely algebraically for all $k \ge 2$ that $\AJ(2^k)$ i
 \]
 whose degree-$\le 2$ intersection has dimension $m+1$ and exhausts all quadratic RS bent functions in $n=2^k$ variables, yielding exactly $2^{\dim \AJ(2^k)} - 2^{n/2+1}$ bent functions of exact algebraic degree three. Unlike fixed-slope constructions $q_{\mathrm{anti}} \oplus c(t)$ of dimension $(n^2+56)/24$, the Maiorana--McFarland permutation $\lambda$ itself varies across a quadratic-dimensional affine space, more than doubling the affine dimension for every $n \ge 32$ (e.g., $5505$ versus $2733$ at $n = 256$). The proof introduces a Leibniz--Jordan basis $E_{a,b}(t) = N^a(t) \odot N^b(t)$ for equivariant quadratic maps, reduces the short-orbit constraint via Lucas's theorem, and determines the exact cubic rank via Dickson's modular invariants of $\GL_2(\F) \cong S_3$ and Frobenius duality on $\F[\Z_m^2]$, revealing the Jacobsthal numbers $J(k-2) = (m - 2(-1)^k)/6$ as the central Hilbert-series coefficient.
 
-Finally, we show by zero-enumeration algebraic verification that $\AJ(2^k)$ exhausts \emph{all} RS bent functions of degree at most three for $n \in \{4, 8, 16\}$ (in particular proving antipodal constancy and Maiorana--McFarland rigidity for all $16$-variable cubic RS bent functions, with exact count $2^{25}$) and exhausts the entire $T=0$ Maiorana--McFarland sector for $n = 32$ (exact count $2^{92}$).
+Finally, we show by zero-enumeration algebraic verification that $\AJ(2^k)$ exhausts \emph{all} RS bent functions of degree at most three for $n \in \{4, 8, 16\}$ (in particular proving antipodal constancy and Maiorana--McFarland rigidity for all $16$-variable cubic RS bent functions, with exact count $2^{25}$) and exhausts the entire $T=0$ Maiorana--McFarland sector for $n = 32$ (exact count $2^{92}$). All core infinite-family theorems---including the discrete Leibniz rule, Maiorana--McFarland bentness, Lucas short-orbit redundancy, the Jacobsthal Hilbert-series dimension assembly, and the characteristic-$2$ $\GL_2(\F)$ Dickson-transfer identities---are additionally machine-checked in Lean~4.19.0 with zero \texttt{sorry} and zero external dependencies.
 \end{abstract}
 
 \noindent\textbf{Keywords:} Rotation-symmetric Boolean functions; Bent functions; Maiorana--McFarland class; Jordan flag; Dickson invariants; Jacobsthal numbers; Hypergraph states.\\
@@ -114,7 +116,7 @@ Complementing the general theorem for all $n = 2^k$, we prove by computer-verifi
 Section~\ref{sec:prelim} establishes the diagonal--antidiagonal decomposition, the RS coboundary equation, and the short-orbit obstruction (with an explicit counterexample outside the unitriangular sector). Section~\ref{sec:main} proves Theorem~\ref{thm:main_infinite} and its corollaries in full algebraic detail, including the Leibniz--Jordan basis, Dickson-invariant transfer computation, Frobenius duality, and the alternative closed Hilbert series $H_m(q)$. Section~\ref{sec:classification} presents the exhaustive algebraic classifications for $n = 4, 8, 16$ and the $T=0$ sector of $n = 32$, together with numerical comparisons up to $n = 256$ and the contrast with $n = 10, 12$. Section~\ref{sec:quantum_open} notes the interpretation for translation-invariant flat-spectrum quantum hypergraph states and lists open problems, and Section~\ref{sec:repro} documents the zero-dependency verification artifacts.
 
 % ==============================================================================
-\section{Diagonal--Antidiagonal Decomposition and RS Coboundary Equations}
+\section{Diagonal--Antidiagonal Decomposition and RS Coboundaries}
 \label{sec:prelim}
 % ==============================================================================
 
@@ -131,7 +133,7 @@ Let $\rho : \F^{2m} \to \F^{2m}$ denote the cyclic shift $\rho(x_0, \dots, x_{2m
 \end{equation}
 and the half-shift $\rho^m$ acts as $(s, t) \mapsto (s \oplus t, t)$.
 
-\subsection{The space of RS functions of degree at most three and the tensor $T$}
+\subsection{The space of RS functions of degree at most three and the tensor \texorpdfstring{$T$}{T}}
 
 Let $\mathcal{RS}_{\le 3}(n)$ denote the $\F$-vector space of all rotation-symmetric Boolean functions $f : \F^n \to \F$ of algebraic degree at most three. Counting cyclic orbits of subsets of $\Z_n$ of size $0, 1, 2, 3$ (noting that $\gcd(3, 2^k) = 1$, so all cubic orbits have full length $n$, while among quadratic orbits only the antipodal orbit $q_{\mathrm{anti}}(x) = \sum_{i=0}^{m-1} x_i x_{i+m}$ has length $m$), we have
 \begin{equation}
@@ -151,7 +153,7 @@ On the diagonal $t = 0$, every cubic monomial pair $x_a x_b x_c$ and $x_{a+m} x_
 \end{equation}
 where $\mathrm{anti}(f) \in \F$ is the coefficient of $q_{\mathrm{anti}}$ in $f$ and $\wt(s) = \sum_{i=0}^{m-1} s_i \bmod 2$ is the parity of $s$.
 
-\subsection{The $T=0$ sector and the RS coboundary equations}
+\subsection{The \texorpdfstring{$T=0$}{T=0} sector and the RS coboundary equations}
 
 When $T = 0$ (equivalently $B(t) \equiv 0$), the function $f$ lies in the diagonal Maiorana--McFarland form
 \begin{equation}
@@ -338,7 +340,7 @@ Finally, counting pairs $(a,b)$ with $0 < a < b < m$ and $a + b \ge m$: for $1 \
 \]
 \end{proof}
 
-\subsection{Redundancy of the short-orbit constraint and surjectivity of $L_{\mathrm{stri}}$}
+\subsection{Redundancy of the short-orbit constraint and surjectivity of \texorpdfstring{$L_{\mathrm{stri}}$}{L-stri}}
 \label{subsec:deg2_decouple}
 
 We now impose the RS coboundary equations~\eqref{eq:rs_deg1}--\eqref{eq:rs_deg3} on $\lambda = \mathbf{1} \oplus t \oplus L_{\mathrm{stri}} \oplus Q$ with $L_{\mathrm{stri}} \in uR$ and $Q \in Q_{\mathrm{stri}}$. Since the base map $\lambda_{\mathrm{base}}(t) = \mathbf{1} \oplus t$ already satisfies~\eqref{eq:rs_deg1}--\eqref{eq:rs_deg3}, the homogeneous constraints on the deviation $\eta = L_{\mathrm{stri}} \oplus Q$ (with $0$-th coordinate $\sum_i \alpha_i t_i \oplus \sum_{i<j} \beta_{i,j} t_i t_j$) are:
@@ -525,7 +527,8 @@ Summing these three contributions gives
   \dim_{\F} \AJ(2^k)
   &\;=\; \left(\frac{m}{2} - 1\right) + \frac{m(m-2)}{4} - \frac{m^2 - 4m + 2 + 2(-1)^k}{12} + \frac{m^2 + 2}{6} + 2 \\
   &\;=\; \frac{6m - 12 + 3m^2 - 6m - m^2 + 4m - 2 - 2(-1)^k + 2m^2 + 4 + 24}{12} \\
-  &\;=\; \frac{4m^2 + 4m + 14 - 2(-1)^k}{12} \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}. \qedhere
+  &\;=\; \frac{4m^2 + 4m + 14 - 2(-1)^k}{12} \\
+  &\;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} \;=\; \frac{n^2 + 2n + 14 - 2(-1)^k}{12}. \qedhere
 \end{align*}
 \end{proof}
 
@@ -562,7 +565,12 @@ Inside the normalized $T=0$, $\mathrm{anti}=1$ sector (of dimension $\dim \ker_{
 \end{corollary}
 
 \begin{proof}
-Part~(1) follows immediately from $\dim \ker_{T=0} - (\dim \AJ(2^k) - 2) = \frac{(m-1)(m+2)}{2} - \frac{2m^2 + 2m - 5 - (-1)^k}{6} = \frac{m^2 + m - 1 + (-1)^k}{6}$.
+Part~(1) follows immediately from
+\begin{align*}
+  \dim \ker_{T=0} - (\dim \AJ(2^k) - 2)
+  &\;=\; \frac{(m-1)(m+2)}{2} - \frac{2m^2 + 2m - 5 - (-1)^k}{6} \\
+  &\;=\; \frac{m^2 + m - 1 + (-1)^k}{6}.
+\end{align*}
 
 For~(2), an argument parallel to Lemma~\ref{lem:leibniz_basis} shows that weak triangularity enlarges the linear space from $uR$ ($\dim m-1$) to all of $R$ ($\dim m$), and enlarges the quadratic space from $Q_{\mathrm{stri}} = \mathrm{span}\{E_{a,b} : a + b \ge m\}$ to $Q_{\mathrm{tri}} := \mathrm{span}\{E_{a,b} : a + b \ge m - 1\}$, adding the $m/2$ diagonal basis elements $\{E_{a,b} : a + b = m - 1\}$. Over all of $R$, the $\frac{m}{2} + 1$ degree-$\le 2$ equations~\eqref{eq:hom_deg12} are linearly independent and surjectively covered by $L \in R$ (since $\alpha_{m/2}$ can now be chosen independently of $\alpha_0, \alpha_1 \oplus \alpha_{m-1}, \dots$), leaving $m - (\frac{m}{2} + 1) = \frac{m}{2} - 1$ free linear parameters---the same number as in $uR$. On the cubic side, strictness in Proposition~\ref{prop:cubic_rank} implies that enlarging $I_m$ to $I_{m-1}$ increases the cubic rank by exactly $\dim_{\F} \Alt(I_{m-1}) - \dim_{\F} \Alt(I_m) = \Delta(m-1) = J(k-2)$. Therefore the net dimension increase from strict unitriangularity to weak triangularity is
 \[
@@ -581,24 +589,27 @@ with exact excess $\dim_{\F} \AJ(2^k) - 2 d_{\mathrm{fix}}(2^k) = \frac{n - 21 -
 
 \begin{proof}
 Direct subtraction gives
-\[
-  \dim_{\F} \AJ(2^k) - 2 d_{\mathrm{fix}}(2^k) \;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} - \frac{2m^2 + 28}{6} \;=\; \frac{2m - 21 - (-1)^k}{6} \;=\; \frac{n - 21 - (-1)^k}{6},
-\]
+\begin{align*}
+  \dim_{\F} \AJ(2^k) - 2 d_{\mathrm{fix}}(2^k)
+  &\;=\; \frac{2m^2 + 2m + 7 - (-1)^k}{6} - \frac{2m^2 + 28}{6} \\
+  &\;=\; \frac{2m - 21 - (-1)^k}{6} \;=\; \frac{n - 21 - (-1)^k}{6},
+\end{align*}
 which is strictly positive if and only if $n > 21 + (-1)^k$, i.e., $n \ge 32$ ($k \ge 5$).
 \end{proof}
 
 % ==============================================================================
-\section{Exhaustive Classification for $n \le 16$, the $T=0$ Sector for $n=32$, and Numerical Tables}
+\section{Exhaustive Classification for \texorpdfstring{$n \le 16$}{n <= 16}, the \texorpdfstring{$T=0$}{T=0} Sector for \texorpdfstring{$n=32$}{n=32}, and Numerical Tables}
 \label{sec:classification}
 % ==============================================================================
 
-Table~\ref{tab:dims} displays the exact parameters of Theorem~\ref{thm:main_infinite} and Corollaries~\ref{cor:exact_deg3}--\ref{cor:fixed_slope} for $n = 4, 8, 16, 32, 64, 128, 256$, all of which were also independently reproduced by direct $\F$-linear algebra on $\mathcal{RS}_{\le 3}(n)$ (Section~\ref{sec:repro}).
+Table~\ref{tab:dims} displays the exact parameters of Theorem~\ref{thm:main_infinite} and Corollaries~\ref{cor:exact_deg3}--\ref{cor:fixed_slope} for $n = 4, 8, \dots, 256$; all seven rows were independently reproduced by direct $\F$-linear algebra on $\mathcal{RS}_{\le 3}(n)$ (Section~\ref{sec:repro}).
 
 \begin{table}[ht]
 \centering
 \caption{Exact dimensions of the Jordan-flag affine family $\AJ(2^k)$ for $n = 4$ through $256$, compared with the ambient space $K(n)$, the quadratic subfamily $m+1$, and the fixed-slope subfamily $d_{\mathrm{fix}}(n) = (m^2+2)/6 + 2$.}
 \label{tab:dims}
 \small
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{rrrrrrrrrrr}
 \toprule
 $k$ & $n = 2^k$ & $m$ & $K(n)$ & $\dim T$ & $\mathrm{tri\_eqs}$ & $\mathrm{unit\_eqs}$ & $J(k{-}1)$ & $d_{\mathrm{fix}}(n)$ & $\dim \AJ^{\le 2}$ & $\dim \AJ(n)$ \\
@@ -614,7 +625,7 @@ $8$ & $256$ & $128$ & $10925$  & $2667$ & $2709$ & $2752$ & $43$ & $2733$ & $129
 \end{tabular}
 \end{table}
 
-\subsection{Complete zero-enumeration algebraic classification in $n = 4, 8, 16$}
+\subsection{Complete zero-enumeration algebraic classification in \texorpdfstring{$n = 4, 8, 16$}{n = 4, 8, 16}}
 
 For $n = 4$ and $n = 8$, exhaustive Walsh--Hadamard verification confirms that $\AJ(4)$ ($8$ functions, all quadratic) and $\AJ(8)$ ($256$ functions, of which $224$ have exact degree three) contain \emph{all} RS bent functions of degree at most three. In $n = 16$, the ambient space has $2^{45} \approx 3.5 \times 10^{13}$ functions, far too large for brute-force Walsh enumeration, yet the complete classification closes purely algebraically.
 
@@ -649,7 +660,7 @@ When $T = 0$ and $\mathrm{anti} = 0$, $\lambda(0) = \lambda(\mathbf{1}) = 0$ ide
 \begin{itemize}
   \item \emph{First step ($r = m$, valid for every $n = 2^k$, $k \ge 3$):} The component $q_{\mathbf{1}}(t) := \mathbf{1} \cdot \lambda(t) = \sum_{i=0}^{m-1} \lambda(\rot_m^{-i}(t))_0$ is a quadratic RS function on $\F^m$ whose antipodal quadratic term $t_0 t_{m/2}$ cancels identically in pairs ($i$ and $i + m/2$). Consequently, the polar matrix of any nonzero quadratic part of $q_{\mathbf{1}}$ has radical $V_r$ with $2 \le r \le m - 2$, on which every quadratic RS term without $d = m/2$ and the linear form $\wt(t)$ vanish identically. Hence $q_{\mathbf{1}}$ is balanced only if its quadratic part vanishes and its linear part equals $\wt(t)$, proving that every bijective equivariant $\lambda$ preserves $V_{m-1} = \{\wt(t) = 0\}$ for \emph{all} $k \ge 3$.
   \item \emph{Remaining steps for $n = 16$ ($m = 8$):} Having proved that $\lambda$ bijects each coset of $V_r$ onto a coset of $V_r$, the component $q_{w_r}(t) = w_r \cdot \lambda(t)$ for $w_r = N^{r-1}(e_0) \in V_{r-1}^\perp \setminus V_r^\perp$ must be balanced on every coset $V_r \oplus c$. At $r = 7$ ($w_7 = \mathrm{0x55}$), $q_{w_7}|_{V_7}$ takes the exact three-parameter form $(p_0 \oplus 1) y_0 \oplus p_1 y_1(1 \oplus y_0) \oplus p_2\big(y_2(1 \oplus y_0 \oplus y_1) \oplus y_0 y_3\big)$ in Jordan coordinates: if $p_2 = 1$, it is balanced on $y_0 = 1$ and bent (unbalanced) on $y_0 = 0$; if $p_2 = 0, p_1 = 1$, it is bent in $(y_0, y_1)$; hence balance forces $p_2 = p_1 = p_0 = 0$ ($+3$ equations, total $7$), forcing preservation of $V_6$. At $r = 6, 5, 4, 3$, five explicit cosets have zero quadratic polar form and a single linear term $L_0 y_0$, forcing $L_0 = 1$ ($+5$ equations, total $12 = \mathrm{unit\_eqs}(8)$), closing $\AJ(16)$ with zero search.
-  \item \emph{Exact $T = 0$ closure for $n = 32$ ($m = 16$):} Running the same descending Jordan-flag induction on $V_{16}, \dots, V_1$ closes all $45/45 = \mathrm{unit\_eqs}(16)$ equations (verified by \texttt{verify\_jordan\_formula\_and\_n32.py} in $1.28$\,s, with five random samples checked bijective across all $65{,}536$ inputs of $\F^{16}$ and five $1$-bit perturbations outside $\AJ(32)$ confirmed non-bijective).
+  \item \emph{Exact $T = 0$ closure for $n = 32$ ($m = 16$):} Running the same descending Jordan-flag induction on $V_{16}, \dots, V_1$ closes all $45/45 = \mathrm{unit\_eqs}(16)$ equations (verified by \path{verify_jordan_formula_and_n32.py} in $1.28$\,s, with five random samples checked bijective across all $65{,}536$ inputs of $\F^{16}$ and five $1$-bit perturbations outside $\AJ(32)$ confirmed non-bijective).
 \end{itemize}
 
 \begin{compresult}[Exact $T=0$ classification in $n = 32$]
@@ -657,7 +668,7 @@ When $T = 0$ and $\mathrm{anti} = 0$, $\lambda(0) = \lambda(\mathbf{1}) = 0$ ide
 Every rotation-symmetric bent function $f \in \mathcal{RS}_{\le 3}(32)$ in the diagonal Maiorana--McFarland sector ($T = 0$) belongs to $\AJ(32)$. Consequently, the $T = 0$ sector contains exactly $2^{92}$ RS bent functions (of which $2^{92} - 2^{17}$ have exact degree three).
 \end{compresult}
 
-\subsection{Why $n = 2^k$ differs structurally from dimensions with odd factors}
+\subsection{Why \texorpdfstring{$n = 2^k$}{n = 2^k} differs structurally from dimensions with odd factors}
 
 When $m = n/2$ has an odd divisor (such as $n = 10, m = 5$ or $n = 12, m = 6$), the ring $\F[x]/(x^m - 1)$ splits into a direct product of non-trivial cyclic factors rather than a single uniserial local ring, destroying the unique Jordan flag. Correspondingly, for $n = 10$ there are $1584 = 16 \cdot 99$ RS bent functions of degree $\le 3$ (of which $96$ have $T \ne 0$), and for $n = 12$ all $14{,}336 = 7 \cdot 2^{11}$ RS bent functions of degree $\le 3$ have $T = 0$ and $\mathrm{anti} = 1$, yet the odd factor $7$ immediately rules out any single affine subspace.
 
@@ -694,7 +705,7 @@ We note that by a $2$-group fixed-point argument on the cyclic shift $\langle \r
 \label{sec:repro}
 % ==============================================================================
 
-Two standalone, zero-dependency Python~3 scripts and a self-contained Lean~4 formalization archived under \texttt{research\_updates/2026\_12\_02\_cubic\_jordan\_flag/} in \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification} independently verify all algebraic, spectral, and computational claims:
+Two standalone, zero-dependency Python~3 scripts and a self-contained Lean~4 formalization archived under \path{research_updates/2026_12_02_cubic_jordan_flag/} in \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification} independently verify all algebraic, spectral, and computational claims:
 \begin{enumerate}
   \item \texttt{lean/} (Lean~4.19.0, zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}) provides machine-checked kernel proofs of $23$ core theorems spanning the entire infinite family $n = 2^k$ ($k \ge 2$): nilpotency $N^{2^r} = 0$, the discrete Leibniz rule (Lemma~\ref{lem:leibniz}), strict triangularity of $E_{a,b}$ for $a+b \ge m$ (Lemma~\ref{lem:leibniz_basis}), injectivity and bijectivity of Jordan-flag unitriangular maps, character orthogonality and the general Maiorana--McFarland bentness theorem, the full infinite statement of Theorem~\ref{thm:main_infinite}(1), Lucas bitwise short-orbit redundancy (Lemma~\ref{lem:short_orbit_redundant}), the exact Hilbert partition count $\Delta(s)$, central Jacobsthal coefficient $\Delta(m-1) = J(k-2)$, and closed-form dimension assembly of Theorem~\ref{thm:main_infinite}(2) and Corollaries~\ref{cor:codim_jacobsthal}--\ref{cor:fixed_slope}, plus the characteristic-$2$ $\mathrm{GL}_2(\F)$ Dickson-invariant transfer identities and automorphism of Proposition~\ref{prop:cubic_rank} and Remark~\ref{rem:automorphism_hilbert}. Running \texttt{lake build} and \texttt{lake env lean JordanFlag/Audit.lean} (logged verbatim in \texttt{lean/LEAN\_AUDIT\_LOG.txt}) confirms that all $23$ theorems depend exclusively on standard Lean axioms (\texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, with $10$ theorems depending on no axioms at all).
   \item \texttt{verify\_n16\_pure\_algebraic.py} reproduces Result~\ref{res:n16} in full ($224$ Tier~1, $24$ Tier~2, $4$ Tier~3A, and $2$ Tier~3B classes with $0$ enumerated points; $7$-step Jordan-flag necessity and $8$-layer unitriangular sufficiency for $T=0$ with $0$ DFS nodes; plus direct $2^{16}$ truth-table autocorrelation and FWHT witness checks) in approximately $34$\,s on a single CPU core.
