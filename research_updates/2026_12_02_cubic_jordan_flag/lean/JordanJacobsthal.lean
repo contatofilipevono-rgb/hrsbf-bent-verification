@@ -449,17 +449,23 @@ def rotateBy (m r : ℕ) : Module.End (ZMod 2) (Word m) where
 
 theorem rotateBy_mul (m a b : ℕ) :
     rotateBy m a * rotateBy m b = rotateBy m (a + b) := by
-  ext s i
+  apply LinearMap.ext
+  intro s
+  funext i
   change s (shiftIndex b (shiftIndex a i)) = s (shiftIndex (a + b) i)
   rw [shiftIndex_add]
 
 theorem rotateBy_zero (m : ℕ) : rotateBy m 0 = 1 := by
-  ext s i
+  apply LinearMap.ext
+  intro s
+  funext i
   change s (shiftIndex 0 i) = s i
   rw [shiftIndex_zero]
 
 theorem rotateBy_period (m : ℕ) : rotateBy m m = 1 := by
-  ext s i
+  apply LinearMap.ext
+  intro s
+  funext i
   change s (shiftIndex m i) = s i
   rw [shiftIndex_period]
 
@@ -471,7 +477,9 @@ theorem rotation_pow (m r : ℕ) : rotateBy m 1 ^ r = rotateBy m r := by
 
 theorem end_add_self (m : ℕ) (L : Module.End (ZMod 2) (Word m)) :
     L + L = 0 := by
-  ext s i
+  apply LinearMap.ext
+  intro s
+  funext i
   exact (bit_add_eq_zero (L s i) (L s i)).mpr rfl
 
 theorem end_shift_pow (m k : ℕ) (L : Module.End (ZMod 2) (Word m)) :
@@ -647,5 +655,73 @@ theorem fibre_rotation_iff {m : ℕ} (e : Fin m ≃ Fin m)
 end RotationLift
 
 #print axioms fibre_rotation_iff
+
+section RankDuality
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+
+/-- The preimage of a subspace has dimension equal to the kernel plus the
+intersection of that subspace with the range. -/
+theorem finrank_comap_eq_kernel_add (T : V →ₗ[K] V) (J : Submodule K V) :
+    Module.finrank K ↥(J.comap T) =
+      Module.finrank K ↥(LinearMap.ker T) +
+        Module.finrank K ↥(LinearMap.range T ⊓ J) := by
+  let U := J.comap T
+  let D := T.domRestrict U
+  have hr : LinearMap.range D = LinearMap.range T ⊓ J := by
+    ext x
+    constructor
+    · rintro ⟨y, rfl⟩
+      exact ⟨⟨y.val, rfl⟩, y.property⟩
+    · rintro ⟨⟨y, hy⟩, hj⟩
+      exact ⟨⟨y, by change T y ∈ J; rwa [hy]⟩, hy⟩
+  have hk : (LinearMap.ker D).map U.subtype = LinearMap.ker T := by
+    ext x
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      exact hy
+    · intro hx
+      have hx' := LinearMap.mem_ker.mp hx
+      have hu : x ∈ U := by
+        change T x ∈ J
+        rw [hx']
+        exact J.zero_mem
+      exact ⟨⟨x, hu⟩, hx, rfl⟩
+  have hkdim : Module.finrank K ↥(LinearMap.ker D) =
+      Module.finrank K ↥(LinearMap.ker T) := by
+    rw [← hk]
+    simp only [Submodule.finrank_map_subtype_eq]
+  have h := D.finrank_range_add_finrank_ker
+  rw [hr, hkdim, add_comm] at h
+  exact h.symm
+
+/-- Rank duality for the image of a filtration step under a self-adjoint
+linear map. -/
+theorem rank_image_add_orthogonal_intersection
+    (B : LinearMap.BilinForm K V) (hB : B.Nondegenerate)
+    (T : V →ₗ[K] V) (hadj : ∀ x y, B (T x) y = B x (T y))
+    (I : Submodule K V) :
+    Module.finrank K ↥(I.map T) +
+      Module.finrank K ↥(LinearMap.range T ⊓ B.orthogonal I) =
+        Module.finrank K ↥(LinearMap.range T) := by
+  have ho : B.orthogonal (I.map T) = (B.orthogonal I).comap T := by
+    ext y
+    change y ∈ B.orthogonal (I.map T) ↔ T y ∈ B.orthogonal I
+    simp only [LinearMap.BilinForm.mem_orthogonal_iff]
+    constructor
+    · intro h x hx
+      rw [← hadj]
+      exact h (T x) ⟨x, hx, rfl⟩
+    · rintro h _ ⟨x, hx, rfl⟩
+      rw [hadj]
+      exact h x hx
+  have h := B.finrank_orthogonal hB (I.map T)
+  rw [ho, finrank_comap_eq_kernel_add] at h
+  have ht := T.finrank_range_add_finrank_ker
+  omega
+
+end RankDuality
+
+#print axioms rank_image_add_orthogonal_intersection
 
 end JordanJacobsthal
