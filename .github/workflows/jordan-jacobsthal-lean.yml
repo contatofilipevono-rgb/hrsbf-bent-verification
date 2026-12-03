@@ -1,0 +1,24 @@
+name: Jordan Jacobsthal Lean
+on:
+  push:
+    branches: ['codex/jordan-jacobsthal-lean']
+    paths:
+      - 'research_updates/2026_12_02_cubic_jordan_flag/lean/**'
+      - '.github/workflows/jordan-jacobsthal-lean.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research_updates/2026_12_02_cubic_jordan_flag/lean
+      - name: Reject unproved placeholders
+        working-directory: research_updates/2026_12_02_cubic_jordan_flag/lean
+        shell: bash
+        run: |
+          if grep -nE '\b(sorry|admit|axiom)\b' *.lean; then exit 1; fi
