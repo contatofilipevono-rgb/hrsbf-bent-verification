@@ -17,7 +17,7 @@ Então:
    $$\dim \mathcal{A}_{\mathrm{Jordan}}(2^k) = \frac{2m^2 + 2m + 7 - (-1)^k}{6} = \frac{n^2 + 2n + 14 - 2(-1)^k}{12}.$$
    Em particular, $|\mathcal{A}_{\mathrm{Jordan}}(2^k)| = 2^{\dim \mathcal{A}_{\mathrm{Jordan}}(2^k)}$ (para $n = 4, 8, 16, 32, 64, 128, 256$: dimensões $3, 8, 25, 92, 353, 1388, 5505$).
 
-**Comparação com construções de inclinação fixa:** A subfamília de inclinação fixa $q_{\mathrm{anti}} + c(t)$ (onde $\lambda$ é fixa e apenas $c(t)$ varia nas funções RS de grau $\le 3$ em $t$) tem dimensão $\frac{m^2+2}{6} + 2 = \frac{n^2 + 56}{24}$ (ex.: $2.733$ em $n = 256$). Em $\mathcal{A}_{\mathrm{Jordan}}(2^k)$, a própria permutação $\lambda$ varia em um subespaço afim de dimensão quadrática, mais que dobrando a dimensão (ex.: $5.505$ em $n = 256$, um fator de $2^{2.772}$ funções bent a mais dentro de um único espaço afim).
+**Comparação com construções de inclinação fixa:** A subfamília de inclinação fixa $q_{\mathrm{anti}} + c(t)$ (onde $\lambda$ é fixa e apenas $c(t)$ varia nas funções RS de grau $\le 3$ em $t$) tem dimensão $\frac{m^2+2}{6} + 2 = \frac{n^2 + 56}{24}$ (ex.: $13$ em $n=16$, $45$ em $n=32$, $2.733$ em $n = 256$). Em $\mathcal{A}_{\mathrm{Jordan}}(2^k)$, a própria permutação $\lambda$ varia em um subespaço afim de dimensão quadrática, **mais que dobrando a dimensão para todo $n \ge 32$** (ex.: $92$ vs. $45$ em $n = 32$; $5.505$ vs. $2.733$ em $n = 256$, um fator de $2^{2.772}$ funções bent a mais dentro de um único espaço afim).
 
 ---
 
@@ -45,23 +45,28 @@ $$\dim \{c \text{ RS em } t,\; \deg c \le 3\} = \underbrace{1}_{\text{const}} + 
 ---
 
 ### Passo 3 — Base de Leibniz–Jordan para Aplicações Estritamente Unitriangulares
-Escreva $\lambda(t) = \mathbf{1} \oplus t \oplus L_{\mathrm{stri}}(t) \oplus Q(t)$, onde $L_{\mathrm{stri}} : R \to R$ é linear $\mathrm{rot}_m$-equivariante (isto é, multiplicação por um polinômio em $R$) e $Q$ é homogênea de grau 2. A condição de unitriangularidade em $t$ implica $L_{\mathrm{stri}}(h) \in V_{r-1}$ ($\forall h \in V_r$), equivalente a $L_{\mathrm{stri}} \in u R = \mathrm{span}\{N^j : 1 \le j \le m - 1\}$ (dimensão $m - 1$).
+Defina $\eta(t) := \lambda(t) \oplus (\mathbf{1} \oplus t)$. Como $\eta(0) = 0$ e $\eta$ é $\mathrm{rot}_m$-equivariante de grau $\le 2$, escreve-se como $\eta(t) = L(t) \oplus Q(t)$, onde $L : R \to R$ é circulante (linear $\mathrm{rot}_m$-equivariante) **arbitrário** e $Q$ é homogênea de grau 2. A condição de unitriangularidade equivale a $D_h \eta(t) \in V_{r-1}$ para todo $h \in V_r$ e todo $t \in \mathbb{F}_2^m$ ($r = 1, \dots, m$).
 
-Para a parte quadrática, considere os $\binom{m}{2}$ operadores $\mathrm{rot}_m$-equivariantes:
+Considere os $\binom{m}{2}$ operadores $\mathrm{rot}_m$-equivariantes:
 $$E_{a,b}(t) := N^a(t) \odot N^b(t) \qquad (0 \le a < b < m),$$
 onde $\odot$ denota o produto coordenada a coordenada (Hadamard).
 
-- **Base:** Como $E_{a,b}(t)_0 = (N^a t)_0 (N^b t)_0$ e os funcionais linha $r_a(t) := (N^a t)_0$ ($0 \le a < m$) formam uma base de $(\mathbb{F}_2^m)^*$, as partes homogêneas quadráticas de $E_{a,b}(t)_0$ correspondem à base $\{r_a \wedge r_b : 0 \le a < b < m\}$ de $\Lambda^2((\mathbb{F}_2^m)^*)$. Logo todo $\lambda(t) = \mathbf{1} \oplus t \oplus L_{\mathrm{stri}}(t) \oplus Q(t)$ escreve-se de forma única como $\mathbf{1} \oplus t \oplus \widetilde{L}(t) \oplus \sum_{0 \le a < b < m} c_{a,b} E_{a,b}(t)$ com $\widetilde{L} \in \mathrm{span}\{N^j : 1 \le j \le m - 1\}$.
+- **Base:** Como $E_{a,b}(t)_0 = (N^a t)_0 (N^b t)_0$ e os funcionais linha $r_a(t) := (N^a t)_0$ ($0 \le a < m$) formam uma base de $(\mathbb{F}_2^m)^*$, as partes homogêneas quadráticas de $E_{a,b}(t)_0$ correspondem à base $\{r_a \wedge r_b : 0 \le a < b < m\}$ de $\Lambda^2((\mathbb{F}_2^m)^*)$. Logo todo $\eta$ escreve-se de forma única como
+  $$\eta(t) = \widetilde{L}(t) \oplus \sum_{0 \le a < b < m} c_{a,b}\, E_{a,b}(t)$$
+  com $\widetilde{L} : R \to R$ circulante arbitrário.
 - **Regra de Leibniz discreta (Suficiência):** Para $x \in V_p$ e $y \in V_q$, $N(x \odot y) = N(x)\odot y \oplus x\odot N(y) \oplus N(x)\odot N(y)$; por indução em $p + q$, $V_p \odot V_q \subseteq V_{p+q-1}$. Logo, para $h \in V_r$, cada termo de $D_h E_{a,b}(t) = N^a(h)\odot N^b(t) \oplus N^a(t)\odot N^b(h) \oplus N^a(h)\odot N^b(h)$ pertence a $V_{r + m - 1 - (a+b)}$. Se $a + b \ge m$, então $D_h E_{a,b}(t) \in V_{r-1}$ para todo $r$ e todo $t$.
-- **Necessidade:** Suponha $Q = \sum_{a < b} c_{a,b} E_{a,b}$ estritamente triangular ($D_h Q(t) \in V_{r-1}$). Proceda por indução em $a = 0, 1, \dots, m - 2$, assumindo $c_{a', b'} = 0$ para todo $a' < a$ com $a' + b' < m$. Escolha $h \in V_{a+1} \setminus V_a$ satisfazendo $N^a(h) = \mathbf{1}$ e $N^{a+1}(h) = 0$. Então:
-  - para $a' > a$, $N^{a'}(h) = N^{b'}(h) = 0 \implies D_h E_{a',b'}(t) = 0$;
-  - para $a' < a$, $a' + b' \ge m \implies D_h E_{a',b'}(t) \in V_a$;
-  - para $a' = a$, $N^b(h) = 0$ ($b > a$) $\implies D_h E_{a,b}(t) = \mathbf{1} \odot N^b(t) = N^b(t)$.
-  Logo $D_h Q(t) \in V_a = \ker(N^a)$ equivale a $\sum_{b > a} c_{a,b} N^{a+b}(t) = 0$ para todo $t$. Pela independência linear de $\{N^j : 0 \le j < m\}$, segue $c_{a,b} = 0$ sempre que $a + b < m$.
+- **Necessidade (via polarização, sem circularidade):** Como $D_h \eta(t) \in V_{r-1}$ para todo $t$, sua polarização
+  $$P_h \eta(t) := D_h \eta(t) \oplus D_h \eta(0) = \sum_{0 \le a < b < m} c_{a,b}\big(N^a(h)\odot N^b(t) \oplus N^a(t)\odot N^b(h)\big)$$
+  também pertence a $V_{r-1}$, eliminando automaticamente $\widetilde{L}$ e os termos independentes de $t$. Proceda por indução em $a = 0, 1, \dots, m - 2$, assumindo $c_{a', b'} = 0$ para todo $a' < a$ com $a' + b' < m$. Escolha $h \in V_{a+1} \setminus V_a$ com $N^a(h) = \mathbf{1}$ e $N^{a+1}(h) = 0$. Então:
+  - para $a' > a$, $N^{a'}(h) = N^{b'}(h) = 0 \implies P_h E_{a',b'}(t) = 0$;
+  - para $a' < a$, $a' + b' \ge m \implies P_h E_{a',b'}(t) \in V_a$;
+  - para $a' = a$, $N^b(h) = 0$ ($b > a$) $\implies P_h E_{a,b}(t) = \mathbf{1} \odot N^b(t) = N^b(t)$.
+  Logo $P_h \eta(t) \in V_a = \ker(N^a)$ equivale a $\sum_{b > a} c_{a,b} N^{a+b}(t) = 0$ para todo $t$. Pela independência linear de $\{N^j : 0 \le j < m\}$, segue $c_{a,b} = 0$ sempre que $a + b < m$.
+- **Restrição sobre $\widetilde{L}$:** Retirando agora a soma dos termos permitidos $E_{a,b}$ ($a + b \ge m$), que já satisfazem $D_h E_{a,b}(t) \in V_{r-1}$ pela suficiência acima, a condição de Jordan reduz-se a $\widetilde{L}(h) = D_h \widetilde{L}(t) \in V_{r-1}$ para todo $h \in V_r$, isto é, $\widetilde{L} \in uR = \mathrm{span}\{N^j : 1 \le j \le m - 1\}$ (dimensão $m - 1$).
 
 **Conclusão do Passo 3:** Sem impor as equações de RS, o espaço afim de mapas $\lambda$ estritamente unitriangulares é exatamente:
 $$\lambda(t) = \mathbf{1} \oplus t \oplus L_{\mathrm{stri}}(t) \oplus \sum_{\substack{0 < a < b < m \\ a + b \ge m}} c_{a,b}\, E_{a,b}(t),$$
-com $\dim L_{\mathrm{stri}} = m - 1$ e $\dim Q_{\mathrm{stri}} = |\{(a,b) : 0 < a < b < m,\; a + b \ge m\}| = \frac{m(m-2)}{4}$.
+com $L_{\mathrm{stri}} \in uR$ ($\dim L_{\mathrm{stri}} = m - 1$) e $\dim Q_{\mathrm{stri}} = |\{(a,b) : 0 < a < b < m,\; a + b \ge m\}| = \frac{m(m-2)}{4}$.
 
 ---
 
@@ -80,7 +85,7 @@ Logo, fixado qualquer $Q \in Q_{\mathrm{stri}}$ que satisfaça os vínculos de *
 Considere a álgebra comutativa $B_m := \mathbb{F}_2[X_1, X_2]/(X_1^m - 1, X_2^m - 1)$ (dimensão $m^2$), com a ação de $S_3$ permutando $(X_1, X_2, X_3)$, onde $X_3 := X_1^{-1} X_2^{-1}$. Seja $\mathrm{Alt} : B_m \to B_m$, $\mathrm{Alt}(f) = \sum_{\pi \in S_3} \pi(f)$.
 
 1. **Identificação do mapa cúbico $\Phi$:** Na base de grupo $X_1^i X_2^j$, as órbitas livres de $S_3$ (triplas $\{0, i, j\}$ com $0, i, j$ distintos $\bmod m$; todas livres pois $3 \nmid m$) têm tamanho $6$, donde $\dim \mathrm{im}(\mathrm{Alt}) = \frac{(m-1)(m-2)}{6}$. Na mudança de variáveis $u_1 = 1 + X_1$, $u_2 = 1 + X_2$, temos $B_m \cong \mathbb{F}_2[u_1, u_2]/(u_1^m, u_2^m)$ e a imagem da condição de grau 3 sobre $E_{a,b}$ coincide exatamente com $\mathrm{Alt}(u_1^a u_2^b)$. Como $\mathrm{Alt}(u_1^a u_2^a) = 0$ em característica 2 e $a = 0 \implies a + b < m$, o espaço imagem dos vínculos de grau 3 sobre $Q_{\mathrm{stri}}$ é exatamente $\mathrm{Alt}(I_m)$, onde $I_s := \mathrm{span}\{u_1^a u_2^b : a + b \ge s\}$.
-2. **Filtração $S_3$-estável e dualidade de Frobenius:** Como $u_3 := 1 + X_3 = \frac{u_1 + u_2 + u_1 u_2}{(1+u_1)(1+u_2)} \equiv u_1 + u_2 \pmod{I_2}$, cada ideal $I_s$ é $S_3$-estável. O funcional linear $\tau : B_m \to \mathbb{F}_2$ definido por $\tau(u_1^{m-1} u_2^{m-1}) = 1$ e $\tau(u_1^a u_2^b) = 0$ para $(a,b) \ne (m-1, m-1)$ é $S_3$-invariante (pois $u_1^{m-1} u_2^{m-1} = \sum_{i,j} X_1^i X_2^j$ é o único elemento do socle). O emparelhamento não-degenerado $\langle f, g \rangle := \tau(fg)$ satisfaz $I_s^\perp = I_{2m-1-s}$ e $\mathrm{Alt}$ é auto-adjunto, donde:
+2. **Filtração $S_3$-estável e dualidade de Frobenius:** Como $u_3 := 1 + X_3 = \frac{u_1 + u_2 + u_1 u_2}{(1+u_1)(1+u_2)} \equiv u_1 + u_2 \pmod{I_2}$, cada ideal $I_s$ é $S_3$-estável. Considere o funcional linear $\tau_0 : B_m \to \mathbb{F}_2$ que extrai o coeficiente da identidade $X_1^0 X_2^0$ na base de grupo $\{X_1^i X_2^j\}$. Como $S_3$ permuta o grupo fixando a identidade $(0,0)$, $\tau_0$ é **$S_3$-invariante**. O emparelhamento $\langle f, g \rangle := \tau_0(fg)$ é não-degenerado (cada monômio $X_1^i X_2^j$ emparelha com seu inverso $X_1^{-i} X_2^{-j}$). Como $I_s I_{2m-1-s} \subseteq I_{2m-1} = 0$ e $\dim I_s + \dim I_{2m-1-s} = m^2$, segue exatamente $I_s^\perp = I_{2m-1-s}$. Sendo $\mathrm{Alt}$ auto-adjunto sob $\langle \cdot, \cdot \rangle$:
    $$\mathrm{Alt}(I_s)^\perp = \mathrm{Alt}^{-1}(I_{2m-1-s}) \implies \dim \mathrm{Alt}(I_s) + \dim\big(\mathrm{im}(\mathrm{Alt}) \cap I_{2m-1-s}\big) = \dim \mathrm{im}(\mathrm{Alt}).$$
 3. **Graduado associado e Teorema de Dickson:** No graduado associado $\mathrm{gr}(B_m) = Q_m := \mathbb{F}_2[u, v]/(u^m, v^m)$ com $u_3 = u + v$, o grupo $S_3 \cong GL_2(\mathbb{F}_2)$ age linearmente em $(u, v)$ (preservando $(u^m, v^m)$ pois $(u+v)^m = u^m + v^m$). Pelo Teorema de Dickson, o anel de invariantes de $GL_2(\mathbb{F}_2)$ em $\mathbb{F}_2[u, v]$ é $\mathbb{F}_2[c_{2,1}, c_{2,0}]$ com $c_{2,1} = u^2 + uv + v^2$ (grau 2) e $c_{2,0} = uv(u+v)$ (grau 3). Como $\mathrm{Tr}_{GL_2(\mathbb{F}_2)}(f)$ se anula sempre que $u = 0$, $v = 0$ ou $u = v$, e $\mathrm{Tr}(uv^2) = c_{2,0}$, a imagem do operador de transferência em $\mathbb{F}_2[u, v]$ é exatamente $c_{2,0}\mathbb{F}_2[c_{2,1}, c_{2,0}]$, de série de Hilbert $\sum_{s \ge 0} \Delta(s) q^s = \frac{q^3}{(1-q^2)(1-q^3)}$. Como $(u^m, v^m)$ é nulo em graus $s \le m - 1$:
    $$\dim \mathrm{im}\big(\mathrm{gr}_s(\mathrm{Alt})\big) = \Delta(s) \qquad (0 \le s \le m - 1).$$
