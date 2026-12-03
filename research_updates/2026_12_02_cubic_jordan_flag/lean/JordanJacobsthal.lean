@@ -634,7 +634,8 @@ theorem fibre_rotation_iff {m : ℕ} (e : Fin m ≃ Fin m)
   · intro h
     have hp (t : Word m) :
         dot (j t) (f (permuteWord e t)) + c (permuteWord e t) = c t := by
-      simpa [permuteWord, hz] using h 0 t
+      have h0 : permuteWord e (0 : Word m) = 0 := rfl
+      simpa only [h0, zero_add, hz] using h 0 t
     refine ⟨?_, hp⟩
     intro t
     apply dot_separates
@@ -715,7 +716,7 @@ theorem rank_image_add_orthogonal_intersection
     · rintro h _ ⟨x, hx, rfl⟩
       rw [hadj]
       exact h x hx
-  have h := B.finrank_orthogonal hB (I.map T)
+  have h := LinearMap.BilinForm.finrank_orthogonal hB (I.map T)
   rw [ho, finrank_comap_eq_kernel_add] at h
   have ht := T.finrank_range_add_finrank_ker
   omega
@@ -723,5 +724,51 @@ theorem rank_image_add_orthogonal_intersection
 end RankDuality
 
 #print axioms rank_image_add_orthogonal_intersection
+
+section CyclicJordanLength
+
+/-- The highest translate in the power of a shift difference has coefficient
+one. This formulation uses vanishing on the lower translates. -/
+theorem cyclic_power_top_entry (m r : ℕ) :
+    ∀ (s : Word m) (i : Fin m),
+      (∀ j < r, s (shiftIndex j i) = 0) →
+      (((rotateBy m 1 + 1) ^ r) s) i = s (shiftIndex r i) := by
+  induction r with
+  | zero =>
+    intro s i _
+    rw [pow_zero, shiftIndex_zero]
+    rfl
+  | succ r ih =>
+    intro s i hz
+    rw [pow_succ']
+    change (((rotateBy m 1 + 1) ^ r) s) (shiftIndex 1 i) +
+      (((rotateBy m 1 + 1) ^ r) s) i = s (shiftIndex (r + 1) i)
+    rw [ih s i (fun j hj => hz j (by omega))]
+    rw [ih s (shiftIndex 1 i) (by
+      intro j hj
+      rw [shiftIndex_add]
+      exact hz (1 + j) (by omega))]
+    rw [hz r (by omega), add_zero, shiftIndex_add, Nat.add_comm 1 r]
+
+theorem cyclic_top_power_ne_zero (m : ℕ) (hm : 0 < m) :
+    (rotateBy m 1 + 1) ^ (m - 1) ≠ 0 := by
+  intro h
+  let i : Fin m := ⟨0, hm⟩
+  let s : Word m := fun j => if j.val = m - 1 then 1 else 0
+  have hx := cyclic_power_top_entry m (m - 1) s i
+    (by
+      intro j hj
+      have hjm : j < m := by omega
+      have hne : j ≠ m - 1 := by omega
+      simp [s, shiftIndex, i, Nat.mod_eq_of_lt hjm, hne])
+  have htop : s (shiftIndex (m - 1) i) = 1 := by
+    have hlt : m - 1 < m := by omega
+    simp [s, shiftIndex, i, Nat.mod_eq_of_lt hlt]
+  rw [h, htop] at hx
+  exact zero_ne_one hx
+
+end CyclicJordanLength
+
+#print axioms cyclic_top_power_ne_zero
 
 end JordanJacobsthal
