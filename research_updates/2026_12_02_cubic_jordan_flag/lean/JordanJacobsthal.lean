@@ -1124,4 +1124,36 @@ end TransferRank
 
 #print axioms coefficient_transfer_rank_duality
 
+section CyclicLeibniz
+
+def cyclicDifference (m : ℕ) : Module.End (ZMod 2) (Word m) := rotateBy m 1 + 1
+
+theorem cyclicDifference_product (m : ℕ) (x y : Word m) :
+    cyclicDifference m (x * y) =
+      cyclicDifference m x * y + x * cyclicDifference m y +
+        cyclicDifference m x * cyclicDifference m y := by
+  funext i
+  let a := x (shiftIndex 1 i)
+  let b := x i
+  let c := y (shiftIndex 1 i)
+  let d := y i
+  change a * c + b * d = (a + b) * d + b * (c + d) + (a + b) * (c + d)
+  symm
+  calc
+    _ = a * c + b * d + 2 * (a * d + b * c + b * d) := by ring
+    _ = _ := by rw [two_eq_zero, zero_mul, add_zero]
+
+/-- The pointwise product sends ker N^(p+1) times ker N^(q+1)
+into ker N^(p+q+1) for the concrete cyclic difference. -/
+theorem cyclic_kernel_product {m p q : ℕ} (x y : Word m)
+    (hx : (cyclicDifference m ^ (p + 1)) x = 0)
+    (hy : (cyclicDifference m ^ (q + 1)) y = 0) :
+    (cyclicDifference m ^ (p + q + 1)) (x * y) = 0 :=
+  leibniz_kernel_product (cyclicDifference m) (cyclicDifference_product m)
+    (p + q) p q x y le_rfl hx hy
+
+end CyclicLeibniz
+
+#print axioms cyclic_kernel_product
+
 end JordanJacobsthal
