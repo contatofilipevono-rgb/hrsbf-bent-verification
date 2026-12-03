@@ -509,4 +509,89 @@ end CyclicCoordinates
 
 #print axioms binary_bent_of_cyclicFlag
 
+section LeibnizFiltration
+
+variable {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
+
+private theorem power_apply_commutes (N : Module.End K A) (r : ℕ) (x : A) :
+    (N ^ r) (N x) = N ((N ^ r) x) := by
+  change (N ^ r * N) x = (N * N ^ r) x
+  rw [← pow_succ, ← pow_succ']
+
+/-- The discrete product rule implies the multiplicative Jordan-filtration
+bound, with indices shifted by one. -/
+theorem leibniz_kernel_product (N : Module.End K A)
+    (law : ∀ x y, N (x * y) = N x * y + x * N y + N x * N y)
+    (n : ℕ) :
+    ∀ (p q : ℕ) (x y : A), p + q ≤ n →
+      (N ^ (p + 1)) x = 0 → (N ^ (q + 1)) y = 0 →
+      (N ^ (p + q + 1)) (x * y) = 0 := by
+  induction n with
+  | zero =>
+    intro p q x y hn hx hy
+    have hp : p = 0 := by omega
+    have hq : q = 0 := by omega
+    subst p
+    subst q
+    simp only [Nat.zero_add, pow_one] at hx hy ⊢
+    rw [law, hx, hy]
+    simp
+  | succ n ih =>
+    intro p q x y hn hx hy
+    by_cases hsmall : p + q ≤ n
+    · exact ih p q x y hsmall hx hy
+    have left (z : A) (hz : (N ^ (q + 1)) z = 0) :
+        (N ^ (p + q)) (N x * z) = 0 := by
+      cases p with
+      | zero =>
+        simp only [Nat.zero_add, pow_one] at hx
+        simp [hx]
+      | succ p =>
+        have hnx : (N ^ (p + 1)) (N x) = 0 := by
+          change (N ^ (p + 1) * N) x = 0
+          rw [← pow_succ]
+          exact hx
+        have he : p.succ + q = p + q + 1 := by omega
+        rw [he]
+        exact ih p q (N x) z (by omega) hnx hz
+    have right : (N ^ (p + q)) (x * N y) = 0 := by
+      cases q with
+      | zero =>
+        simp only [Nat.zero_add, pow_one] at hy
+        simp [hy]
+      | succ q =>
+        have hny : (N ^ (q + 1)) (N y) = 0 := by
+          change (N ^ (q + 1) * N) y = 0
+          rw [← pow_succ]
+          exact hy
+        have he : p + q.succ = p + q + 1 := by omega
+        rw [he]
+        exact ih p q x (N y) (by omega) hx hny
+    have hny : (N ^ (q + 1)) (N y) = 0 := by
+      rw [power_apply_commutes, hy, map_zero]
+    rw [pow_succ]
+    change (N ^ (p + q)) (N (x * y)) = 0
+    rw [law, map_add, map_add, left y hy, right, left (N y) hny]
+    simp
+
+end LeibnizFiltration
+
+section ShortOrbit
+
+open scoped BigOperators
+
+/-- The full turn does not detect a short-orbit equation in characteristic two. -/
+theorem doubled_orbit_sum {A : Type*} [AddCommGroup A]
+    (a : ℕ → A) (m : ℕ) (ha : ∀ n, a (m + n) = a n)
+    (h2 : ∀ x : A, x + x = 0) :
+    (∑ i ∈ Finset.range (m + m), a i) = 0 := by
+  rw [Finset.sum_range_add]
+  simp only [ha]
+  exact h2 _
+
+end ShortOrbit
+
+#print axioms leibniz_kernel_product
+#print axioms doubled_orbit_sum
+
 end JordanJacobsthal
