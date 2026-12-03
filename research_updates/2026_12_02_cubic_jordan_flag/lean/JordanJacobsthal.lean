@@ -1058,4 +1058,70 @@ end DicksonTransfer
 
 #print axioms dicksonTransfer_uv_sq
 
+section TransferRank
+
+open scoped BigOperators
+
+variable {G K H : Type*} [Group G] [Fintype G] [Field K] [Fintype H]
+
+def identityBilinear : LinearMap.BilinForm K (G → K) where
+  toFun x :=
+    { toFun := identityPairing x
+      map_add' := by
+        intro y z
+        simp only [identityPairing, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+      map_smul' := by
+        intro a y
+        simp only [identityPairing, Pi.smul_apply, smul_eq_mul, RingHom.id_apply,
+          Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro g _
+        ring }
+  map_add' := by
+    intro x y
+    apply LinearMap.ext
+    intro z
+    change identityPairing (x + y) z = identityPairing x z + identityPairing y z
+    simp only [identityPairing, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  map_smul' := by
+    intro a x
+    apply LinearMap.ext
+    intro y
+    change identityPairing (a • x) y = a * identityPairing x y
+    simp only [identityPairing, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
+
+theorem identityBilinear_nondegenerate :
+    (identityBilinear : LinearMap.BilinForm K (G → K)).Nondegenerate := by
+  apply LinearMap.BilinForm.Nondegenerate.ofSeparatingLeft
+  intro x h
+  exact identityPairing_nondegenerate x h
+
+def transferLinear (e : H → G ≃ G) : Module.End K (G → K) where
+  toFun := transfer e
+  map_add' := by
+    intro x y
+    funext g
+    exact Finset.sum_add_distrib
+  map_smul' := by
+    intro a x
+    funext g
+    exact (Finset.mul_sum _ _ _).symm
+
+/-- Rank duality for the actual transfer on finite group coefficient functions. -/
+theorem coefficient_transfer_rank_duality (e : H → G ≃ G) (invIndex : H ≃ H)
+    (he : ∀ i g, e i (g⁻¹) = (e i g)⁻¹)
+    (hi : ∀ i, e (invIndex i) = (e i).symm)
+    (I : Submodule K (G → K)) :
+    Module.finrank K ↥(I.map (transferLinear e)) +
+      Module.finrank K ↥(LinearMap.range (transferLinear e) ⊓
+        (identityBilinear : LinearMap.BilinForm K (G → K)).orthogonal I) =
+        Module.finrank K ↥(LinearMap.range (transferLinear e)) := by
+  apply rank_image_add_orthogonal_intersection identityBilinear identityBilinear_nondegenerate
+  intro x y
+  exact transfer_selfAdjoint e invIndex he hi x y
+
+end TransferRank
+
+#print axioms coefficient_transfer_rank_duality
+
 end JordanJacobsthal
