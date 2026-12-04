@@ -1,6 +1,6 @@
 # Lean 4 Formalization: Jordan-Flag Affine Family of Cubic RS Bent Functions
 
-Self-contained, **zero-Mathlib**, **zero-`sorry`**, **zero-`native_decide`** Lean `v4.19.0` formalization of **Theorem 3.2(1) and Theorem 3.2(2) end-to-end on actual Boolean functions on $\mathbb{F}_2^{2^k}$** for every $k \ge 2$, with **zero remaining formalization gaps**.
+Self-contained, **zero-Mathlib**, **zero-`sorry`**, **zero-`native_decide`** Lean `v4.19.0` formalization of **Theorem 3.2** on actual Boolean functions on $\mathbb{F}_2^{2^k}$ for every $k \ge 2$: `theorem_3_2_complete` certifies rotation symmetry, the squared Walsh bentness identity, both antipodal restrictions (constancy on $A$ and parity on $D$), injectivity of the parametrization `InAJordan`, and the exact cardinality $|\mathcal{A}_{\mathrm{Jordan}}(2^k)| = 2^{(n^2 + 2n + 14 - 2(-1)^k)/12}$. (Affine-subspace linearity of the image in $\mathcal{RS}_{\le 3}(n)$ follows directly from Definition 3.1 / Lemma 3.4 of the paper and is not stated as a separate subspace predicate in `theorem_3_2_complete`.)
 
 ## Modules
 
