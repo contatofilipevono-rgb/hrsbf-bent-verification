@@ -29,9 +29,17 @@
 
 ## 2. 16-Qubit `c8` Linear-Slope Showdown (`0xb5ca = 1011010111001010`, 16 `CCZ` = `144 cx`)
 
-| Platform & Topology | Circuit | Job ID | Shots | Status | Target Result |
-|---|---|---|---:|---|---|
-| **IBM `ibm_kingston`** (heavy-hex) | `rotteler_16q_c8.qasm` | `dca2tdsaia7s73eqngo0` | 4,096 | Completed | `0` exact (`13` on Hamming-1 neighbor `1011010111001110`) |
-| **IonQ Forte Enterprise** (all-to-all, 0 SWAPs) | `rotteler_16q_c8_ionq.qasm` | `3dd56fb0-54f7-4a5c-8fc4-e197a922083d` | 200 (`10` credits, `public`) | **Queued** (passed precompile) | Pending QPU execution (`https://www.openquantum.com/jobs/3dd56fb0-54f7-4a5c-8fc4-e197a922083d`) |
+| Platform & Topology | Circuit | Job ID | Shots | Status | Target `1011010111001010` | Success % | Rank | #2 Peak | SNR vs. Uniform ($2^{-16}$) |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|
+| **IBM `ibm_kingston`** (Heron r2, heavy-hex) | `rotteler_16q_c8.qasm` | `dca2tdsaia7s73eqngo0` | 4,096 | Completed | **0** *(Hamming-1 peak: 13)* | **0.00%** | unranked | 13 | 0× |
+| **IonQ Forte Enterprise** (trapped-ion, all-to-all, 0 SWAPs) | `rotteler_16q_c8_ionq.qasm` (`public`) | `3dd56fb0-54f7-4a5c-8fc4-e197a922083d` | 200 (`10` credits) | **Completed** | **45** | **22.50%** | **#1** | 8 | **14,746×** |
 
+### IonQ Forte Enterprise 16-Qubit Top-5 Outcomes (`3dd56fb0-54f7-4a5c-8fc4-e197a922083d`, 200 shots, 121 unique bitstrings, entropy `5.92 bits`)
+1. `1011010111001010` (**exact target `0xb5ca`**, HD = 0): **45** (**22.50%**)
+2. `1011010011001011` (HD = 2): **8** (4.00%)
+3. `1011010111001011` (HD = 1): **8** (4.00%)
+4. `1011010111001000` (HD = 1): **5** (2.50%)
+5. `1111010010001011` (HD = 4): **4** (2.00%)
+
+- **Total mass within Hamming distance $\le 1$ of `0xb5ca`:** **69 / 200 (`34.50%`)**!
 - **Open Quantum remaining balance:** **5 Spark credits** preserved (`20 / 25` credits spent total).
