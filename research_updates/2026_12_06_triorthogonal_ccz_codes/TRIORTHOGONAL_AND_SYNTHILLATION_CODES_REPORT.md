@@ -104,19 +104,29 @@ Generalizing Astra's $t=2$ coupled-copy axis-punctured code `[[100, 12, 4]]` (wh
 
 ---
 
-## 4. Open Frontier (Next Target)
-- In our `[[688, 36, 6]]` code, each 344-point copy alone has $d_Z = 8$; the only reason 2 copies dropped to $d_Z = 6$ was `(2, 4)` cross-copy birthday collisions over 36 shared syndrome bits. Breaking Haah–Hastings `[[512, 30, 8]]` ($\gamma = 1.893$) via coupled-copy axis-puncturing requires either (i) packing $> 6$ disjoint `CCZ`s per copy (e.g. `8–9` inside a larger subspace of $RM(3,9)$ vanishing on a smaller codimension-2 locus) or (ii) adding extra shared check bits / moving to $t=3, \mathbb{F}_2^4$ ($d_Z = 8$ with $> 48$ shared bits so `(2,4)` collisions vanish!).
+## 4. Family 4 — $H_{11}$-Symmetric Puncturings of $RM(3, 10)$: `[[880, 144, 5]]` ($\gamma = 1.1247$) & `[[914, 110, 6]]` ($\gamma = 1.1817$)
+
+Motivated by Astra's $\mathbb{F}_2^9$ no-go theorems (closing all inclusion-closed puncturings and all decreasing monomial codes missing any of the 36 quadratics) together with our 3-line vertical-prism Sidon proof closing the remaining $\dim=102$ maximal case $RM(2,9) \oplus \binom{[8]}{3}$ ($k d_Z \le 408 < 410 \le n$), we moved to the first hypercube where $3+3+3 < r$: **$\mathbb{F}_2^{10}$ (`RM(3, 10)`, $\dim = 176$, $100\%$ 8-divisible, dual distance $d_{\min}(RM(6, 10)) = 16$)**!
+
+Puncturing at orbits of the prime-order-11 multiplicative subgroup $H_{11} = \langle \alpha^{93} \rangle \subset \mathbb{F}_{2^{10}}^\times$ (which avoids all subfield linear subspaces $H_{31} = \mathbb{F}_{2^5}^\times$ and $H_3 = \mathbb{F}_4^\times$, while preserving order-11 or order-110 $H_{11} \rtimes \mathrm{Frob}_{10}$ symmetry for fast exhaustive distance proofs!), we obtain **two newly certified record-class codes** (all verified across **176 linear, 15,400 quadratic, and 893,200 cubic $\mathbb{Z}_8$ matrix equations** with **uniform $(T^\dagger)^{\otimes n} = T^{\otimes k}$, zero Cliffords!**):
+
+| Code | Punctured Set $\Gamma \subset \mathbb{F}_{2^{10}}$ ($H_{11}$-cosets) | $s$ | $n/k$ ($T$/logical $T$) | Exact $d_Z$ | $\gamma = \frac{\log(n/k)}{\log(d_Z)}$ | Certification |
+|---|---|---:|---:|---:|---:|---|
+| **`[[880, 144, 5]]`** | `{0}` + `[5, 21, 23, 40, 42, 45, 57, 69, 75, 81, 84, 87, 90]` | **32** | **`6.111`** | **`5`** | **`1.1247`** | **Exhaustive wt $\le 4$ = 0 + wt-5 wit `[454,545,640,704,717]` + 893,200 $\mathbb{Z}_8$ eqs** |
+| **`[[914, 110, 6]]`** (×3) | `[11, 13, 22, 26, 44, 52, 53, 73, 83, 88]` *(order-110 sym!)* | **66** | **`8.309`** | **`6`** | **`1.1817`** | **Exhaustive wt $\le 5$ = 0 + wt-6 wit `[144,251,570,616,696,736]`** |
+| `[[892, 132, 5]]` | `[0, 1, 11, 13, 22, 26, 44, 52, 53, 73, 83, 88]` | 44 | `6.758` | `5` | `1.1872` | Exhaustive wt $\le 4$ = 0 |
+| `[[421, 91, 3]]` *(Astra)* | $\mathbb{F}_2^9$ non-closed slice puncturing | — | `4.626` | `3` | `1.3943` | Baseline $\mathbb{F}_2^9$ |
+| `[[15, 1, 3]]` *(BK)* | `RM(1, 4)` punctured | 4 | `15.000` | `3` | `2.4650` | Baseline $d=3$ |
+| `[[49, 1, 5]]` *(BH)* | Divisible $d=5$ | — | `49.000` | `5` | `2.4183` | Baseline $d=5$ |
+
+**Key Takeaway on `[[880, 144, 5]]` ($\gamma = 1.1247$):**
+- **8.02× fewer** physical $T$-gates per distilled logical $T$ at distance $d_Z = 5$ than `[[49, 1, 5]]` (`6.11` vs. `49.0`)!
+- **2.45× fewer** physical $T$-gates per logical $T$ than `[[15, 1, 3]]` while jumping from $O(p^3)$ to **$O(p^5)$** error suppression!
+- Beats Astra's $\mathbb{F}_2^9$ `[[421, 91, 3]]` ($\gamma = 1.3943$) by **19.3%** in exponent while increasing distance $3 \to 5$, and brings us within **12.5%** of the $\gamma < 1.000$ finite-block barrier!
 
 ---
 
 ## 5. Reproducibility & File Index (`research_updates/2026_12_06_triorthogonal_ccz_codes/`)
-- `stage1_symplectic_synthillation_d2.py`: Exact verification of `[[4m+4, 2m+1, 2]]` for $m = 1..8$.
-- `stage2_discover_d3_d4_ccz_codes.py`: `QRM(2, 6)` `[[64, 15, 4]]` subcode & puncturing nullspace analyzer.
-- `stage3_cyclic_triorthogonal_scanner.py`: Exhaustive cyclic & extended-cyclic triorthogonal/`CCZ` scanner ($n \le 127$, 169 families).
-- `stage4_exact_audit_cyclic_champions.py`: Exact MITM $d_Z$ and exhaustive $d_X$ auditor for top cyclic champions.
-- `stage5_disjoint_residue_cyclic_family.py`: Fast algebraic BCH-guided scan of $n = km \le 1025$.
-- `stage6_exact_matrix_verify_cyclic_records.py`: Direct binary matrix-level $\mathbb{Z}_8$ verifier for all 13 headline cyclic codes.
-- `stage7_verify_dX_dZ_and_check_subcodes.py`: Exhaustive 32,768-state audit of `[[63, 9, 3]]` and 262,144-state audit of `[[93, 3, 5]]`.
-- `stage8_full_quantum_simulation_and_thresholds.py`: Full 4,096-amplitude quantum simulation of `[[12, 5, 2]]` and threshold comparison table.
-- `stage9_d8_tripartite_coupled_puncturing.py` .. `stage13_exact_dZ_and_pack_max_ccz_688.py`: Tripartite $\mathbb{F}_2^3 \times \mathbb{F}_2^3 \times \mathbb{F}_2^3$ leak analysis, $K_{3,3,3}$ 6-CCZ packing, and twist discovery.
-- `stage14_certify_twisted_688_36_6.py`: Clean standalone certifier for `[[688, 36, 6]]` (12 disjoint `CCZ`s, uniform `$+T^{\otimes 688}$`, zero Cliffords).
+- `stage1_symplectic_synthillation_d2.py` .. `stage8_full_quantum_simulation_and_thresholds.py`: Families 1 & 2 (`[[4m+4, 2m+1, 2]]` and cyclic disjoint-residue codes `[[63, 9, 3]]`, `[[93, 3, 5]]`, `[[1023, 33, 7]]`).
+- `stage9_d8_tripartite_coupled_puncturing.py` .. `stage14_certify_twisted_688_36_6.py`: Family 3 (`[[688, 36, 6]]` $GL(3,2)$-twisted 3-partite 12-CCZ code).
+- `stage15_rm3_10_gamma_below_1.py` .. `stage20_certify_rm3_10_champions.py`: Family 4 ($H_{11}$-punctured `RM(3, 10)` codes **`[[880, 144, 5]]`** $\gamma = 1.1247$ and **`[[914, 110, 6]]`** $\gamma = 1.1817$).
