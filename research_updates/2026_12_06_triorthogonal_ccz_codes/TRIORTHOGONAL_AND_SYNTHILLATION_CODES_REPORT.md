@@ -82,12 +82,34 @@ For any $u \ge 1$ and $a \ge 2$, setting $r = a(2u+1)$, $n = 2^r - 1$, $m = 2^{2
 
 ---
 
-## 3. Open Frontier (Next Target — Ideal for Deep Collaboration / Astra)
-Notice why our disjoint-residue family has $\gamma \in [1.76, 2.00]$: requiring pairwise-disjoint logical supports forces $(A_S + A_S) \cap A_L = \emptyset$, so $\mathrm{wt}_2(A_L) > 2w$ while $d_Z \sim 2^{w+1}$, yielding $\gamma \to 2$. Breaking below **$\gamma < 1.50$ (and toward $\gamma < 1.0$)** at practical block lengths ($n \le 1024$) requires **overlapping logical cosets** (generalized triorthogonal / multi-`CCZ` cyclic codes, such as our `[[64, 15, 4]]` / `[[94, 15, 4]]` / `[[118, 12, 4]]` hits from Stage 3) combined with **quasi-cyclic / qLDPC sparse parity checks**.
+## 3. Family 3 — $GL(3,2)$-Twisted Coupled-Copy Axis-Punctured Multi-`CCZ` Codes (`[[688, 36, 6]]`)
+
+Generalizing Astra's $t=2$ coupled-copy axis-punctured code `[[100, 12, 4]]` (which we independently audited and reproduced to the exact weight-4 error count $A_4 = 30{,}847$, 4 disjoint `CCZ`s, `25.0 T/CCZ`, $\gamma = 2.322$) to the **$t=3$ tripartite cube** $\{(0,0,0)\} \cup (\mathbb{F}_2^3 \setminus \{0\})^3$ (`512` $\to$ `344` qubits/copy, **32.8% cut**):
+
+1. **Exact Leak Structure on 1 Copy (`344` points, uniform `$+T$`):**
+   - Full `RM(2, 9)` (45 shared stabilizers) leaks mod 2 on intra-block quadratics (`c_css = [0,1]`).
+   - Dropping the 9 intra-block quadratics leaves **36 cross-block stabilizers** (`9` linear + `27` cross-quadratics $x_i y_j, y_j z_k, z_k x_i$), whose ONLY leaks on 1 copy are:
+     - Linear `4 mod 8` on the 9 linear rows,
+     - Quadratic `2 mod 4` on the 9 intra-block linear pairs,
+     - Cubic `1 mod 2` on the 3 `LLL` triples and 18 `QQQ` perfect matchings of $K_{3,3}$.
+   - **Per-copy distance:** A single 344-point copy with these 37 stabilizers (`c_0` + 36 cross) has **$d_Z = 8$**!
+2. **Untwisted vs. $GL(3,2)$-Twisted 2-Copy Coupling (`n = 688`, `12` Disjoint `CCZ`s):**
+   - Naive untwisted sharing across 2 copies suffers from cross-copy weight-4 `(2, 2)` errors (`d_Z = 4`).
+   - **Key Discovery (Determinant-Preserving $GL(3,2) \otimes GL(3,2)$ Twist):** On Copy 1, cyclically permuting the linear blocks $(x,y,z) \mapsto (M_1 y, M_2 z, M_3 x)$ and quadratic blocks $(Q_{xy}, Q_{yz}, Q_{zx}) \mapsto ((A_1 \otimes B_1) Q_{yz}, (A_2 \otimes B_2) Q_{zx}, (A_3 \otimes B_3) Q_{xy})$ with $M_i, A_i, B_i \in GL(3,2)$ **preserves every $\mathbb{Z}_8$ leak identically** (because $\det(A_i) = \det(B_i) = 1 \pmod 2$ preserves all 18 `QQQ` permanents!) while **ELIMINATING 100% of `(2, 2)` weight-4 collisions**!
+3. **Certified Parameters of `[[688, 36, d_Z = 6]]`** (`stage14_certify_twisted_688_36_6.py`):
+   - **Physical qubits:** `n = 688`, **UNIFORM ALL `$+T^{\otimes 688}$`** (**zero $T^\dagger$, zero physical or logical Cliffords!**).
+   - **Logical gate:** **12 DISJOINT `CCZ`s** (`6` induced matchings of $K_{3,3,3}$ per copy, `36` logical qubits).
+   - **Exact $Z$-distance:** **$d_Z = 6$** (exhaustively proven ZERO logical $Z$ errors of weight $\le 4$; explicit verified weight-6 `(2,4)` witness `[7, 273, 430, 434, 613, 627]`).
+   - **Overhead & Exponent:** **`57.33` $T$/`CCZ` at $d_Z = 6$**, **$\gamma = \log(57.33)/\log(6) = 2.2597$** — beating `[[100, 12, 4]]` (`2.322`), `[[95, 1, 7]]` (`2.340`), `[[49, 1, 5]]` (`2.418`), and `[[15, 1, 3]]` (`2.465`)!
 
 ---
 
-## 4. Reproducibility & File Index (`research_updates/2026_12_06_triorthogonal_ccz_codes/`)
+## 4. Open Frontier (Next Target)
+- In our `[[688, 36, 6]]` code, each 344-point copy alone has $d_Z = 8$; the only reason 2 copies dropped to $d_Z = 6$ was `(2, 4)` cross-copy birthday collisions over 36 shared syndrome bits. Breaking Haah–Hastings `[[512, 30, 8]]` ($\gamma = 1.893$) via coupled-copy axis-puncturing requires either (i) packing $> 6$ disjoint `CCZ`s per copy (e.g. `8–9` inside a larger subspace of $RM(3,9)$ vanishing on a smaller codimension-2 locus) or (ii) adding extra shared check bits / moving to $t=3, \mathbb{F}_2^4$ ($d_Z = 8$ with $> 48$ shared bits so `(2,4)` collisions vanish!).
+
+---
+
+## 5. Reproducibility & File Index (`research_updates/2026_12_06_triorthogonal_ccz_codes/`)
 - `stage1_symplectic_synthillation_d2.py`: Exact verification of `[[4m+4, 2m+1, 2]]` for $m = 1..8$.
 - `stage2_discover_d3_d4_ccz_codes.py`: `QRM(2, 6)` `[[64, 15, 4]]` subcode & puncturing nullspace analyzer.
 - `stage3_cyclic_triorthogonal_scanner.py`: Exhaustive cyclic & extended-cyclic triorthogonal/`CCZ` scanner ($n \le 127$, 169 families).
@@ -96,3 +118,5 @@ Notice why our disjoint-residue family has $\gamma \in [1.76, 2.00]$: requiring 
 - `stage6_exact_matrix_verify_cyclic_records.py`: Direct binary matrix-level $\mathbb{Z}_8$ verifier for all 13 headline cyclic codes.
 - `stage7_verify_dX_dZ_and_check_subcodes.py`: Exhaustive 32,768-state audit of `[[63, 9, 3]]` and 262,144-state audit of `[[93, 3, 5]]`.
 - `stage8_full_quantum_simulation_and_thresholds.py`: Full 4,096-amplitude quantum simulation of `[[12, 5, 2]]` and threshold comparison table.
+- `stage9_d8_tripartite_coupled_puncturing.py` .. `stage13_exact_dZ_and_pack_max_ccz_688.py`: Tripartite $\mathbb{F}_2^3 \times \mathbb{F}_2^3 \times \mathbb{F}_2^3$ leak analysis, $K_{3,3,3}$ 6-CCZ packing, and twist discovery.
+- `stage14_certify_twisted_688_36_6.py`: Clean standalone certifier for `[[688, 36, 6]]` (12 disjoint `CCZ`s, uniform `$+T^{\otimes 688}$`, zero Cliffords).
