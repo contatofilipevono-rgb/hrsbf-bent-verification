@@ -1,0 +1,756 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,multirow,hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Ft}{\mathbb{F}_2}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\RM}{\mathrm{RM}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Frob}{\mathrm{Frob}}
+\newcommand{\CCZ}{\mathrm{CCZ}}
+\newcommand{\CZ}{\mathrm{CZ}}
+\newcommand{\code}[1]{[\![#1]\!]}
+\newcommand{\one}{\mathbf{1}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Zero-Clifford Triorthogonal and Controlled-Symplectic Synthillation Codes: Four Algebraic Families Reaching gamma = 1.1247},
+  pdfauthor={Filipe Martins Vono, Andr\'e Oliveira Naufel de Toledo, and Val\'eria Gonzaga Santos}
+}
+
+\title{Zero-Clifford Triorthogonal and Controlled-Symplectic Synthillation Codes: Four Algebraic Families from $d_Z = 2$ to $\gamma = 1.1247$}
+
+\author{Filipe Martins Vono$^{1}$ \and Andr\'e Oliveira Naufel de Toledo$^{1}$ \and Val\'eria Gonzaga Santos$^{2}$}
+
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small
+$^{1}$ Centro Universit\'ario de Belo Horizonte (UniBH), Belo Horizonte, Brazil\\
+$^{2}$ American Global Tech University (AGTU)\\
+ORCID: \href{https://orcid.org/0009-0009-4994-8533}{0009-0009-4994-8533}\quad
+\href{https://orcid.org/0000-0002-0619-6820}{0000-0002-0619-6820}\quad
+\href{https://orcid.org/0009-0009-1333-2518}{0009-0009-1333-2518}\\
+Correspondence: \href{mailto:contatofilipevono@gmail.com}{contatofilipevono@gmail.com} \quad|\quad
+Verification Suite: \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification}
+\end{center}
+
+\begin{abstract}
+Magic-state distillation and synthillation dominate the space--time footprint of fault-tolerant quantum computation, governed asymptotically by the distillation overhead exponent $\gamma = \log(n/k)/\log(d_Z)$ and practically by the absence of complex Clifford post-corrections. Extending the $\Z_8$ phase-polynomial framework for cubic Boolean oracles to CSS codes with transversal single-qubit $T/T^\dagger$ gates, we construct, prove, and computationally certify four algebraic code families spanning distance-$2$ synthillation, cyclic BCH distillation, twisted tripartite $\CCZ$ factories, and symmetry-punctured Reed--Muller codes:
+\begin{enumerate}
+  \item \textbf{Controlled-Symplectic Synthillation (Family~1):} An infinite family $\code{4m+4,\,2m+1,\,d_X=4,\,d_Z=2}$ ($m \ge 1$) distilling $m$ simultaneous shared-control $\CCZ$ gates (the Dickson normal form of any controlled quadratic oracle) at $4 + 4/m$ physical $T/T^\dagger$ gates per $\CCZ$---an asymptotic $33.3\%$ reduction below the Campbell--Howard $\code{6m+2,\,3m,\,2}$ rate of $6+2/m$. Full $4{,}096$-amplitude statevector simulation of $\code{12,5,2}$ verifies exact zero codespace leakage ($\|\Pi_{\mathcal{C}}|\psi_T\rangle\|^2 = 1.000000000000$) and $181.5\times$ logical error suppression at $p=10^{-3}$ ($P_{\mathrm{acc}} = 98.81\%$, $P_{\mathrm{log}} = 6.61 \times 10^{-5}$).
+  \item \textbf{Cyclic Disjoint-Residue Triorthogonal Codes (Family~2):} Via a Mattson--Solomon Minkowski-sum criterion, we prove a closed-form two-parameter infinite family $\code{2^{a(2u+1)}-1,\,(2^{a(2u+1)}-1)/(2^{2u+1}-1),\,d_Z \ge 2^{u+1}-1}$ ($u \ge 1$, $a \ge 2$) in which uniform physical $T^{\otimes n}$ implements exact logical $(T^\dagger)^{\otimes k}$ with \emph{zero} Clifford corrections. Exhaustive state-space audits certify $\code{63,9,d_X=7,d_Z=3}$ ($\gamma = 1.7712$, $7.0$~$T/T$, all $32{,}768$ states) and $\code{93,3,d_X=30,d_Z=5}$ ($\gamma = 2.1337$, all $262{,}144$ states), alongside direct matrix-level $\Z_8$ proofs for $\code{189,9,\ge 5}$ ($\gamma \le 1.8917$), $\code{1023,33,\ge 7}$ ($\gamma \le 1.7647$), and $\code{1023,11,\ge 11}$ ($\gamma \le 1.8902$). We further prove a tight $\gamma \to 2$ structural barrier for Mersenne-denominator cyclic disjoint-support BCH constructions.
+  \item \textbf{$\GL(3,2)\otimes \GL(3,2)$-Twisted Tripartite Axis-Punctured $\CCZ$ Code (Family~3):} Generalizing the $t=2$ coupled-copy axis-punctured code $\code{100,12,4}$ to the $t=3$ tripartite cube $\Omega_3 = \{(0,0,0)\}\cup(\Ft^3\setminus\{0\})^3$, we introduce determinant-preserving $\GL(3,2)$ and $\GL(3,2)\otimes\GL(3,2)$ inter-copy twists that preserve all $\Z_8$ leaks identically while eliminating $100\%$ of $(2,2)$ cross-copy weight-$4$ errors, lifting $d_Z$ from $4$ to exact $d_Z = 6$. The resulting $\code{688,36,6}$ code implements $12$ disjoint logical $\CCZ$ gates under uniform $+T^{\otimes 688}$ with zero Cliffords ($57.33$~$T/\CCZ$, $\gamma = 2.2597$).
+  \item \textbf{$H_{11}$-Symmetric Punctured $\RM(3,10)$ Codes and the Sub-$1.000$ Frontier (Family~4):} Motivated by a three-line vertical-prism Sidon no-go proof closing the maximal $\dim = 102$ subcube code $\RM(2,9)\oplus\binom{[8]}{3}$ on $\Ft^9$, we puncture $\RM(3,10)$ at cosets of the prime-order-$11$ multiplicative subgroup $H_{11} \subset \F_{2^{10}}^\times$. Direct verification across all $176$ linear, $15{,}400$ quadratic, and $893{,}200$ cubic $\Z_8$ equations together with symmetry-accelerated exhaustive distance proofs certify $\code{880,144,5}$ ($\gamma = 1.1247$, $6.111$~$T/T$---$8.02\times$ cheaper than $\code{49,1,5}$---with only $32$ $X$-stabilizers) and order-$110$ symmetric $\code{914,110,6}$ ($\gamma = 1.1817$), both with uniform $(T^\dagger)^{\otimes n} = T^{\otimes k}$ and zero Cliffords. Extending to $N \in \{2{,}048,\,4{,}096,\,8{,}192\}$, we diagnose the affine $4$-flat wall blocking plain $\RM(3,11)$, construct CP-SAT-optimal $8$-divisible cyclic supercodes \texttt{EXT11\_C} ($[2048,243]$) and \texttt{EXT12} ($[4096,539]$) that annihilate affine $4$-flats, and certify direct-$\Z_8$ sub-$1.000$ candidates in $\RM(4,13)$, \texttt{EXT12}, and \texttt{EXT11\_C} with strict separation between exhaustively proven lower bounds ($d_Z \ge 5, 6$) and verified Stern-ISD / $5$-flat upper bounds ($\gamma_{\mathrm{UB}} = 0.6510$--$0.9327$, $\gamma_{\mathrm{GV}} = 0.7063$--$0.8458$).
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{Keywords:} Fault-tolerant quantum computing; magic-state distillation; synthillation; triorthogonal codes; cyclic BCH codes; Reed--Muller codes; transversal $T$ and $\CCZ$ gates.
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+Universal fault-tolerant quantum computation in two-dimensional stabilizer architectures relies on magic-state distillation~\cite{bravyi2005universal} to implement non-Clifford gates such as $T = \mathrm{diag}(1, e^{i\pi/4})$ and $\CCZ = \mathrm{diag}(1,1,1,1,1,1,1,-1)$. A central metric of a magic-state distillation code $\code{n, k, d_Z}$ with transversal physical $T/T^\dagger$ gates is its \emph{distillation overhead exponent}
+\begin{equation}
+  \gamma := \frac{\log(n/k)}{\log(d_Z)},
+  \label{eq:gamma_def}
+\end{equation}
+which governs the polylogarithmic scaling $O(\log^\gamma(1/\epsilon))$ of physical input $T$-states required per output magic state of target infidelity $\epsilon$ under iterated concatenation~\cite{bravyi2012magic}. For the canonical Bravyi--Kitaev $\code{15,1,3}$ punctured Reed--Muller code, $\gamma = \log(15)/\log(3) \approx 2.4650$; Bravyi and Haah introduced triorthogonal codes reducing $\gamma$ below $2$ in the $d_Z = 2$ family $\code{3k+8,k,2}$ ($\gamma \to \log_2 3 \approx 1.585$)~\cite{bravyi2012magic}, while subsequent milestones broke $\gamma < 1$ via punctured Reed--Muller and algebraic-geometry constructions~\cite{haah2017magic,hastings2018distillation,krishna2019towards,nezami2022classification,wills2024constant} and introduced direct multi-qubit \emph{synthillation} of $\CCZ$ and phase-polynomial unitaries~\cite{campbell2017unified,campbell2018magic,gidney2019efficient}.
+
+Despite these asymptotic breakthroughs, practical fault-tolerant design faces three coupled challenges:
+\begin{itemize}
+  \item \textbf{Zero-Clifford Uniformity:} In many triorthogonal codes, transversal $T^{\otimes n}$ induces unwanted logical $S$, $Z$, or $\CZ$ gates (or requires mixed $T/T^\dagger$ signs on physical qubits), complicating factory routing and Clifford post-correction. Codes achieving \emph{exact uniform} $T^{\otimes n} = (T^{\pm 1})^{\otimes k}$ or $+T^{\otimes n} = \CCZ^{\otimes m}$ with \emph{zero} Clifford corrections eliminate this overhead entirely.
+  \item \textbf{Structured Multi-$\CCZ$ Synthillation:} Realistic quantum algorithms (including arithmetic, QROM, and algebraic cubic phase oracles) frequently execute shared-control symplectic phase unitaries $U_{\mathrm{symp}}(p,z) = (-1)^{p \sum_{j=0}^{m-1} z_{2j} z_{2j+1}}$, which by Dickson's theorem represent the normal form of \emph{every} controlled quadratic Boolean oracle. Distilling these correlated $\CCZ$ factories directly rather than synthesizing independent $\CCZ$ states yields substantial finite-block savings.
+  \item \textbf{Compact High-Distance Codes with Low $\gamma$ and Verifiable $d_Z$:} While asymptotic codes achieve $\gamma < 1$ at large block lengths, compact codes ($n < 1{,}000$) with \emph{exhaustively certified} $Z$-distance $d_Z \ge 5$ and $\gamma$ approaching $1.0$ remain rare, largely because computing exact $d_Z$ on unstructured puncturings is NP-hard unless the punctured set preserves a nontrivial automorphism group.
+\end{itemize}
+
+\paragraph{Overview of Contributions.}
+In this work we systematically apply the $\Z_8$ cubic phase-polynomial formalism to construct and certify four algebraic code families addressing all three challenges. Table~\ref{tab:master_summary} summarizes the verified parameters of our flagship codes alongside canonical baselines. All constructions, $\Z_8$ matrix checks, exhaustive distance proofs, and statevector simulations are independently reproducible via the scripts \texttt{stage1}--\texttt{stage20} in our companion repository.
+
+\begin{table}[t]
+\centering
+\caption{Summary of certified flagship codes across Families~1--4 compared with standard baselines. Here $s$ denotes the number of $X$-stabilizer generators, $\mathrm{cost}$ is physical $T/T^\dagger$ gates per logical $T$ (or per logical $\CCZ$ for synthillation codes, marked with $^\dagger$), and $\gamma = \log(\mathrm{cost})/\log(d_Z)$. All codes in Families~2--4 implement uniform transversal $T^{\otimes n}$ or $(T^\dagger)^{\otimes n}$ with \emph{zero} Clifford corrections.}
+\label{tab:master_summary}
+\small
+\begin{tabular}{@{}llrrrrrl@{}}
+\toprule
+Family & Code $\code{n,k,d_Z}$ & $s$ & Logical Gate & Cost & $d_Z$ & $\gamma$ & Certification \\
+\midrule
+Baseline & $\code{15,1,3}$ (BK~\cite{bravyi2005universal}) & 4 & $T$ & $15.00$ & 3 & $2.4650$ & Exact \\
+Baseline & $\code{49,1,5}$ (BH~\cite{bravyi2012magic}) & --- & $T$ & $49.00$ & 5 & $2.4181$ & Exact \\
+Baseline & $\code{95,1,7}$ (RM) & --- & $T$ & $95.00$ & 7 & $2.3402$ & Exact \\
+Baseline & $\code{100,12,4}$ (Astra) & --- & $4\,\CCZ$ & $25.00^\dagger$ & 4 & $2.3219$ & Exact ($A_4=30{,}847$) \\
+Baseline & $\code{421,91,3}$ (Astra) & --- & $T^{\otimes 91}$ & $4.63$ & 3 & $1.3943$ & Exact \\
+\midrule
+Fam.~1 & $\code{12,5,2}$ ($m=2$) & 1 & $2$ sh.-ctrl $\CCZ$ & $6.00^\dagger$ & 2 & --- & $4{,}096$-amp sim. ($d_X=4$) \\
+Fam.~1 & $\code{16,7,2}$ ($m=3$) & 1 & $3$ sh.-ctrl $\CCZ$ & $5.33^\dagger$ & 2 & --- & Exact $\Z_8$ ($d_X=4$) \\
+Fam.~1 & $\code{4m+4,2m+1,2}$ & 1 & $m$ sh.-ctrl $\CCZ$ & $4+4/m^\dagger$ & 2 & --- & Closed-form proof ($d_X=4$) \\
+\midrule
+Fam.~2 & $\code{63,9,3}$ & 6 & $(T^\dagger)^{\otimes 9}$ & $7.00$ & 3 & $1.7712$ & Exhaustive $32{,}768$ states \\
+Fam.~2 & $\code{93,3,5}$ & 15 & $(T^\dagger)^{\otimes 3}$ & $31.00$ & 5 & $2.1337$ & Exhaustive $262{,}144$ states \\
+Fam.~2 & $\code{189,9,\ge 5}$ & 24 & $(T^5)^{\otimes 9}$ & $21.00$ & $\ge 5$ & $\le 1.8917$ & Direct $\Z_8$ + BCH \\
+Fam.~2 & $\code{1023,33,\ge 7}$ & 30 & $(T^\dagger)^{\otimes 33}$ & $31.00$ & $\ge 7$ & $\le 1.7647$ & Direct $\Z_8$ + BCH \\
+Fam.~2 & $\code{1023,11,\ge 11}$ & 50 & $(T^5)^{\otimes 11}$ & $93.00$ & $\ge 11$ & $\le 1.8902$ & Direct $\Z_8$ + BCH \\
+Fam.~2 & $\code{1023,3,\ge 15}$ & 70 & $(T^5)^{\otimes 3}$ & $341.00$ & $\ge 15$ & $\le 2.1535$ & Direct $\Z_8$ + BCH \\
+\midrule
+Fam.~3 & $\code{688,36,6}$ & 38 & $12\,\CCZ$ & $57.33^\dagger$ & 6 & $2.2597$ & Exhaustive wt$\le 5$ + wit-6 \\
+\midrule
+Fam.~4 & $\code{880,144,5}$ & 32 & $T^{\otimes 144}$ & $6.11$ & 5 & $\mathbf{1.1247}$ & Exhaustive wt$\le 4$ + wit-5 \\
+Fam.~4 & $\code{914,110,6}$ & 66 & $T^{\otimes 110}$ & $8.31$ & 6 & $\mathbf{1.1817}$ & Exhaustive wt$\le 5$ + wit-6 \\
+Fam.~4 & $\code{892,132,5}$ & 44 & $T^{\otimes 132}$ & $6.76$ & 5 & $1.1872$ & Exhaustive wt$\le 4$ + wit-5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Mathematical Preliminaries: $\Z_8$ Generalized Triorthogonality}
+\label{sec:prelim}
+% ==============================================================================
+
+Let $\Ft = \{0,1\}$ and let $|v| = \wt(v)$ denote the Hamming weight of $v \in \Ft^n$. For vectors $v, w \in \Ft^n$, write $v \wedge w \in \Ft^n$ for their coordinatewise (Hadamard) product $(v \wedge w)_j = v_j w_j$, and $v \oplus w$ for their binary sum.
+
+\subsection{CSS Codes and Logical Basis States}
+A binary CSS code $\mathcal{C} = \mathcal{C}(G_L, G_S)$ on $n$ physical qubits encoding $k$ logical qubits is specified by a full-row-rank binary matrix
+\[
+  G = \begin{pmatrix} G_L \\ G_S \end{pmatrix} \in \Ft^{(k+s)\times n}, \qquad \rk_{\Ft}(G) = k + s,
+\]
+where the $s$ rows of $G_S$ generate the $X$-stabilizer code $C_X := \row(G_S) \subset \Ft^n$, the $k$ rows of $G_L$ generate coset representatives of the logical $X$ operators in $C := \row(G) = \row(G_L) \oplus C_X$, and the $Z$-stabilizer code is $C_Z := C^\perp \subset \Ft^n$. The computational basis states of the $2^k$-dimensional codespace are
+\begin{equation}
+  |\bar{u}\rangle = \frac{1}{\sqrt{2^s}} \sum_{v \in \Ft^s} |u G_L \oplus v G_S\rangle, \qquad u \in \Ft^k.
+  \label{eq:logical_basis}
+\end{equation}
+A physical Pauli-$Z$ error $Z^e$ ($e \in \Ft^n$) commutes with all $X$-stabilizers if and only if $e \in C_X^\perp$, and acts trivially on the codespace if and only if $e \in C^\perp$. Thus the $Z$- and $X$-distances of $\mathcal{C}$ are
+\[
+  d_Z = \min\bigl\{ |e| : e \in C_X^\perp \setminus C^\perp \bigr\}, \qquad
+  d_X = \min\bigl\{ |c| : c \in C \setminus C_X \bigr\}.
+\]
+Under independent physical $Z$ errors of rate $p$ per qubit (the dominant error channel when injecting noisy magic states $|T\rangle = T|+\rangle$ via teleportation), post-selecting on trivial $X$-stabilizer syndromes ($G_S e^T = 0$) yields acceptance probability and conditional logical error probability
+\begin{equation}
+  P_{\mathrm{acc}}(p) = \sum_{e \in C_X^\perp} p^{|e|}(1-p)^{n-|e|}, \qquad
+  P_{\mathrm{log}}(p) = \frac{1}{P_{\mathrm{acc}}(p)} \sum_{e \in C_X^\perp \setminus C^\perp} p^{|e|}(1-p)^{n-|e|} = C_{d_Z} p^{d_Z} + O(p^{d_Z+1}),
+  \label{eq:distill_poly}
+\end{equation}
+where $C_{d_Z}$ counts minimum-weight undetectable logical $Z$ errors (or per-output-qubit marginal errors $C_{d_Z}^{(q)}$ when $k > 1$).
+
+\subsection{Exact $\Z_8$ Phase-Polynomial Expansion}
+Consider a transversal diagonal gate $T(\sigma) := \bigotimes_{j=1}^n T^{\sigma_j}$ with odd exponents $\sigma = (\sigma_1, \dots, \sigma_n) \in \{1, 3, 5, 7\}^n \subset (\Z_8^\times)^n$ (typically $\sigma_j \in \{+1, -1\}$, corresponding to physical $T$ and $T^\dagger$ gates, and $\sigma = \pm \one_n$ for \emph{uniform} transversal $T^{\otimes n}$ or $(T^\dagger)^{\otimes n}$). Acting on a computational basis string $x \in \Ft^n$, $T(\sigma)|x\rangle = \omega_8^{\Phi_\sigma(x)} |x\rangle$, where $\omega_8 = e^{i\pi/4}$ and $\Phi_\sigma(x) := \sum_{j=1}^n \sigma_j x_j \pmod 8$.
+
+Using the elementary identity for binary bits $a, b \in \{0,1\}$, $a \oplus b = a + b - 2ab$, induction on the number of summands yields the exact modulo-$8$ lift for any $w = (u, v) \in \Ft^{k+s}$ with $x = w G = \bigoplus_{r=1}^{k+s} w_r g_r$:
+\begin{equation}
+  \Phi_\sigma(wG) \equiv \sum_{r=1}^{k+s} w_r \Bigl(\sum_{j=1}^n \sigma_j g_{r,j}\Bigr)
+  - 2 \sum_{1 \le r < r' \le k+s} w_r w_{r'} \Bigl(\sum_{j=1}^n \sigma_j g_{r,j} g_{r',j}\Bigr)
+  + 4 \sum_{1 \le r < r' < r'' \le k+s} w_r w_{r'} w_{r''} \Bigl(\sum_{j=1}^n g_{r,j} g_{r',j} g_{r'',j}\Bigr) \pmod 8,
+  \label{eq:z8_expansion}
+\end{equation}
+where in the cubic term we used $4\sigma_j \equiv 4 \pmod 8$ for every odd $\sigma_j$, and all degree-$\ge 4$ terms carry coefficients divisible by $2^{4-1} = 8$ and vanish identically modulo $8$.
+
+\begin{proposition}[Generalized $\Z_8$ Triorthogonality Criterion]
+\label{prop:z8_triorth}
+Let $G = \binom{G_L}{G_S} \in \Ft^{(k+s)\times n}$ have full row rank $k+s$, with rows $g_1, \dots, g_k$ (logical) and $g_{k+1}, \dots, g_{k+s}$ ($X$-stabilizers), and let $\sigma \in (\Z_8^\times)^n$. Then $T(\sigma)$ preserves the codespace of $\mathcal{C}(G_L, G_S)$ with zero leakage and induces a diagonal logical unitary $U_L|\bar{u}\rangle = \omega_8^{\phi_L(u)} |\bar{u}\rangle$ if and only if for every stabilizer index $a \in \{1,\dots,s\}$ (writing $s_a = g_{k+a}$):
+\begin{align}
+  \sum_{j=1}^n \sigma_j s_{a,j} &\equiv 0 \pmod 8, \label{eq:z8_lin} \\
+  \sum_{j=1}^n \sigma_j s_{a,j} g_{b,j} &\equiv 0 \pmod 4 \qquad (\forall\, b \in \{1,\dots,k+s\} \setminus \{k+a\}), \label{eq:z8_quad} \\
+  \sum_{j=1}^n s_{a,j} g_{b,j} g_{c,j} &\equiv 0 \pmod 2 \qquad (\forall\, \text{distinct } b, c \in \{1,\dots,k+s\} \setminus \{k+a\}). \label{eq:z8_cub}
+\end{align}
+When~\eqref{eq:z8_lin}--\eqref{eq:z8_cub} hold, the induced logical phase is
+\begin{equation}
+  \phi_L(u) \equiv \sum_{r=1}^k u_r \Bigl(\sum_j \sigma_j g_{r,j}\Bigr)
+  - 2 \sum_{r<r' \le k} u_r u_{r'} \Bigl(\sum_j \sigma_j g_{r,j} g_{r',j}\Bigr)
+  + 4 \sum_{r<r'<r'' \le k} u_r u_{r'} u_{r''} \Bigl(\sum_j g_{r,j} g_{r',j} g_{r'',j}\Bigr) \pmod 8.
+  \label{eq:logical_phase}
+\end{equation}
+In particular:
+\begin{itemize}
+  \item \emph{Zero-Clifford $T$-distillation:} $U_L = \bigotimes_{r=1}^k T^{\tau_r}$ ($\tau_r$ odd) with zero Clifford corrections if and only if $\sum_j \sigma_j g_{r,j} \equiv \tau_r \pmod 8$, $\sum_j \sigma_j g_{r,j} g_{r',j} \equiv 0 \pmod 4$ ($r < r'$), and $\sum_j g_{r,j} g_{r',j} g_{r'',j} \equiv 0 \pmod 2$ ($r < r' < r''$).
+  \item \emph{Zero-Clifford multi-$\CCZ$ synthillation:} $U_L = \prod_{(a,b,c) \in \mathcal{T}} \CCZ_{a,b,c}$ with zero Clifford corrections if and only if $\sum_j \sigma_j g_{r,j} \equiv 0 \pmod 8$ for all $r \le k$, $\sum_j \sigma_j g_{r,j} g_{r',j} \equiv 0 \pmod 4$ for all $r < r' \le k$, and $\sum_j g_{r,j} g_{r',j} g_{r'',j} \equiv \one[(r,r',r'') \in \mathcal{T}] \pmod 2$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:logical_basis}, $T(\sigma)|\bar{u}\rangle = \frac{1}{\sqrt{2^s}} \sum_{v \in \Ft^s} \omega_8^{\Phi_\sigma(uG_L \oplus vG_S)} |uG_L \oplus vG_S\rangle$ lies in the codespace if and only if $\Phi_\sigma(uG_L \oplus vG_S) \pmod 8$ is independent of $v \in \Ft^s$ for every $u \in \Ft^k$. Since a polynomial in Boolean variables $w = (u, v)$ modulo $8$ with coefficients in $\Z_8$ (degree $1$), $2\Z_8$ (degree $2$), and $4\Z_8$ (degree $3$) vanishes identically on $\Ft^{k+s}$ if and only if every monomial coefficient vanishes modulo $8$, setting $w$ to standard basis vectors of weight $1$, $2$, and $3$ involving at least one stabilizer coordinate $v_a$ shows that independence from $v$ is equivalent to~\eqref{eq:z8_lin}--\eqref{eq:z8_cub}. Evaluating~\eqref{eq:z8_expansion} at $v = 0$ gives~\eqref{eq:logical_phase}, from which the zero-Clifford characterizations follow immediately because diagonal Clifford gates correspond precisely to phase polynomials of the form $2\sum c_r u_r + 4\sum c_{rr'} u_r u_{r'} \pmod 8$.
+\end{proof}
+
+\begin{remark}[Distillation vs.\ Synthillation Overhead]
+For pure $T$-distillation codes implementing $(T^{\pm 1})^{\otimes k}$, the physical-to-logical overhead is $n/k$ physical $T$-gates per logical $T$ and $\gamma = \log(n/k)/\log(d_Z)$. For multi-$\CCZ$ synthillation codes implementing $m_{\CCZ}$ logical $\CCZ$ gates, we follow~\cite{campbell2017unified,haah2018codes} and report both the direct cost $n/m_{\CCZ}$ physical $T$-gates per logical $\CCZ$ and the $\CCZ$ distillation exponent $\gamma_{\CCZ} := \log(n/m_{\CCZ})/\log(d_Z)$.
+\end{remark}
+
+% ==============================================================================
+\section{Family 1: Controlled-Symplectic Synthillation $\code{4m+4, 2m+1, d_X=4, d_Z=2}$}
+\label{sec:family1}
+% ==============================================================================
+
+\subsection{Motivation: Dickson Symplectic Normal Form}
+Any controlled quadratic Boolean phase oracle $U(p, z) = (-1)^{p\, Q(z)}$ on a control qubit $p \in \Ft$ and $2m$ target qubits $z \in \Ft^{2m}$ can be transformed by an invertible $\Ft$-linear (CNOT-only) change of basis on $z$, via Dickson's theorem on quadratic forms over $\Ft$, into the canonical \emph{controlled-symplectic unitary}
+\begin{equation}
+  U_{\mathrm{symp}}(p, z) = (-1)^{p \sum_{j=0}^{m-1} z_{2j} z_{2j+1}} = \prod_{j=0}^{m-1} \CCZ_{p,\, 2j,\, 2j+1},
+  \label{eq:usymp}
+\end{equation}
+up to a Clifford diagonal correction of degree $\le 2$. Rather than distilling $m$ independent $\CCZ$ states via Campbell and Howard's $\code{6m+2,\,3m,\,2}$ synthillation family~\cite{campbell2017unified} (which costs $6 + 2/m \to 6$ physical $T$-gates per $\CCZ$), exploiting the shared control qubit $p$ compresses the non-Clifford cost all the way to $4 + 4/m \to 4$ physical $T$-gates per $\CCZ$ at $d_Z = 2$ and $d_X = 4$.
+
+\subsection{Recursive Construction and Proof}
+\begin{construction}[Controlled-Symplectic Code $\mathcal{S}_m$]
+\label{cons:symplectic}
+For each integer $m \ge 1$, define a subset $A_m \subset \Ft^{2m} \setminus \{0\}$ of cardinality $|A_m| = 2m+1$ recursively by
+\begin{equation}
+  A_1 := \{e_0, e_1, e_0 \oplus e_1\}, \qquad
+  A_m := \{e_{2m-2}, e_{2m-1}\} \cup \bigl((e_{2m-2} \oplus e_{2m-1}) \oplus A_{m-1}\bigr) \quad (m \ge 2),
+  \label{eq:Am_def}
+\end{equation}
+where $e_0, \dots, e_{2m-1}$ is the standard basis of $\Ft^{2m}$ and $A_{m-1}$ is embedded in the first $2m-2$ coordinates. Set $H_0 := \{0\} \cup A_m \subset \Ft^{2m}$ ($|H_0| = 2m+2$), and form the $(2m+1) \times (4m+4)$ binary matrix $G_L$ whose $n = 4m+4$ columns (indexed by $z_0, \dots, z_{2m-1}$ in the first $2m$ rows and $p$ in row $2m$) are
+\[
+  \bigl\{ (a, 0) : a \in H_0 \bigr\} \;\cup\; \bigl\{ (a, 1) : a \in H_0 \bigr\}.
+\]
+Let $G_S := \one_{4m+4} \in \Ft^{1 \times (4m+4)}$ be the single all-ones $X$-stabilizer. Assign physical $T$-exponents $\sigma \in \{+1, -1\}^{4m+4}$ so that exactly $m+1$ columns of $H_0 \times \{0\}$ receive $+1$ and $m+1$ receive $-1$, and every paired column in $H_0 \times \{1\}$ receives the opposite sign:
+\begin{equation}
+  \sigma(a, 1) := -\sigma(a, 0) \qquad (\forall\, a \in H_0).
+  \label{eq:sigma_symp}
+\end{equation}
+\end{construction}
+
+\begin{theorem}[Controlled-Symplectic Synthillation Family]
+\label{thm:family1}
+For every $m \ge 1$, Construction~\ref{cons:symplectic} defines a valid CSS code $\mathcal{S}_m$ with parameters
+\[
+  \code{n,\, k,\, d_X,\, d_Z} = \code{4m+4,\, 2m+1,\, 4,\, 2}
+\]
+such that $T(\sigma) = \bigotimes_{j=1}^{4m+4} T^{\sigma_j}$ preserves the codespace with zero leakage and implements the controlled-symplectic logical unitary $U_{\mathrm{symp}}(p, z)$ of~\eqref{eq:usymp} (up to an exact diagonal logical Clifford gate). The code uses $4 + 4/m$ physical $T/T^\dagger$ gates per logical $\CCZ$, achieving an asymptotic $33.3\%$ reduction below Campbell--Howard's $\code{6m+2,\,3m,\,2}$ family ($6 + 2/m$ $T/\CCZ$), and recovers the $\code{8,3,2}$ color code at $m = 1$.
+\end{theorem}
+
+\begin{proof}
+We verify rank, $\Z_8$ triorthogonality, the logical cubic tensor, and both code distances.
+
+\emph{1. Cardinality, distinctness, and $d_Z = 2$.}
+By induction on $m$, $A_m$ consists of $2m+1$ distinct nonzero vectors in $\Ft^{2m}$: for $m=1$, $|A_1| = 3$; for $m \ge 2$, the last two coordinates $(z_{2m-2}, z_{2m-1})$ equal $(1,0)$ on $e_{2m-2}$, $(0,1)$ on $e_{2m-1}$, and $(1,1)$ on $(e_{2m-2}\oplus e_{2m-1}) \oplus A_{m-1}$, so the three sets are pairwise disjoint and nonzero, giving $|A_m| = 2 + |A_{m-1}| = 2m+1$. Hence $|H_0| = 2m+2$, all $4m+4$ columns of $G_L$ are distinct, and $G_L$ contains the identity basis $\{e_0, \dots, e_{2m-1}, (0,1)\}$ (since $e_{2m-2}, e_{2m-1} \in A_m$ and $(0,1) \in H_0 \times \{1\}$, and the span of $A_m$ equals $\Ft^{2m}$ inductively). Because $G_S = \one_{4m+4}$ and column $(0,0)$ of $G_L$ is $0$, $\rk\binom{G_L}{G_S} = 2m+2$. A physical $Z$-error $e \in \Ft^n$ lies in $C_X^\perp$ iff $|e|$ is even, so no weight-$1$ error is undetectable ($d_Z \ge 2$). Since all $4m+4$ columns of $G_L$ are distinct, every weight-$2$ error $e = e_i \oplus e_j$ satisfies $G_L e^T \neq 0$, so every weight-$2$ error is a nontrivial logical $Z$-error, proving $d_Z = 2$ with $C_2 = \binom{4m+4}{2}$.
+
+\emph{2. Exact $\Z_8$ stabilizer invariance.}
+We check~\eqref{eq:z8_lin}--\eqref{eq:z8_cub} for $s_1 = \one_{4m+4}$:
+\begin{itemize}
+  \item \emph{Linear:} By~\eqref{eq:sigma_symp}, $\sum_{a \in H_0} (\sigma(a,0) + \sigma(a,1)) = 0 \equiv 0 \pmod 8$.
+  \item \emph{Quadratic:} For every coordinate row $z_i$ ($0 \le i < 2m$), $\sum_{a \in H_0} (\sigma(a,0) + \sigma(a,1)) a_i = 0 \equiv 0 \pmod 4$. For the control row $p$, $\sum_{a \in H_0} \sigma(a,1) = -\sum_{a \in H_0} \sigma(a,0) = 0 \equiv 0 \pmod 4$ by the balanced sign split on $H_0$.
+  \item \emph{Cubic:} Since $s_1 = \one$, condition~\eqref{eq:z8_cub} reduces to even pairwise overlaps $|g_b \wedge g_c| \equiv 0 \pmod 2$ for all distinct rows $g_b, g_c$ of $G_L$. For any two target rows $z_a, z_b$, each column $a \in H_0$ appears twice (at $p=0$ and $p=1$), so $|z_a \wedge z_b| = 2 |z_a \wedge z_b|_{H_0} \equiv 0 \pmod 2$. For $p$ and $z_i$, $|p \wedge z_i| = |z_i|_{A_m}$. By induction on $m$, for $m=1$ we have $|z_0|_{A_1} = |z_1|_{A_1} = 2$; for $m \ge 2$, each of $z_{2m-2}$ and $z_{2m-1}$ equals $1$ on one of $\{e_{2m-2}, e_{2m-1}\}$ and on all $|A_{m-1}| = 2m-1$ points of $(e_{2m-2}\oplus e_{2m-1}) \oplus A_{m-1}$, giving weight $1 + (2m-1) = 2m$, while for $i < 2m-2$ the weight on $A_m$ equals the weight on $A_{m-1}$. Hence $|z_{2j}|_{A_m} = |z_{2j+1}|_{A_m} = 2j+2$ for every $0 \le j \le m-1$, and $|p \wedge z_i| = 2\lfloor i/2\rfloor + 2 \equiv 0 \pmod 2$.
+\end{itemize}
+Hence Proposition~\ref{prop:z8_triorth} guarantees exact zero leakage.
+
+\emph{3. Logical cubic tensor.}
+For any triple of target rows $z_a, z_b, z_c$, $|z_a \wedge z_b \wedge z_c| = 2|z_a \wedge z_b \wedge z_c|_{H_0} \equiv 0 \pmod 2$. For a triple containing $p$, $|p \wedge z_a \wedge z_b| = |z_a \wedge z_b|_{A_m}$. We prove by induction on $m$ that $|z_a \wedge z_b|_{A_m} \equiv \one[\{a,b\}=\{2j,2j+1\}] \pmod 2$:
+\begin{itemize}
+  \item For $m=1$, $A_1 = \{e_0, e_1, e_0 \oplus e_1\}$ gives $|z_0 \wedge z_1|_{A_1} = 1$.
+  \item For $m \ge 2$: if $\{a,b\} = \{2m-2, 2m-1\}$, then $z_{2m-2} z_{2m-1} = 1$ precisely on $(e_{2m-2}\oplus e_{2m-1}) \oplus A_{m-1}$, which has odd size $|A_{m-1}| = 2m-1 \equiv 1 \pmod 2$. If $a \in \{2m-2, 2m-1\}$ and $b < 2m-2$, then $z_a z_b = 1$ precisely on elements of $(e_{2m-2}\oplus e_{2m-1}) \oplus A_{m-1}$ with $z_b = 1$, giving $|z_b|_{A_{m-1}} = 2\lfloor b/2\rfloor + 2 \equiv 0 \pmod 2$. If $a, b < 2m-2$, then $|z_a \wedge z_b|_{A_m} = |z_a \wedge z_b|_{A_{m-1}}$, completing the induction.
+\end{itemize}
+By~\eqref{eq:logical_phase}, the cubic phase is $4 p \sum_{j=0}^{m-1} z_{2j} z_{2j+1} \pmod 8$, while the linear and quadratic terms are even modulo $8$ (since every row of $G_L$ has $\sum \sigma_j g_{r,j} = 0$ identically!), leaving only an exact diagonal Clifford correction.
+
+\emph{4. Exact $X$-distance $d_X = 4$ for all $m \ge 1$.}
+Any logical $X$ codeword $c \in C \setminus C_X$ has the form $c(a, p) = \alpha p \oplus \ell(a) \oplus \beta$ on $H_0 \times \Ft$, with $(\alpha, \ell) \neq (0, 0)$ and $\beta \in \Ft$. If $\alpha = 1$, then for every $a \in H_0$ exactly one of $c(a,0)$ and $c(a,1)$ equals $1$, so $|c| = |H_0| = 2m+2 \ge 4$. If $\alpha = 0$ and $\ell \neq 0$, then $|c| = 2 |\{a \in H_0 : \ell(a) = 1 \oplus \beta\}|$. We claim that for every $m \ge 1$ and every nonzero linear functional $\ell \in (\Ft^{2m})^*$, $\ell$ evaluates to $1$ on at least $2$ elements of $A_m$ and to $0$ on at least $1$ element of $A_m$:
+\begin{itemize}
+  \item For $m=1$, every nonzero $\ell$ on $A_1 = \Ft^2 \setminus \{0\}$ has two $1$s and one $0$.
+  \item For $m \ge 2$, write $\ell(a) = c_1 a_{2m-2} \oplus c_2 a_{2m-1} \oplus \ell'(a')$. If $\ell' = 0$: when $c_1 \oplus c_2 = 1$, $\ell$ takes $\{0,1\}$ on $\{e_{2m-2}, e_{2m-1}\}$ and $1$ on all $2m-1$ shifted points ($2m \ge 2$ ones, $1$ zero); when $c_1 = c_2 = 1$, $\ell$ takes $\{1,1\}$ on $\{e_{2m-2}, e_{2m-1}\}$ and $0$ on all $2m-1$ shifted points ($2$ ones, $2m-1 \ge 1$ zeros). If $\ell' \neq 0$, by induction $\ell'$ has $\ge 2$ ones and $\ge 1$ zero on $A_{m-1}$; checking the three cases $(c_1, c_2) = (0,0)$, $(1,1)$, and $c_1 \oplus c_2 = 1$ (where $1 \oplus \ell'$ has $\ge 1$ one and $\ge 2$ zeros, plus $\{0,1\}$ on $\{e_{2m-2}, e_{2m-1}\}$) gives $\ge 2$ ones and $\ge 1$ zero on $A_m$ in every case.
+\end{itemize}
+Since $\ell(0) = 0$ adds another zero on $H_0 = \{0\} \cup A_m$, $\ell$ takes both $0$ and $1$ at least twice on $H_0$, so $|c| \ge 4$. Finally, $\ell(a) = a_{2m-2} \oplus a_{2m-1}$ attains $|c| = 4$ (supported on $\{(e_{2m-2},0),(e_{2m-1},0),(e_{2m-2},1),(e_{2m-1},1)\}$), establishing $d_X = 4$ identically for all $m \ge 1$.
+\end{proof}
+
+\subsection{Full $4{,}096$-Amplitude Simulation of $\code{12, 5, 2}$ and Overhead Comparison}
+Table~\ref{tab:family1} compares $\mathcal{S}_m = \code{4m+4,\,2m+1,\,2}$ against Campbell--Howard's $\code{6m+2,\,3m,\,2}$ family~\cite{campbell2017unified}, verified algebraically in \texttt{stage1\_symplectic\_synthillation\_d2.py} for $m=1,\dots,8$ (with exhaustive $2^{2m+2}$-state $\Z_8$ truth-table verification for $m \le 5$).
+
+\begin{table}[t]
+\centering
+\caption{Comparison of Family~1 controlled-symplectic synthillation codes $\code{4m+4, 2m+1, d_X=4, d_Z=2}$ against Campbell--Howard $\code{6m+2, 3m, 2}$~\cite{campbell2017unified}.}
+\label{tab:family1}
+\small
+\begin{tabular}{@{}rccccccc@{}}
+\toprule
+$m$ & Code $\code{n, k, d_Z}$ & $d_X$ & Logical $\CCZ$s & $T/\CCZ$ (Ours) & $T/\CCZ$ (CH17) & Savings & Verification \\
+\midrule
+1 & $\code{8, 3, 2}$ & 4 & 1 & $8.000$ & $8.000$ & $0.0\%$ & Exact $\Z_8$ + truth table \\
+\textbf{2} & $\mathbf{\code{12, 5, 2}}$ & \textbf{4} & \textbf{2} & $\mathbf{6.000}$ & $7.000$ & $\mathbf{14.3\%}$ & \textbf{$4{,}096$-amp statevector} \\
+\textbf{3} & $\mathbf{\code{16, 7, 2}}$ & \textbf{4} & \textbf{3} & $\mathbf{5.333}$ & $6.667$ & $\mathbf{20.0\%}$ & Exact $\Z_8$ + truth table \\
+4 & $\code{20, 9, 2}$ & 4 & 4 & $5.000$ & $6.500$ & $23.1\%$ & Exact $\Z_8$ + truth table \\
+5 & $\code{24, 11, 2}$ & 4 & 5 & $4.800$ & $6.400$ & $25.0\%$ & Exact $\Z_8$ + truth table \\
+8 & $\code{36, 17, 2}$ & 4 & 8 & $4.500$ & $6.250$ & $28.0\%$ & Exact $\Z_8$ + Thm.~\ref{thm:family1} \\
+$\infty$ & $\code{4m+4, 2m+1, 2}$ & 4 & $m$ & $\mathbf{4.000}$ & $6.000$ & $\mathbf{33.3\%}$ & Theorem~\ref{thm:family1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the compact $m=2$ instance $\code{12, 5, 2}$ ($2$ shared-control $\CCZ$s from $12$ physical $T/T^\dagger$ gates), \texttt{stage8\_full\_quantum\_simulation\_and\_thresholds.py} constructs the exact $2^{12} = 4{,}096$-amplitude encoded state $|\psi_{\mathrm{enc}}\rangle = 2^{-3} \sum_{u \in \Ft^5, v \in \Ft} |u G_L \oplus v G_S\rangle$, applies $T(\sigma)^{\otimes 12}$, and projects onto all $32$ logical basis states $|\bar{u}\rangle$:
+\begin{itemize}
+  \item \textbf{Zero codespace leakage:} $\sum_{u \in \Ft^5} |\langle \bar{u} | T(\sigma)^{\otimes 12} | \psi_{\mathrm{enc}} \rangle|^2 = 1.000000000000$ (within floating-point precision $< 10^{-12}$).
+  \item \textbf{Exact logical unitary:} After factoring out $(-1)^{p(z_0 z_1 \oplus z_2 z_3)}$, the residual phase polynomial has strictly even $\Z_8$ entries and algebraic normal form degree $\le 2$ over $\Z_4$, confirming an exact logical Clifford correction.
+  \item \textbf{Exact noise suppression (all $2^{12} = 4{,}096$ error patterns):} All $12$ weight-$1$ errors are detected, and all $\binom{12}{2} = 66$ weight-$2$ errors are undetected logical errors. Evaluating~\eqref{eq:distill_poly} yields:
+  \begin{center}
+  \small
+  \begin{tabular}{@{}cccc@{}}
+  \toprule
+  Physical $p$ & $P_{\mathrm{acc}}$ & $P_{\mathrm{log}}$ & Suppression vs.\ raw $12p$ \\
+  \midrule
+  $10^{-2}$ & $0.89236$ & $6.694 \times 10^{-3}$ & $17.9\times$ \\
+  $10^{-3}$ & $0.98813$ & $6.613 \times 10^{-5}$ & $\mathbf{181.5\times}$ \\
+  $10^{-4}$ & $0.99880$ & $6.601 \times 10^{-7}$ & $1817.8\times$ \\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+\end{itemize}
+
+% ==============================================================================
+\section{Family 2: Cyclic Disjoint-Residue Triorthogonal Codes}
+\label{sec:family2}
+% ==============================================================================
+
+We now turn to pure \emph{zero-Clifford} $T$-state distillation under uniform transversal $T^{\otimes n}$ ($\sigma = \one_n$), using cyclic codes whose logical operators partition the physical qubits into $k$ disjoint residue classes modulo $k$.
+
+\subsection{Mattson--Solomon Minkowski-Sum Criterion}
+Let $n = km$ be an odd integer with $k \ge 1$ and $m \ge 3$ odd, and let $\alpha \in \F_{2^d}^\times$ be a primitive $n$-th root of unity (where $d = \mathrm{ord}_n(2)$). For any subset $A \subseteq \Z_n$ that is a union of $2$-cyclotomic cosets $C_r := \{r 2^j \bmod n : j \ge 0\}$, let $C(A) \subseteq \Ft^n$ denote the binary cyclic code of dimension $|A|$ consisting of all binary vectors $c = (c_0, \dots, c_{n-1})$ whose Mattson--Solomon (discrete Fourier) transform $\hat{c}_j = \sum_{t=0}^{n-1} c_t \alpha^{-jt}$ vanishes for all $j \notin A$:
+\[
+  C(A) = \Bigl\{ c \in \Ft^n : c_t = \sum_{j \in A} \hat{c}_j \alpha^{jt} \;\; (\forall\, t \in \Z_n) \Bigr\}.
+\]
+(Equivalently, $C(A)^\perp$ is the binary cyclic code with defining zero set $-A \pmod n$, or $A$ upon reversing coordinates.) Define the subgroup of multiples of $m$:
+\[
+  A_L := \{0, m, 2m, \dots, (k-1)m\} \subset \Z_n.
+\]
+Then $C(A_L)$ has dimension $k$ and is spanned by the $k$ pairwise-disjoint residue-class indicator vectors
+\begin{equation}
+  L_r[t] := \one[t \equiv r \pmod k], \qquad r \in \{0, 1, \dots, k-1\}, \quad t \in \{0, 1, \dots, n-1\},
+  \label{eq:Lr_def}
+\end{equation}
+each of odd weight $|L_r| = m$, since $L_r[t] = \sum_{q=0}^{k-1} \alpha^{qm(t-r)}$ in characteristic $2$ (as $k$ is odd, $\sum_{q=0}^{k-1} \alpha^{qm(t-r)} = k = 1$ if $k \mid (t-r)$ and $0$ otherwise).
+
+\begin{theorem}[Mattson--Solomon Minkowski-Sum Criterion]
+\label{thm:minkowski}
+Let $n = km$ be odd ($m \ge 3$), $A_L = m\Z_n \subset \Z_n$, and let $A_S \subseteq \Z_n \setminus A_L$ be a union of $2$-cyclotomic cosets satisfying the two Minkowski-sum conditions modulo $n$:
+\begin{enumerate}
+  \item $(A_S + A_S) \cap A_L = \emptyset \pmod n$, and
+  \item $0 \notin A_S + A_S + A_S \pmod n$.
+\end{enumerate}
+Let $G_L \in \Ft^{k \times n}$ have rows $L_0, \dots, L_{k-1}$ from~\eqref{eq:Lr_def}, and let $G_S \in \Ft^{s \times n}$ ($s = |A_S|$) be any generator matrix of $C(A_S)$. Then $\mathcal{C}(G_L, G_S)$ is a pure zero-Clifford triorthogonal CSS code $\code{n, k, d_Z}$ such that:
+\begin{itemize}
+  \item Uniform physical $T^{\otimes n}$ implements exact logical $(T^{m \bmod 8})^{\otimes k}$ with \emph{zero} physical or logical Clifford corrections;
+  \item If $A_S$ contains a consecutive run of $\delta - 1$ integers modulo $n$, then $d_Z \ge \delta$ (BCH bound), and $d_X \le m$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+Because $A_S \cap A_L = \emptyset$, the spectral supports of $C(A_S)$ and $C(A_L)$ are disjoint, so $C(A_S) \cap C(A_L) = \{0\}$ and $\rk\binom{G_L}{G_S} = k + s$.
+
+By McEliece's $2$-divisibility theorem for binary cyclic codes~\cite{mceliece1972weight}, a cyclic code $C(A)$ is $2^r$-divisible (every codeword weight is divisible by $2^r$) whenever $0 \pmod n$ cannot be expressed as a sum of between $1$ and $r$ elements of $A$. Since $A_S$ is closed under multiplication by $2$ modulo $n$, any repeated summand $a + a = 2a \in A_S$ collapses to a shorter sum. Condition $A_S \cap A_L = \emptyset$ gives $0 \notin A_S$; Condition~1 gives $0 \notin A_S + A_S$ (since $0 \in A_L$); and Condition~2 gives $0 \notin A_S + A_S + A_S$. Therefore $C(A_S)$ is $8$-divisible: $|s| \equiv 0 \pmod 8$ for every $s \in C(A_S)$. Consequently, for all $s_1, s_2, s_3 \in C(A_S)$,
+\[
+  |s_1 \wedge s_2| = \tfrac{1}{2}\bigl(|s_1| + |s_2| - |s_1 \oplus s_2|\bigr) \equiv 0 \pmod 4,
+\]
+\[
+  |s_1 \wedge s_2 \wedge s_3| = \tfrac{1}{4}\bigl(|s_1 \oplus s_2 \oplus s_3| - \sum |s_i| + 2\sum |s_i \wedge s_j|\bigr) \equiv 0 \pmod 2.
+\]
+Next, for any $s \in C(A_S)$ and $L_r \in C(A_L)$, the Hadamard product $s \wedge L_r$ has Mattson--Solomon support contained in $A_S + A_L \pmod n$. Because $A_L$ is an additive subgroup of $\Z_n$ ($A_L + A_L = A_L = -A_L$), we have:
+\begin{itemize}
+  \item $0 \notin A_S + A_L \iff A_S \cap A_L = \emptyset$, and
+  \item $0 \notin (A_S + A_L) + (A_S + A_L) = A_S + A_S + A_L \iff (A_S + A_S) \cap A_L = \emptyset$.
+\end{itemize}
+Applying McEliece's theorem with $r=2$ to $C(A_S + A_L)$ shows that $C(A_S + A_L)$ is $4$-divisible. Hence $|s \wedge L_r| \equiv 0 \pmod 4$ for every $s \in C(A_S)$ and $r \in \{0,\dots,k-1\}$, and for any $s_1, s_2 \in C(A_S)$,
+\[
+  |s_1 \wedge s_2 \wedge L_r| = \tfrac{1}{2}\bigl(|s_1 \wedge L_r| + |s_2 \wedge L_r| - |(s_1 \oplus s_2)\wedge L_r|\bigr) \equiv 0 \pmod 2.
+\]
+Finally, since $L_0, \dots, L_{k-1}$ have pairwise disjoint supports of odd weight $m$, we have $|L_r| = m$, $L_r \wedge L_{r'} = 0$ for all $r \neq r'$, and thus all remaining quadratic and cubic overlaps involving two or three logical rows vanish identically. By Proposition~\ref{prop:z8_triorth} with $\sigma = \one_n$, uniform $T^{\otimes n}$ implements exact logical $(T^{m \bmod 8})^{\otimes k}$ with zero Cliffords. Every undetectable $Z$-error $e \in C(A_S)^\perp \setminus C^\perp$ is a nonzero codeword of the cyclic code $C(A_S)^\perp$ whose defining set includes a consecutive run of length $\delta - 1$, so $d_Z \ge d_{\min}(C(A_S)^\perp) \ge \delta$ by the BCH bound. Since $L_0 \in C \setminus C_X$ has weight $m$, $d_X \le m$.
+\end{proof}
+
+\subsection{Closed-Form Infinite Two-Parameter Family}
+\begin{lemma}[Binary-Weight Lower Bound for Multiples of $2^b - 1$]
+\label{lem:binwt_mersenne}
+For every integer $b \ge 1$, every positive multiple $N$ of $2^b - 1$ has binary Hamming weight $\wt_2(N) \ge b$.
+\end{lemma}
+
+\begin{proof}
+Write $N = \sum_{j=1}^w 2^{e_j}$ with $w = \wt_2(N)$. Replacing each exponent $e_j$ by $e_j \bmod b \in \{0, \dots, b-1\}$ preserves the residue modulo $2^b - 1$ (since $2^b \equiv 1 \pmod{2^b - 1}$) and yields a positive multiple $N' = \sum_{j=1}^w 2^{e_j \bmod b}$ of $2^b - 1$. Whenever two exponents coincide, replacing $2^c + 2^c$ by $2^{(c+1)\bmod b}$ preserves positivity and divisibility by $2^b - 1$ while strictly decreasing the number of summands by $1$. Terminating when all exponents are distinct in $\{0, \dots, b-1\}$ produces a positive multiple $N^* \le 2^b - 1$ of $2^b - 1$; hence $N^* = 2^b - 1 = \sum_{c=0}^{b-1} 2^c$, which has $b$ summands, proving $w \ge b$.
+\end{proof}
+
+\begin{theorem}[Infinite Two-Parameter Cyclic Triorthogonal Family]
+\label{thm:infinite_cyclic}
+For every pair of integers $u \ge 1$ and $a \ge 2$, let $r = a(2u+1)$, $n = 2^r - 1$, $m = 2^{2u+1} - 1$, and $k = n / m = (2^{a(2u+1)} - 1)/(2^{2u+1} - 1)$. Set
+\[
+  A_S := \bigl\{ x \in \{1, \dots, n-1\} : 1 \le \wt_2(x) \le u \bigr\}
+  \qquad \text{(or its BCH subset } A_S^{\mathrm{BCH}} := \bigcup_{j=1}^{2^u - 1} C_{2j-1} \subseteq A_S\text{)}.
+\]
+Then Theorem~\ref{thm:minkowski} yields an infinite family of pure zero-Clifford triorthogonal codes
+\[
+  \biggl[\!\biggl[\, 2^{a(2u+1)} - 1,\;\; \frac{2^{a(2u+1)} - 1}{2^{2u+1} - 1},\;\; d_Z \ge 2^{u+1} - 1 \,\biggr]\!\biggr]
+\]
+in which uniform $T^{\otimes n}$ implements exact logical $(T^\dagger)^{\otimes k}$ with zero Clifford corrections, and distillation exponent $\gamma \le \frac{\log(2^{2u+1}-1)}{\log(2^{u+1}-1)} < 2$ for every $u \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Since $2u+1 \mid r$, $m = 2^{2u+1} - 1$ divides $n = 2^r - 1$, and $m \equiv 7 \equiv -1 \pmod 8$ for all $u \ge 1$. Multiplication by $2$ modulo $2^r - 1$ acts as a cyclic bit shift on $r$-bit integers and preserves $\wt_2$, so $A_S$ is a union of $2$-cyclotomic cosets. By Lemma~\ref{lem:binwt_mersenne} (with $b = 2u+1$), every nonzero multiple of $m$ has $\wt_2 \ge 2u+1 > u$, so $A_S \cap A_L = \emptyset$.
+
+For any $x, y \in A_S$, carry propagation under addition (and wrap-around carry $2^r \equiv 1 \pmod n$) can only preserve or decrease binary weight, so $\wt_2((x+y)\bmod n) \le \wt_2(x) + \wt_2(y) \le 2u < 2u+1$; hence $(A_S + A_S) \cap A_L = \emptyset$ by Lemma~\ref{lem:binwt_mersenne}. Similarly, for any $x, y, z \in A_S$, the positive integer $x + y + z$ satisfies $\wt_2(x+y+z) \le 3u$. Since $a \ge 2$ and $u \ge 1$, we have $r = a(2u+1) \ge 4u + 2 > 3u$; by Lemma~\ref{lem:binwt_mersenne} (with $b = r$), every positive multiple of $n = 2^r - 1$ has binary weight $\ge r > 3u$, so $n \nmid (x+y+z)$ and hence $0 \notin A_S + A_S + A_S \pmod n$.
+
+Finally, every integer in $\{1, 2, \dots, 2^{u+1} - 2\}$ has binary weight at most $u$ (the smallest positive integer of weight $u+1$ is $2^{u+1} - 1$), so $\{1, \dots, 2^{u+1}-2\} \subseteq A_S^{\mathrm{BCH}} \subseteq A_S$. By Theorem~\ref{thm:minkowski}, $d_Z \ge 2^{u+1} - 1$ and $T^{\otimes n} = (T^{m\bmod 8})^{\otimes k} = (T^\dagger)^{\otimes k}$. Since $2^{2u+1}-1 < (2^{u+1}-1)^2$ for all $u \ge 1$, $\gamma \le \frac{\log(2^{2u+1}-1)}{\log(2^{u+1}-1)} < 2$.
+\end{proof}
+
+\subsection{Exhaustively Verified Cyclic Champions and BCH Records}
+Using \texttt{stage6\_exact\_matrix\_verify\_cyclic\_records.py}, \texttt{stage7\_verify\_dX\_dZ\_and\_check\_subcodes.py}, and \texttt{stage8\_full\_quantum\_simulation\_and\_thresholds.py}, we directly constructed the binary matrices $(G_L, G_S)$, verified all linear ($\bmod 8$), quadratic ($\bmod 4$), and cubic ($\bmod 2$) $\Z_8$ conditions for uniform $T^{\otimes n}$, and performed exhaustive state-space and error-enumerator audits on the smallest instances:
+\begin{itemize}
+  \item \textbf{$\code{63, 9, d_X=7, d_Z=3}$ ($u=1, a=2$):} Only $s = 6$ $X$-stabilizers (all $63$ nonzero stabilizers have constant weight $32$), $n/k = 7.0$ physical $T$ per logical $T$ ($2.14\times$ cheaper than Bravyi--Kitaev $\code{15,1,3}$), and $\gamma = \log(7)/\log(3) = 1.7712$ (vs.\ $2.4650$). All $2^{k+s} = 2^{15} = 32{,}768$ basis codewords satisfy $|uG_L \oplus vG_S| \equiv 7|u| \pmod 8$ identically. The dual $G_S^\perp$ is the $[63,57,3]$ Hamming code containing $651$ weight-$3$ codewords, all $651$ of which are nontrivial logical errors (zero weight-$3$ $Z$-stabilizers), giving uniform per-output-qubit error coefficient $C_3 = 203$, estimated threshold $p_{\mathrm{th}} \approx 7.0\%$, and $P_{\mathrm{out}}(10^{-3}) = 2.03 \times 10^{-7}$.
+  \item \textbf{$\code{93, 3, d_X=30, d_Z=5}$ ($n=93, k=3, m=31$):} $s = 15$ $X$-stabilizers, $n/k = 31.0$ ($36.7\%$ below $\code{49,1,5}$), and $\gamma = \log(31)/\log(5) = 2.1337$ (vs.\ $2.4181$). All $2^{18} = 262{,}144$ basis states satisfy $|uG_L \oplus vG_S| \equiv 7|u| \pmod 8$ identically. Exhaustive cyclic-symmetric enumeration finds $1{,}023$ weight-$5$ $Z$-errors in $G_S^\perp$ (all $1{,}023$ logical, zero trivial), giving per-output-qubit coefficient $C_5 = 651$, $p_{\mathrm{th}} \approx 19.8\%$, and $P_{\mathrm{out}}(10^{-3}) = 6.51 \times 10^{-13}$.
+  \item \textbf{Higher-distance cyclic BCH records (direct matrix $\Z_8$-verified):} $\code{189, 9, \ge 5}$ ($s=24$, $n/k = 21.0$---$2.33\times$ below $\code{49,1,5}$, $\gamma \le 1.8917$), $\code{511, 73, 3}$ ($u=1, a=3$, $s=9$, $n/k = 7.0$, $\gamma = 1.7712$), $\code{1023, 33, \ge 7}$ ($u=2, a=2$, $s=30$ using $A_S^{\mathrm{BCH}}$, $n/k = 31.0$---$3.06\times$ below $\code{95,1,7}$, $\gamma \le 1.7647$), $\code{1023, 11, \ge 11}$ ($s=50$, $n/k = 93.0$---lower overhead than $\code{95,1,7}$ while jumping to $d_Z \ge 11$, $\gamma \le 1.8902$), and $\code{1023, 3, \ge 15}$ ($s=70$, $n/k = 341.0$, $\gamma \le 2.1535$).
+\end{itemize}
+Table~\ref{tab:family2_inf} lists the first five levels ($u = 1, \dots, 5$) of the $a = 2$ Mersenne-factor infinite family from Theorem~\ref{thm:infinite_cyclic}.
+
+\begin{table}[t]
+\centering
+\caption{The $a=2$ Mersenne-factor infinite family $\code{2^{4u+2}-1,\,2^{2u+1}+1,\,d_Z \ge 2^{u+1}-1}$ from Theorem~\ref{thm:infinite_cyclic} (showing full weight-$\le u$ stabilizer dimension $s_{\mathrm{full}} = \sum_{j=1}^u \binom{4u+2}{j}$; using $A_S^{\mathrm{BCH}}$ reduces $s$ to $30$ at $u=2$).}
+\label{tab:family2_inf}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$u$ & $n = 2^{4u+2}-1$ & $k = 2^{2u+1}+1$ & $m = n/k$ & $d_Z \ge$ & $s_{\mathrm{full}}$ & $\gamma \le \frac{\log m}{\log d_Z}$ \\
+\midrule
+1 & $63$ & $9$ & $7$ & $3$ & $6$ & $1.7712$ \\
+2 & $1{,}023$ & $33$ & $31$ & $7$ & $55$ ($s_{\mathrm{BCH}}=30$) & $\mathbf{1.7647}$ \\
+3 & $16{,}383$ & $129$ & $127$ & $15$ & $469$ & $1.7888$ \\
+4 & $262{,}143$ & $513$ & $511$ & $31$ & $4{,}047$ & $1.8161$ \\
+5 & $4{,}194{,}303$ & $2{,}049$ & $2{,}047$ & $63$ & $35{,}442$ & $1.8402$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Structural Proof of the $\gamma \to 2$ Disjoint-Support Barrier}
+In Table~\ref{tab:family2_inf}, the exponent $\gamma$ dips to $1.7647$ at $u=2$ and then increases monotonically toward $2$. We prove that this $\gamma \to 2$ barrier is an intrinsic algebraic obstruction of Mersenne-denominator cyclic disjoint-residue BCH codes---and explains why breaking toward $\gamma \approx 1$ requires \emph{overlapping} logical supports as in Family~4.
+
+\begin{proposition}[Tight $\gamma \to 2$ Barrier for Mersenne-Denominator Cyclic Disjoint-Residue Codes]
+\label{prop:gamma2_barrier}
+Let $n = km$ with $m = 2^b - 1$ ($b \ge 3$), $A_L = m\Z_n$, and let $A_S \subseteq \Z_n \setminus A_L$ be any $2$-cyclotomic-closed set containing $\{1, 2, \dots, d-1\}$ ($d \ge 3$) that satisfies the Minkowski condition $(A_S + A_S) \cap A_L = \emptyset \pmod n$. Set $w := \lfloor \log_2 d \rfloor$. Then:
+\begin{equation}
+  b \ge 2w + 1, \qquad m = 2^b - 1 \ge 2^{2w+1} - 1 > \frac{d^2}{2} - 1, \qquad \liminf_{d \to \infty} \frac{\log m}{\log d} \ge 2.
+  \label{eq:gamma2_bound}
+\end{equation}
+In particular, the infinite family of Theorem~\ref{thm:infinite_cyclic} ($b = 2u+1$, $d = 2^{u+1}-1$) achieves the exact minimum possible $b$ for every $u \ge 1$.
+\end{proposition}
+
+\begin{proof}
+Let $\pi: \Z_n \to \Z_m$ denote reduction modulo $m$, so $A_L = \ker(\pi)$, and set $B := \pi(A_S) \subseteq \Z_m \setminus \{0\}$. Then $(A_S + A_S) \cap A_L = \emptyset \pmod n$ is equivalent to $0 \notin B + B \pmod m$, i.e.,
+\[
+  B \cap (-B) = \emptyset \pmod m.
+\]
+Moreover, $B$ is closed under multiplication by $2$ modulo $m$ (and hence under division by $2$ modulo $m$, since $m$ is odd). Note that $d \le m$ (otherwise $m \in \{1, \dots, d-1\} \subseteq A_S$, contradicting $A_S \cap A_L = \emptyset$), so $\{1, 2, \dots, d-1\} \subseteq B$. Since $w = \lfloor \log_2 d \rfloor$, we have $2^w \le d < 2^{w+1}$, so $x := 2^w - 1 \in \{1, \dots, d-1\} \subseteq B$. Computing $-x \pmod m$ yields
+\[
+  -x \equiv (2^b - 1) - (2^w - 1) = 2^w (2^{b-w} - 1) \pmod{2^b - 1}.
+\]
+Because $B$ is invariant under multiplication by $2^{-w} \pmod m$, we have $-x \in B \iff 2^{b-w} - 1 \in B$. Since $B \cap (-B) = \emptyset$ and $x \in B$, it follows that $2^{b-w} - 1 \notin B$. Since $\{1, \dots, d-1\} \subseteq B$, this forces $2^{b-w} - 1 \ge d \ge 2^w$, hence $2^{b-w} \ge 2^w + 1$, so $b - w \ge w + 1$, i.e., $b \ge 2w + 1$. Using $2^w > d/2$, we obtain $m = 2^b - 1 \ge 2(2^w)^2 - 1 > d^2/2 - 1$, and taking logarithms gives $\frac{\log m}{\log d} > 2 - \frac{\log 2 + o(1)}{\log d} \to 2$.
+\end{proof}
+
+More generally, in \emph{any} disjoint-support triorthogonal code where logical rows $L_0, \dots, L_{k-1}$ have pairwise disjoint supports, the smallest logical support satisfies $|L_{r^*}| \le n/k$, and restricting $C_X$ to $L_{r^*}$ produces a doubly-even self-orthogonal code $C_{r^*} = C_X|_{L_{r^*}}$ of odd length $|L_{r^*}|$ whose dual has no odd-weight codeword of weight $< d_Z$. Consequently, $n/k$ is forever lower-bounded by the minimal block length of a single-qubit ($k=1$) doubly-even code of odd-weight dual distance $d_Z$, preventing disjoint-support families from pooling physical qubits across logical operators.
+
+% ==============================================================================
+\section{Family 3: $\GL(3,2) \otimes \GL(3,2)$-Twisted Tripartite Axis-Punctured $\code{688, 36, 6}$}
+\label{sec:family3}
+% ==============================================================================
+
+\subsection{Motivation: From $t=2$ Coupled-Copy Axis Puncturing to the $t=3$ Tripartite Cube}
+A remarkably clean mechanism for constructing zero-Clifford multi-$\CCZ$ codes is \emph{coupled-copy axis puncturing}, introduced by Astra in the $t=2$ bipartite case $\code{100, 12, 4}$ (two copies of a $50$-point punctured hypercube implementing $4$ disjoint $\CCZ$s at $25.0$~$T/\CCZ$, $\gamma = 2.3219$, whose exact weight-$4$ logical error enumerator $A_4 = 30{,}847$ we independently reproduced). To generalize this insight to higher distance, we pass to the $t=3$ tripartite hypercube $\Ft^3 \times \Ft^3 \times \Ft^3 = \Ft^9$ and delete all $168$ nonzero points lying on the three coordinate axis planes ($x=0$, $y=0$, or $z=0$), leaving the $344$-point set
+\begin{equation}
+  \Omega_3 := \{(0,0,0)\} \cup (\Ft^3 \setminus \{0\})^3 \subset \Ft^9, \qquad |\Omega_3| = 1 + 7^3 = 344,
+  \label{eq:omega3}
+\end{equation}
+a $32.8\%$ qubit reduction relative to the full $512$-point cube $\RM(3,9)$.
+
+\subsection{Single-Copy Leak Spectrum and Determinant-Preserving $\GL(3,2)\otimes \GL(3,2)$ Twists}
+Label coordinates on $\Omega_3$ by $x = (x_0, x_1, x_2)$, $y = (y_0, y_1, y_2)$, $z = (z_0, z_1, z_2) \in \Ft^3$. Consider the all-ones indicator $c_0 = \one_{344}$ together with the $36$ \emph{cross-block} degree-$\le 2$ evaluation vectors on $\Omega_3$:
+\begin{itemize}
+  \item $9$ linear rows: $L_x = (x_0, x_1, x_2)^T$, $L_y = (y_0, y_1, y_2)^T$, $L_z = (z_0, z_1, z_2)^T$;
+  \item $27$ cross-block quadratic rows: $Q_{xy} = (x_i y_j)_{i,j \in \Z_3}$, $Q_{yz} = (y_j z_k)_{j,k \in \Z_3}$, $Q_{zx} = (z_k x_i)_{k,i \in \Z_3}$,
+\end{itemize}
+omitting the $9$ intra-block quadratics $x_i x_{i'}$, $y_j y_{j'}$, $z_k z_{k'}$ (whose weight $2 \cdot 7^2 = 98 \equiv 2 \pmod 4$ would leak against the unshared copy indicator $c_0$). On a single $344$-point copy with uniform $\sigma = +\one_{344}$, every weight and overlap is computed in closed form by factoring over the three copies of $\Ft^3 \setminus \{0\}$ (where $0, 1, 2, 3$ linearly independent linear forms vanish on $7, 4, 2, 1$ points respectively):
+\begin{enumerate}
+  \item $|c_0| = 344 \equiv 0 \pmod 8$, $|x_i y_j| = 4 \cdot 4 \cdot 7 = 112 \equiv 0 \pmod 8$, and $|x_i y_j z_k| = 4^3 = 64 \equiv 0 \pmod 8$.
+  \item \emph{Linear leaks ($\bmod 8$):} Each of the $9$ linear rows has weight $4 \cdot 7^2 = 196 \equiv 4 \pmod 8$ (note $196 \equiv 0 \pmod 4$, so $|c_0 \wedge L| \equiv 0 \pmod 4$).
+  \item \emph{Quadratic leaks ($\bmod 4$):} Every cross-block linear pair, linear--quadratic pair, quadratic--quadratic pair, and stabilizer--logical pair has weight divisible by $4$ (e.g., $4\cdot 4\cdot 7 = 112$, $2\cdot 4\cdot 7 = 56$, $4\cdot 4\cdot 4 = 64$, $2^2\cdot 7 = 28$). The \emph{only} quadratic leaks modulo $4$ are the $9$ intra-block linear pairs ($x_i \wedge x_{i'}$, $y_j \wedge y_{j'}$, $z_k \wedge z_{k'}$), each of weight $2 \cdot 7^2 = 98 \equiv 2 \pmod 4$ (still even, so $|c_0 \wedge L \wedge L'| \equiv 0 \pmod 2$).
+  \item \emph{Cubic leaks ($\bmod 2$):} Any triple involving a logical row $x_i y_j z_k$ and at least one stabilizer has total degree $\le 8 < 9$, so it cannot constrain all three $\Ft^3$ blocks to weight $1$ simultaneously and is identically even. Among pure stabilizer triples, all $\mathrm{LLQ}$ and $\mathrm{LQQ}$ triples are even, leaving \emph{exactly} $3$ $\mathrm{LLL}$ leaks ($x_0 x_1 x_2, y_0 y_1 y_2, z_0 z_1 z_2$, weight $1 \cdot 7^2 = 49 \equiv 1 \pmod 2$) and $18$ $\mathrm{QQQ}$ leaks (the $3! = 6$ perfect matchings of $K_{3,3}$ inside each of $Q_{xy}, Q_{yz}, Q_{zx}$, each of weight $1 \cdot 1 \cdot 7 = 7 \equiv 1 \pmod 2$).
+\end{enumerate}
+Exhaustive verification on a single copy with these $37$ stabilizers confirms a single-copy $Z$-distance of $d_Z^{(1)} = 8$.
+
+When we couple two copies ($n = 688$) sharing the $36$ cross-block stabilizers (plus two copy indicators $c_0, c_1$, giving $s = 38$), every single-copy leak doubles and cancels identically ($4+4 \equiv 0 \pmod 8$, $2+2 \equiv 0 \pmod 4$, $1+1 \equiv 0 \pmod 2$). However, naive untwisted sharing suffers from cross-copy weight-$4$ $(2,2)$ errors (taking the same pair of points on both copies yields $d_Z = 4$). Our key discovery is that twisting Copy~$1$ by cyclic block shifts and determinant-preserving $\GL(3,2)$ and $\GL(3,2)\otimes\GL(3,2)$ automorphisms preserves the entire $\Z_8$ leak spectrum while destroying all $(2,2)$ collisions.
+
+\begin{theorem}[$\GL(3,2)\otimes\GL(3,2)$-Twisted Tripartite $\code{688, 36, 6}$ Code]
+\label{thm:family3}
+On two copies of $\Omega_3$ ($n = 688$), define the $38 \times 688$ $X$-stabilizer matrix $G_S$ with copy indicators $c_0 = (\one_{344}, 0)$, $c_1 = (0, \one_{344})$ and $36$ shared rows $(S^{(0)} \mid S^{(1)})$, where
+\[
+  S^{(0)} = \begin{pmatrix} L_x \\ L_y \\ L_z \\ Q_{xy} \\ Q_{yz} \\ Q_{zx} \end{pmatrix}, \qquad
+  S^{(1)} = \begin{pmatrix} M_{lx} L_y \\ M_{ly} L_z \\ M_{lz} L_x \\ (A_1 \otimes B_1) Q_{yz} \\ (A_2 \otimes B_2) Q_{zx} \\ (A_3 \otimes B_3) Q_{xy} \end{pmatrix} \pmod 2
+\]
+for any invertible matrices $M_{lx}, M_{ly}, M_{lz}, A_1, B_1, A_2, B_2, A_3, B_3 \in \GL(3,2)$. Let $L_{18} \in \Ft^{18 \times 344}$ consist of the $18$ tripartite monomials $x_i y_j z_k$ indexed by the $6$ induced matchings of $K_{3,3,3}$:
+\begin{align*}
+  &\bigl\{(0,0,0),(1,1,1),(2,2,2)\bigr\},\; \bigl\{(0,0,1),(1,1,2),(2,2,0)\bigr\},\; \bigl\{(0,1,0),(1,2,1),(2,0,2)\bigr\},\\
+  &\bigl\{(0,1,2),(1,2,0),(2,0,1)\bigr\},\; \bigl\{(0,2,1),(1,0,2),(2,1,0)\bigr\},\; \bigl\{(0,2,2),(1,0,0),(2,1,1)\bigr\},
+\end{align*}
+and set $G_L = \mathrm{diag}(L_{18}, L_{18}) \in \Ft^{36 \times 688}$. Then:
+\begin{enumerate}
+  \item For \emph{every} choice of the nine matrices in $\GL(3,2)$, uniform $+T^{\otimes 688}$ ($\sigma = +\one_{688}$) preserves the codespace with zero leakage and implements \emph{exact} $12$ disjoint logical $\CCZ$ gates with zero physical or logical Clifford corrections.
+  \item For the explicit twist matrices (certified in \texttt{stage14\_certify\_twisted\_688\_36\_6.py}):
+  \[
+  \begin{aligned}
+    M_{lx} &= \begin{psmallmatrix}0&1&1\\1&1&1\\1&1&0\end{psmallmatrix},\;
+    M_{ly} = \begin{psmallmatrix}0&0&1\\1&0&0\\1&1&1\end{psmallmatrix},\;
+    M_{lz} = \begin{psmallmatrix}0&0&1\\1&0&1\\0&1&0\end{psmallmatrix},\\
+    A_1 &= \begin{psmallmatrix}1&1&0\\1&0&1\\0&0&1\end{psmallmatrix},\;
+    B_1 = \begin{psmallmatrix}0&1&0\\1&1&0\\0&1&1\end{psmallmatrix},\;
+    A_2 = \begin{psmallmatrix}1&1&1\\1&1&0\\0&1&1\end{psmallmatrix},\;
+    B_2 = \begin{psmallmatrix}0&1&1\\1&1&0\\1&1&1\end{psmallmatrix},\;
+    A_3 = \begin{psmallmatrix}1&0&1\\0&0&1\\0&1&0\end{psmallmatrix},\;
+    B_3 = \begin{psmallmatrix}1&1&0\\0&1&1\\1&1&1\end{psmallmatrix},
+  \end{aligned}
+  \]
+  the code has \emph{exact} $Z$-distance $d_Z = 6$ (exhaustively zero logical $Z$ errors of weight $\le 5$; verified weight-$6$ $(2,4)$ logical error witness $\{7, 273, 430, 434, 613, 627\}$), achieving $688/12 = 57.33$ physical $T$-gates per $\CCZ$ and distillation exponent $\gamma_{\CCZ} = \log(688/12)/\log(6) = \mathbf{2.2597}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For Part~1, each matrix $M \in \GL(3,2)$ maps the three coordinate linear forms of a block to a linearly independent basis of $(\Ft^3)^*$, preserving all single-row weights ($196 \equiv 4 \pmod 8$), pairwise overlaps ($98 \equiv 2 \pmod 4$), and the triple overlap ($49 \equiv 1 \pmod 2$). Similarly, for any $A, B \in \GL(3,2)$ acting on a cross-quadratic block (say $Q_{yz}$), the $9$ rows of $(A \otimes B) Q_{yz}$ are the products $(a_i \cdot y)(b_j \cdot z)$, which coincide with $Q_{yz}$ under the bijection $(y,z) \mapsto (Ay, Bz)$ on $(\Ft^3\setminus\{0\})^2$; because $\det A = \det B = 1 \pmod 2$, all $18$ $\mathrm{QQQ}$ perfect-matching leaks match $1$-to-$1$ with the corresponding rows of $S^{(0)}$. Every mixed $\mathrm{LLQ}$, $\mathrm{LQQ}$, and logical overlap remains even modulo $2$ (and $0 \pmod 4$ for pairs) by block degree counting. Thus Copy~$0$ and Copy~$1$ cancel all $\Z_8$ stabilizer leaks identically. Among the $18$ logical rows of $L_{18}$, a triple $(i_1,j_1,k_1), (i_2,j_2,k_2), (i_3,j_3,k_3)$ has odd triple overlap ($=1$) iff $\{i_1,i_2,i_3\} = \{j_1,j_2,j_3\} = \{k_1,k_2,k_3\} = \{0,1,2\}$; direct inspection confirms that the $6$ listed triples are the \emph{only} such transversals among the $18$ edges (an induced matching packing of size $6$), giving $12$ disjoint $\CCZ$s across the two copies.
+
+For Part~2, \texttt{stage14\_certify\_twisted\_688\_36\_6.py} independently checks all $\Z_8$ equations directly on the $74 \times 688$ matrix $\binom{G_L}{G_S}$. Because $c_0, c_1 \in \row(G_S)$, every undetectable $Z$-error has even weight on each copy (ruling out all odd weights $1, 3, 5$). Checking all $688$ columns confirms no weight-$2$ error ($0 \notin \mathrm{col}(G_S)$ and all $688$ columns are distinct). An exhaustive meet-in-the-middle hash scan over all $\binom{688}{2} = 236{,}328$ column pairs proves that \emph{every} weight-$4$ vector in $C_X^\perp$ also lies in $C^\perp$, establishing $d_Z \ge 6$. Finally, the explicit weight-$6$ vector $e_6$ supported on $\{7, 273, 430, 434, 613, 627\}$ satisfies $G_S e_6^T = 0$ and $G_L e_6^T \neq 0$, proving exact $d_Z = 6$.
+\end{proof}
+
+Notably, $\gamma_{\CCZ} = 2.2597$ beats $\code{100,12,4}$ ($2.3219$), $\code{95,1,7}$ ($2.3402$), $\code{49,1,5}$ ($2.4181$), and $\code{15,1,3}$ ($2.4650$) while retaining $100\%$ uniform $+T^{\otimes 688}$ gates and zero Cliffords.
+
+% ==============================================================================
+\section{Family 4: $H_{11}$-Symmetric Punctured $\RM(3, 10)$ Codes Reaching $\gamma = 1.1247$}
+\label{sec:family4}
+% ==============================================================================
+
+\subsection{Why $\Ft^9$ Saturates Above $\gamma = 1$: Vertical-Prism Sidon No-Go}
+To break decisively below the $\gamma \to 2$ disjoint-support barrier of Family~2, we turn to punctured $8$-divisible Reed--Muller codes, where the $k$ logical rows overlap heavily across the $n$ physical qubits. On $\Ft^9$, Astra achieved $\code{421, 91, 3}$ ($\gamma = 1.3943$) via non-closed slice puncturing and proved no-go theorems ruling out $\gamma < 1$ across inclusion-closed puncturings and decreasing monomial subcodes missing any of the $36$ quadratic monomials. The sole remaining maximal $8$-divisible monomial code on $\Ft^9$ is the $\dim = 102$ code $C_{\max} := \RM(2,9) \oplus \mathrm{span}\binom{[8]}{3}$ (omitting all cubics involving $x_9$). We close this case in three lines.
+
+\begin{proposition}[Vertical-Prism Sidon No-Go for $\RM(2,9) \oplus \binom{[8]}{3}$]
+\label{prop:prism_nogo}
+Let $C = \RM(2,9) \oplus \mathrm{span}\binom{[8]}{3} \subset \Ft^{512}$ ($\dim C = 1+9+36+56 = 102$). For every full-rank puncturing set $\Gamma \subset \Ft^9$ of size $k \le 102$ ($n = 512 - k$), the resulting triorthogonal code satisfies $k d_Z < n$, hence $\gamma > 1$.
+\end{proposition}
+
+\begin{proof}
+Write points of $\Ft^9 = \Ft^8 \times \Ft$ as $(v, x_9)$ and let $\pi(v, x_9) = v$. Every $f \in C$ has the form $f(v, x_9) = g(v) \oplus x_9 h(v)$ with $\deg(g) \le 3$ and $\deg(h) \le 1$. Thus for any affine $2$-plane $A = \{v_1, v_2, v_3, v_4\} \subset \Ft^8$ ($v_1 \oplus v_2 \oplus v_3 \oplus v_4 = 0$), the $8$-point vertical prism $P = A \times \{0,1\}$ satisfies $\sum_{(v,x_9) \in P} f(v, x_9) = \sum_{v \in A} h(v) = 0$ for all $f \in C$, so $P \in C^\perp$. Whenever $P$ meets $\Gamma$ nontrivially, full rank of $C|_\Gamma$ forbids $P \subseteq \Gamma$ and forces $P \cap \Gamma^c \in C_X^\perp \setminus C^\perp$, giving $d_Z \le 8 - |P \cap \Gamma|$.
+\begin{itemize}
+  \item If $|\pi(\Gamma)| \ge 24$, then $\binom{|\pi(\Gamma)|}{2} \ge 276 > 255 = |\Ft^8 \setminus \{0\}|$, so by the pigeonhole (Sidon) bound $\pi(\Gamma)$ contains an affine $2$-plane $A$. Its vertical prism $P = A \times \{0,1\}$ meets $\Gamma$ in at least $4$ points, whence $d_Z \le 4$ and $k d_Z \le 102 \times 4 = 408 < 410 \le 512 - 102 \le n$.
+  \item If $|\pi(\Gamma)| \le 23$, then $k \le 2|\pi(\Gamma)| \le 46$ and $n \ge 466$. Extending any $v_1 \in \pi(\Gamma)$ to an affine $2$-plane $A$ gives $|P \cap \Gamma| \ge 1$, whence $d_Z \le 7$ and $k d_Z \le 46 \times 7 = 322 < 466 \le n$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{$H_{11}$-Symmetric Puncturing of $\RM(3, 10)$}
+The smallest hypercube in which the full degree-$3$ Reed--Muller code is $8$-divisible ($3 + 3 + 3 = 9 < r$) is $r = 10$: $\RM(3, 10)$ has length $2^{10} = 1{,}024$, dimension $\sum_{j=0}^3 \binom{10}{j} = 1 + 10 + 45 + 120 = 176$, and dual distance $d_{\min}(\RM(6, 10)) = 16$.
+
+\begin{lemma}[Automatic Zero-Clifford Triorthogonality of Punctured $\RM(3, r)$, $r \ge 10$]
+\label{lem:rm3_puncture}
+Let $r \ge 10$ and let $\Gamma \subset \Ft^r$ be any subset of size $k$ such that $\rk_{\Ft}(\RM(3,r)|_\Gamma) = k$. Let $G_S$ generate the subcode of $\RM(3,r)$ vanishing on $\Gamma$ restricted to $\Gamma^c$ (dimension $s = \dim\RM(3,r) - k$), and let $G_L$ be the dual-basis restriction to $\Gamma^c$ whose $i$-th row evaluates to $1$ on the $i$-th point of $\Gamma$ and $0$ on all other points of $\Gamma$. Then $\mathcal{C}(G_L, G_S)$ is a $\code{2^r - k,\, k,\, d_Z}$ pure zero-Clifford triorthogonal code in which uniform $(T^\dagger)^{\otimes (2^r-k)}$ implements exact logical $T^{\otimes k}$.
+\end{lemma}
+
+\begin{proof}
+Because $3 + 3 + 3 = 9 < r$, by Ax's theorem / Reed--Muller divisibility every codeword $c \in \RM(3,r)$ has $|c| \equiv 0 \pmod 8$. For any logical vector $u \in \Ft^k$ and stabilizer vector $v \in \Ft^s$, the unique codeword $c \in \RM(3,r)$ satisfying $c|_\Gamma = u$ and $c|_{\Gamma^c} = u G_L \oplus v G_S$ obeys
+\[
+  |u G_L \oplus v G_S| = |c| - |u| \equiv -|u| \pmod 8
+\]
+identically for all $u \in \Ft^k$ and $v \in \Ft^s$. Applying $(T^\dagger)^{\otimes n}$ ($\sigma = -\one_n$) therefore multiplies $|\bar{u}\rangle$ by $\omega_8^{-(-|u|)} = \omega_8^{|u|}$, which is exact logical $T^{\otimes k}$ with zero leakage and zero Clifford corrections.
+\end{proof}
+
+To construct high-distance puncturings whose exact $Z$-distance can be \emph{exhaustively} certified despite $n \approx 900$, we identify $\Ft^{10}$ with the finite field $\F_{2^{10}} \cong \Ft[x]/(x^{10}+x^3+1)$ (primitive element $\alpha = x$, multiplicative order $1{,}023 = 3 \times 11 \times 31$) and puncture at unions of cosets of the prime-order-$11$ multiplicative subgroup
+\[
+  H_{11} := \langle \alpha^{93} \rangle \subset \F_{2^{10}}^\times, \qquad C_c^{(11)} := \bigl\{ \alpha^{c + 93 t} : t = 0, \dots, 10 \bigr\} \quad (c \in \Z_{93}).
+\]
+The choice of $H_{11}$ serves two essential purposes simultaneously:
+\begin{enumerate}
+  \item \textbf{Avoiding subfield linear subspaces:} Unlike $H_{31} = \F_{2^5}^\times$ and $H_3 = \F_4^\times$, whose cosets lie in low-dimensional $\Ft$-subspaces (causing rank drops and low-weight dual codewords), $H_{11}$ has prime order $11$ with $\mathrm{ord}_{11}(2) = 10$, so every coset spans $\Ft^{10}$ over $\Ft$.
+  \item \textbf{Symmetry-accelerated exhaustive distance proofs:} Whenever $\Gamma$ is $H_{11}$-invariant (order $11$), or invariant under the semidirect product $H_{11} \rtimes \Frob_{10}$ (order $110$, where $\Frob_{10}(z) = z^2$ acts on coset indices by $c \mapsto 2c \bmod 93$), the automorphism group acts linearly on $\Ft^{10}$ and therefore preserves $\RM(3,10)$ and the punctured code $\mathcal{C}(G_L, G_S)$. Any minimum-weight logical $Z$-error can be shifted so its first support qubit lies in a set of orbit representatives (reducing the search factor by $11\times$ or $110\times$), enabling $100\%$ exhaustive meet-in-the-middle certification up to weight $4$ and weight $5$ in seconds.
+\end{enumerate}
+
+\subsection{Certified Flagship Champions: $\code{880, 144, 5}$ and $\code{914, 110, 6}$}
+Using \texttt{stage15}--\texttt{stage20}, we obtain two certified record-class zero-Clifford codes in $\RM(3,10)$, summarized in Theorem~\ref{thm:family4} and Table~\ref{tab:family4}.
+
+\begin{theorem}[Certified $H_{11}$-Punctured $\RM(3,10)$ Champions]
+\label{thm:family4}
+Under the field representation $\F_{2^{10}} = \Ft[x]/(x^{10}+x^3+1)$ with $\alpha = x$ and $H_{11}$-cosets $C_c^{(11)}$ ($c \in \Z_{93}$), puncturing $\RM(3,10)$ yields the following certified zero-Clifford triorthogonal codes implementing $(T^\dagger)^{\otimes n} = T^{\otimes k}$:
+\begin{enumerate}
+  \item \textbf{$\code{880, 144, 5}$ ($\gamma = \mathbf{1.1247}$):} With $\Gamma = \{0_{\F}\} \cup \bigcup_{c \in \{5, 21, 23, 40, 42, 45, 57, 69, 75, 81, 84, 87, 90\}} C_c^{(11)}$ (where $0_{\F}$ denotes the zero element of $\F_{2^{10}}$, giving $k = 1 + 13 \times 11 = 144$), the code has $s = 32$ $X$-stabilizers, overhead $n/k = 880/144 = 6.111$ physical $T$ per logical $T$ ($8.02\times$ below $\code{49,1,5}$ and $2.45\times$ below $\code{15,1,3}$), and \emph{exact} $d_Z = 5$ (exhaustively proven zero logical $Z$-errors of weight $\le 4$ via $H_{11}$ symmetry; verified weight-$5$ logical $Z$-error witness $\{454, 545, 640, 704, 717\}$).
+  \item \textbf{$\code{914, 110, 6}$ ($\gamma = \mathbf{1.1817}$):} Each of the three Frobenius-invariant $10$-coset unions
+  \begin{align*}
+    \mathcal{O}_1 &= \{11, 13, 22, 26, 44, 52, 53, 73, 83, 88\},\\
+    \mathcal{O}_2 &= \{17, 34, 37, 43, 55, 65, 68, 74, 79, 86\},\\
+    \mathcal{O}_3 &= \{21, 42, 45, 57, 69, 75, 81, 84, 87, 90\}
+  \end{align*}
+  preserves full order-$110$ symmetry $H_{11} \rtimes \Frob_{10}$ and yields $s = 66$ $X$-stabilizers, overhead $n/k = 914/110 = 8.309$ physical $T$ per logical $T$, and \emph{exact} $d_Z = 6$ (exhaustively proven zero logical $Z$-errors of weight $\le 5$ via order-$110$ symmetry; verified weight-$6$ logical $Z$-error witness $\{144, 251, 570, 616, 696, 736\}$ for $\mathcal{O}_1$).
+\end{enumerate}
+For both codes, direct matrix-level $\Z_8$ verification in \texttt{stage20\_certify\_rm3\_10\_champions.py} independently confirms all $176$ linear ($\bmod 8$), $\binom{176}{2} = 15{,}400$ quadratic ($\bmod 4$), and $\binom{176}{3} = 893{,}200$ cubic ($\bmod 2$) equations with zero failures.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Certified $H_{11}$-punctured $\RM(3,10)$ codes (Family~4) compared with $\Ft^9$ and canonical $d_Z = 3, 5$ distillation baselines. Here $0_{\F}$ denotes the zero element of $\F_{2^{10}}$ and $C_I^{(11)} := \bigcup_{c \in I} C_c^{(11)}$ denotes the union of $11$-point $H_{11}$-cosets indexed by $I \subseteq \Z_{93}$ (note $C_0^{(11)} = H_{11}$ is an $11$-point coset, distinct from $\{0_{\F}\}$). All Family~4 codes satisfy uniform $(T^\dagger)^{\otimes n} = T^{\otimes k}$ with zero Cliffords.}
+\label{tab:family4}
+\small
+\begin{tabular}{@{}llrrrrl@{}}
+\toprule
+Code & Punctured Set $\Gamma \subset \F_{2^{10}}$ & $s$ & $n/k$ & $d_Z$ & $\gamma$ & Distance Certification \\
+\midrule
+$\mathbf{\code{880, 144, 5}}$ & $\{0_{\F}\} \cup C_{\{5,21,23,40,42,45,57,69,75,81,84,87,90\}}^{(11)}$ & \textbf{32} & $\mathbf{6.111}$ & \textbf{5} & $\mathbf{1.1247}$ & Exh.\ wt$\le 4=0$ + wt-5 wit. \\
+$\mathbf{\code{914, 110, 6}}$ ($\times 3$) & $C_{\mathcal{O}_1}^{(11)}$ ($\mathcal{O}_1 = \{11,13,22,26,44,52,53,73,83,88\}$) & \textbf{66} & $\mathbf{8.309}$ & \textbf{6} & $\mathbf{1.1817}$ & Exh.\ wt$\le 5=0$ + wt-6 wit. \\
+$\code{892, 132, 5}$ & $C_{\{0,1\} \cup \mathcal{O}_1}^{(11)}$ ($12$ cosets of $H_{11}$) & 44 & $6.758$ & 5 & $1.1872$ & Exh.\ wt$\le 4=0$ + wt-5 wit. \\
+\midrule
+$\code{421, 91, 3}$ (Astra) & $\Ft^9$ non-closed slice puncturing & --- & $4.626$ & 3 & $1.3943$ & Baseline ($\Ft^9$) \\
+$\code{49, 1, 5}$ (BH) & Divisible $d=5$ code & --- & $49.000$ & 5 & $2.4181$ & Baseline ($d=5$) \\
+$\code{15, 1, 3}$ (BK) & Punctured $\RM(1,4)$ & 4 & $15.000$ & 3 & $2.4650$ & Baseline ($d=3$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Relative to Astra's $\Ft^9$ benchmark $\code{421, 91, 3}$ ($\gamma = 1.3943$), $\code{880, 144, 5}$ lowers the distillation exponent by $19.3\%$ while lifting error suppression from $O(p^3)$ to $O(p^5)$, bringing compact zero-Clifford codes within $12.5\%$ of the $\gamma < 1.000$ frontier using only $32$ $X$-stabilizers.
+
+\subsection{The Affine $4$-Flat Wall in $\RM(3, 11)$ and Sub-$1.000$ Supercodes (\texttt{EXT11}, \texttt{EXT12}, $\RM(4,13)$)}
+\label{sec:rm3_11}
+The $\gamma < 1.000$ threshold is equivalent to the finite-block inequality $k d_Z > n = N - k$, i.e., $k(d_Z + 1) > N$. Our companion investigation in \texttt{gamma\_below\_1/} systematically explores this frontier across $N = 1{,}024, 2{,}048, 4{,}096,$ and $8{,}192$, establishing both an exact structural obstruction for plain $\RM(3,10)/\RM(3,11)$ and three families of direct-$\Z_8$-verified sub-$1.000$ candidates.
+
+\paragraph{1. The Affine $4$-Flat Wall in Plain $\RM(3,10)$ and $\RM(3,11)$.}
+Because $\RM(3,m)^\perp = \RM(m-4,m)$ has minimum distance $16$, its minimum-weight codewords are the $\binom{m}{4}_2 2^{m-4}$ affine $4$-flats in $\Ft^m$: $3.440 \times 10^9$ in $\Ft^{10}$ and $1.109 \times 10^{11}$ in $\Ft^{11}$.
+\begin{itemize}
+  \item \textbf{Maximality in $\RM(3,10)$:} Solving McEliece's $3$-sum-free condition on $2$-cyclotomic cosets via exact integer programming (OR-Tools CP-SAT) proves that $\RM(3,10)$ ($K = 176$) is the \emph{globally maximum-dimension} $8$-divisible extended cyclic code of length $1{,}024$. Furthermore, its order-$110$ symmetric punctured code $\code{913, 111, 6}$ ($\gamma = 1.1761$, obtained by adjoining $0_{\F}$ to $\mathcal{O}_1$) is \emph{strictly maximal} for $d_Z \ge 6$: adding any single point across all $13$ orbits covering the $913$ remaining coordinates drops $d_Z$ to $\le 5$ or $\le 4$.
+  \item \textbf{Collapse of plain $\RM(3,11)$ ($N = 2{,}048, K = 232$):} Although $2^{11}-1 = 2{,}047 = 23 \times 89$ eliminates intermediate subfields (with $H_{23}$ having $89$ cosets partitioned into $C_0^{(23)} = H_{23}$ plus eight Frobenius orbits of size $11$), plain $\RM(3,11)$ cannot cross $\gamma < 1.000$: (i) all $2$-coset $H_{89}$ puncturings ($k = 178$) are rank-deficient ($177/178$) because $\wt_2(89) = 4$; (ii) $H_{23}$ puncturings of $6, 7,$ and $8$ cosets ($k = 138, 161, 184$) collapse to $d_Z \le 5, 5, 4$ ($\gamma \ge 1.529$) under the $1.109 \times 10^{11}$ weight-$16$ affine $4$-flats (confirmed by both direct $4$-flat search and full-width Stern collision ISD); and (iii) $9$ cosets ($k=207, n=1{,}841, s=25$) are mathematically blocked at $d_Z \le 6$ by the sphere-packing (Hamming) bound $\log_2 \sum_{j=0}^3 \binom{1841}{j} = 30.0 > 25$.
+\end{itemize}
+
+\paragraph{2. Optimal $8$-Divisible Cyclic Supercodes Beyond Reed--Muller (\texttt{EXT11\_C} and \texttt{EXT12}).}
+For any weight-$16$ affine $4$-flat $A = x_0 + V_4 \subset \Ft^m$, evaluating a degree-$4$ monomial $x^e$ ($\wt_2(e) = 4$) over $A$ yields the $4$-th derivative $D_{v_1}D_{v_2}D_{v_3}D_{v_4}(x^e) \in \F_{2^m}$, which vanishes on only $2^{-m}$ of all $4$-flats. Solving McEliece's $3$-sum-free CP-SAT with extended-BCH dual distance $d_{\mathrm{dual}} \ge 16$ produces two proven-optimal $8$-divisible supercodes:
+\begin{itemize}
+  \item \textbf{\texttt{EXT11\_C} ($[2048, 243]$, $+11$ dims over $\RM(3,11)$):} Proven \emph{optimal} among all $8$-divisible cyclic codes of length $2{,}048$ with extended-BCH dual distance $\ge 16$; its $3$ weight-$4$ cyclotomic cosets annihilate $1 - 2^{-33}$ of all weight-$16$ affine $4$-flats (leaving only $\approx 13$ expected surviving $4$-flats, vs.\ $\approx 5.4 \times 10^7$ for $1$-coset \texttt{EXT11\_A}).
+  \item \textbf{\texttt{EXT12} ($[4096, 539]$, $+240$ dims over $\RM(3,12)$):} Because $4 + 4 + 3 = 11 < 12$, adjoining $20$ optimal weight-$4$ cyclotomic cosets (\texttt{[23, 29, 43, 53, 71, 77, 83, 89, 101, 113, 139, 149, 163, 169, 197, 209, 275, 281, 293, 329]}) to $\RM(3,12)$ ($K = 299$) yields a proven-optimal $8$-divisible supercode of $\RM(3,12)$ with exact $\Ft$-rank $539/539$ and extended-BCH dual distance $\ge 16$, annihilating $1 - 2^{-240}$ of affine $4$-flats (Stern ISD finds no codeword in $\texttt{EXT12}^\perp$ below weight $206$). Direct matrix-level $\Z_8$ verification passes all $539$ linear ($\bmod 8$), $\binom{539}{2} = 144{,}991$ quadratic ($\bmod 4$), and $\binom{240}{3} = 2{,}275{,}280$ degree-$\wt_4^3$ cubic ($\bmod 2$) equations identically.
+\end{itemize}
+
+\paragraph{3. Sub-$1.000$ Zero-Clifford Candidates Across $\RM(4,13)$, \texttt{EXT12}, and \texttt{EXT11\_C}.}
+In addition to \texttt{EXT11\_C} and \texttt{EXT12}, the Reed--Muller code $\RM(4,13)$ ($N = 8{,}192$, $K = 1{,}093$, automatically $8$-divisible since $4+4+4 = 12 < 13$, dual distance $d_{\min}(\RM(8,13)) = 32$) lifts the minimum-weight flat obstruction from $4$-flats (weight $16$) to the $\binom{13}{5}_2 2^8 = 9.410 \times 10^{14}$ affine $5$-flats (weight $32$). Table~\ref{tab:gamma_below_1} summarizes the six top direct-$\Z_8$-verified zero-Clifford candidates implementing exact $(T^\dagger)^{\otimes n} = T^{\otimes k}$, strictly separating: (i) \emph{exhaustively proven} distance lower bounds ($d_{\mathrm{LB}}$), (ii) \emph{verified upper bounds} ($d_{\mathrm{UB}}$) from full-width Stern collision ISD and direct affine $5$-flat search, and (iii) analytical Gilbert--Varshamov ($d_{\mathrm{GV}}$) and expected bad-$5$-flat benchmarks.
+
+\begin{table}[t]
+\centering
+\caption{Direct-$\Z_8$-verified zero-Clifford ($(T^\dagger)^{\otimes n} = T^{\otimes k}$) sub-$1.000$ candidates across $\RM(4,13)$, \texttt{EXT12}, and \texttt{EXT11\_C}, strictly separating exhaustively proven lower bounds ($d_{\mathrm{LB}}$), verified upper bounds ($d_{\mathrm{UB}}$ from direct affine $5$-flat search or heavy Stern collision ISD), threshold distance $d_{\mathrm{need}}$ for $\gamma < 1.000$, and Gilbert--Varshamov distance $d_{\mathrm{GV}}$.}
+\label{tab:gamma_below_1}
+\small
+\begin{tabular}{@{}llrrcccrcc@{}}
+\toprule
+Code Label & Parent $[N,K]$ & $\code{n,k}$ & $s$ & Sym. & $d_{\mathrm{LB}}$ & $d_{\mathrm{UB}}$ (method) & $d_{\mathrm{need}}$ & $d_{\mathrm{GV}}$ & $\gamma(d_{\mathrm{GV}})$ / $\gamma(d_{\mathrm{UB}})$ \\
+\midrule
+\texttt{RM4\_13\_frob13x75} & $\RM(4,13)$ $[8192,1093]$ & $\code{7217, 975}$ & 118 & 13 & $\ge 5$ & $\le 11$ ($5$-flat) & 8 & 12 & $0.8056$ / $0.8348$ \\
+\texttt{RM4\_13\_frob13x70} & $\RM(4,13)$ $[8192,1093]$ & $\code{7282, 910}$ & 183 & 13 & $\ge 5$ & $\le 10$ ($5$-flat) & 9 & 19 & $0.7063$ / $0.9032$ \\
+\texttt{RM4\_13\_frob13x78} & $\RM(4,13)$ $[8192,1093]$ & $\code{7178, 1014}$ & 79 & 13 & $\ge 5$ & $\le 10$ ($5$-flat) & 8 & 8 & $0.9412$ / $0.8500$ \\
+\texttt{EXT12\_frob12x35} & \texttt{EXT12} $[4096,539]$ & $\code{3676, 420}$ & 119 & 12 & $\ge 5$ & $\le 28$ (Stern) & 9 & 13 & $0.8458$ / $0.6510$ \\
+\texttt{EXT11\_C\_H23x6} & \texttt{EXT11\_C} $[2048,243]$ & $\code{1910, 138}$ & 105 & 23 & $\ge 6$ & $\le 23$ (Stern) & 14 & 13 & $1.0244$ / $0.8380$ \\
+\texttt{EXT11\_C\_H23x7} & \texttt{EXT11\_C} $[2048,243]$ & $\code{1887, 161}$ & 82 & 23 & $\ge 6$ & $\le 14$ (Stern) & 12 & 10 & $1.0689$ / $0.9327$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Strict Separation of Exact Lower Bounds and Heuristic Upper Bounds]
+\label{rem:gamma_honesty}
+Every code in Table~\ref{tab:gamma_below_1} is $100\%$ verified as a pure zero-Clifford triorthogonal code via direct matrix-level $\Z_8$ checks (including all $2{,}362{,}041$ punctured cubic equations for \texttt{EXT11\_C}), and every $d_{\mathrm{LB}}$ is $100\%$ exhaustively proven across $7.60 \times 10^{12}$ to $2.11 \times 10^{14}$ error patterns. However, \emph{no code at $N \le 8{,}192$ yet carries an exhaustively proven lower bound $d_Z \ge d_{\mathrm{need}}$} (since $d_{\mathrm{need}} \ge 8$--$14$ lies beyond direct combinatorial enumeration without an algebraic distance proof). For the top candidates, multiple independent indicators strongly support $d_Z \ge d_{\mathrm{need}}$: \texttt{RM4\_13\_frob13x75} needs only $d_Z \ge 8$ ($\gamma(8) = 0.9626$), has expected bad $5$-flat count $E[d_Z \le 7] = 0.0105$ binomial ($0.0082$ exact hypergeometric), and achieves $d_{\mathrm{GV}} = 12$ ($\gamma_{\mathrm{GV}} = 0.8056$) with explicit $5$-flat upper bound $d_Z \le 11$ ($\gamma_{\mathrm{UB}} = 0.8348$); \texttt{RM4\_13\_frob13x70} has $d_{\mathrm{GV}} = 19$ and $E[d_Z \le 8] = 0.0501$ binomial ($0.0390$ exact hypergeometric; \texttt{RM4\_13\_frob13x78} has $0.0270$ binomial / $0.0212$ hypergeometric); and \texttt{EXT12\_frob12x35} (punctured at non-subfield Frobenius-$12$ orbits, completely eliminating affine $4$-flats) needs $d_Z \ge 9$ ($\gamma(9) = 0.9873$), sitting $39.6$ bits below $s = 119$ with $d_{\mathrm{GV}} = 13$ ($\gamma_{\mathrm{GV}} = 0.8458$). By contrast, \texttt{EXT11\_C\_H23x6} and \texttt{EXT11\_C\_H23x7} sit slightly above the random-code GV threshold ($d_{\mathrm{GV}} = 13 < 14$ and $10 < 12$, respectively). Proving an algebraic lower bound $d_Z \ge 8$--$9$ for \texttt{RM4\_13\_frob13x75} or \texttt{EXT12\_frob12x35} remains an open problem.
+\end{remark}
+
+% ==============================================================================
+\section{Discussion and Outlook}
+\label{sec:discussion}
+% ==============================================================================
+
+Across four distinct algebraic paradigms, we have demonstrated that enforcing exact $\Z_8$ phase-polynomial symmetry yields compact, zero-Clifford fault-tolerant codes spanning every practical distillation regime:
+\begin{enumerate}
+  \item At distance $d_Z = 2$, exploiting the Dickson symplectic normal form of controlled quadratic oracles reduces $\CCZ$ synthillation overhead asymptotically by $33.3\%$ ($4 + 4/m$ vs.\ $6 + 2/m$ physical $T/\CCZ$), with $\code{12, 5, 2}$ already delivering $181.5\times$ logical error suppression at $p = 10^{-3}$ on just $12$ physical qubits.
+  \item For pure cyclic $T$-distillation with zero Cliffords, the Mattson--Solomon Minkowski-sum criterion (Theorem~\ref{thm:minkowski}) produces an infinite two-parameter family beating classical single-qubit baselines by $2.14\times$--$3.06\times$ at $d_Z = 3, 5, 7, 11$, while Proposition~\ref{prop:gamma2_barrier} proves that disjoint-support cyclic BCH codes are fundamentally bounded by $\gamma \to 2$.
+  \item For multi-$\CCZ$ factories at higher distance, determinant-preserving $\GL(3,2) \otimes \GL(3,2)$ inter-copy twists lift the tripartite axis-punctured code from $d_Z = 4$ to exact $d_Z = 6$ ($\code{688, 36, 6}$, $12$ disjoint $\CCZ$s, uniform $+T^{\otimes 688}$, $\gamma_{\CCZ} = 2.2597$).
+  \item Finally, overlapping logical supports via prime-order subgroup puncturings of $\RM(3,10)$ shatter the disjoint-support barrier, delivering exhaustively certified $\code{880, 144, 5}$ ($\gamma = 1.1247$, $8.02\times$ cheaper than $\code{49,1,5}$, only $32$ $X$-stabilizers) and order-$110$ symmetric $\code{914, 110, 6}$ ($\gamma = 1.1817$). Diagnosing the affine $4$-flat wall blocking plain $\RM(3,11)$ leads to CP-SAT-optimal $8$-divisible cyclic supercodes \texttt{EXT11\_C} ($[2048,243]$) and \texttt{EXT12} ($[4096,539]$) together with Frobenius-punctured $\RM(4,13)$, producing direct-$\Z_8$-certified sub-$1.000$ candidates (\texttt{RM4\_13\_frob13x75}, \texttt{RM4\_13\_frob13x70}, \texttt{EXT12\_frob12x35}) with verified $\gamma_{\mathrm{UB}} = 0.6510$--$0.9032$ and $\gamma_{\mathrm{GV}} = 0.7063$--$0.8458$.
+\end{enumerate}
+
+Promising directions for future work include generalizing the determinant-preserving inter-copy twist of Family~3 to $t \ge 4$ multipartite cubes and $q$-copy couplings, decoding architectures tailored to the low stabilizer count ($s = 32$) of $\code{880,144,5}$, and deriving algebraic distance lower bounds ($d_Z \ge 8$--$9$) to promote the sub-$1.000$ candidates in \texttt{EXT12} and $\RM(4,13)$ from exhaustive-LB + Stern/flat-UB certification to fully proven $\gamma < 1.000$ theorems.
+
+% ==============================================================================
+\section*{Reproducibility and Code Availability}
+% ==============================================================================
+All constructions, direct matrix-level $\Z_8$ verifications, exhaustive distance audits, and full statevector simulations reported in this manuscript are reproducible from the standalone Python scripts in \texttt{research\_updates/2026\_12\_06\_triorthogonal\_ccz\_codes/} of our public repository \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification}:
+\begin{itemize}
+  \item \texttt{stage1\_symplectic\_synthillation\_d2.py} and \texttt{stage8\_full\_quantum\_simulation\_and\_thresholds.py}: Family~1 ($\code{4m+4,2m+1,2}$, $4{,}096$-amplitude simulation of $\code{12,5,2}$);
+  \item \texttt{stage5\_disjoint\_residue\_cyclic\_family.py}, \texttt{stage6\_exact\_matrix\_verify\_cyclic\_records.py}, and \texttt{stage7\_verify\_dX\_dZ\_and\_check\_subcodes.py}: Family~2 (cyclic Minkowski scan, direct $\Z_8$ matrix verification, exhaustive $32{,}768$- and $262{,}144$-state audits of $\code{63,9,3}$ and $\code{93,3,5}$);
+  \item \texttt{stage9\_d8\_tripartite\_coupled\_puncturing.py} through \texttt{stage14\_certify\_twisted\_688\_36\_6.py}: Family~3 ($\code{688,36,6}$ twisted tripartite $12$-$\CCZ$ certification);
+  \item \texttt{stage15\_rm3\_10\_gamma\_below\_1.py} through \texttt{stage20\_certify\_rm3\_10\_champions.py}: Family~4 ($\code{880,144,5}$ and $\code{914,110,6}$ exhaustive distance and $893{,}200$-equation $\Z_8$ certification);
+  \item \texttt{gamma\_below\_1/} (\texttt{step1}--\texttt{step12}, \texttt{GAMMA\_BELOW\_1\_REPORT.md}, and JSON certificates \texttt{certified\_rm4\_13\_results.json}, \texttt{certified\_ext12\_ext11\_results.json}, \texttt{certified\_ext12\_nonsubfield\_results.json}): Section~\ref{sec:rm3_11} (affine $4$-flat wall in $\RM(3,10)/\RM(3,11)$, CP-SAT-optimal $8$-divisible supercodes \texttt{EXT11\_C} and \texttt{EXT12}, and sub-$1.000$ candidates in $\RM(4,13)$, \texttt{EXT12}, and \texttt{EXT11\_C}).
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{bravyi2005universal}
+S.~Bravyi and A.~Kitaev,
+``Universal quantum computation with ideal Clifford gates and noisy ancillas,''
+\emph{Physical Review A}, vol.~71, no.~2, p.~022316, 2005.
+
+\bibitem{bravyi2012magic}
+S.~Bravyi and J.~Haah,
+``Magic-state distillation with low overhead,''
+\emph{Physical Review A}, vol.~86, no.~5, p.~052329, 2012.
+
+\bibitem{campbell2017unified}
+E.~T.~Campbell and M.~Howard,
+``Unified framework for magic state distillation and multiqubit gate synthesis with reduced resource cost,''
+\emph{Physical Review A}, vol.~95, no.~2, p.~022316, 2017.
+
+\bibitem{campbell2018magic}
+E.~T.~Campbell and M.~Howard,
+``Magic state parity-checker with pre-distilled components,''
+\emph{Quantum}, vol.~2, p.~56, 2018.
+
+\bibitem{gidney2019efficient}
+C.~Gidney and A.~G.~Fowler,
+``Efficient magic state factories with a catalyzed $|CCZ\rangle$ to $2|T\rangle$ transformation,''
+\emph{Quantum}, vol.~3, p.~135, 2019.
+
+\bibitem{haah2017magic}
+J.~Haah, M.~B.~Hastings, D.~Poulin, and D.~Wecker,
+``Magic state distillation with low space overhead and optimal asymptotic input count,''
+\emph{Quantum}, vol.~1, p.~31, 2017.
+
+\bibitem{haah2018codes}
+J.~Haah and M.~B.~Hastings,
+``Codes and protocols for distilling $T$, controlled-$S$, and Toffoli gates,''
+\emph{Quantum}, vol.~2, p.~71, 2018.
+
+\bibitem{hastings2018distillation}
+M.~B.~Hastings and J.~Haah,
+``Distillation with sublogarithmic overhead,''
+\emph{Physical Review Letters}, vol.~120, no.~5, p.~050504, 2018.
+
+\bibitem{krishna2019towards}
+A.~Krishna and J.-P.~Tillich,
+``Towards low overhead magic state distillation,''
+\emph{Physical Review Letters}, vol.~123, no.~7, p.~070507, 2019.
+
+\bibitem{mceliece1972weight}
+R.~J.~McEliece,
+``Weight congruences for $p$-ary cyclic codes,''
+\emph{Discrete Mathematics}, vol.~3, no.~1--3, pp.~177--192, 1972.
+
+\bibitem{nezami2022classification}
+S.~Nezami and J.~Haah,
+``Classification of small triorthogonal codes,''
+\emph{Physical Review A}, vol.~106, no.~1, p.~012437, 2022.
+
+\bibitem{wills2024constant}
+A.~Wills, M.-H.~Hsieh, and H.~Yamasaki,
+``Constant-overhead magic state distillation,''
+\emph{arXiv:2408.07764}, 2024.
+
+\end{thebibliography}
+
+\end{document}

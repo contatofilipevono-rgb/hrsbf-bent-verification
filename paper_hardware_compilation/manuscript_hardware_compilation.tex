@@ -1,0 +1,777 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Algebraic Cubic-Oracle Compilation and Cross-Platform Quantum Hardware Validation for Hidden-Shift Bent Functions},
+  pdfauthor={Filipe Martins Vono, Andr\'e Oliveira Naufel de Toledo, and Val\'eria Gonzaga Santos}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Mclass}{\mathcal{M}^\#}
+\newcommand{\AJ}{\mathcal{A}_{\mathrm{Jordan}}}
+\newcommand{\parf}{\operatorname{par}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\rot}{\operatorname{rot}}
+\newcommand{\CZ}{\mathrm{CZ}}
+\newcommand{\CX}{\mathrm{CX}}
+\newcommand{\CCZ}{\mathrm{CCZ}}
+\newcommand{\CCX}{\mathrm{CCX}}
+\newcommand{\RCCX}{\mathrm{RCCX}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\title{Algebraic Cubic-Oracle Compilation and Cross-Platform Quantum Hardware Validation for Hidden-Shift Bent Functions}
+
+\author{Filipe Martins Vono$^{1}$ \and Andr\'e Oliveira Naufel de Toledo$^{1}$ \and Val\'eria Gonzaga Santos$^{2}$}
+
+\date{December 6, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{center}\small
+$^{1}$ Centro Universit\'ario de Belo Horizonte (UniBH), Belo Horizonte, Brazil\\
+$^{2}$ American Global Tech University (AGTU)\\
+ORCID: \href{https://orcid.org/0009-0009-4994-8533}{0009-0009-4994-8533}\quad
+\href{https://orcid.org/0000-0002-0619-6820}{0000-0002-0619-6820}\quad
+\href{https://orcid.org/0009-0009-1333-2518}{0009-0009-1333-2518}\\
+Correspondence: \href{mailto:contatofilipevono@gmail.com}{contatofilipevono@gmail.com} \quad|\quad
+Repository: \url{https://github.com/contatofilipevono-rgb/hrsbf-bent-verification}
+\end{center}
+
+\begin{abstract}
+R\"otteler's quantum Hidden Shift algorithm recovers an unknown shift $s \in \F^n$ of a bent Boolean function $f$ in a single oracle query, but its practical execution is bottlenecked by the non-Clifford and entangling cost of synthesizing the forward phase oracle $U_f$ and the Walsh-dual oracle $U_{\tilde{f}}$---especially when $\deg(\tilde{f}) \ge 4$, where naive algebraic normal form (ANF) compilation explodes into multi-controlled $C^{d-1}Z$ gates. We establish three general zero-ancilla algebraic compilation theorems and validate them experimentally across \textbf{23 real quantum hardware jobs on three distinct quantum processors} (IBM Quantum \texttt{ibm\_kingston}, \texttt{ibm\_fez}, and IonQ \texttt{Forte Enterprise}).
+
+First, we construct a closed-form zero-ancilla Clifford+$T$ synthesis of any controlled symplectic phase operator $U(p,z) = \diag((-1)^{p\sum_{j=0}^{k-1} z_{2j} z_{2j+1}})$ using exactly $4k+3$ $T$-gates (reducing the naive $7k$ count by $42.9\%$ asymptotically), yielding $T(U_{F_m}) \le 4m+2$ ($3\nmid m$) and $T(U_{F_m}) \le 4m-6$ ($3\mid m$) for the odd-part non-$\Mclass$ rotation-symmetric bent family $F_m$ (Theorem~\ref{thm:4k3}). Second, by combining row-wise Dickson symplectic Gram--Schmidt diagonalization, $4$-$T$ Margolus relative-phase Toffoli ($\RCCX$) gates with exact adjoint phase cancellation across diagonal middle blocks, and Third-Order Duplicate-and-Destroy (TODD) optimization, we lower the zero-ancilla non-Clifford complexity of the entire Jordan-flag family $\AJ(2^k)$ from $O(n^3)$ to $O(n^2)$ (Theorem~\ref{thm:jordan_n2}); on the $n=16$ quintic-dual witness \texttt{0x68719e73eff} ($\deg(\tilde{f})=5$, $1{,}024$ $C^4Z$ gates naive), this reduces $U_{\tilde{f}}$ from $>40{,}000\,T$ (naive) and $427\,T$ (raw Jordan inversion) to exactly \textbf{$103\,T$}, verified across all $65{,}536$ amplitudes to maximum error $1.313\times 10^{-17}$. Third, for cyclic cubic bent functions $c_m(t) = \bigoplus_{i=0}^{m-1} t_i t_{i+1} t_{i+2}$, an algebraic Half-$\CCZ$ factorization cuts $\CCZ$ count in half ($m \to m/2$, depth-$2$ $\CCZ$ per oracle when $4\mid m$) while exact $\Z_8$ TODD compresses $c_8$ from $56\,T$ to $21\,T$ (Theorem~\ref{thm:half_ccz}), exposing a sharp NISQ-versus-FTQC locality tradeoff.
+
+On real hardware under strict black-box oracle separation (\texttt{barrier q;}), our Dickson+Margolus compiler delivers a \textbf{$10.56\times$} success-probability gain on 10-qubit non-$\Mclass$ $F_5$ on \texttt{ibm\_kingston} ($2.54\% \to 11.33\% \to 26.81\%$, Rank~\#1 by $19.61\times$), achieving $5/5$ Rank~\#1 recovery across independent shifts (mean $15.59\% \pm 6.54\%$) alongside $4/4$ Rank~\#1 on 8-qubit $c_4$ (mean $37.88\% \pm 9.70\%$). Cross-platform comparison reveals an \emph{architecture-dependent compilation inversion}: on all-to-all IonQ Forte Enterprise, the naive pure-$\{\CX, H, R_z, X, Z\}$ circuit outperforms the Margolus-$R_y(\pm\pi/4)$ circuit ($20.00\%$ vs.\ $13.00\%$) because non-diagonal $R_y$ gates disrupt native phase-polynomial fusion, and naive 16-qubit $c_8$ succeeds at $22.50\%$ (Rank~\#1, $14{,}746\times$ uniform) versus $0.00\%$ on both \texttt{ibm\_kingston} and \texttt{ibm\_fez}. Finally, deploying our Half-$\CCZ$ and permutation-free Dickson compilers on \texttt{ibm\_kingston} \emph{resurrects} 16-qubit $c_8$ from $0.00\%$ to Unique Rank~\#1 ($9/4{,}096 = 0.22\%$, $144.0\times$ uniform, exact Poisson $p = 3.79 \times 10^{-17}$) and achieves the first 14-qubit non-$\Mclass$ quartic-dual ($F_7$, $\deg(\tilde{f})=4$, $0$ ancillas, $0$ $C^3Z$) Rank~\#1 recovery on real hardware ($8/4{,}096 = 0.20\%$, $32.0\times$ uniform, $p = 3.03 \times 10^{-10}$, with $12/12$ top outcomes matching Block~A \texttt{1011010}). Finally, applying the exact same zero-ancilla compiler beyond bent functions to connected non-bent 14- and 16-qubit cubic MAX-3-SAT / 3-XOR-PUBO phase oracles achieves up to $6.80\times$ $T$-count reduction ($238\,T \to 35\,T$, $-85.29\%$, exhaustively $\Z_8$-verified across all $65{,}536$ states) and $4.86\times$ $\CCZ$ / $2.55\times$ 2Q-equivalent compression ($204 \to 80$ 2Q-equiv); in live 4,096-shot A/B execution on \texttt{ibm\_kingston}, this rescues 14-qubit MAX-3-SAT from Rank~\#3 to Unique Rank~\#1 ($23 \to 75$ counts, $0.5615\% \to 1.8311\%$, $300.0\times$ uniform, \textbf{$3.26\times$ gain}) and boosts 16-qubit MAX-3-SAT by \textbf{$3.50\times$} ($14 \to 49$ counts, $0.3418\% \to 1.1963\%$, $784.0\times$ uniform, Unique Rank~\#1).
+\end{abstract}
+
+\noindent\textbf{Keywords:} quantum circuit compilation; $T$-count optimization; Hidden Shift algorithm; bent functions; Dickson normal form; Margolus Toffoli; TODD; IBM Heron r2; IonQ Forte Enterprise.
+
+% ==============================================================================
+\section{Introduction and Related Work}
+\label{sec:intro}
+% ==============================================================================
+
+Quantum algorithms for algebraic and combinatorial problems frequently reduce to implementing diagonal Boolean phase oracles $U_f |x\rangle = (-1)^{f(x)} |x\rangle$ for low-degree polynomials $f:\F^n \to \F$. A canonical benchmark for such oracles is R\"otteler's Hidden Shift algorithm for bent functions~\cite{rotteler2010}, which determines an unknown shift $s \in \F^n$ from a single query to the shifted phase oracle $U_{f_s}$ ($f_s(x) = f(x \oplus s)$) and one call to the Walsh-dual oracle $U_{\tilde{f}}$, achieving an exponential query separation over classical algorithms. Beyond cryptography and Boolean-function theory~\cite{rothaus1976,carlet2021,mesnager2016}, cubic and higher-degree diagonal phase oracles are core subroutines in the Quantum Approximate Optimization Algorithm (QAOA) for MAX-3-SAT and cubic Polynomial Unconstrained Binary Optimization (PUBO)~\cite{farhi2014}, Grover search over structured predicates, and fault-tolerant magic-state resource benchmarks~\cite{amy2014,heyfron2019}.
+
+Despite the conceptual simplicity of R\"otteler's two-oracle circuit, compiling $U_f$ and $U_{\tilde{f}}$ onto either fault-tolerant Clifford+$T$ architectures or noisy intermediate-scale quantum (NISQ) processors presents an acute algebraic challenge. While a cubic bent function $f$ ($\deg(f)=3$) has a phase oracle composed solely of Clifford gates and $\CCZ$ gates, its Walsh dual $\tilde{f}$ generally exhibits strictly higher algebraic degree---up to $\deg(\tilde{f}) \le \lfloor (n+6)/4 \rfloor$ for general cubic bent functions~\cite{canteaut2002,carlet2021}, $\deg(\tilde{f}) = 4$ for odd-part non-$\Mclass$ rotation-symmetric bent functions $F_m$, and $\deg(\tilde{f}) = \Theta(\sqrt{n})$ inside the Jordan-flag rotation-symmetric family $\AJ(2^k)$~\cite{vono_jordan}. Synthesizing $U_{\tilde{f}}$ directly from the algebraic normal form (ANF) of $\tilde{f}$ requires multi-controlled phase gates $C^{d-1}Z$ ($d = \deg(\tilde{f})$); for instance, the $n=16$ quintic-dual witness \texttt{0x68719e73eff} in $\AJ(16)$ has $1{,}024$ degree-$5$, $576$ degree-$4$, and $320$ degree-$3$ monomials in its dual ANF, costing $>40{,}000\,T$-gates naively.
+
+In fault-tolerant compilation, non-Clifford $T$-gates dominate space-time overhead, motivating phase-polynomial synthesis~\cite{amy2014}, Gray-Synth CNOT parity networks~\cite{amy2018}, and Third-Order Duplicate-and-Destroy (TODD)~\cite{heyfron2019}. In NISQ compilation, however, two-qubit entangling gates ($\CX$/$\CZ$), hardware topology, SWAP routing overhead, and native compiler passes dominate circuit fidelity~\cite{maslov2016,wright2019}. A central theme of this work is that \emph{exploiting the exact algebraic structure of cubic and higher-degree bent oracles simultaneously yields asymptotically superior zero-ancilla Clifford+$T$ bounds and makes previously failing 14- and 16-qubit benchmarks succeed on live superconducting hardware}---while cross-platform benchmarking reveals that optimal low-level gate decompositions invert between heavy-hex superconducting chips and all-to-all trapped-ion processors.
+
+\paragraph{Summary of Contributions.}
+This paper develops a unified algebraic compilation framework for cubic and higher-degree dual phase oracles with \textbf{zero ancilla qubits}, accompanied by an end-to-end verification and cross-platform hardware study:
+\begin{enumerate}
+  \item \textbf{Closed-form $(4k+3)$ $T$-count for controlled symplectic forms (Theorem~\ref{thm:4k3}):} We construct an explicit zero-ancilla parity set $S_k$ of size $4k+3$ implementing $U(p,z) = \diag((-1)^{p\sum_{j=0}^{k-1} z_{2j} z_{2j+1}})$ up to diagonal Cliffords, saving $42.9\%$ of $T$-gates asymptotically over naive $7k$ synthesis. Combined with an exact circulant-radical proof of $\rk(R|_{E_{m-1}})$, this yields $T(U_{F_m}) \le 4m+2$ ($3\nmid m$) and $4m-6$ ($3\mid m$) for the infinite odd-part non-$\Mclass$ family $F_m$.
+  \item \textbf{Quadratic $O(n^2)$ non-Clifford complexity for $\AJ(2^k)$ (Theorem~\ref{thm:jordan_n2}):} Combining row-wise Dickson symplectic diagonalization, $4$-$T$ / $3$-$\CX$ Margolus relative-phase Toffolis ($\RCCX$) with exact adjoint phase cancellation across the diagonal middle block, and TODD on $c_J(x)$, we reduce the zero-ancilla $T$-count of every $f \in \AJ(2^k)$ from $O(n^3)$~\cite{vono_jordan} to $O(n^2)$. On the $n=16$ quintic-dual witness \texttt{0x68719e73eff}, $U_{\tilde{f}}$ drops from $>40{,}000\,T$ (naive) and $427\,T$ (raw Jordan) to exactly $103\,T$, verified across all $65{,}536$ states to error $1.313 \times 10^{-17}$.
+  \item \textbf{Half-$\CCZ$ factorization and $\Z_8$ TODD for cyclic cubics $c_m(t)$ (Theorem~\ref{thm:half_ccz}):} Pairing adjacent cyclic triples halves the $\CCZ$ count ($m \to m/2$, depth-$2$ $\CCZ$ per oracle for $4\mid m$) while preserving $4$-qubit ring locality, whereas exact $\Z_8$ TODD compresses $c_8$ from $56\,T$ to $21\,T$ ($42\,T$ total vs.\ $112\,T$ naive) at the cost of $190$ non-local two-qubit gates---quantifying a crisp NISQ-versus-FTQC compilation tradeoff.
+  \item \textbf{Cross-platform hardware validation across 23 real QPU jobs (Sections~\ref{sec:hardware}--\ref{sec:max3sat}):} Executing verified circuits on IBM \texttt{ibm\_kingston} (19 jobs: 15 bent Hidden Shift + 4 non-bent MAX-3-SAT A/B), IBM \texttt{ibm\_fez} (1 job), and IonQ \texttt{Forte Enterprise} (3 jobs), we demonstrate: (i)~a $10.56\times$ fidelity boost on $10\text{q}$ non-$\Mclass$ $F_5$ on \texttt{ibm\_kingston} ($2.54\% \to 26.81\%$) and $5/5$ Rank~\#1 multi-shift recovery ($15.59\% \pm 6.54\%$); (ii)~an architecture-dependent compilation inversion on IonQ ($20.00\%$ naive vs.\ $13.00\%$ Margolus-$R_y$) due to phase-polynomial fusion breakage; (iii)~resurrection of $16\text{q}$ $c_8$ on \texttt{ibm\_kingston} from $0.00\%$ to Unique Rank~\#1 ($9/4{,}096 = 0.22\%$, $144.0\times$ uniform, $p = 3.79\times 10^{-17}$) via Half-$\CCZ$; (iv)~the first $14\text{q}$ non-$\Mclass$ quartic-dual ($F_7$, $\deg(\tilde{f})=4$, $0$ ancillas, $0$ $C^3Z$) Rank~\#1 recovery on real hardware ($8/4{,}096 = 0.20\%$, $32.0\times$ uniform, $p = 3.03\times 10^{-10}$); and (v)~live $3.26\times$ ($14\text{q}$, Rank~\#3 $\to$ Unique Rank~\#1) and $3.50\times$ ($16\text{q}$, Unique Rank~\#1, $784.0\times$ uniform) A/B hardware gains on non-bent cubic MAX-3-SAT phase oracles.
+\end{enumerate}
+
+% ==============================================================================
+\section{Mathematical Preliminaries}
+\label{sec:prelim}
+% ==============================================================================
+
+\subsection{Bent Functions and R\"otteler's Hidden Shift Algorithm}
+
+For even $n = 2m$, a Boolean function $f:\F^n \to \F$ is \emph{bent}~\cite{rothaus1976,carlet2021} if its Walsh--Hadamard transform
+\begin{equation}
+  W_f(\omega) = \sum_{x \in \F^n} (-1)^{f(x) \oplus \omega \cdot x}, \qquad \omega \in \F^n,
+\end{equation}
+satisfies $|W_f(\omega)| = 2^m$ for all $\omega \in \F^n$. The \emph{Walsh dual} $\tilde{f}:\F^n \to \F$ is uniquely defined by $W_f(\omega) = 2^m (-1)^{\tilde{f}(\omega)}$ and is itself bent with $\tilde{\tilde{f}} = f$. The \emph{completed Maiorana--McFarland class} $\Mclass$ consists of all functions extended-affine equivalent to $f(a,b) = \pi(a)\cdot b \oplus g(a)$ for a permutation $\pi$ of $\F^m$ and $g:\F^m \to \F$. A function $f$ is \emph{rotation-symmetric} (RS) if $f(\rot_n(x)) = f(x)$, where $\rot_n(x_0,\dots,x_{n-1}) = (x_{n-1},x_0,\dots,x_{n-2})$.
+
+Given oracle access to the shifted phase unitary $U_{f_s}|x\rangle = (-1)^{f(x \oplus s)}|x\rangle$ (implemented as $X^s U_f X^s$) and the dual phase unitary $U_{\tilde{f}}|w\rangle = (-1)^{\tilde{f}(w)}|w\rangle$, R\"otteler's Hidden Shift circuit~\cite{rotteler2010} acts on $|0^n\rangle$ as
+\begin{equation}
+  H^{\otimes n}\, U_{\tilde{f}}\, H^{\otimes n}\, U_{f_s}\, H^{\otimes n} |0^n\rangle = |s\rangle,
+\end{equation}
+returning $s$ deterministically in a single query. Throughout our hardware benchmarks, we enforce \emph{strict black-box oracle separation} by inserting an explicit \texttt{barrier q;} between $U_{f_s}$ and $H^{\otimes n} U_{\tilde{f}} H^{\otimes n}$, preventing the backend transpiler from cancelling or fusing gates across the oracle boundary.
+
+\subsection{Phase Polynomials over $\Z_8$ and Dickson Normal Form}
+
+Every diagonal circuit over $\{\CX, S, S^\dagger, Z, \CZ, T, T^\dagger\}$ implements a phase polynomial modulo $8$~\cite{amy2014,heyfron2019}. Specifically, a set $S \subseteq \F^n \setminus \{0\}$ of distinct nonzero parity vectors corresponds to the diagonal unitary
+\begin{equation}
+  V_S = \diag\!\left(\exp\!\left(i\frac{\pi}{4}\sum_{s \in S} (s \cdot x)\right)\right),
+\end{equation}
+which is synthesizable with $|S|$ $T$-gates and zero ancillas by computing each parity $s\cdot x$ in-place via $\CX$ gates, applying $T$, and uncomputing (or globally via Gray-Synth~\cite{amy2018}). Using the exact integer identity for Boolean XOR of bits $b_1,\dots,b_r \in \{0,1\}$,
+\begin{equation}
+  \bigoplus_{u=1}^{r} b_u = \frac{1 - \prod_{u=1}^{r}(1 - 2 b_u)}{2}
+  \equiv \sum_{u} b_u - 2\sum_{u<v} b_u b_v + 4\sum_{u<v<w} b_u b_v b_w \pmod{8},
+  \label{eq:xor_mod8}
+\end{equation}
+expanding $\sum_{s\in S}(s\cdot x) \pmod 8$ gives the exact criterion for $V_S$ to implement a cubic phase oracle $U_f = \diag((-1)^{f(x)})$ (where $f(x) = \bigoplus_{i<j<\ell} T_{ij\ell} x_i x_j x_\ell$ modulo degree $\le 2$) up to a diagonal Clifford operator in $\{S, S^\dagger, Z, \CZ\}$:
+\begin{lemma}[Exact $\Z_8$ Cubic Phase-Polynomial Criterion~\cite{amy2014,heyfron2019}]
+\label{lem:z8_criterion}
+A parity set $S \subseteq \F^n \setminus \{0\}$ synthesizes $\diag((-1)^{f(x)})$ up to a diagonal Clifford unitary $\{S, S^\dagger, Z, \CZ\}$ with $|S|$ $T$-gates and $0$ ancillas if and only if for all $0 \le i < j < \ell < n$:
+\begin{align}
+  \sum_{s \in S} s_i &\equiv 0 \pmod{2}, &
+  \sum_{s \in S} s_i s_j &\equiv 0 \pmod{2}, &
+  \sum_{s \in S} s_i s_j s_\ell &\equiv T_{ij\ell} \pmod{2}.
+  \label{eq:todd_invariants}
+\end{align}
+\end{lemma}
+\begin{proof}
+By~\eqref{eq:xor_mod8}, $\sum_{s\in S}(s\cdot x) \equiv \sum_i L_i x_i - 2\sum_{i<j} Q_{ij} x_i x_j + 4\sum_{i<j<\ell} C_{ij\ell} x_i x_j x_\ell \pmod 8$, where $L_i = \sum_s s_i$, $Q_{ij} = \sum_s s_i s_j$, and $C_{ij\ell} = \sum_s s_i s_j s_\ell$. Because $S, Z, S^\dagger$ contribute $2\alpha_i x_i \pmod 8$ and $\CZ$ contributes $4\beta_{ij} x_i x_j \pmod 8$, the difference $\sum_{s\in S}(s\cdot x) - 4f(x) \pmod 8$ is a diagonal Clifford phase if and only if $L_i$ is even, $2Q_{ij} \equiv 0 \pmod 4$ (i.e., $Q_{ij}$ is even), and $C_{ij\ell} \equiv T_{ij\ell} \pmod 2$.
+\end{proof}
+
+To minimize quadratic forms appearing inside cubic oracles, we invoke Dickson's classical normal form over $\F$~\cite{dickson1901}:
+\begin{lemma}[Dickson Symplectic Normal Form]
+\label{lem:dickson}
+Let $Q:\F^d \to \F$ be a quadratic form with associated alternating bilinear polar form $B_Q(u,v) = Q(u\oplus v) \oplus Q(u) \oplus Q(v) \oplus Q(0)$. Then $\rk(B_Q) = 2k$ is even ($0 \le k \le \lfloor d/2 \rfloor$), and there exists an invertible matrix $M \in \mathrm{GL}(d,\F)$ (synthesizable in-place via $\CX$ gates) such that in coordinates $z = Mx$,
+\begin{equation}
+  Q(M^{-1}z) = \bigoplus_{j=0}^{k-1} z_{2j} z_{2j+1} \oplus \ell(z) \oplus c_0,
+\end{equation}
+where $\ell$ is linear and $c_0 \in \F$.
+\end{lemma}
+
+\subsection{Three Structured Cubic Bent Function Families}
+\label{sec:families}
+
+Our theorems and hardware experiments target three infinite families of cubic bent functions:
+
+\paragraph{1. Odd-part non-$\Mclass$ RS bent family $F_m$ ($N = 2m$, odd $m \ge 5$).}
+For odd $m \ge 5$, decompose $\F^m = E_{m-1} \oplus \langle \mathbf{1} \rangle$, where $E_{m-1} = \{y \in \F^m : \parf(y) = 0\}$ has even dimension $m-1$, $\parf(z) = \bigoplus_{i=0}^{m-1} z_i$, and $\mathbf{1} = (1,\dots,1) \notin E_{m-1}$. Define the cubic RS block function $h_m:\F^m \to \F$ by
+\begin{equation}
+  h_m(z) = \begin{cases}
+    Q_1(z) := \bigoplus_{i=0}^{m-1} z_i z_{i+1}, & \parf(z) = 0,\\
+    Q_2(z) := \bigoplus_{i=0}^{m-1} z_i z_{i+2}, & \parf(z) = 1,
+  \end{cases}
+  \qquad (\text{indices mod } m),
+\end{equation}
+and set
+\begin{equation}
+  F_m(a,b) = h_m(a) \oplus h_m(b) \oplus \parf(a)\,\parf(b), \qquad (a,b) \in \F^m \times \F^m.
+  \label{eq:Fm_def}
+\end{equation}
+For $m \ge 5$ odd with $3\nmid m$ (e.g., $m=5,7$), $F_m$ is a cubic bent function lying strictly outside the completed Maiorana--McFarland class $\Mclass$ whose Walsh dual $\tilde{F}_m$ has algebraic degree $4$ (quartic dual). Crucially, in the dual parity-complement coordinates $(w_a, w_b) \mapsto ((u, p_a), (v, p_b))$ with $u, v \in E_{m-1}$ and $p_a, p_b \in \F$, the dual admits the exact block-coupled representation
+\begin{equation}
+  \tilde{F}_m\bigl((u, p_a), (v, p_b)\bigr) = h_0^*(u) \oplus h_0^*(v) \oplus \bigl(p_a \oplus C(u)\bigr)\bigl(p_b \oplus C(v)\bigr),
+  \label{eq:Fm_dual}
+\end{equation}
+where $h_0^*, h_1^*$ are quadratic duals on $E_{m-1}$ and $C := h_0^* \oplus h_1^*$ is quadratic on $E_{m-1}$. Thus the quartic product $C(u)C(v)$ arises solely from a \emph{single} central $\CZ(p_a, p_b)$ conjugated by in-place computation and uncomputation of $p_a \leftarrow p_a \oplus C(u)$ and $p_b \leftarrow p_b \oplus C(v)$---requiring \textbf{zero ancillas and zero $C^3Z$ gates}.
+
+\paragraph{2. Jordan-flag RS cubic bent family $\AJ(2^k)$ ($n = 2^k$, $m = 2^{k-1}$, $k \ge 2$).}
+Identify $\F^m \cong \F[x]/(x^m - 1) \cong \F[u]/(u^m)$ ($u = x+1$) with cyclic shift $S = \rot_m$ and nilpotent operator $N = S + I$. Every $f \in \AJ(2^k)$ has Maiorana--McFarland antipodal form~\cite{vono_jordan}
+\begin{equation}
+  f(s, s \oplus t) = \lambda(t) \cdot s \oplus c(t), \qquad
+  \lambda(t) = \mathbf{1} \oplus t \oplus L(t) \oplus \sum_{\substack{0 < a < b < m \\ a+b \ge m}} c_{a,b} \bigl(N^a t \odot N^b t\bigr),
+\end{equation}
+with $\deg(c) \le 3$ and $t \cdot \lambda(t) \equiv 0$. In the involutive Jordan basis $U$ (columns $u^r = N^r e_0$, $U^2 = I$), the conjugated map $\lambda_J := U \circ \lambda \circ U$ is strictly unitriangular of degree $\le 2$:
+\begin{equation}
+  \lambda_J(x)_r = x_r \oplus P_r(x_0, \dots, x_{r-1}), \qquad \deg(P_r) \le 2, \quad 0 \le r \le m-1,
+  \label{eq:jordan_unitri}
+\end{equation}
+and $c_J := c \circ U$ has $\deg(c_J) \le 3$. While $\max_{f \in \AJ(2^k)} \deg(\tilde{f}) = \Theta(\sqrt{n})$ (attaining $\deg(\tilde{f})=5$ at $n=16$ via witness \texttt{0x68719e73eff}), the Walsh dual simplifies in $(w_a, w_b)$ to
+\begin{equation}
+  \tilde{f}(w_a, w_b) = w_b \cdot \lambda^{-1}(w_a \oplus w_b) \oplus c\bigl(\lambda^{-1}(w_a \oplus w_b)\bigr).
+  \label{eq:jordan_dual}
+\end{equation}
+
+\paragraph{3. Linear-slope cyclic cubic bent family $c_m$ ($N = 2m$, $m \ge 4$).}
+Taking $\lambda(t) = t$ (linear slope) and the cyclic cubic phase
+\begin{equation}
+  c_m(t) = \bigoplus_{i=0}^{m-1} t_i t_{i+1} t_{i+2} \qquad (\text{indices mod } m),
+\end{equation}
+defines the RS cubic bent function $f_{c_m}(a,b) = a \cdot b \oplus c_m(a \oplus b)$ on $N = 2m$ qubits, whose Walsh dual is $\tilde{f}_{c_m}(w_a, w_b) = w_a \cdot w_b \oplus c_m(w_a \oplus w_b \oplus \mathbf{1})$ ($\deg(\tilde{f}_{c_m}) = 3$). We benchmark $m=4$ ($8$ qubits) and $m=8$ ($16$ qubits) extensively across three quantum processors.
+
+% ==============================================================================
+\section{Algebraic Compilation Theorems and Proofs}
+\label{sec:theorems}
+% ==============================================================================
+
+\subsection{Theorem 1: Closed-Form $(4k+3)$ $T$-Count for Controlled Symplectic Forms and $U_{F_m}$}
+
+\begin{theorem}[Closed-Form $(4k+3)$ $T$-Count for Controlled Symplectic Forms]
+\label{thm:4k3}
+For every integer $k \ge 1$, let $z = (z_0,\dots,z_{2k-1}) \in \F^{2k}$ and $p \in \F$. Define recursively the sets $A_k \subset \F^{2k} \setminus \{0\}$ and $S_k \subset \F^{2k+1} \setminus \{0\}$ (with $e_p$ denoting the basis vector of coordinate $p$) by
+\begin{equation}
+  A_1 = \{e_0, e_1, e_0 \oplus e_1\}, \qquad
+  A_k = \{e_{2k-2}, e_{2k-1}\} \cup \bigl((e_{2k-2} \oplus e_{2k-1}) \oplus A_{k-1}\bigr), \qquad
+  S_k = \{e_p\} \cup A_k \cup (e_p \oplus A_k).
+  \label{eq:Sk_def}
+\end{equation}
+Then $|S_k| = 4k+3$, and $S_k$ yields an exact zero-ancilla Clifford+$T$ synthesis of the controlled symplectic phase unitary
+\begin{equation}
+  U(p, z) = \diag\!\left((-1)^{p \sum_{j=0}^{k-1} z_{2j} z_{2j+1}}\right)
+\end{equation}
+using exactly $4k+3$ $T$-gates (saving $42.9\%$ asymptotically over the naive $7k$ count of $k$ independent $\CCZ$ gates).
+\end{theorem}
+
+\begin{proof}
+We first prove by induction on $k \ge 1$ that $A_k \subset \F^{2k} \setminus \{0\}$ satisfies:
+\begin{enumerate}
+  \item[(i)] $|A_k| = 2k+1$ (odd);
+  \item[(ii)] $\sum_{a \in A_k} a_i \equiv 0 \pmod{2}$ for every $0 \le i < 2k$;
+  \item[(iii)] for every $0 \le i < j < 2k$, $\sum_{a \in A_k} a_i a_j \equiv 1 \pmod{2}$ if $(i,j) = (2r, 2r+1)$ for some $0 \le r < k$, and $\equiv 0 \pmod{2}$ otherwise.
+\end{enumerate}
+\emph{Base case ($k=1$):} $A_1 = \{e_0, e_1, e_0 \oplus e_1\}$ has $|A_1| = 3$, $0 \notin A_1$, coordinate sums $\sum_{a\in A_1} a_0 = \sum_{a\in A_1} a_1 = 2 \equiv 0 \pmod{2}$, and unique pair sum $\sum_{a\in A_1} a_0 a_1 = 1 \equiv 1 \pmod{2}$.
+
+\emph{Inductive step ($k-1 \to k$):} Let $v_k := e_{2k-2} \oplus e_{2k-1}$ and $B_k := v_k \oplus A_{k-1}$. Every vector in $B_k$ has both bits $2k-2, 2k-1$ equal to $1$ and nonzero support in $\{0,\dots,2k-3\}$ (since $0 \notin A_{k-1}$), so $B_k$ is disjoint from $\{e_{2k-2}, e_{2k-1}\}$ and $0 \notin A_k$. Thus $|A_k| = 2 + |A_{k-1}| = 2 + (2k-1) = 2k+1$, establishing (i). For (ii): if $i < 2k-2$, then $\sum_{a \in A_k} a_i = \sum_{a \in A_{k-1}} a_i \equiv 0 \pmod{2}$; if $i \in \{2k-2, 2k-1\}$, then $a_i = 1$ on $e_i$ and on every vector of $B_k$, giving $1 + |A_{k-1}| = 2k \equiv 0 \pmod{2}$. For (iii):
+\begin{itemize}
+  \item if $i < j < 2k-2$, $\sum_{a \in A_k} a_i a_j = \sum_{a \in A_{k-1}} a_i a_j$, which satisfies (iii) by induction;
+  \item if $i < 2k-2$ and $j \in \{2k-2, 2k-1\}$, $a_i a_j = 1$ exclusively on $\{v_k \oplus a : a \in A_{k-1},\, a_i = 1\}$, so $\sum_{a \in A_k} a_i a_j = \sum_{a \in A_{k-1}} a_i \equiv 0 \pmod{2}$ by (ii) for $k-1$;
+  \item if $(i,j) = (2k-2, 2k-1)$, $a_i a_j = 1$ exclusively on $B_k$, giving $|B_k| = |A_{k-1}| = 2k-1 \equiv 1 \pmod{2}$.
+\end{itemize}
+This completes the induction.
+
+Now consider $S_k = \{e_p\} \cup A_k \cup (e_p \oplus A_k)$. Since $0 \notin A_k$, the three subsets are pairwise disjoint and $|S_k| = 1 + 2|A_k| = 4k+3$. Equivalently, by~\eqref{eq:xor_mod8} taken modulo $4$, properties (ii)--(iii) yield
+\begin{equation}
+  \sum_{a \in A_k} (a \cdot z) \equiv 2 L_k(z) + 2 \sum_{j=0}^{k-1} z_{2j} z_{2j+1} \pmod{4}
+\end{equation}
+for a linear Boolean form $L_k(z) = \sum_i \bigl(\frac{1}{2}\sum_{a\in A_k} a_i\bigr) z_i$. Using $p \oplus b = p + b - 2pb$ for every bit $b = a \cdot z$, summing over $S_k$ modulo $8$ gives
+\begin{align}
+  \sum_{s \in S_k} \bigl(s \cdot (p, z)\bigr)
+  &= p + \sum_{a \in A_k} (a \cdot z) + \sum_{a \in A_k} \bigl(p + (a\cdot z) - 2p(a\cdot z)\bigr) \nonumber\\
+  &= (2k+2)p + 2\sum_{a\in A_k}(a\cdot z) - 2p\sum_{a\in A_k}(a\cdot z) \nonumber\\
+  &\equiv (2k+2)p + 4 L_k(z) + 4\sum_{j=0}^{k-1} z_{2j} z_{2j+1} + 4p L_k(z) + 4p\sum_{j=0}^{k-1} z_{2j} z_{2j+1} \pmod{8}.
+\end{align}
+Every term except $4p\sum_{j=0}^{k-1} z_{2j} z_{2j+1}$ is an even multiple of linear terms ($S^{k+1}$ on $p$, $Z$ on $L_k(z)$) or a multiple of $4$ times quadratic terms ($\CZ$ gates), i.e., a pure diagonal Clifford operator. Cancelling this exact Clifford remainder yields $U(p,z)$ with $|S_k| = 4k+3$ $T$-gates and $0$ ancillas.
+\end{proof}
+
+\begin{corollary}[Zero-Ancilla $T$-Count of $U_{F_m}$]
+\label{cor:UFm}
+For every odd integer $m \ge 5$, the odd-part non-$\Mclass$ RS bent phase oracle $U_{F_m}$ on $N = 2m$ qubits admits a zero-ancilla Clifford+$T$ implementation with $T$-count
+\begin{equation}
+  T(U_{F_m}) \le \begin{cases}
+    4m + 2, & \text{if } 3 \nmid m,\\
+    4m - 6, & \text{if } 3 \mid m.
+  \end{cases}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Write $a = y \oplus p\mathbf{1}$ with $y \in E_{m-1}$ and $p = \parf(a) \in \F$. Since $m$ is odd and $\sum_{i=0}^{m-1} y_i = 0$ on $E_{m-1}$, $Q_2(y \oplus \mathbf{1}) = Q_2(y) \oplus \sum_{i=0}^{m-1}(y_i \oplus y_{i+2}) \oplus m = Q_2(y) \oplus 1$. Hence
+\begin{equation}
+  h_m(y \oplus p\mathbf{1}) = Q_1(y) \oplus p \cdot \bigl(R(y) \oplus 1\bigr), \qquad R := Q_1 \oplus Q_2.
+\end{equation}
+The alternating polar matrix of $R$ on $\F^m$ is the circulant operator $C = (S + S^{-1}) + (S^2 + S^{-2})$ in $\F[S]/(S^m - 1)$, which factors over $\F$ as
+\begin{equation}
+  C = S^{-2}(S^4 + S^3 + S + 1) = S^{-2}(S + 1)(S^3 + 1).
+\end{equation}
+Since $S^{-2}$ is invertible and $\ker(S + 1) = \langle \mathbf{1} \rangle$ meets $E_{m-1}$ trivially ($m$ odd), the radical of $R|_{E_{m-1}}$ is $\rad(R|_{E_{m-1}}) = \ker(S^3 + 1) \cap E_{m-1}$. If $3 \nmid m$, then $\gcd(S^3+1, S^m+1) = S+1$, so $\ker(S^3+1) = \langle\mathbf{1}\rangle$ and $\dim\rad(R|_{E_{m-1}}) = 0$, giving $\rk(R|_{E_{m-1}}) = m-1$. If $3 \mid m$, then $\gcd(S^3+1, S^m+1) = S^3+1$, so $\ker(S^3+1)$ consists of all period-$3$ vectors $(c_0,c_1,c_2,\dots)$ (dimension $3$), and intersecting with $E_{m-1}$ imposes $c_0 \oplus c_1 \oplus c_2 = 0$ (since $m/3$ is odd), leaving $\dim\rad(R|_{E_{m-1}}) = 2$ and $\rk(R|_{E_{m-1}}) = m-3$.
+
+By Lemma~\ref{lem:dickson}, an in-place CNOT map transforms $R|_{E_{m-1}}$ to $\sum_{j=0}^{k-1} z_{2j} z_{2j+1}$ (modulo linear/constant terms) with $k = (m-1)/2$ ($3\nmid m$) or $k = (m-3)/2$ ($3\mid m$). Applying Theorem~\ref{thm:4k3} independently to $h_m(a)$ and $h_m(b)$ (plus one Clifford $\CZ$ for $\parf(a)\parf(b)$) uses $2(4k+3)$ $T$-gates, which equals $4m+2$ when $3\nmid m$ and $4m-6$ when $3\mid m$.
+\end{proof}
+
+Table~\ref{tab:thm1_Fm} reports exact resource counts for $m = 5, 7, 9, 11, 13, 15$. Every $S_k$ for $k=1,\dots,5$ was exhaustively verified over all $2^{2k+1}$ inputs modulo $8$, and algebraically verified across all triples, pairs, and singletons up to $k=8$ in \texttt{verify\_theorem\_4k\_plus\_3\_and\_quintic.py}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact zero-ancilla $T$-count reduction for the odd-part non-$\Mclass$ RS bent family $F_m$ ($N=2m$) via Dickson normal form and Theorem~\ref{thm:4k3}.}
+\label{tab:thm1_Fm}
+\small
+\begin{tabular}{@{}rrccrrrrr@{}}
+\toprule
+$m$ & $N=2m$ & $3\mid m$ & $\rk(R|_{E})$ & Dickson $\CCZ$/blk & Naive $T$/blk & $(4k+3)$ $T$/blk & Total $T(U_{F_m})$ & Savings \\
+\midrule
+5  & 10 & No  & 4  & 2 & 14 & \textbf{11} & \textbf{22} & 21.4\% \\
+7  & 14 & No  & 6  & 3 & 21 & \textbf{15} & \textbf{30} & 28.6\% \\
+9  & 18 & Yes & 6  & 3 & 21 & \textbf{15} & \textbf{30} & 28.6\% \\
+11 & 22 & No  & 10 & 5 & 35 & \textbf{23} & \textbf{46} & 34.3\% \\
+13 & 26 & No  & 12 & 6 & 42 & \textbf{27} & \textbf{54} & 35.7\% \\
+15 & 30 & Yes & 12 & 6 & 42 & \textbf{27} & \textbf{54} & 35.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------
+\subsection{Theorem 2: $O(n^2)$ Non-Clifford Complexity for $\AJ(2^k)$ (Zero Ancillas)}
+
+In our companion work~\cite{vono_jordan}, inverting the unitriangular map $\lambda_J(x)_r = x_r \oplus P_r(x_0,\dots,x_{r-1})$ ($r=0,\dots,m-1$) monomial-by-monomial required up to $\sum_{r=2}^{m-1}\binom{r}{2} = \binom{m}{3} = O(n^3)$ $\CCX$ gates, and synthesizing $U_{c_J}$ directly required up to $\binom{m}{3} = O(n^3)$ $\CCZ$ gates. We now collapse both bottlenecks to $O(n^2)$ with zero ancillas.
+
+\begin{lemma}[Exact Adjoint Relative-Phase Cancellation]
+\label{lem:margolus_cancel}
+Let $V$ be any monomial unitary on $m$ qubits, i.e., $V|y\rangle = e^{i\phi(y)}|\pi(y)\rangle$ for a bijection $\pi:\F^m \to \F^m$ and real phases $\phi(y) \in \mathbb{R}$. Let $D = \sum_{x,z} d(x,z)|x,z\rangle\langle x,z|$ be any diagonal unitary on $2m$ qubits. Then
+\begin{equation}
+  (V^\dagger \otimes I)\, D\, (V \otimes I) |y, z\rangle = d\bigl(\pi(y), z\bigr) |y, z\rangle.
+\end{equation}
+In particular, replacing every standard $7$-$T$ $\CCX$ gate in a classical reversible bijection with the $4$-$T$ / $3$-$\CX$ Clifford+$T$ relative-phase Toffoli
+\begin{equation}
+  \RCCX_{4T}(a,b;t) := H_t\, T_t^\dagger\, \CX_{b\to t}\, T_t\, \CX_{a\to t}\, T_t^\dagger\, \CX_{b\to t}\, T_t\, H_t
+  \label{eq:rccx_4T}
+\end{equation}
+(or its $3$-$\CX$ $R_y(\pm\pi/4)$ Margolus variant~\cite{maslov2016}) and uncomputing with the exact adjoint $V^\dagger$ cancels every relative phase identically across all $2^{2m}$ computational basis states.
+\end{lemma}
+
+\begin{proof}
+Direct evaluation of~\eqref{eq:rccx_4T} on each control pair $(a,b)\in\F^2$ gives the target-$t$ operator: $I$ for $(0,0)$ and $(0,1)$; $HXH = Z$ for $(1,0)$; and $H(T^\dagger X T X T^\dagger X T)H = Y$ for $(1,1)$. Hence $\RCCX_{4T}|a,b,t\rangle = e^{i\theta(a,b,t)}|a,b,t\oplus ab\rangle$ is a monomial unitary. Because the composition of monomial unitaries ($\CX$, $X$, $\RCCX_{4T}$) is again a monomial unitary $V|y\rangle = e^{i\phi(y)}|\pi(y)\rangle$, we obtain
+\[
+  (V^\dagger \otimes I) D (V \otimes I)|y,z\rangle
+  = (V^\dagger \otimes I)\, d(\pi(y),z) e^{i\phi(y)}|\pi(y),z\rangle
+  = d(\pi(y),z) e^{i\phi(y)} e^{-i\phi(y)} |y,z\rangle
+  = d(\pi(y),z)|y,z\rangle. \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[$O(n^2)$ Non-Clifford Complexity for $\AJ(2^k)$]
+\label{thm:jordan_n2}
+For every $k \ge 2$ ($n = 2^k$, $m = n/2$) and every bent function $f \in \AJ(2^k)$ (whose dual degree may grow as $\deg(\tilde{f}) = \Theta(\sqrt{n})$), both $U_f$ and $U_{\tilde{f}}$ admit exact \textbf{zero-ancilla} Clifford+$T$ circuits using exclusively gates of arity $\le 3$ and total $T$-count
+\begin{equation}
+  T(U_{\tilde{f}}) \le 8\left\lfloor \frac{(m-1)^2}{4} \right\rfloor + (m^2 + 2m - 8) \le 3m^2 - 2m - 6 < \frac{3}{4}n^2 = O(n^2).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+From~\eqref{eq:jordan_dual}, applying the Clifford CNOT network $L_{\mathrm{lin}}:(w_a,w_b) \mapsto (U(w_a\oplus w_b), U^T w_b)$ maps $w_b \cdot \lambda^{-1}(w_a\oplus w_b) \oplus c(\lambda^{-1}(w_a\oplus w_b))$ to $z \cdot \lambda_J^{-1}(y) \oplus c_J(\lambda_J^{-1}(y))$ (since $U^2 = I$). Thus
+\begin{equation}
+  U_{\tilde{f}} = L_{\mathrm{lin}}^\dagger \bigl(\mathcal{U}_{\lambda_J^{-1}}^\dagger \otimes I\bigr) \bigl(\CZ_{y,z} \cdot U_{c_J}(y)\bigr) \bigl(\mathcal{U}_{\lambda_J^{-1}} \otimes I\bigr) L_{\mathrm{lin}},
+\end{equation}
+where $\CZ_{y,z} = \prod_{i=0}^{m-1} \CZ(y_i, z_i)$ and $U_{c_J}(y)$ form a purely diagonal middle operator $D$.
+
+\emph{Step 1 (Row-wise Dickson + Margolus $\RCCX$ for $\mathcal{U}_{\lambda_J^{-1}}$).}
+Because $\lambda_J(x)_r = x_r \oplus P_r(x_0,\dots,x_{r-1})$ is unitriangular, processing $r = 0, 1, \dots, m-1$ sequentially computes $x_r = y_r \oplus P_r(x_0,\dots,x_{r-1})$ in-place on register $y$. At step $r \ge 2$, the quadratic form $P_r$ on the $r$ already-inverted qubits $\{0,\dots,r-1\}$ has alternating rank $2k_r \le 2\lfloor r/2\rfloor$. By Lemma~\ref{lem:dickson}, an in-place CNOT map $M_{d,r}$ on $\{0,\dots,r-1\}$ reduces $P_r$ to $k_r$ disjoint products $u_{2j}u_{2j+1}$ plus linear/constant terms; each product is XORed into qubit $r$ via a single $4$-$T$ $\RCCX_{4T}$ gate, and $M_{d,r}^{-1}$ restores $\{0,\dots,r-1\}$. Summing over $r=2,\dots,m-1$ gives at most $\sum_{r=2}^{m-1} \lfloor r/2\rfloor = \lfloor (m-1)^2/4\rfloor$ $\RCCX_{4T}$ gates per pass. By Lemma~\ref{lem:margolus_cancel}, conjugating $D$ by $\mathcal{U}_{\lambda_J^{-1}}$ and $\mathcal{U}_{\lambda_J^{-1}}^\dagger$ cancels all relative phases identically, costing at most $2 \cdot 4 \lfloor(m-1)^2/4\rfloor = 8\lfloor(m-1)^2/4\rfloor \le 2(m-1)^2$ $T$-gates.
+
+\emph{Step 2 (Dickson + Theorem~\ref{thm:4k3} for $U_{c_J}$).}
+Factor the degree-$3$ part of $c_J(x)$ on $m$ qubits as
+\begin{equation}
+  c_J^{(3)}(x) = \bigoplus_{i=0}^{m-3} x_i\, Q_i(x_{i+1},\dots,x_{m-1}),
+\end{equation}
+where each $Q_i$ is quadratic in $t_i := m-1-i$ variables ($2 \le t_i \le m-1$). Applying Lemma~\ref{lem:dickson} to $Q_i$ on $\{x_{i+1},\dots,x_{m-1}\}$ yields $\kappa_i \le \lfloor t_i/2 \rfloor$ disjoint pairs; by Theorem~\ref{thm:4k3}, each controlled symplectic form $x_i Q_i$ uses at most $4\kappa_i + 3 \le 2t_i + 3$ $T$-gates with $0$ ancillas (or $0$ if $\kappa_i=0$). Summing over $t = 2,\dots,m-1$ yields
+\begin{equation}
+  T(U_{c_J}) \le \sum_{t=2}^{m-1} (2t + 3) = (m-1)m - 2 + 3(m-2) = m^2 + 2m - 8.
+\end{equation}
+Adding Steps~1 and~2 gives $T(U_{\tilde{f}}) \le 2(m-1)^2 + (m^2 + 2m - 8) = 3m^2 - 2m - 6 < \frac{3}{4}n^2$. The same bound applies to $U_f$ (with $\lambda_J$ in reverse row order $r=m-1,\dots,0$).
+\end{proof}
+
+\paragraph{Explicit 65,536-State Verification on the $n=16$ Quintic-Dual Witness \texttt{0x68719e73eff}.}
+In practice, replacing Step~2 with exact $\Z_8$ TODD optimization on $c_J(x)$ reduces the $T$-count well below the worst-case bound. For the $n=16$ quintic-dual witness \texttt{0x68719e73eff} ($\deg(\tilde{f})=5$, $1{,}024$ $C^4Z$ + $576$ $C^3Z$ + $320$ $\CCZ$ in naive dual ANF), the row-wise Dickson ranks of $\lambda_J^{-1}$ across $r = 0,\dots,7$ reduce the raw quadratic monomial counts $(0,0,1,2,2,4,2,8)$ ($19$ $\CCX$/pass) to symplectic pair counts $(0,0,1,1,1,2,2,3)$ ($10$ $\RCCX_{4T}$/pass), cutting the two-pass inversion from $38$ $\CCX$ ($266\,T$, $228$ Toffoli-internal $\CX$) to $20$ $\RCCX_{4T}$ ($80\,T$, $60$ Toffoli-internal $\CX$, a $3.80\times$ Toffoli-internal $\CX$ reduction; including all $142$ Clifford linear and Dickson basis-change $\CX$ gates across both passes, the total $\lambda_J^{-1}+\lambda_J$ inversion uses $202\,\CX$). Simultaneously, exact TODD compresses the $23$ cubic monomials of $c_J(x)$ from $161\,T$ ($S_0 = 41\,T$) to exactly \textbf{$23\,T$} (an $85.7\%$ cut). As summarized in Table~\ref{tab:quintic}, the complete zero-ancilla $U_{\tilde{f}}$ circuit uses only \textbf{$103\,T$-gates}---a \textbf{$4.15\times$ reduction} ($75.9\%$ cut) over~\cite{vono_jordan}. In full complex statevector simulation (\texttt{verify\_16q\_quintic\_jordan\_circuit.py}), all $65{,}536$ amplitudes of $U_{\tilde{f}}|+\rangle^{\otimes 16}$ match $(-1)^{\tilde{f}(w)}/256$ to maximum amplitude error \textbf{$1.313 \times 10^{-17}$} (global phase $+1.0000 + 0.0000i$), and the full 16-qubit Hidden Shift circuit recovers $s = \texttt{0xcafe}$ with probability \textbf{$1.000000000000$}.
+
+\begin{table}[ht]
+\centering
+\caption{Zero-ancilla compilation of the $n=16$ quintic-dual oracle $U_{\tilde{f}}$ for witness \texttt{0x68719e73eff} ($\deg(\tilde{f})=5$), verified across all $65{,}536$ states to max error $1.313 \times 10^{-17}$.}
+\label{tab:quintic}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlr r@{}}
+\toprule
+Compilation Strategy for $U_{\tilde{f}}$ & Anc. & $C^4Z$/$C^3Z$ & Non-Clifford Gates & Total $T$ & Cut vs.~\cite{vono_jordan} \\
+\midrule
+Naive Dual ANF in $(a,b)$ & 0 & $1{,}024$ $C^4Z$ + $576$ $C^3Z$ & $+320$ $\CCZ$ & $>40{,}000\,T$ & --- \\
+Paper~1 (Jordan Raw $\CCX$/$\CCZ$)~\cite{vono_jordan} & 0 & 0 & $38$ $\CCX$ + $23$ $\CCZ$ & $427\,T$ & $1.00\times$ \\
+\textbf{Theorem~\ref{thm:jordan_n2} (Dickson + Margolus + TODD)} & \textbf{0} & \textbf{0} & \textbf{$20$ $\RCCX_{4T}$ ($80\,T$) + $23\,T$ ($c_J$)} & \textbf{$103\,T$} & \textbf{$4.15\times$ ($75.9\%$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------
+\subsection{Theorem 3: Half-$\CCZ$ Factorization and Exact $\Z_8$ TODD for Cyclic Cubics $c_m(t)$}
+
+\begin{theorem}[Half-$\CCZ$ Factorization and Exact $\Z_8$ TODD Compression of $c_m(t)$]
+\label{thm:half_ccz}
+Let $c_m(t) = \bigoplus_{i=0}^{m-1} t_i t_{i+1} t_{i+2}$ (indices mod $m$).
+\begin{enumerate}
+  \item \emph{(Algebraic Half-$\CCZ$ Factorization)} For every even $m = 2r$ ($r \ge 2$),
+  \begin{equation}
+    c_{2r}(t) = \bigoplus_{j=0}^{r-1} t_{2j+1} t_{2j+2} (t_{2j} \oplus t_{2j+3}).
+    \label{eq:half_ccz}
+  \end{equation}
+  Each summand is implemented in-place with $0$ ancillas on the contiguous $4$-qubit arc $\{2j, 2j+1, 2j+2, 2j+3\} \pmod m$ via $\CX(2j+3 \to 2j)\,\CCZ(2j,2j+1,2j+2)\,\CX(2j+3 \to 2j)$, halving the $\CCZ$ count from $m$ to $m/2$. Moreover, when $4 \mid m$ ($r$ even), the even-$j$ and odd-$j$ arcs are each pairwise disjoint, so $U_{c_m}$ executes in \textbf{$\CCZ$-depth $2$} (and depth $3$ when $m \equiv 2 \pmod 4$).
+  \item \emph{(Exact $\Z_8$ TODD Compression)} Applying Heyfron--Campbell TODD preserving all three invariants~\eqref{eq:todd_invariants} to the Half-$\CCZ$ parity representation yields exact zero-ancilla Clifford+$T$ circuits with $T(U_{c_4}) \le 8$, $T(U_{c_6}) \le 17$, $T(U_{c_8}) \le 21$ (a $62.5\%$ cut from $56\,T$ naive; $42\,T$ total vs.\ $112\,T$ naive for the 16-qubit Hidden Shift circuit), $T(U_{c_{10}}) \le 27$, and $T(U_{c_{12}}) \le 31$, all exhaustively verified over all $2^m$ inputs modulo $8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), grouping consecutive triples $i = 2j$ and $i = 2j+1$ in $\F[t]$ gives
+\[
+  t_{2j} t_{2j+1} t_{2j+2} \oplus t_{2j+1} t_{2j+2} t_{2j+3} = t_{2j+1} t_{2j+2} (t_{2j} \oplus t_{2j+3}),
+\]
+yielding~\eqref{eq:half_ccz} immediately. Conjugating $\CCZ(2j,2j+1,2j+2)$ by $\CX(2j+3 \to 2j)$ replaces $t_{2j}$ with $t_{2j}\oplus t_{2j+3}$ while leaving $t_{2j+1}, t_{2j+2}$ invariant and restoring $t_{2j}$ afterward. When $m = 4q$ ($r = 2q$), the even-$j$ arcs $\{4s,4s+1,4s+2,4s+3\}$ ($s=0,\dots,q-1$) partition $\{0,\dots,m-1\}$ into $q$ disjoint blocks, and likewise the odd-$j$ arcs $\{4s+2,4s+3,4s+4,4s+5\} \pmod m$ partition $\{0,\dots,m-1\}$, giving $\CCZ$-depth $2$ (for odd $r$, the cycle graph $C_r$ is $3$-colorable, giving depth $3$). For (2), expanding each factored term into $7$ parities and iterating exact $\Z_8$ TODD~\cite{heyfron2019} while verifying~\eqref{eq:todd_invariants} and all $2^m$ phases modulo $8$ (\texttt{analyze\_cubic\_rank\_and\_tcount.py}) produces the certified counts in Table~\ref{tab:thm3_cm}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact zero-ancilla $\CCZ$ and $\Z_8$-verified TODD $T$-count compression for cyclic cubics $c_m(t)$.}
+\label{tab:thm3_cm}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$m$ & Naive $\CCZ$ ($7m\,T$) & Half-$\CCZ$ ($7m/2\,T$) & Exact TODD $T$-Count & $T$-Count Cut \\
+\midrule
+4  & 4 ($28\,T$)  & 2 ($14\,T$) & \textbf{8\,$T$}  & 71.4\% \\
+5  & 5 ($35\,T$)  & ---         & \textbf{15\,$T$} & 57.1\% \\
+6  & 6 ($42\,T$)  & 3 ($21\,T$) & \textbf{17\,$T$} & 59.5\% \\
+7  & 7 ($49\,T$)  & ---         & \textbf{21\,$T$} & 57.1\% \\
+8  & 8 ($56\,T$)  & \textbf{4 ($28\,T$)} & \textbf{21\,$T$} & \textbf{62.5\%} \\
+10 & 10 ($70\,T$) & 5 ($35\,T$) & \textbf{27\,$T$} & 61.4\% \\
+12 & 12 ($84\,T$) & 6 ($42\,T$) & \textbf{31\,$T$} & 63.1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The NISQ vs.\ FTQC Compilation Dichotomy.}
+Theorem~\ref{thm:half_ccz} highlights a striking divergence between fault-tolerant and NISQ metrics at $m=8$ ($16$-qubit Hidden Shift). Synthesizing the $21$-$T$ TODD parity set via Gray-Synth (\texttt{build\_compressed\_16q\_c8.py}) achieves the minimum fault-tolerant $T$-count ($42\,T$ total vs.\ $112\,T$ naive, a $2.67\times$ cut, $0$ $\CCZ$), but introduces non-local parities requiring $190$ two-qubit gates ($71$ per $c_8$ block plus $48$ base 2Q). By contrast, Half-$\CCZ$ ($8$ $\CCZ$ total, $56\,T$) preserves $4$-qubit ring locality and---after eliminating the initial $\CX(i, i+8)$ layer acting trivially on $|+\rangle^{\otimes 16}$---requires only $56$ two-qubit gates plus $8$ $\CCZ$ = \textbf{$104$ 2Q-equivalent gates} (versus $144$ naive, where each $\CCZ$ is counted at $6$ 2Q gates). As Section~\ref{sec:resurrection} demonstrates, this locality-preserving $104$ 2Q-equiv compilation is precisely what resurrects 16-qubit $c_8$ on heavy-hex superconducting hardware.
+
+\subsection{Permutation-Free Dickson Compilation and Linear Absorption for NISQ}
+\label{sec:nisq_opt}
+
+On heavy-hex superconducting topologies, the linear CNOT networks $M_{\mathrm{fwd}}$ and $M_{\mathrm{dual}}$ implementing the parity-complement map $\F^m = E_{m-1} \oplus \langle\mathbf{1}\rangle$ fused with Dickson diagonalization $M_d$ directly govern SWAP overhead. For $10\text{q}$ $F_5$ ($m=5$), fusing the $5$-qubit transform yields optimal $7$-CNOT linear blocks, reducing the strict black-box circuit from $302$ 2Q-equiv ($86$ 2Q + $36$ 3Q) to $134$ 2Q-equiv ($110$ 2Q + $4$ $\CCZ$, a $2.25\times$ reduction). For $14\text{q}$ $F_7$ ($m=7$), we introduce three additional hardware-aware refinements (\texttt{build\_16q\_halfccz\_and\_14q\_F7.py}): (i)~\emph{permutation-free symplectic Gram--Schmidt}, placing each symplectic pair at its natural qubit indices across all $6!$ orderings so $M_d$ stays close to the identity; (ii)~\emph{linear-term absorption}, folding the linear component of $C(u)$ in~\eqref{eq:Fm_dual} directly into row~$6$ of $M_{\mathrm{dual}}$; and (iii)~\emph{initial-state linear absorption}, omitting the opening $M_{\mathrm{fwd}}$ layer acting as identity on $|+\rangle^{\otimes 14}$. Together with $12$ three-CNOT Margolus $\RCCX$ gates ($6$ compute, $6$ uncompute across the single central $\CZ(6,13)$), this compresses $14\text{q}$ $F_7$ ($\deg(\tilde{f})=4$, $0$ ancillas, $0$ $C^3Z$) to \textbf{$136$ 2Q + $6$ $\CCZ$ = $172$ 2Q-equivalent gates}.
+
+% ==============================================================================
+\section{Cross-Platform Quantum Hardware Validation}
+\label{sec:hardware}
+% ==============================================================================
+
+\subsection{Experimental Setup and Statistical Methodology}
+
+We executed \textbf{23 real quantum hardware jobs across three distinct quantum processors} during December 5--6, 2026:
+\begin{itemize}
+  \item \textbf{IBM Quantum \texttt{ibm\_kingston}} (19 jobs: 15 bent Hidden Shift + 4 non-bent MAX-3-SAT A/B) and \textbf{\texttt{ibm\_fez}} (1 job): 156-qubit superconducting Heron~r2 processors, heavy-hex connectivity, native 2Q gate $\CZ$, accessed via \texttt{open-instance} (\texttt{us-east}, OpenQASM~3.0, $4{,}096$ shots per job).
+  \item \textbf{IonQ \texttt{Forte Enterprise}} (3 jobs): 36-qubit trapped-ion processor, all-to-all connectivity ($0$ SWAPs), accessed via Open Quantum (Public Plan, $100$--$200$ shots per job) using pure IonQ-native OpenQASM~2.0 gate set $\{\CX, H, R_y, R_z, X, Z\}$ (diagonal $6$-$\CX$ + $7$-virtual-$R_z$ $\CCZ$ decomposition).
+\end{itemize}
+Every OpenQASM circuit was verified prior to submission on an exact complex statevector simulator to recover the target shift with probability $\Pr(s) = 1.000000000000$. Unless explicitly labeled global-fused, all IBM circuits include a strict \texttt{barrier q;} separating $U_{f_s}$ from $H^{\otimes N} U_{\tilde{f}} H^{\otimes N}$. For a circuit on $N$ qubits with $M$ shots and uniform random baseline $\lambda = M / 2^N$, we report the signal-to-noise ratio $\mathrm{SNR} = k / \lambda$ for target count $k$, the Rank~\#1 / Rank~\#2 peak ratio, and for high-qubit ($N=14,16$) low-count regimes the exact one-sided Poisson tail probability $p = \Pr[\mathrm{Pois}(\lambda) \ge k]$ together with the Bonferroni-corrected family-wise $p$-value $2^N p$ over all $2^N$ bitstrings.
+
+% ------------------------------------------------------------------------------
+\subsection{Controlled Compilation Ablation on \texttt{ibm\_kingston} ($10\text{q}$ $F_5$)}
+
+Table~\ref{tab:f5_ablation} presents a four-level controlled ablation on the 10-qubit non-$\Mclass$ cubic bent function $F_5$ ($\deg(\tilde{f})=4$, fixed shift \texttt{0x2b5} = \texttt{1010110101}, $4{,}096$ shots/job). Progression from naive block-factored synthesis ($302$ 2Q-equiv, $2.54\%$) to Dickson diagonalization with standard $\CCX$ ($188$ 2Q-equiv, $11.33\%$, $4.46\times$) and finally Dickson + Margolus $\RCCX$ with strict black-box barrier ($134$ 2Q-equiv, \textbf{$26.81\%$}, $1{,}098/4{,}096$) yields a \textbf{$10.56\times$ increase in success probability}, lifting the Rank~\#1/\#2 separation from $2.97\times$ to \textbf{$19.61\times$} and SNR to \textbf{$274.5\times$} uniform. Notably, global cross-Hadamard CNOT fusion (\texttt{f5\_fused\_2b5.qasm}, $104$ 2Q-equiv) achieves $13.53\%$ ($5.33\times$ over naive), below the strict black-box circuit ($26.81\%$), reflecting transpiler layout variance and confirming that our $10.56\times$ headline gain does not rely on breaking the black-box oracle boundary.
+
+\begin{table}[ht]
+\centering
+\caption{Controlled compilation ablation for $10\text{q}$ non-$\Mclass$ $F_5$ ($\deg(\tilde{f})=4$, shift \texttt{0x2b5} = \texttt{1010110101}) on IBM \texttt{ibm\_kingston} ($4{,}096$ shots/job, $3\,\text{s}$ QPU time each).}
+\label{tab:f5_ablation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrlrrrrr@{}}
+\toprule
+Compilation Level & 2Q-Equiv Gates & Boundary & Job ID & Count & Succ.\% & Rank & \#1/\#2 & Gain \\
+\midrule
+Naive (no Dickson/Marg.) & 302 (86 2Q + 36 3Q) & Strict \texttt{barrier} & \texttt{dca39f06hquc73a6smvg} & 104 & 2.54\% & \#1 & $2.97\times$ & $1.00\times$ \\
+Dickson + std.\ $\CCX$ & 188 (116 2Q + 12 3Q) & Unfused & \texttt{dca2s6kaia7s73eqneh0} & 464 & 11.33\% & \#1 & $7.14\times$ & $4.46\times$ \\
+\textbf{Dickson + Marg.\ (BB)} & \textbf{134 (110 2Q + 4 $\CCZ$)} & \textbf{Strict \texttt{barrier}} & \texttt{dca3b24o36ts73d3gri0} & \textbf{1,098} & \textbf{26.81\%} & \textbf{\#1} & \textbf{$19.61\times$} & \textbf{$10.56\times$} \\
+Dickson + Marg.\ (Fused) & 104 (80 2Q + 4 $\CCZ$) & Cross-$H$ fused & \texttt{dca3cno6hquc73a6sstg} & 554 & 13.53\% & \#1 & $3.48\times$ & $5.33\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------
+\subsection{Multi-Shift Statistical Validation ($10\text{q}$ $F_5$ and $8\text{q}$ $c_4$ on \texttt{ibm\_kingston})}
+
+To rule out shift-specific readout bias, we evaluated our strict black-box Dickson + Margolus $10\text{q}$ $F_5$ circuit across five independent shifts and our $8\text{q}$ $c_4$ linear-slope reference ($8$ $\CCZ$) across four independent shifts on \texttt{ibm\_kingston} ($4{,}096$ shots each). As shown in Table~\ref{tab:multishift}:
+\begin{itemize}
+  \item \textbf{$10\text{q}$ $F_5$ (5 shifts):} \textbf{$5/5$ Rank~\#1 (100\%)}, mean success probability \textbf{$15.59\% \pm 6.54\%$} ($638.4 \pm 267.8$ counts, median $14.11\%$, range $10.69\%$--$26.81\%$), mean gain $6.14\times$ over the naive baseline ($2.54\%$), mean Rank~\#1/\#2 margin $8.25\times$ (min $3.66\times$, max $19.61\times$), and mean SNR $159.6\times$ uniform ($2^{-10}$).
+  \item \textbf{$8\text{q}$ $c_4$ (4 shifts):} \textbf{$4/4$ Rank~\#1 (100\%)}, mean success probability \textbf{$37.88\% \pm 9.70\%$} (mean SNR $97.0\times$ uniform $2^{-8}$), peaking at \texttt{0xb5} with $2{,}112/4{,}096 = 51.56\%$ ($20.1\times$ over Rank~\#2 $= 105$, $132\times$ uniform).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Multi-shift statistical validation on IBM \texttt{ibm\_kingston} ($4{,}096$ shots/job) for strict black-box $10\text{q}$ $F_5$ ($5$ shifts) and $8\text{q}$ $c_4$ ($4$ shifts).}
+\label{tab:multishift}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lll lrrrrr@{}}
+\toprule
+Benchmark & Shift (Hex) & Bitstring & Job ID & Count & Succ.\% & Rank & \#2 Peak & SNR \\
+\midrule
+$10\text{q}$ $F_5$ (BB) & \texttt{0x2b5} & \texttt{1010110101} & \texttt{dca3b24o36ts73d3gri0} & 1,098 & 26.81\% & \#1 & 56 & $274.5\times$ \\
+$10\text{q}$ $F_5$ (BB) & \texttt{0x15a} & \texttt{0101011010} & \texttt{dca3ebsaia7s73eqod70} & 438   & 10.69\% & \#1 & 105 & $109.5\times$ \\
+$10\text{q}$ $F_5$ (BB) & \texttt{0x3c9} & \texttt{1111001001} & \texttt{dca3fn4aia7s73eqoel0} & 578   & 14.11\% & \#1 & 88 & $144.5\times$ \\
+$10\text{q}$ $F_5$ (BB) & \texttt{0x0e7} & \texttt{0011100111} & \texttt{dca3gp86hquc73a6t210} & 461   & 11.25\% & \#1 & 126 & $115.2\times$ \\
+$10\text{q}$ $F_5$ (BB) & \texttt{0x21c} & \texttt{1000011100} & \texttt{dca3hv4aia7s73eqoha0} & 617   & 15.06\% & \#1 & 85 & $154.2\times$ \\
+\multicolumn{4}{@{}l}{\emph{$10\text{q}$ $F_5$ Summary ($5/5$ Rank~\#1, mean \#1/\#2 $= 8.25\times$, RU $\approx 0.047$/job)}} & \multicolumn{2}{r}{\textbf{$15.59\% \pm 6.54\%$}} & & & \textbf{$159.6\times$} \\
+\midrule
+$8\text{q}$ $c_4$ & \texttt{0xb5} & \texttt{10110101} & \texttt{dca27gi47qes73bkdffg} & 2,112 & 51.56\% & \#1 & 105 & $132.0\times$ \\
+$8\text{q}$ $c_4$ & \texttt{0x4a} & \texttt{01001010} & \texttt{dcaoiq4o36ts73d4f390} & 1,337 & 32.64\% & \#1 & --- & $83.6\times$ \\
+$8\text{q}$ $c_4$ & \texttt{0xd3} & \texttt{11010011} & \texttt{dcaokbcaia7s73ermkl0} & 1,542 & 37.65\% & \#1 & --- & $96.4\times$ \\
+$8\text{q}$ $c_4$ & \texttt{0x6e} & \texttt{01101110} & \texttt{dcaol7q47qes73ble4d0} & 1,215 & 29.66\% & \#1 & --- & $75.9\times$ \\
+\multicolumn{4}{@{}l}{\emph{$8\text{q}$ $c_4$ Summary ($4/4$ Rank~\#1)}} & \multicolumn{2}{r}{\textbf{$37.88\% \pm 9.70\%$}} & & & \textbf{$97.0\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------
+\subsection{Cross-Platform Heavy-Hex vs.\ All-to-All Showdown and Compilation Inversion}
+\label{sec:cross_platform}
+
+Table~\ref{tab:cross_platform} compares superconducting heavy-hex processors (\texttt{ibm\_kingston}, \texttt{ibm\_fez}) against the all-to-all trapped-ion processor (\texttt{IonQ Forte Enterprise}) on both the $2\times 2$ $10\text{q}$ $F_5$ ablation and the naive $16\text{q}$ $c_8$ benchmark ($16$ $\CCZ$ = $144$ $\CX$, shift \texttt{0xb5ca} = \texttt{1011010111001010}).
+
+\begin{table}[ht]
+\centering
+\caption{Cross-platform hardware comparison across \texttt{ibm\_kingston}, \texttt{ibm\_fez}, and \texttt{IonQ Forte Enterprise}.}
+\label{tab:cross_platform}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lll lrrrrr@{}}
+\toprule
+Benchmark & Platform (Topology) & Circuit & Job ID & Shots & Count & Succ.\% & Rank (\#2) & SNR \\
+\midrule
+$10\text{q}$ $F_5$ & IBM \texttt{kingston} (heavy-hex) & Naive (302 2Q) & \texttt{dca39f06hquc73a6smvg} & 4,096 & 104 & 2.54\% & \#1 (35) & $26.0\times$ \\
+$10\text{q}$ $F_5$ & IBM \texttt{kingston} (heavy-hex) & Dickson+Marg.\ (134 2Q) & \texttt{dca3b24o36ts73d3gri0} & 4,096 & 1,098 & 26.81\% & \#1 (56) & $274.5\times$ \\
+$10\text{q}$ $F_5$ & IonQ \texttt{Forte} (all-to-all) & Naive (302 \texttt{cx}, 0 SWAP) & \texttt{d046ccdb-\dots-2071ba4868da} & 100 & \textbf{20} & \textbf{20.00\%} & \#1 (5) & $204.8\times$ \\
+$10\text{q}$ $F_5$ & IonQ \texttt{Forte} (all-to-all) & Dickson+Marg.\ (134 \texttt{cx}) & \texttt{c6047b4b-\dots-9959a04f5b1e} & 200 & 26 & 13.00\% & \#1 (13) & $133.1\times$ \\
+\midrule
+$16\text{q}$ $c_8$ & IBM \texttt{kingston} (heavy-hex) & Naive ($16\,\CCZ$, 144 2Q) & \texttt{dca2tdsaia7s73eqngo0} & 4,096 & 0 & 0.00\% & absent (13) & $0\times$ \\
+$16\text{q}$ $c_8$ & IBM \texttt{fez} (heavy-hex) & Naive ($16\,\CCZ$, 144 2Q) & \texttt{dcaof8caia7s73ermb00} & 4,096 & 0 & 0.00\% & absent (3) & $0\times$ \\
+$16\text{q}$ $c_8$ & IonQ \texttt{Forte} (all-to-all) & Naive ($16\,\CCZ$, 0 SWAP) & \texttt{3dd56fb0-\dots-e197a922083d} & 200 & \textbf{45} & \textbf{22.50\%} & \textbf{\#1 (8)} & \textbf{$14{,}746\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two sharp architectural discoveries emerge from Table~\ref{tab:cross_platform}:
+\begin{enumerate}
+  \item \textbf{Topology Bottleneck on Naive $16\text{q}$ $c_8$:} Without algebraic $\CCZ$ compression, the $8$ antipodal pairs and cyclic $8$-ring of $16$ $\CCZ$ gates incur prohibitive heavy-hex SWAP overhead: both \texttt{ibm\_kingston} ($0/4{,}096$; Rank~\#1 was Hamming-$1$ neighbor \texttt{1011010111001110} at $13$ counts) and \texttt{ibm\_fez} ($0/4{,}096$; max count $3$, $3{,}953$ unique outcomes) fail completely. On all-to-all \texttt{IonQ Forte Enterprise} ($0$ SWAPs), the identical logical algorithm succeeds at \textbf{$22.50\%$} ($45/200$, Rank~\#1 vs.\ Rank~\#2 $= 8$, SNR \textbf{$14{,}746\times$} uniform $2^{-16}$).
+  \item \textbf{Architecture-Dependent Compilation Inversion on $10\text{q}$ $F_5$:} Whereas Dickson+Margolus improves success by $10.56\times$ on heavy-hex \texttt{ibm\_kingston} ($2.54\% \to 26.81\%$), the ordering \emph{inverts} on \texttt{IonQ Forte Enterprise}: the naive circuit (\texttt{f5\_naive\_2b5\_ionq.qasm}, $646$ gates, $302$ $\CX$) achieves \textbf{$20.00\%$} ($20/100$, output entropy $5.38$ bits, $4.00\times$ over Rank~\#2) compared to \textbf{$13.00\%$} ($26/200$, entropy $6.27$ bits, $2.00\times$ over Rank~\#2) for Dickson+Margolus (\texttt{f5\_bb\_2b5\_ionq.qasm}, $274$ gates, $134$ $\CX$). The physical mechanism is clean: the naive circuit is expressed purely in $\{\CX, H, R_z, X, Z\}$ (where $R_z$ is virtual/zero-error), allowing IonQ's native $ZZ(\theta)$/phase-polynomial optimizer to fuse shared-pair $\CCZ$/$\CCX$ blocks aggressively across all-to-all connectivity, whereas the $16$ non-diagonal $R_y(\pm\pi/4)$ gates inside Margolus $\RCCX$ interrupt phase-polynomial fusion! This demonstrates that hardware-agnostic gate-count minimization is suboptimal across distinct native-gate compilers.
+\end{enumerate}
+
+% ------------------------------------------------------------------------------
+\subsection{Resurrection of $16\text{q}$ $c_8$ and First $14\text{q}$ Non-$\Mclass$ Quartic-Dual ($F_7$) on \texttt{ibm\_kingston}}
+\label{sec:resurrection}
+
+Deploying Theorem~\ref{thm:half_ccz}'s Half-$\CCZ$ compiler on $16\text{q}$ $c_8$ and Section~\ref{sec:nisq_opt}'s permutation-free Dickson + linear-absorption + Margolus compiler on $14\text{q}$ $F_7$ (both with strict black-box \texttt{barrier q;}) produces two live superconducting breakthroughs on \texttt{ibm\_kingston} (Table~\ref{tab:breakthroughs}):
+
+\begin{table}[ht]
+\centering
+\caption{Live IBM \texttt{ibm\_kingston} breakthroughs ($4{,}096$ shots/job, strict black-box \texttt{barrier q;}): Half-$\CCZ$ resurrection of $16\text{q}$ $c_8$ and first $14\text{q}$ non-$\Mclass$ quartic-dual ($F_7$) Rank~\#1 recovery.}
+\label{tab:breakthroughs}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrr l l r c r r@{}}
+\toprule
+Experiment & $N$ & $\deg(\tilde{f})$ & Circuit (2Q, $\CCZ$, 2Q-eq) & Job ID & Count (\%) & Rank & SNR & Poisson $p$ \\
+\midrule
+$16\text{q}$ $c_8$ Baseline (\texttt{kingston}) & 16 & 3 & 48 2Q, 16 $\CCZ$ (144) & \texttt{dca2tdsaia7s73eqngo0} & 0 (0.00\%) & Absent & $0.0\times$ & $1.00$ \\
+$16\text{q}$ $c_8$ Baseline (\texttt{fez}) & 16 & 3 & 48 2Q, 16 $\CCZ$ (144) & \texttt{dcaof8caia7s73ermb00} & 0 (0.00\%) & Absent & $0.0\times$ & $1.00$ \\
+\textbf{$16\text{q}$ $c_8$ Half-$\CCZ$ (NEW)} & \textbf{16} & \textbf{3} & \textbf{56 2Q, 8 $\CCZ$ (104)} & \texttt{dcapk5g6hquc73a7t6lg} & \textbf{9 (0.22\%)} & \textbf{\#1 (Uniq.)} & \textbf{$144.0\times$} & \textbf{$3.79\times 10^{-17}$} \\
+\textbf{$14\text{q}$ $F_7$ Non-$\Mclass$ (NEW)} & \textbf{14} & \textbf{4} & \textbf{136 2Q, 6 $\CCZ$ (172)} & \texttt{dcapm0q47qes73blfth0} & \textbf{8 (0.20\%)} & \textbf{\#1 (Tied)} & \textbf{$32.0\times$} & \textbf{$3.03\times 10^{-10}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{1. Algorithmic Resurrection of $16\text{q}$ $c_8$ (\texttt{dcapk5g6hquc73a7t6lg}, $0.047$ RUs).}
+Cutting $16\text{q}$ $c_8$ from $16$ $\CCZ$ ($144$ 2Q-equiv) to Half-$\CCZ$ ($8$ $\CCZ$, $104$ 2Q-equiv) lifts the exact target \texttt{1011010111001010} (\texttt{0xb5ca}) from $0/4{,}096$ ($0.00\%$) on both \texttt{ibm\_kingston} and \texttt{ibm\_fez} to \textbf{Unique Rank~\#1} with \textbf{$9/4{,}096 = 0.22\%$} ($144.0\times$ over the uniform expectation $\lambda = 4{,}096/65{,}536 = 0.0625$, versus Rank~\#2 $= 5$ counts). The exact one-sided Poisson probability is \textbf{$p = 3.79 \times 10^{-17}$}, remaining overwhelmingly significant even after Bonferroni correction across all $65{,}536$ states ($p_{\mathrm{Bonf}} = 2.48 \times 10^{-12}$). Confirming genuine coherent peak formation rather than an isolated fluctuation, $5$ of the next $6$ top outcomes lie within Hamming distance $1$--$3$ of \texttt{1011010111001010}, including distance-$1$ neighbors \texttt{1010010111001010} ($5$ counts) and \texttt{1011110111001010} ($4$ counts).
+
+\paragraph{2. First $14\text{q}$ Non-$\Mclass$ Quartic-Dual ($F_7$) Recovery (\texttt{dcapm0q47qes73blfth0}, $0.048$ RUs).}
+With $0$ ancillas, $0$ $C^3Z$ gates, $12$ Margolus $\RCCX$, and $172$ 2Q-equivalent gates, our compiled $14\text{q}$ $F_7$ ($\deg(\tilde{f})=4$) circuit recovers the target \texttt{10101101011010} (\texttt{0x2b5a}) at \textbf{Rank~\#1 (Tied)} with \textbf{$8/4{,}096 = 0.20\%$} ($32.0\times$ over uniform $\lambda = 4{,}096/16{,}384 = 0.25$, exact Poisson \textbf{$p = 3.03 \times 10^{-10}$}). Strikingly, \textbf{$12$ out of the top $12$ measured bitstrings} match all $7$ bits of Block~A (\texttt{1011010}, qubits \texttt{q[6..0]}), directly reflecting the block-decoupled structure $F_7(a,b) = h_7(a) \oplus h_7(b) \oplus \parf(a)\parf(b)$ coupled solely through a single \texttt{cz q[6], q[13]} gate bridging two heavy-hex patches.
+
+\subsection{Complete Ledger of All 23 Real Quantum Hardware Executions}
+\label{sec:ledger}
+
+For full auditability, Table~\ref{tab:all23} indexes all 23 completed QPU jobs across \texttt{ibm\_kingston} (19 jobs: 15 bent Hidden Shift + 4 non-bent MAX-3-SAT A/B detailed in Section~\ref{sec:max3sat}), \texttt{ibm\_fez} (1 job), and \texttt{IonQ Forte Enterprise} (3 jobs), matching the primary hardware logs verbatim.
+
+\begin{table}[ht]
+\centering
+\caption{Master ledger of all 23 real QPU executions across 3 quantum processors (\texttt{ibm\_kingston}, \texttt{ibm\_fez}, \texttt{IonQ Forte Enterprise}).}
+\label{tab:all23}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rlll l rrr@{}}
+\toprule
+\# & Backend & Benchmark / Variant & Target & Full Job ID & Shots & Count & Succ.\% (Rank) \\
+\midrule
+1  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Naive (BB) & \texttt{0x2b5} & \texttt{dca39f06hquc73a6smvg} & 4,096 & 104 & 2.54\% (\#1) \\
+2  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+$\CCX$ & \texttt{0x2b5} & \texttt{dca2s6kaia7s73eqneh0} & 4,096 & 464 & 11.33\% (\#1) \\
+3  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+Marg.\ (BB) & \texttt{0x2b5} & \texttt{dca3b24o36ts73d3gri0} & 4,096 & 1,098 & 26.81\% (\#1) \\
+4  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+Marg.\ (Fused) & \texttt{0x2b5} & \texttt{dca3cno6hquc73a6sstg} & 4,096 & 554 & 13.53\% (\#1) \\
+5  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+Marg.\ (BB) & \texttt{0x15a} & \texttt{dca3ebsaia7s73eqod70} & 4,096 & 438 & 10.69\% (\#1) \\
+6  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+Marg.\ (BB) & \texttt{0x3c9} & \texttt{dca3fn4aia7s73eqoel0} & 4,096 & 578 & 14.11\% (\#1) \\
+7  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+Marg.\ (BB) & \texttt{0x0e7} & \texttt{dca3gp86hquc73a6t210} & 4,096 & 461 & 11.25\% (\#1) \\
+8  & \texttt{ibm\_kingston} & $10\text{q}$ $F_5$ Dickson+Marg.\ (BB) & \texttt{0x21c} & \texttt{dca3hv4aia7s73eqoha0} & 4,096 & 617 & 15.06\% (\#1) \\
+9  & \texttt{ibm\_kingston} & $8\text{q}$ $c_4$ Linear-Slope & \texttt{0xb5} & \texttt{dca27gi47qes73bkdffg} & 4,096 & 2,112 & 51.56\% (\#1) \\
+10 & \texttt{ibm\_kingston} & $8\text{q}$ $c_4$ Linear-Slope & \texttt{0x4a} & \texttt{dcaoiq4o36ts73d4f390} & 4,096 & 1,337 & 32.64\% (\#1) \\
+11 & \texttt{ibm\_kingston} & $8\text{q}$ $c_4$ Linear-Slope & \texttt{0xd3} & \texttt{dcaokbcaia7s73ermkl0} & 4,096 & 1,542 & 37.65\% (\#1) \\
+12 & \texttt{ibm\_kingston} & $8\text{q}$ $c_4$ Linear-Slope & \texttt{0x6e} & \texttt{dcaol7q47qes73ble4d0} & 4,096 & 1,215 & 29.66\% (\#1) \\
+13 & \texttt{ibm\_kingston} & $16\text{q}$ $c_8$ Baseline ($16\,\CCZ$) & \texttt{0xb5ca} & \texttt{dca2tdsaia7s73eqngo0} & 4,096 & 0 & 0.00\% (abs.) \\
+14 & \texttt{ibm\_kingston} & $16\text{q}$ $c_8$ Half-$\CCZ$ ($8\,\CCZ$) & \texttt{0xb5ca} & \texttt{dcapk5g6hquc73a7t6lg} & 4,096 & 9 & 0.22\% (\#1 Uniq.) \\
+15 & \texttt{ibm\_kingston} & $14\text{q}$ $F_7$ Non-$\Mclass$ (BB) & \texttt{0x2b5a} & \texttt{dcapm0q47qes73blfth0} & 4,096 & 8 & 0.20\% (\#1 Tied) \\
+16 & \texttt{ibm\_fez}      & $16\text{q}$ $c_8$ Baseline ($16\,\CCZ$) & \texttt{0xb5ca} & \texttt{dcaof8caia7s73ermb00} & 4,096 & 0 & 0.00\% (abs.) \\
+17 & \texttt{IonQ Forte}    & $10\text{q}$ $F_5$ Naive (0 SWAP) & \texttt{0x2b5} & \texttt{d046ccdb-1abb-4e5a-b87b-2071ba4868da} & 100 & 20 & 20.00\% (\#1) \\
+18 & \texttt{IonQ Forte}    & $10\text{q}$ $F_5$ Dickson+Marg. & \texttt{0x2b5} & \texttt{c6047b4b-727f-4bf6-b767-9959a04f5b1e} & 200 & 26 & 13.00\% (\#1) \\
+19 & \texttt{IonQ Forte}    & $16\text{q}$ $c_8$ Naive (0 SWAP) & \texttt{0xb5ca} & \texttt{3dd56fb0-54f7-4a5c-8fc4-e197a922083d} & 200 & 45 & 22.50\% (\#1) \\
+\midrule
+20 & \texttt{ibm\_kingston} & $14\text{q}$ MAX-3-SAT Naive (144 2Q) & \texttt{0x2d5a} & \texttt{dcat8gco36ts73d4noig} & 4,096 & 23 & 0.56\% (\#3) \\
+21 & \texttt{ibm\_kingston} & $14\text{q}$ MAX-3-SAT Compiled (60 2Q) & \texttt{0x2d5a} & \texttt{dcat8usaia7s73erv4og} & 4,096 & 75 & 1.83\% (\#1 Uniq.) \\
+22 & \texttt{ibm\_kingston} & $16\text{q}$ MAX-3-SAT Naive (204 2Q) & \texttt{0xa6d5} & \texttt{dcat9pg6hquc73a844a0} & 4,096 & 14 & 0.34\% (\#1 Uniq.) \\
+23 & \texttt{ibm\_kingston} & $16\text{q}$ MAX-3-SAT Compiled (80 2Q) & \texttt{0xa6d5} & \texttt{dcata706hquc73a844v0} & 4,096 & 49 & 1.20\% (\#1 Uniq.) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Beyond Bent Functions: Cubic MAX-3-SAT and PUBO Phase Oracles}
+\label{sec:max3sat}
+% ==============================================================================
+
+The algebraic primitives established in Theorems~\ref{thm:4k3}--\ref{thm:half_ccz} are not restricted to bent-function Hidden Shift circuits; they apply directly to \emph{arbitrary} cubic diagonal phase unitaries $U_C(\gamma) = \exp(-i\gamma H_C)$ arising in QAOA and Grover-style phase oracles for MAX-3-SAT and cubic Polynomial Unconstrained Binary Optimization (PUBO)~\cite{farhi2014}. Specifically, each $3$-SAT clause $C_r = (\ell_{r,1} \vee \ell_{r,2} \vee \ell_{r,3})$ contributes a cubic Boolean indicator $(x_{i_r} \oplus a_r)(x_{j_r} \oplus b_r)(x_{k_r} \oplus c_r)$ to the cost Hamiltonian $H_C(x)$, whose degree-$3$ part defines a symmetric cubic tensor $T_{ijk} \in \F$ (at the exact phase-oracle angle $\gamma = \pi$, or general parity-weighted $R_z(\pm\gamma/8)$ rotations for continuous $\gamma$).
+
+Three direct transfers follow immediately from our framework:
+\begin{enumerate}
+  \item \textbf{Shared-Variable Symplectic Compression (Theorem~\ref{thm:4k3}):} Grouping clauses sharing a high-degree pivot variable $x_p$ produces a controlled quadratic form $x_p Q_p(x_{\setminus p})$. Diagonalizing $Q_p$ via Dickson's normal form (Lemma~\ref{lem:dickson}) and applying Theorem~\ref{thm:4k3} reduces the $T$-count of $k$ symplectic pairs from $7k$ to $4k+3$ with zero ancillas (and cuts $\CCZ$/2Q gates whenever $Q_p$ has low symplectic rank relative to its monomial count).
+  \item \textbf{Shared-Pair Factoring / Half-$\CCZ$ (Theorem~\ref{thm:half_ccz}):} Whenever two cubic clauses share a literal pair $x_a x_b$ (as in structured MAX-3-SAT instances, bounded-occurrence 3-SAT, and lattice PUBO models), the identity $x_a x_b x_c \oplus x_a x_b x_d = x_a x_b (x_c \oplus x_d)$ halves $\CCZ$ count while preserving local 4-qubit support, directly paralleling our $16\text{q}$ $c_8$ hardware resurrection.
+  \item \textbf{Exact $\Z_8$ TODD for Fault-Tolerant Grover/QAOA Oracles:} For $\gamma = \pi$ (exact $\pm 1$ phase-separation oracles in Grover search and QAOA-$p$ phase flips), exact $\Z_8$ TODD compresses the global cubic tensor $T_{ijk}$ across all clauses simultaneously, with zero ancillas.
+\end{enumerate}
+
+\paragraph{Structured Non-Bent MAX-3-SAT / 3-XOR-PUBO Benchmark Validation.}
+To verify that our zero-ancilla primitives require no bentness assumption, we evaluated the compiler on two connected, explicitly non-bent combinatorial families at the exact $\pi$-phase point $U_C(\pi) = e^{-i\pi H_C}$ (\texttt{research\_updates/2026\_12\_06\_max3sat\_qaoa\_benchmark/}):
+\begin{itemize}
+  \item \textbf{Clustered Conditional-AMO MAX-3-SAT family $\mathcal{S}_d$ ($n = 2d+4$, $M = d(d-1)+4$ clauses):} Models two $d$-task mutual-exclusion cliques ($K_d$) gated by mode variables and coupled through a 2-bit coordination bus:
+  \begin{equation}
+    g_{\mathrm{SAT}}^{(d)}(x) = x_0 \!\!\sum_{1 \le i < j \le d}\!\! x_i x_j \;\oplus\; x_{d+1}\!\!\!\sum_{d+2 \le i < j \le 2d+1}\!\!\! x_i x_j \;\oplus\; x_{2d+2} x_{2d+3}(x_0 \oplus x_{d+1} \oplus x_1 \oplus x_{d+2}) \pmod{2}.
+    \label{eq:max3sat_family}
+  \end{equation}
+  Both \texttt{MAX3SAT-14} ($d=5, n=14, M=24$; $10$ distinct Walsh magnitudes, $\max_w |\widehat{g}(w)| = 4{,}800$) and \texttt{MAX3SAT-16} ($d=6, n=16, M=34$; $22$ distinct Walsh magnitudes, $\max_w |\widehat{g}(w)| = 15{,}616$) are strictly non-bent. Zero-$\CZ$ Dickson normal forms compress each $K_5$ clique from $10\,\CCZ$ ($60$ 2Q-equiv) to $2\,\CCZ + 12\,\CX + 0\,\CZ$ ($24$ 2Q-equiv) and each $K_6$ clique from $15\,\CCZ$ ($90$ 2Q-equiv) to $3\,\CCZ + 16\,\CX + 0\,\CZ$ ($34$ 2Q-equiv), while shared-pair factoring cuts the $4$-clause bridge from $4\,\CCZ$ ($24$ 2Q-equiv) to $1\,\CCZ + 6\,\CX$ ($12$ 2Q-equiv).
+  \item \textbf{Cyclic 3-XOR-SAT rings (\texttt{3XOR-Ring-14}, \texttt{3XOR-Ring-16}):} Cyclic cubics $c_{14}$ ($M=14$) and $c_{16}$ ($M=16$), demonstrating that warm-starting exact $\Z_8$ TODD from Half-$\CCZ$ (Theorem~\ref{thm:half_ccz}) escapes local minima reached from naive parity merges ($41\,T \to 37\,T$ at $n=14$; $47\,T \to 41\,T$ at $n=16$).
+\end{itemize}
+
+Table~\ref{tab:max3sat_bench} summarizes the verified fault-tolerant ($T$-count, exhaustively checked mod~$8$ on all $2^n$ inputs) and NISQ (\texttt{ibm\_kingston}-staged OpenQASM~3.0 with strict \texttt{barrier q;}, exact $U_{\mathrm{compiled}} \equiv U_{\mathrm{naive}}$ across all $2^n$ states, QAOA $p=1$ drop-in error $0.000\times 10^0$) compression results. On \texttt{MAX3SAT-14} and \texttt{MAX3SAT-16}, blockwise Theorem~\ref{thm:4k3} cuts $T$-counts to $29\,T$ and $37\,T$ in $O(n)$ closed form, and global $\Z_8$ TODD exploits shared hub variables to shave an additional $2\,T$ down to \textbf{$27\,T$ ($6.22\times$ cut, $-83.93\%$)} and \textbf{$35\,T$ ($6.80\times$ cut, $-85.29\%$)}. In the NISQ regime, the compiled circuits reduce \texttt{max3sat\_14q} from $24\,\CCZ$ ($144$ 2Q-equiv) to \textbf{$5\,\CCZ + 30\,\CX$ ($60$ 2Q-equiv, $-79.17\%$ $\CCZ$ / $-58.33\%$ 2Q-equiv; QASM~3.0 statevector error $8.327\times 10^{-16}$)} and \texttt{max3sat\_16q} from $34\,\CCZ$ ($204$ 2Q-equiv) to \textbf{$7\,\CCZ + 38\,\CX$ ($80$ 2Q-equiv, $-79.41\%$ $\CCZ$ / $-60.78\%$ 2Q-equiv; QASM~3.0 error $1.055\times 10^{-15}$)}.
+
+Adding unit $1$-SAT linear shifts concentrates single-query readout onto balanced planted keys \texttt{0x2d5a} (\texttt{10110101011010}, $\wt=8$, ideal $P(s^*) = 8.5831\%$, $1{,}406.25\times$ uniform, $2.78\times$ over Rank~\#2) for \texttt{MAX3SAT-14} and \texttt{0xa6d5} (\texttt{1010011011010101}, $\wt=9$, ideal $P(s^*) = 5.6778\%$, $3{,}721.00\times$ uniform, $1.68\times$ over Rank~\#2) for \texttt{MAX3SAT-16}. In gate-level depolarizing + readout Monte Carlo simulation ($p_{2q} \in [0.002, 0.015]$, $p_{1q} = 0.1\,p_{2q}$, $p_{\mathrm{ro}} = 1.0\%$, $300$/$120$ trajectories per point for $14\text{q}$/$16\text{q}$), our compiled oracles improve $P(s^*)$ by \textbf{$1.16\times$--$3.45\times$} on \texttt{MAX3SAT-14} ($3.371\%$ vs.\ $0.977\%$ at $p_{2q}=0.015$, Hellinger $F_H$: $0.7309$ vs.\ $0.4419$) and by \textbf{$1.31\times$--$4.87\times$} on \texttt{MAX3SAT-16} ($2.238\%$ vs.\ $0.460\%$ at $p_{2q}=0.012$, lifting the $4{,}096$-shot Unique Rank~\#1 rate from $59.9\%$ to $99.2\%$). Notably, both compiled circuits ($60$ and $80$ 2Q-equiv) sit $23\%$--$42\%$ below our hardware-verified $16\text{q}$ $c_8$ Half-$\CCZ$ circuit ($104$ 2Q-equiv), and we executed both A/B pairs live on \texttt{ibm\_kingston}.
+
+\paragraph{Live \texttt{ibm\_kingston} Hardware A/B Validation ($4{,}096$ Shots/Job, Strict \texttt{barrier q;}).}
+All four MAX-3-SAT A/B jobs completed on \texttt{ibm\_kingston} ($3\,\text{s}$ QPU time and $\approx 0.047$ RUs each; Table~\ref{tab:max3sat_hw}), closely matching the noisy simulation predictions:
+\begin{itemize}
+  \item \textbf{$14\text{q}$ MAX-3-SAT (\texttt{0x2d5a} = \texttt{10110101011010}, uniform $\lambda = 0.25$ counts / $0.00610\%$):} The naive circuit (\texttt{dcat8gco36ts73d4noig}, $144$ 2Q-equiv) drops to \textbf{Rank~\#3} at $23/4{,}096 = 0.5615\%$ ($92.0\times$ uniform, overtaken by Hamming-$1$ neighbors \texttt{11110101011010} at $29$ and \texttt{10110101011011} at $26$). Our compiled circuit (\texttt{dcat8usaia7s73erv4og}, $60$ 2Q-equiv) \emph{rescues} the target to \textbf{Unique Rank~\#1} at \textbf{$75/4{,}096 = 1.8311\%$} ($300.0\times$ uniform, exact Poisson $p = 2.21\times 10^{-155}$, vs.\ Rank~\#2 \texttt{01110101011010} $= 54$), delivering a \textbf{$3.26\times$ gain} (two-proportion $z = 5.28$).
+  \item \textbf{$16\text{q}$ MAX-3-SAT (\texttt{0xa6d5} = \texttt{1010011011010101}, uniform $\lambda = 0.0625$ counts / $0.00153\%$):} The naive circuit (\texttt{dcat9pg6hquc73a844a0}, $204$ 2Q-equiv) recovers $14/4{,}096 = 0.3418\%$ ($224.0\times$ uniform, Unique Rank~\#1 vs.\ Rank~\#2 \texttt{1010011001010101} $= 6$), whereas our compiled circuit (\texttt{dcata706hquc73a844v0}, $80$ 2Q-equiv) surges to \textbf{$49/4{,}096 = 1.1963\%$} (\textbf{$784.0\times$ uniform}, exact Poisson $p = 1.54\times 10^{-122}$, Unique Rank~\#1 vs.\ Rank~\#2 \texttt{1010011011010100} $= 30$)---a \textbf{$3.50\times$ gain} (two-proportion $z = 4.43$).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Zero-ancilla FTQC ($T$-count, exhaustively $\Z_8$-verified over all $2^n$ states) and NISQ (\texttt{ibm\_kingston} OpenQASM~3.0) compilation benchmarks on connected non-bent cubic MAX-3-SAT and 3-XOR-SAT phase oracles.}
+\label{tab:max3sat_bench}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrr rrr rrr@{}}
+\toprule
+Instance & $n$ & $M$ & Naive $T$ ($\CCZ$) & Thm~\ref{thm:4k3} $T$ & TODD $T$ (Cut) & Naive 2Q-eq & Compiled ($\CCZ$/$\CX$/2Q-eq) & 2Q-eq Cut \\
+\midrule
+\texttt{MAX3SAT-14} & 14 & 24 & $168\,T$ (24) & $29\,T$ & \textbf{$27\,T$ ($6.22\times$)} & 144 & \textbf{5 / 30 / 60} & \textbf{$-58.33\%$ ($2.40\times$)} \\
+\texttt{MAX3SAT-16} & 16 & 34 & $238\,T$ (34) & $37\,T$ & \textbf{$35\,T$ ($6.80\times$)} & 204 & \textbf{7 / 38 / 80} & \textbf{$-60.78\%$ ($2.55\times$)} \\
+\texttt{3XOR-Ring-14} & 14 & 14 & $98\,T$ (14) & --- & \textbf{$37\,T$ ($2.65\times$)} & --- & Half-$\CCZ$: 7 $\CCZ$ & --- \\
+\texttt{3XOR-Ring-16} & 16 & 16 & $112\,T$ (16) & --- & \textbf{$41\,T$ ($2.73\times$)} & --- & Half-$\CCZ$: 8 $\CCZ$ & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Live IBM \texttt{ibm\_kingston} A/B hardware validation on connected non-bent cubic MAX-3-SAT phase oracles ($4{,}096$ shots/job, strict \texttt{barrier q;}, $3\,\text{s}$ QPU time each).}
+\label{tab:max3sat_hw}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrl rrrrr@{}}
+\toprule
+Benchmark (Target) & Variant (2Q-eq) & RU & Job ID & Count & Succ.\% & Rank (Top Alt.) & SNR & Gain \\
+\midrule
+$14\text{q}$ (\texttt{0x2d5a}) & Naive (144) & 0.047021 & \texttt{dcat8gco36ts73d4noig} & 23 & 0.5615\% & \#3 (29/26) & $92.0\times$ & $1.00\times$ \\
+\textbf{$14\text{q}$ (\texttt{0x2d5a})} & \textbf{Compiled (60)} & 0.046758 & \texttt{dcat8usaia7s73erv4og} & \textbf{75} & \textbf{1.8311\%} & \textbf{\#1 Uniq.\ (54)} & \textbf{$300.0\times$} & \textbf{$3.26\times$} \\
+\midrule
+$16\text{q}$ (\texttt{0xa6d5}) & Naive (204) & 0.047438 & \texttt{dcat9pg6hquc73a844a0} & 14 & 0.3418\% & \#1 Uniq.\ (6) & $224.0\times$ & $1.00\times$ \\
+\textbf{$16\text{q}$ (\texttt{0xa6d5})} & \textbf{Compiled (80)} & 0.046918 & \texttt{dcata706hquc73a844v0} & \textbf{49} & \textbf{1.1963\%} & \textbf{\#1 Uniq.\ (30)} & \textbf{$784.0\times$} & \textbf{$3.50\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Conclusion, Limitations, and Reproducibility}
+\label{sec:conclusion}
+% ==============================================================================
+
+We have shown that algebraic structure in cubic and higher-degree bent-function phase oracles translates directly into both asymptotic fault-tolerant improvements and decisive real-hardware breakthroughs without ancilla qubits. On the theoretical side, Theorems~\ref{thm:4k3}--\ref{thm:half_ccz} establish a closed-form $(4k+3)$ $T$-count for controlled symplectic forms (and $U_{F_m}$), reduce the zero-ancilla non-Clifford complexity of $\AJ(2^k)$ from $O(n^3)$ to $O(n^2)$ (verified to $1.313\times 10^{-17}$ on all $65{,}536$ states of the $103$-$T$ quintic-dual witness \texttt{0x68719e73eff}), and formalize the Half-$\CCZ$ versus $\Z_8$-TODD locality tradeoff for cyclic cubics $c_m$. On the experimental side, our 23-job cross-platform campaign across \texttt{ibm\_kingston} (19 jobs), \texttt{ibm\_fez} (1 job), and \texttt{IonQ Forte Enterprise} (3 jobs) demonstrates a $10.56\times$ fidelity boost on $10\text{q}$ $F_5$, uncovers an architecture-dependent compilation inversion driven by $R_y(\pm\pi/4)$ phase-polynomial fusion breakage on IonQ, resurrects $16\text{q}$ $c_8$ on heavy-hex hardware from $0.00\%$ to Unique Rank~\#1 ($p = 3.79\times 10^{-17}$), and delivers the first $14\text{q}$ non-$\Mclass$ quartic-dual ($F_7$) Rank~\#1 recovery on real quantum hardware. Extending the identical zero-ancilla pipeline to non-bent cubic MAX-3-SAT / 3-XOR-PUBO phase oracles cuts $T$-counts by up to $6.80\times$ ($238\,T \to 35\,T$) and 2Q-equivalent counts by up to $2.55\times$ ($204 \to 80$), translating on live \texttt{ibm\_kingston} hardware into a $3.26\times$ recovery gain ($14\text{q}$, rescuing Rank~\#3 to Unique Rank~\#1 at $300.0\times$ uniform) and a $3.50\times$ gain ($16\text{q}$, Unique Rank~\#1 at $784.0\times$ uniform), confirming broad utility for QAOA and Grover-type combinatorial optimization circuits.
+
+\paragraph{Limitations.}
+All IBM Quantum runs used default \texttt{open-instance} transpilation without hand-crafted heavy-hex qubit layouts or dynamical decoupling; custom layout engineering should further amplify the $14\text{q}$ $F_7$ and $16\text{q}$ $c_8$ peak probabilities. IonQ Forte Enterprise experiments were budget-limited to $100$--$200$ shots per job ($25/25$ Spark credits expended), though the resulting signal-to-noise ratios ($133\times$--$14{,}746\times$) are unambiguous. Finally, for $14\text{q}$ and $16\text{q}$ heavy-hex runs where absolute per-shot success probabilities are $\sim 0.2\%$, statistical confidence relies on exact Poisson and Bonferroni-corrected tail tests together with coherent Hamming-neighborhood and block-parity diagnostics.
+
+\paragraph{Reproducibility.}
+All verification scripts, OpenQASM~2.0/3.0 circuits, and hardware reports are publicly archived in \texttt{hrsbf-bent-verification}:
+\begin{itemize}
+  \item \texttt{research\_updates/2026\_12\_06\_cubic\_tensor\_rank/}: \texttt{analyze\_cubic\_rank\_and\_tcount.py}, \texttt{verify\_theorem\_4k\_plus\_3\_and\_quintic.py}, \texttt{verify\_16q\_quintic\_jordan\_circuit.py}, \texttt{build\_compressed\_16q\_c8.py}, \texttt{build\_16q\_halfccz\_and\_14q\_F7.py}, and staged QASM~3.0 files \texttt{c8\_16q\_halfccz\_b5ca.qasm} and \texttt{f7\_14q\_bb\_2b5a.qasm}.
+  \item \texttt{research\_updates/2026\_12\_04\_odd\_part\_outside\_mm/quantum\_hardware/}: \texttt{IBM\_KINGSTON\_BENCHMARK\_REPORT.md}, \texttt{IONQ\_FORTE\_CROSS\_PLATFORM\_REPORT.md}, \texttt{optimize\_F5\_margolus.py}, \texttt{compile\_ionq\_qasm.py}, \texttt{make\_final\_benchmarks.py}, and all staged OpenQASM circuits.
+  \item \texttt{research\_updates/2026\_12\_06\_max3sat\_qaoa\_benchmark/}: \texttt{MAX3SAT\_BENCHMARK\_REPORT.md}, \texttt{ftqc\_tcount\_benchmark.py}, \texttt{build\_max3sat\_qasm\_circuits.py}, \texttt{noisy\_benchmark\_sim.py}, and staged A/B OpenQASM~3.0 pairs \texttt{max3sat\_\{14q,16q\}\_\{naive,compiled\}.qasm}.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{rotteler2010}
+M.~R\"otteler,
+``Quantum algorithms for highly non-linear Boolean functions,''
+in \emph{Proceedings of the 21st Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)},
+pp.~448--457, 2010.
+
+\bibitem{rothaus1976}
+O.~S.~Rothaus,
+``On `bent' functions,''
+\emph{Journal of Combinatorial Theory, Series A}, vol.~20, no.~3, pp.~300--305, 1976.
+
+\bibitem{dickson1901}
+L.~E.~Dickson,
+\emph{Linear Groups: With an Exposition of the Galois Field Theory},
+Teubner, Leipzig, 1901.
+
+\bibitem{carlet2021}
+C.~Carlet,
+\emph{Boolean Functions for Cryptography and Coding Theory},
+Cambridge University Press, 2021.
+
+\bibitem{mesnager2016}
+S.~Mesnager,
+\emph{Bent Functions: Fundamentals and Results},
+Springer, 2016.
+
+\bibitem{canteaut2002}
+A.~Canteaut and M.~Videau,
+``Degree of composition of highly nonlinear functions and applications to higher order differential cryptanalysis,''
+in \emph{Advances in Cryptology --- EUROCRYPT 2002},
+LNCS vol.~2332, pp.~518--533, Springer, 2002.
+
+\bibitem{amy2014}
+M.~Amy, D.~Maslov, and M.~Mosca,
+``Polynomial-time $T$-depth optimization of Clifford+$T$ circuits via matroid partitioning,''
+\emph{IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems}, vol.~33, no.~10, pp.~1476--1489, 2014.
+
+\bibitem{amy2018}
+M.~Amy, P.~Azimzadeh, and M.~Mosca,
+``On the controlled-NOT complexity of controlled-NOT--phase circuits,''
+\emph{Quantum Science and Technology}, vol.~4, no.~1, p.~015002, 2018.
+
+\bibitem{heyfron2019}
+L.~E.~Heyfron and E.~T.~Campbell,
+``An efficient quantum compiler that reduces $T$ count,''
+\emph{Quantum Science and Technology}, vol.~4, no.~1, p.~015004, 2019.
+
+\bibitem{maslov2016}
+D.~Maslov,
+``Advantages of using relative-phase Toffoli gates with an application to multiple control Toffoli optimization,''
+\emph{Physical Review A}, vol.~93, no.~2, p.~022311, 2016.
+
+\bibitem{farhi2014}
+E.~Farhi, J.~Goldstone, and S.~Gutmann,
+``A quantum approximate optimization algorithm,''
+arXiv:1411.4028, 2014.
+
+\bibitem{wright2019}
+K.~Wright, K.~M.~Beck, S.~Debnath, J.~M.~Amini, Y.~Nam, N.~Grzesiak, J.-S.~Chen, N.~C.~Pisenti, M.~Chmielewski, C.~Collins, \emph{et al.},
+``Benchmarking an 11-qubit quantum computer,''
+\emph{Nature Communications}, vol.~10, p.~5464, 2019.
+
+\bibitem{vono_jordan}
+F.~M.~Vono, A.~O.~N.~de Toledo, and V.~G.~Santos,
+``Exact $\Theta(\sqrt{n})$ dual algebraic degree scaling in $\mathcal{A}_{\mathrm{Jordan}}(2^k)$ and ancilla-free quantum Hidden-Shift oracles,''
+Companion Preprint / Repository Technical Report, 2026.
+
+\end{thebibliography}
+
+\end{document}
