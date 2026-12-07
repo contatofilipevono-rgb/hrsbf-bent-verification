@@ -1,0 +1,894 @@
+{
+  "champions": [
+    {
+      "label": "Dyck83_m9_d9",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "Dyck {8,3} (V0=32, E0=48, F0=12, g0=3)",
+        "m": 9,
+        "c": [
+          3,
+          3,
+          0,
+          3,
+          3,
+          6
+        ]
+      },
+      "n": 720,
+      "k": 7,
+      "d_Z": 9,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 27,
+      "d_X_status": "UB",
+      "w_X": 5,
+      "w_X_range": [
+        5,
+        5
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "metacheck_w": 10,
+      "V": 288,
+      "F": 540,
+      "C": 108,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (287 x 294 x 294 x 3)",
+      "phys_ccz_gates": 4916,
+      "max_qubit_ccz_degree": 45,
+      "logical_T_nnz": 42,
+      "distinct_logical_triples": 7,
+      "max_slice_rank": 6,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          5,
+          6,
+          1
+        ],
+        [
+          4,
+          1,
+          6
+        ],
+        [
+          6,
+          0,
+          2
+        ]
+      ],
+      "cert_time_s": 21.18
+    },
+    {
+      "label": "Dyck83_m7_d7",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "Dyck {8,3} (V0=32, E0=48, F0=12, g0=3)",
+        "m": 7,
+        "c": [
+          4,
+          1,
+          5,
+          6,
+          1,
+          1
+        ]
+      },
+      "n": 560,
+      "k": 7,
+      "d_Z": 7,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 21,
+      "d_X_status": "UB",
+      "w_X": 5,
+      "w_X_range": [
+        5,
+        5
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "metacheck_w": 10,
+      "V": 224,
+      "F": 420,
+      "C": 84,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (223 x 230 x 230 x 3)",
+      "phys_ccz_gates": 3904,
+      "max_qubit_ccz_degree": 45,
+      "logical_T_nnz": 42,
+      "distinct_logical_triples": 7,
+      "max_slice_rank": 6,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          5,
+          6,
+          1
+        ],
+        [
+          4,
+          1,
+          6
+        ],
+        [
+          6,
+          0,
+          2
+        ]
+      ],
+      "cert_time_s": 17.39
+    },
+    {
+      "label": "Q4_84_m17_d8",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "Q_4 {8,4} (V0=16, E0=32, F0=8, g0=5)",
+        "m": 17,
+        "c": [
+          15,
+          11,
+          7,
+          13,
+          11,
+          15,
+          11,
+          11,
+          5,
+          13
+        ]
+      },
+      "n": 816,
+      "k": 11,
+      "d_Z": 8,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 34,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "metacheck_w": 10,
+      "V": 272,
+      "F": 680,
+      "C": 136,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (271 x 282 x 282 x 3)",
+      "phys_ccz_gates": 5670,
+      "max_qubit_ccz_degree": 59,
+      "logical_T_nnz": 198,
+      "distinct_logical_triples": 33,
+      "max_slice_rank": 10,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          10,
+          2,
+          8
+        ],
+        [
+          1,
+          10,
+          2
+        ],
+        [
+          3,
+          9,
+          10
+        ]
+      ],
+      "cert_time_s": 22.65
+    },
+    {
+      "label": "Q4_84_m13_d7",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "Q_4 {8,4} (V0=16, E0=32, F0=8, g0=5)",
+        "m": 13,
+        "c": [
+          1,
+          4,
+          5,
+          9,
+          2,
+          1,
+          4,
+          5,
+          10,
+          7
+        ]
+      },
+      "n": 624,
+      "k": 11,
+      "d_Z": 7,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 26,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "metacheck_w": 10,
+      "V": 208,
+      "F": 520,
+      "C": 104,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (207 x 218 x 218 x 3)",
+      "phys_ccz_gates": 4400,
+      "max_qubit_ccz_degree": 50,
+      "logical_T_nnz": 198,
+      "distinct_logical_triples": 33,
+      "max_slice_rank": 10,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          10,
+          2,
+          8
+        ],
+        [
+          1,
+          10,
+          2
+        ],
+        [
+          3,
+          9,
+          10
+        ]
+      ],
+      "cert_time_s": 17.98
+    },
+    {
+      "label": "S4Z2_64_m17_d7",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "(S_4 x Z_2) {6,4} (V0=12, E0=24, F0=8, g0=3)",
+        "m": 17,
+        "c": [
+          4,
+          8,
+          8,
+          11,
+          9,
+          2
+        ]
+      },
+      "n": 612,
+      "k": 7,
+      "d_Z": 7,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 34,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 6,
+      "w_Z_range": [
+        4,
+        6
+      ],
+      "metacheck_w": 8,
+      "V": 204,
+      "F": 544,
+      "C": 136,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (203 x 210 x 210 x 3)",
+      "phys_ccz_gates": 3420,
+      "max_qubit_ccz_degree": 46,
+      "logical_T_nnz": 42,
+      "distinct_logical_triples": 7,
+      "max_slice_rank": 6,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          5,
+          6,
+          0
+        ],
+        [
+          6,
+          0,
+          5
+        ],
+        [
+          4,
+          1,
+          6
+        ]
+      ],
+      "cert_time_s": 19.94
+    },
+    {
+      "label": "S4Z2_64_m11_d6",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "(S_4 x Z_2) {6,4} (V0=12, E0=24, F0=8, g0=3)",
+        "m": 11,
+        "c": [
+          2,
+          2,
+          8,
+          4,
+          2,
+          0
+        ]
+      },
+      "n": 396,
+      "k": 7,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 22,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 6,
+      "w_Z_range": [
+        4,
+        6
+      ],
+      "metacheck_w": 8,
+      "V": 132,
+      "F": 352,
+      "C": 88,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (131 x 138 x 138 x 3)",
+      "phys_ccz_gates": 2282,
+      "max_qubit_ccz_degree": 47,
+      "logical_T_nnz": 42,
+      "distinct_logical_triples": 7,
+      "max_slice_rank": 6,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          5,
+          6,
+          0
+        ],
+        [
+          6,
+          0,
+          5
+        ],
+        [
+          4,
+          1,
+          6
+        ]
+      ],
+      "cert_time_s": 16.43
+    },
+    {
+      "label": "S5_64_m7_d6",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "S_5 {6,4} (V0=30, E0=60, F0=20, g0=6)",
+        "m": 7,
+        "c": [
+          3,
+          4,
+          1,
+          4,
+          3,
+          3,
+          1,
+          2,
+          1,
+          4,
+          2,
+          2
+        ]
+      },
+      "n": 630,
+      "k": 13,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 21,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 6,
+      "w_Z_range": [
+        4,
+        6
+      ],
+      "metacheck_w": 8,
+      "V": 210,
+      "F": 560,
+      "C": 140,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (209 x 222 x 222 x 3)",
+      "phys_ccz_gates": 3752,
+      "max_qubit_ccz_degree": 45,
+      "logical_T_nnz": 174,
+      "distinct_logical_triples": 29,
+      "max_slice_rank": 12,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          12,
+          7,
+          5
+        ],
+        [
+          4,
+          3,
+          12
+        ],
+        [
+          0,
+          12,
+          3
+        ]
+      ],
+      "cert_time_s": 23.72
+    },
+    {
+      "label": "S5_54_m7_d6",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "S_5 {5,4} (V0=30, E0=60, F0=24, g0=4)",
+        "m": 7,
+        "c": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "n": 630,
+      "k": 9,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 28,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 5,
+      "w_Z_range": [
+        4,
+        5
+      ],
+      "metacheck_w": 7,
+      "V": 210,
+      "F": 588,
+      "C": 168,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (209 x 218 x 218 x 3)",
+      "phys_ccz_gates": 2331,
+      "max_qubit_ccz_degree": 17,
+      "logical_T_nnz": 96,
+      "distinct_logical_triples": 16,
+      "max_slice_rank": 8,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          6,
+          8,
+          2
+        ],
+        [
+          2,
+          4,
+          8
+        ],
+        [
+          8,
+          2,
+          3
+        ]
+      ],
+      "cert_time_s": 28.59
+    },
+    {
+      "label": "S5_65_m7_d6",
+      "family": "Twisted Hyperbolic Voltage Torus",
+      "construction": {
+        "base_surface": "S_5 {6,5} (V0=24, E0=60, F0=20, g0=9)",
+        "m": 7,
+        "c": [
+          0,
+          0,
+          5,
+          2,
+          5,
+          3,
+          2,
+          6,
+          2,
+          3,
+          4,
+          3,
+          4,
+          2,
+          1,
+          0,
+          3,
+          3
+        ]
+      },
+      "n": 588,
+      "k": 19,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 21,
+      "d_X_status": "UB",
+      "w_X": 7,
+      "w_X_range": [
+        7,
+        7
+      ],
+      "w_Z": 6,
+      "w_Z_range": [
+        4,
+        6
+      ],
+      "metacheck_w": 8,
+      "V": 168,
+      "F": 560,
+      "C": 140,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (167 x 186 x 186 x 3)",
+      "phys_ccz_gates": 3376,
+      "max_qubit_ccz_degree": 41,
+      "logical_T_nnz": 468,
+      "distinct_logical_triples": 78,
+      "max_slice_rank": 18,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          6,
+          18,
+          9
+        ],
+        [
+          18,
+          4,
+          11
+        ],
+        [
+          0,
+          1,
+          18
+        ]
+      ],
+      "cert_time_s": 23.28
+    },
+    {
+      "label": "A5Z2_64_L3_d6",
+      "family": "Central-Deck Twisted Hyperbolic Mapping Torus",
+      "construction": {
+        "group": "A_5 x Z_2",
+        "schlafli": [
+          6,
+          4
+        ],
+        "L": 3,
+        "h_twist": 1,
+        "twist_order": 2
+      },
+      "n": 540,
+      "k": 13,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 18,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 6,
+      "w_Z_range": [
+        4,
+        6
+      ],
+      "metacheck_w": 8,
+      "V": 180,
+      "F": 480,
+      "C": 120,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (179 x 192 x 192 x 3)",
+      "phys_ccz_gates": 2964,
+      "max_qubit_ccz_degree": 42,
+      "logical_T_nnz": 132,
+      "distinct_logical_triples": 22,
+      "max_slice_rank": 12,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          1,
+          11,
+          12
+        ],
+        [
+          8,
+          12,
+          11
+        ],
+        [
+          12,
+          7,
+          4
+        ]
+      ],
+      "cert_time_s": 18.61
+    },
+    {
+      "label": "PSL27Z2_74_L3_d6",
+      "family": "Central-Deck Twisted Hyperbolic Mapping Torus",
+      "construction": {
+        "group": "PSL(2,7) x Z_2",
+        "schlafli": [
+          7,
+          4
+        ],
+        "L": 3,
+        "h_twist": 1,
+        "twist_order": 2
+      },
+      "n": 756,
+      "k": 21,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 18,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 7,
+      "w_Z_range": [
+        4,
+        7
+      ],
+      "metacheck_w": 9,
+      "V": 252,
+      "F": 648,
+      "C": 144,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (251 x 272 x 272 x 3)",
+      "phys_ccz_gates": 4864,
+      "max_qubit_ccz_degree": 56,
+      "logical_T_nnz": 360,
+      "distinct_logical_triples": 60,
+      "max_slice_rank": 20,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          20,
+          6,
+          13
+        ],
+        [
+          5,
+          9,
+          20
+        ],
+        [
+          13,
+          20,
+          10
+        ]
+      ],
+      "cert_time_s": 29.02
+    },
+    {
+      "label": "PGL27_84_L2_d6",
+      "family": "Odd-Order Twisted Hyperbolic Mapping Torus",
+      "construction": {
+        "group": "PGL(2,7)",
+        "schlafli": [
+          8,
+          4
+        ],
+        "L": 2,
+        "h_twist": 1,
+        "twist_order": 7
+      },
+      "n": 504,
+      "k": 9,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 58,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "metacheck_w": 10,
+      "V": 168,
+      "F": 420,
+      "C": 84,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (167 x 176 x 176 x 3)",
+      "phys_ccz_gates": 5000,
+      "max_qubit_ccz_degree": 62,
+      "logical_T_nnz": 102,
+      "distinct_logical_triples": 17,
+      "max_slice_rank": 8,
+      "disjoint_3blk_ccz_lb": 3,
+      "disjoint_3blk_sample": [
+        [
+          6,
+          8,
+          7
+        ],
+        [
+          8,
+          2,
+          4
+        ],
+        [
+          2,
+          7,
+          8
+        ]
+      ],
+      "cert_time_s": 21.45
+    },
+    {
+      "label": "PGL211_534_d3",
+      "family": "True 3D Hyperbolic {5,3,4} Dodecahedral Manifold",
+      "construction": {
+        "group": "PGL(2,11)",
+        "schlafli": [
+          5,
+          3,
+          4
+        ],
+        "generators": [
+          94,
+          5,
+          387
+        ]
+      },
+      "n": 165,
+      "k": 10,
+      "d_Z": 3,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 18,
+      "d_X_status": "UB",
+      "w_X": 6,
+      "w_X_range": [
+        6,
+        6
+      ],
+      "w_Z": 5,
+      "w_Z_range": [
+        5,
+        5
+      ],
+      "metacheck_w": 12,
+      "V": 55,
+      "F": 132,
+      "C": 22,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "cup_stab_invariance": "EXACT_EXHAUSTIVE (54 x 64 x 64 x 3)",
+      "phys_ccz_gates": 2836,
+      "max_qubit_ccz_degree": 82,
+      "logical_T_nnz": 510,
+      "distinct_logical_triples": 68,
+      "max_slice_rank": 10,
+      "disjoint_3blk_ccz_lb": 10,
+      "disjoint_3blk_sample": [
+        [
+          0,
+          0,
+          3
+        ],
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          9,
+          8,
+          0
+        ],
+        [
+          4,
+          3,
+          7
+        ],
+        [
+          8,
+          5,
+          8
+        ],
+        [
+          5,
+          7,
+          1
+        ],
+        [
+          7,
+          1,
+          6
+        ],
+        [
+          1,
+          6,
+          5
+        ],
+        [
+          3,
+          9,
+          4
+        ],
+        [
+          6,
+          2,
+          9
+        ]
+      ],
+      "cert_time_s": 15.45
+    }
+  ]
+}
