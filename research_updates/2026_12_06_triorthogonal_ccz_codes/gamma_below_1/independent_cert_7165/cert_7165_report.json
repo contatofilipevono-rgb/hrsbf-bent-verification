@@ -1,0 +1,411 @@
+{
+  "code": {
+    "n": 7165,
+    "k": 1027,
+    "d": 7,
+    "s": 66,
+    "gamma": 0.9982815143221168,
+    "kd_minus_n": 24,
+    "zero_clifford": true
+  },
+  "independent_certification_status": "CERTIFIED_EXACT_100PCT_EXHAUSTIVE",
+  "environment": {
+    "cpu": "AMD EPYC 7B13 (8 vCPUs, GCP c2d-standard-8, auto-deleted; verified 0 lingering VMs)",
+    "compiler": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0 -O3 -march=native -fopenmp -Wall -Wextra -Werror",
+    "syndrome_method": "Exact lossless 66-bit Maschke decomposition GS = GS^(C_13) [dim 6] (+) (1+F)(GS) [dim 60]; zero random projection"
+  },
+  "algebra_and_witness": {
+    "n": 7165,
+    "k": 1027,
+    "s": 66,
+    "d_upper_witness": 7,
+    "gamma": 0.9982815143221168,
+    "kd_minus_n": 24,
+    "modulus": 8219,
+    "num_puncture_orbits": 79,
+    "num_physical_nonfixed_orbits": 551,
+    "fixed_physical_points": [
+      0,
+      1
+    ],
+    "maschke_split": {
+      "dim_GS_invariant_C13": 6,
+      "dim_GS_complement_1_plus_F": 60,
+      "total_rank": 66,
+      "lossless_exact_66bit": true
+    },
+    "witness7_field_indices": [
+      104,
+      1376,
+      1496,
+      3436,
+      4558,
+      6824,
+      8096
+    ],
+    "witness7_physical_zero_based": [
+      88,
+      1194,
+      1297,
+      2984,
+      3961,
+      5970,
+      7081
+    ],
+    "witness7_ordered_indices": [
+      41,
+      1029,
+      1960,
+      2131,
+      2328,
+      2441,
+      5060
+    ],
+    "witness7_frob_conjugates_count": 13,
+    "witness7_gl_syndrome_weight": 25,
+    "witness7_gs_syndrome_weight": 0,
+    "sha256_GL_packed": "effd7583a04cac912f7fd04216956bc6e8a568eb36c9f43535d1a39e09354e5a",
+    "sha256_GS_packed": "5270d383a61a315dd8b48ede4613a07c88d1434775d21841329f0b57702e9da4",
+    "sha256_exact_gs_66_bin": "f6e3e998afea97c2e031d959af366c33fc7a22b1ab756c0e2e9e11b703d2b39a",
+    "sha256_exact_gl_gs_bin": "0a2ef52a09bd19870bc16a90b28c68bf2f3067298c5cd8a34ab5bf7e6d685829",
+    "source_sha256_verified": {
+      "puncture.json": "c79cd087ea4b032dfdceb15680fcc09eafcdb6a338a5eca09f10edf3af5faa0d",
+      "witness7.json": "997d73728ec738ba5c53a4f9054853a15c407e8f67fb83b6827817a0e3b70364",
+      "matrix.npz": "7fda4d77bb35420ba09bd3d998f7b15f6af402922f29c5dc6b0fab5744a285f5",
+      "NewSix.cs": "62a2648bd9cc881da1807e03731620b96272b3d03a22b9da5b75f3409d27ecec",
+      "Five.cs": "5a216fdf814ead5ecbe281e0ac627f4aba396f62c8d41f34a52390b851a1cab4",
+      "resultado.json": "be738967749cd103726a84581f5ca3efb7420e3ede49ca3bd9685043f66094a6"
+    },
+    "elapsed_sec": 17.98
+  },
+  "exhaustive_c_verification": {
+    "n": 7165,
+    "k": 1027,
+    "s": 66,
+    "syndrome_representation": "exact_lossless_66bit_Maschke_6_plus_60",
+    "omp_max_threads": 8,
+    "z8_rows_tested": 1093,
+    "z8_pairs_mod4_tested": 596778,
+    "z8_triples_mod2_tested": 217028266,
+    "z8_elapsed_sec": 0.559,
+    "wt_le_5_pairs_checked": 25665030,
+    "wt_le_5_monochromatic_triple_queries": 1183897078,
+    "wt_le_5_hits": 0,
+    "wt_le_5_elapsed_sec": 7.659,
+    "wt6_bucket_start": 0,
+    "wt6_bucket_end": 64,
+    "wt6_shards": 1,
+    "wt6_full_exhaustive": true,
+    "wt6_triple_orbits": 4713810510,
+    "wt6_triples_represented": 61279536630,
+    "wt6_special_constant_sig_orbits": 1151753,
+    "wt6_between_orbit_collisions": 0,
+    "wt6_within_orbit_collisions": 0,
+    "wt6_elapsed_sec": 16.995,
+    "total_elapsed_sec": 25.218,
+    "certified_d_ge_7": true
+  },
+  "bucket_orbit_counts_summary": {
+    "num_buckets": 64,
+    "min_bucket_orbits": 73269771,
+    "max_bucket_orbits": 74134262,
+    "sum_bucket_orbits": 4713810510,
+    "max_hash_load_factor": 0.55234
+  },
+  "exhaustive_5flat_and_kt48_census_k1027": {
+    "gamma_size": 1027,
+    "min5": 21,
+    "full_3flats": 211328,
+    "scanned_3flats": 17079,
+    "distinct_4flats_ge12": 184621,
+    "total_dense_5flats": 4693,
+    "max_intersection": 25,
+    "histogram_by_intersection": {
+      "21": 4381,
+      "22": 286,
+      "23": 13,
+      "25": 13
+    },
+    "wt48_heavy_pairs_checked": 455,
+    "wt48_phys_le6_hits": 0,
+    "wt48_phys_eq7_ordered_hits": 0,
+    "wt7_5flat_orbits": 1,
+    "wt7_5flat_total": 13,
+    "physical_orbits_blocked_by_wt7_5flats": 7,
+    "physical_orbits_unblocked_by_wt7_5flats": 544,
+    "wt7_orbit_representatives": [
+      [
+        1841,
+        2701,
+        3871,
+        4366,
+        4670,
+        7210,
+        7962
+      ]
+    ],
+    "elapsed_sec": 0.353
+  },
+  "sanity_5flat_census_k975": {
+    "gamma_size": 975,
+    "min5": 21,
+    "full_3flats": 137761,
+    "scanned_3flats": 11157,
+    "distinct_4flats_ge12": 99703,
+    "total_dense_5flats": 1456,
+    "max_intersection": 22,
+    "histogram_by_intersection": {
+      "21": 1378,
+      "22": 78
+    },
+    "wt48_heavy_pairs_checked": 0,
+    "wt48_phys_le6_hits": 0,
+    "wt48_phys_eq7_ordered_hits": 0,
+    "wt7_5flat_orbits": 0,
+    "wt7_5flat_total": 0,
+    "physical_orbits_blocked_by_wt7_5flats": 0,
+    "physical_orbits_unblocked_by_wt7_5flats": 555,
+    "wt7_orbit_representatives": [],
+    "elapsed_sec": 0.19
+  },
+  "distillation_summary": {
+    "weight_7_structure": {
+      "A7_5flat_exact": 13,
+      "A7_5flat_frob13_orbits": 1,
+      "A7_5flat_logical_syndrome_weight": 25,
+      "A7_5flat_marginal_qubit_fraction": 0.024342745861733205,
+      "A7_kasami_tokura_wt48_ordered_hits": 0,
+      "A7_poisson_random_code_expectation": 2599.14,
+      "A7_conservative_total_estimate": 2612.14,
+      "dense_5flat_histogram_by_intersection": {
+        "21": 4381,
+        "22": 286,
+        "23": 13,
+        "25": 13
+      },
+      "all_wt7_5flats_verified_against_matrix_npz": true
+    },
+    "key_regimes": {
+      "single_round_threshold_p_th": 0.006364546722296027,
+      "single_round_overhead_crossover_vs_937_p": 6.971642538911027e-05,
+      "asymptotic_gamma_comparison": {
+        "ours_7165_1027_7": 0.998282,
+        "haah_hastings_937_87_7": 1.221421,
+        "bravyi_haah_49_1_5": 2.418124,
+        "bravyi_haah_15_1_3": 2.464974,
+        "bravyi_haah_3k8_asymptotic": 1.584963
+      }
+    }
+  },
+  "bonus_orbit_tightness_summary": {
+    "rm4_13_frob13_family_bounds": [
+      {
+        "orbits": 75,
+        "k": 975,
+        "n": 7217,
+        "s": 118,
+        "gamma_if_d7": 1.0287,
+        "gamma_if_d8": 0.962642,
+        "log2_V3": 35.867,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 0.0,
+        "poisson_expected_A5": 0.0,
+        "poisson_expected_A6": 0.0,
+        "poisson_expected_A7": 0.0
+      },
+      {
+        "orbits": 76,
+        "k": 988,
+        "n": 7204,
+        "s": 105,
+        "gamma_if_d7": 1.020966,
+        "gamma_if_d8": 0.955405,
+        "log2_V3": 35.859,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 0.0,
+        "poisson_expected_A5": 0.0,
+        "poisson_expected_A6": 0.0,
+        "poisson_expected_A7": 0.0
+      },
+      {
+        "orbits": 77,
+        "k": 1001,
+        "n": 7191,
+        "s": 92,
+        "gamma_if_d7": 1.013321,
+        "gamma_if_d8": 0.94825,
+        "log2_V3": 35.851,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 0.0,
+        "poisson_expected_A5": 0.0,
+        "poisson_expected_A6": 0.0,
+        "poisson_expected_A7": 0.0
+      },
+      {
+        "orbits": 78,
+        "k": 1014,
+        "n": 7178,
+        "s": 79,
+        "gamma_if_d7": 1.00576,
+        "gamma_if_d8": 0.941175,
+        "log2_V3": 35.843,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 0.0,
+        "poisson_expected_A5": 0.0,
+        "poisson_expected_A6": 0.0003,
+        "poisson_expected_A7": 0.32
+      },
+      {
+        "orbits": 79,
+        "k": 1027,
+        "n": 7165,
+        "s": 66,
+        "gamma_if_d7": 0.998282,
+        "gamma_if_d8": 0.934177,
+        "log2_V3": 35.835,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 0.0,
+        "poisson_expected_A5": 0.0021,
+        "poisson_expected_A6": 2.5414,
+        "poisson_expected_A7": 2599.14
+      },
+      {
+        "orbits": 80,
+        "k": 1040,
+        "n": 7152,
+        "s": 53,
+        "gamma_if_d7": 0.990884,
+        "gamma_if_d8": 0.927254,
+        "log2_V3": 35.827,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 0.0121,
+        "poisson_expected_A5": 17.2886,
+        "poisson_expected_A6": 20593.572,
+        "poisson_expected_A7": 21023095.05
+      },
+      {
+        "orbits": 81,
+        "k": 1053,
+        "n": 7139,
+        "s": 40,
+        "gamma_if_d7": 0.983565,
+        "gamma_if_d8": 0.920406,
+        "log2_V3": 35.82,
+        "hamming_d7_possible": true,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 98.3498,
+        "poisson_expected_A5": 140345.1369,
+        "poisson_expected_A6": 166870367.7956,
+        "poisson_expected_A7": 170040904783.73
+      },
+      {
+        "orbits": 82,
+        "k": 1066,
+        "n": 7126,
+        "s": 27,
+        "gamma_if_d7": 0.976323,
+        "gamma_if_d8": 0.913628,
+        "log2_V3": 35.812,
+        "hamming_d7_possible": false,
+        "hamming_d5_possible": true,
+        "poisson_expected_A4": 799827.6566,
+        "poisson_expected_A5": 1139274514.0977,
+        "poisson_expected_A6": 1352128969148.3425,
+        "poisson_expected_A7": 1375308322905171.2
+      },
+      {
+        "orbits": 83,
+        "k": 1079,
+        "n": 7113,
+        "s": 14,
+        "gamma_if_d7": 0.969155,
+        "gamma_if_d8": 0.906921,
+        "log2_V3": 35.804,
+        "hamming_d7_possible": false,
+        "hamming_d5_possible": false,
+        "poisson_expected_A4": 6504496060.9735,
+        "poisson_expected_A5": 9248092499492.137,
+        "poisson_expected_A6": 1.0955906914398352e+16,
+        "poisson_expected_A7": 1.1123375777232728e+19
+      },
+      {
+        "orbits": 84,
+        "k": 1092,
+        "n": 7100,
+        "s": 1,
+        "gamma_if_d7": 0.962061,
+        "gamma_if_d8": 0.900282,
+        "log2_V3": 35.796,
+        "hamming_d7_possible": false,
+        "hamming_d5_possible": false,
+        "poisson_expected_A4": 52896274759737.5,
+        "poisson_expected_A5": 7.507039313901946e+16,
+        "poisson_expected_A6": 8.877073988689052e+19,
+        "poisson_expected_A7": 8.996280410822875e+22
+      }
+    ],
+    "extensions_from_79_to_80_orbits": {
+      "total_candidate_orbits": 551,
+      "rank_histogram_of_GS_on_orbit": {
+        "13": 543,
+        "12": 8
+      },
+      "full_rank_13_candidates": 543,
+      "sample_10_wt3_collisions": 0,
+      "sample_10_wt4_collisions": 2,
+      "note": "At 80 orbits (k=1040, n=7152, s=53), gamma=0.990884 (still > 0.99) while Poisson E[A_5]=17.29 and E[A_6]=20,593.6; at 81 orbits (k=1053, n=7139, s=40, gamma=0.983565), E[A_4]=98.35, E[A_5]=1.40e5, E[A_6]=1.67e8; at >=82 orbits (s<=27), d>=7 is strictly impossible by the Hamming sphere-packing bound."
+    },
+    "fixed_point_extensions": {
+      "{0}": {
+        "rank": 1,
+        "full_rank": true,
+        "new_k": 1028,
+        "new_n": 7164,
+        "new_s": 65,
+        "gamma_if_d7": 0.99771
+      },
+      "{1}": {
+        "rank": 1,
+        "full_rank": true,
+        "new_k": 1028,
+        "new_n": 7164,
+        "new_s": 65,
+        "gamma_if_d7": 0.99771
+      },
+      "{0,1}": {
+        "rank": 2,
+        "full_rank": true,
+        "new_k": 1029,
+        "new_n": 7163,
+        "new_s": 64,
+        "gamma_if_d7": 0.997138
+      }
+    },
+    "elapsed_sec": 42.8
+  },
+  "artifact_sha256": {
+    "prepare_and_algebra_check.py": "a6b11913d645ed658b0a1e12c4d73c53433ae4110ef9eed7b04be390489f7e74",
+    "verify_d7_exhaustive.c": "d76b7221c8671f63d00a9c6547c64d604f8392e9fdc8da2b76d4b59a6bbcf984",
+    "enumerate_5flats_a7.c": "1dc99427432fe5ab7f04b6e39f7a06d1c7ca8f9f48f3b3d4c07faa713f47a5a3",
+    "compute_distillation_benchmarks.py": "4155d2d12bc50c62baf7a4645825f04027fc59bd0d95fe12aab25b298d4f2b47",
+    "bonus_orbit_tightness.py": "97ba733dbb14d1448d1c9e1af2e08febbc00cec8a5f34ac4e1858a4a993ae9a6",
+    "run_remote_cert.sh": "9571b69e9fd17be91825ddf8e449c9d2c0a5dd5926a132ebd8b7b80f529abd31",
+    "exact_gs_66.bin": "f6e3e998afea97c2e031d959af366c33fc7a22b1ab756c0e2e9e11b703d2b39a",
+    "exact_gl_gs.bin": "0a2ef52a09bd19870bc16a90b28c68bf2f3067298c5cd8a34ab5bf7e6d685829",
+    "gamma_975.txt": "09cba5b45c6c737a2801598ba3acbcbc7893afe719bac3af5c06d8caa09059c9",
+    "gamma_1027.txt": "9903646598a60e5572aa5a2bc254624f5d627f9041fa47422ad27bccc9842290",
+    "algebra_audit.json": "83f0f2694fed8b47f5986a57119ceff123eb5b8bb2fd04d30af9b3ee888ba7f4",
+    "verify_d7_result.json": "568b17ba505d0e696f38468c7a646fc99e9bce18a8ed4eac61bca566521dc3f3",
+    "flats_975.json": "41ae7652b8d645e6c9932a6422b4dbf8ee4a410d4fd65d05e8d0c954d9f59c71",
+    "flats_1027.json": "cc88f5a222482ecc0763d2d860044e2c64ae03e92ee7e97239bacc2736ea9ce6",
+    "distillation_benchmarks.json": "4c5370c30b6f61e7a590e61c993b7df51cf4daf5d6c6efc1a6d4ba5155e3a6c6",
+    "bonus_orbit_tightness.json": "c0a0b73227223a25b24073766956ef79b7d774c254fe1879f0237a9c11e8535d",
+    "remote_cert.log": "7bf7da80554058fbfff182a7240078ea54a224098c9dedf5b9d33d24acd96c34"
+  }
+}

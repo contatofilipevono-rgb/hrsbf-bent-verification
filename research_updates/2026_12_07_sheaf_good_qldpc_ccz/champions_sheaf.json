@@ -1,0 +1,539 @@
+{
+  "track": "Track 3 \u2014 Quantum Sheaf Codes, 3-Fold Cubical Voltage/Balanced Products & Triorthogonal Block Gluing",
+  "baseline_frontier": {
+    "source": "track_algebra_d8/champions_d8.json + ALGEBRA_D8_REPORT.md (as reported there, not re-measured here)",
+    "reported_disjoint_3blk_ccz_lb_at_dZ_ge_6": ">=3 (greedy LB; report states surface bundles are capped at 3 strictly disjoint)",
+    "reported_min_max_qubit_ccz_degree_at_dZ_ge_6": 17,
+    "reported_max_k_dZ2_over_n_at_dZ_ge_6": "1.163 (S5_65_m7_d6 [[588,19,6]], w=(7,6))"
+  },
+  "champions": [
+    {
+      "label": "Theta3_3_m19_d6",
+      "route": "Route B (3-Fold Cubical Voltage Graph Product)",
+      "construction": {
+        "base_factors": [
+          "V=2,E=3,b1=2",
+          "V=2,E=3,b1=2",
+          "V=2,E=3,b1=2"
+        ],
+        "m": 19,
+        "c_vec": [
+          1,
+          8,
+          9,
+          13,
+          17,
+          14
+        ],
+        "omega_type": "canonical_kunneth_diagonal_3cycle",
+        "active_cubes": 266,
+        "total_cubes": 513
+      },
+      "n": 684,
+      "k": 6,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 76,
+      "d_X_status": "UB",
+      "k_dZ2_over_n": 0.3158,
+      "w_X": 9,
+      "w_X_range": [
+        9,
+        9
+      ],
+      "w_Z": 4,
+      "w_Z_range": [
+        4,
+        4
+      ],
+      "metacheck_w": 6,
+      "V": 152,
+      "F": 1026,
+      "C": 513,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "ccz_stab_invariance": "EXACT_EXHAUSTIVE (151 x 157 x 157 x 3)",
+      "phys_ccz_gates": 1596,
+      "max_qubit_ccz_degree": 12,
+      "logical_T_nnz": 12,
+      "max_slice_rank": 2,
+      "induced_parallel_sample": [
+        [
+          0,
+          2,
+          4
+        ],
+        [
+          1,
+          3,
+          5
+        ]
+      ],
+      "cert_time_s": 10.58,
+      "disjoint_3blk_matching_verified_lb": 6,
+      "induced_zero_crossterm_parallel_ccz_verified_lb": 2,
+      "d_X_lower_bound": 6,
+      "d_X_lb_status": "PROVEN (CP-SAT INFEASIBLE for |x| <= 5)",
+      "d_status": "d = d_Z = 6 EXACT"
+    },
+    {
+      "label": "K4_3_m5_d6",
+      "route": "Route B (3-Fold Cubical Voltage Graph Product)",
+      "construction": {
+        "base_factors": [
+          "V=4,E=6,b1=3",
+          "V=4,E=6,b1=3",
+          "V=4,E=6,b1=3"
+        ],
+        "m": 5,
+        "c_vec": [
+          1,
+          4,
+          2,
+          1,
+          2,
+          3,
+          1,
+          2,
+          3
+        ],
+        "omega_type": "canonical_kunneth_diagonal_3cycle",
+        "active_cubes": 375,
+        "total_cubes": 1080
+      },
+      "n": 1440,
+      "k": 9,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 80,
+      "d_X_status": "UB",
+      "k_dZ2_over_n": 0.225,
+      "w_X": 9,
+      "w_X_range": [
+        9,
+        9
+      ],
+      "w_Z": 4,
+      "w_Z_range": [
+        4,
+        4
+      ],
+      "metacheck_w": 6,
+      "V": 320,
+      "F": 2160,
+      "C": 1080,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "ccz_stab_invariance": "EXACT_EXHAUSTIVE (319 x 328 x 328 x 3)",
+      "phys_ccz_gates": 2250,
+      "max_qubit_ccz_degree": 12,
+      "logical_T_nnz": 18,
+      "max_slice_rank": 2,
+      "induced_parallel_sample": [
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          1,
+          4,
+          7
+        ],
+        [
+          2,
+          5,
+          8
+        ]
+      ],
+      "cert_time_s": 12.01,
+      "disjoint_3blk_matching_verified_lb": 9,
+      "induced_zero_crossterm_parallel_ccz_verified_lb": 3,
+      "d_X_lower_bound": 6,
+      "d_X_lb_status": "PROVEN (CP-SAT INFEASIBLE for |x| <= 5)",
+      "d_status": "d = d_Z = 6 EXACT"
+    },
+    {
+      "label": "K4_2_K33_m5_d6",
+      "route": "Route B (3-Fold Cubical Voltage Graph Product)",
+      "construction": {
+        "base_factors": [
+          "V=4,E=6,b1=3",
+          "V=4,E=6,b1=3",
+          "V=6,E=9,b1=4"
+        ],
+        "m": 5,
+        "c_vec": [
+          1,
+          4,
+          2,
+          1,
+          2,
+          3,
+          1,
+          2,
+          2,
+          4
+        ],
+        "omega_type": "canonical_kunneth_diagonal_3cycle",
+        "active_cubes": 490,
+        "total_cubes": 1620
+      },
+      "n": 2160,
+      "k": 10,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 80,
+      "d_X_status": "UB",
+      "k_dZ2_over_n": 0.1667,
+      "w_X": 9,
+      "w_X_range": [
+        9,
+        9
+      ],
+      "w_Z": 4,
+      "w_Z_range": [
+        4,
+        4
+      ],
+      "metacheck_w": 6,
+      "V": 480,
+      "F": 3240,
+      "C": 1620,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "ccz_stab_invariance": "EXACT_EXHAUSTIVE (479 x 489 x 489 x 3)",
+      "phys_ccz_gates": 2940,
+      "max_qubit_ccz_degree": 12,
+      "logical_T_nnz": 18,
+      "max_slice_rank": 2,
+      "induced_parallel_sample": [
+        [
+          0,
+          3,
+          6
+        ],
+        [
+          1,
+          4,
+          7
+        ],
+        [
+          2,
+          5,
+          8
+        ]
+      ],
+      "cert_time_s": 17.01,
+      "disjoint_3blk_matching_verified_lb": 9,
+      "induced_zero_crossterm_parallel_ccz_verified_lb": 3,
+      "d_X_lower_bound": 6,
+      "d_X_lb_status": "PROVEN (CP-SAT INFEASIBLE for |x| <= 5)",
+      "d_status": "d = d_Z = 6 EXACT"
+    },
+    {
+      "label": "K33_3_m3_d6",
+      "route": "Route B (3-Fold Cubical Voltage Graph Product)",
+      "construction": {
+        "base_factors": [
+          "V=6,E=9,b1=4",
+          "V=6,E=9,b1=4",
+          "V=6,E=9,b1=4"
+        ],
+        "m": 3,
+        "c_vec": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          1
+        ],
+        "omega_type": "canonical_kunneth_diagonal_3cycle",
+        "active_cubes": 588,
+        "total_cubes": 2187
+      },
+      "n": 2916,
+      "k": 12,
+      "d_Z": 6,
+      "d_Z_status": "EXACT_BFS_ALL_VERTS",
+      "d_X": 108,
+      "d_X_status": "UB",
+      "k_dZ2_over_n": 0.1481,
+      "w_X": 9,
+      "w_X_range": [
+        9,
+        9
+      ],
+      "w_Z": 4,
+      "w_Z_range": [
+        4,
+        4
+      ],
+      "metacheck_w": 6,
+      "V": 648,
+      "F": 4374,
+      "C": 2187,
+      "dim_H0": 1,
+      "css_orthogonal": true,
+      "metacheck_exact": true,
+      "ccz_stab_invariance": "EXACT_EXHAUSTIVE (647 x 659 x 659 x 3)",
+      "phys_ccz_gates": 3528,
+      "max_qubit_ccz_degree": 12,
+      "logical_T_nnz": 24,
+      "max_slice_rank": 2,
+      "induced_parallel_sample": [
+        [
+          0,
+          4,
+          8
+        ],
+        [
+          1,
+          5,
+          9
+        ],
+        [
+          2,
+          6,
+          10
+        ],
+        [
+          3,
+          7,
+          11
+        ]
+      ],
+      "cert_time_s": 22.18,
+      "disjoint_3blk_matching_verified_lb": 12,
+      "induced_zero_crossterm_parallel_ccz_verified_lb": 4,
+      "d_X_lower_bound": 6,
+      "d_X_lb_status": "PROVEN (CP-SAT INFEASIBLE for |x| <= 5)",
+      "d_status": "d = d_Z = 6 EXACT"
+    },
+    {
+      "label": "Sheaf_Ham743_T3_ord7",
+      "route": "Route A (Local-System Quantum Sheaf Cohomology)",
+      "construction": {
+        "base": "T^3(3,3,3)",
+        "stalk_code": "Hamming [7,4,3]",
+        "k0": 4,
+        "holonomy_order": 7,
+        "holonomy_powers": [
+          1,
+          1,
+          1
+        ],
+        "M_matrix": [
+          [
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            1,
+            1
+          ]
+        ]
+      },
+      "n": 324,
+      "k": 3,
+      "d_Z": 6,
+      "d_Z_status": "CPSAT_EXACT",
+      "d_X": 27,
+      "d_X_status": "CPSAT_UB",
+      "k_dZ2_over_n": 0.3333,
+      "w_X": 9,
+      "w_X_range": [
+        6,
+        9
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "css_orthogonal": true,
+      "ccz_stab_invariance": "EXACT_EXHAUSTIVE (107 x 110 x 110 x 3)",
+      "phys_ccz_gates": 6318,
+      "max_qubit_ccz_degree": 24,
+      "logical_T_nnz": 6,
+      "max_slice_rank": 2,
+      "disjoint_3blk_matching_lb": 3,
+      "induced_zero_crossterm_parallel_ccz_lb": 2,
+      "cert_time_s": 21.63,
+      "d_X_lower_bound": 6,
+      "d_X_lb_status": "PROVEN (CP-SAT INFEASIBLE for |x| <= 5)",
+      "d_status": "d = d_Z = 6 EXACT"
+    },
+    {
+      "label": "Sheaf_PunctRM14_T3_ord3",
+      "route": "Route A (Local-System Quantum Sheaf Cohomology)",
+      "construction": {
+        "base": "T^3(3,3,3)",
+        "stalk_code": "Punct-RM(1,4) [15,5,7]",
+        "k0": 5,
+        "holonomy_order": 3,
+        "holonomy_powers": [
+          1,
+          1,
+          1
+        ],
+        "M_matrix": [
+          [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0,
+            1
+          ]
+        ]
+      },
+      "n": 405,
+      "k": 9,
+      "d_Z": 6,
+      "d_Z_status": "CPSAT_EXACT",
+      "d_X": 18,
+      "d_X_status": "CPSAT_UB",
+      "k_dZ2_over_n": 0.8,
+      "w_X": 12,
+      "w_X_range": [
+        6,
+        12
+      ],
+      "w_Z": 8,
+      "w_Z_range": [
+        4,
+        8
+      ],
+      "css_orthogonal": true,
+      "ccz_stab_invariance": "EXACT_EXHAUSTIVE (132 x 141 x 141 x 3)",
+      "phys_ccz_gates": 4374,
+      "max_qubit_ccz_degree": 18,
+      "logical_T_nnz": 180,
+      "max_slice_rank": 2,
+      "disjoint_3blk_matching_lb": 6,
+      "induced_zero_crossterm_parallel_ccz_lb": 2,
+      "cert_time_s": 28.06,
+      "d_X_lower_bound": 6,
+      "d_X_lb_status": "PROVEN (CP-SAT INFEASIBLE for |x| <= 5)",
+      "d_status": "d = d_Z = 6 EXACT"
+    }
+  ],
+  "stim_benchmarks": [
+    {
+      "label": "Theta3_3_m19_d6",
+      "model": "Stim phenomenological Z-memory (data Z_ERROR(p) + noisy MPP(p)) + BP-OSD-CS2",
+      "points": [
+        {
+          "p": 0.001,
+          "rounds": 3,
+          "shots": 2000,
+          "block_failures": 6,
+          "block_LER": 0.003,
+          "per_round_LER": 0.001001
+        },
+        {
+          "p": 0.002,
+          "rounds": 3,
+          "shots": 2000,
+          "block_failures": 10,
+          "block_LER": 0.005,
+          "per_round_LER": 0.001669
+        },
+        {
+          "p": 0.004,
+          "rounds": 3,
+          "shots": 2000,
+          "block_failures": 77,
+          "block_LER": 0.0385,
+          "per_round_LER": 0.013002
+        }
+      ],
+      "time_s": 28.3
+    },
+    {
+      "label": "K4_3_m5_d6",
+      "model": "Stim phenomenological Z-memory (data Z_ERROR(p) + noisy MPP(p)) + BP-OSD-CS2",
+      "points": [
+        {
+          "p": 0.001,
+          "rounds": 3,
+          "shots": 2000,
+          "block_failures": 1,
+          "block_LER": 0.0005,
+          "per_round_LER": 0.000167
+        },
+        {
+          "p": 0.002,
+          "rounds": 3,
+          "shots": 2000,
+          "block_failures": 9,
+          "block_LER": 0.0045,
+          "per_round_LER": 0.001502
+        },
+        {
+          "p": 0.004,
+          "rounds": 3,
+          "shots": 2000,
+          "block_failures": 66,
+          "block_LER": 0.033,
+          "per_round_LER": 0.011123
+        }
+      ],
+      "time_s": 189.8
+    }
+  ]
+}
