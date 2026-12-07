@@ -1,0 +1,62 @@
+{
+  "n": 7165,
+  "k": 1027,
+  "s": 66,
+  "dZ": 7,
+  "dX_lower": 7,
+  "quantum_distance": 7,
+  "added_orbit_representatives": [
+    2,
+    33,
+    448,
+    819
+  ],
+  "zero_clifford": true,
+  "physical_exponent_mod_8": 7,
+  "parent_rank": 1093,
+  "restriction_rank": 1027,
+  "physical_rank": 1093,
+  "gamma_expression": "log(7165/1027)/log(7)",
+  "gamma": 0.9982815143221168,
+  "kd_minus_n": 24,
+  "weighted_rows_tested": 1093,
+  "pairs_mod4_tested": 596778,
+  "triples_mod2_tested": 217028266,
+  "pairs_of_physical_columns": 25665030,
+  "monochromatic_triple_queries": 1195730944,
+  "small_weight_hits": 0,
+  "weight_six_triple_orbits": 4713810510,
+  "weight_six_triples": 61279536630,
+  "partitions_completed": 256,
+  "collisions_between_orbits": 0,
+  "collisions_within_orbits": 0,
+  "witness_physical_field_indices": [
+    104,
+    1376,
+    1496,
+    3436,
+    4558,
+    6824,
+    8096
+  ],
+  "witness_physical_indices_zero_based": [
+    88,
+    1194,
+    1297,
+    2984,
+    3961,
+    5970,
+    7081
+  ],
+  "weight_Z_logical_syndrome": 25,
+  "sha256_packed_GL": "effd7583a04cac912f7fd04216956bc6e8a568eb36c9f43535d1a39e09354e5a",
+  "sha256_packed_GS": "5270d383a61a315dd8b48ede4613a07c88d1434775d21841329f0b57702e9da4",
+  "numpy_independent_run": {
+    "completed_buckets": [
+      0
+    ],
+    "triple_orbits": 73671990,
+    "represented_triples": 957735870
+  },
+  "complete_backend": "Five.cs + NewSix.cs"
+}
