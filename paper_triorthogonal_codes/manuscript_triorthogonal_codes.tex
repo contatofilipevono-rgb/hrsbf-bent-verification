@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2.2cm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,multirow,hyperref}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,multirow,graphicx,hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -100,7 +100,14 @@ Despite asymptotic breakthroughs, practical fault-tolerant design faces three co
 We emphasize upfront that the punctured Reed--Muller and cyclic triorthogonal codes studied here (including $\code{880,144,5}$, $\code{914,110,6}$, and $\code{7165,1027,7}$) have high-weight stabilizers ($\Theta(n)$) and are \emph{not} quantum LDPC codes. Accordingly, they are \emph{magic-state distillation codes}---designed to be executed atop an underlying fault-tolerant quantum memory (such as surface codes or qLDPC memory) via fault-tolerant Clifford preparation and post-selection on $s$ $X$-syndrome measurements ($s = 32$ or $66$)---rather than standalone fault-tolerant memory codes.
 
 \paragraph{Overview of Contributions.}
-In this work we systematically apply the $\Z_8$ cubic phase-polynomial formalism to construct and certify four algebraic code families addressing all three challenges. Table~\ref{tab:master_summary} summarizes the verified parameters of our flagship codes alongside canonical baselines (including Bravyi--Kitaev, Bravyi--Haah, and Haah--Hastings~\cite{haah2018codes,hastings2018distillation}). All constructions, $\Z_8$ matrix checks, exhaustive distance proofs, and statevector simulations are independently reproducible from our companion repository.
+In this work we systematically apply the $\Z_8$ cubic phase-polynomial formalism to construct and certify four algebraic code families addressing all three challenges. Table~\ref{tab:master_summary} and Figure~\ref{fig:gamma_frontier} summarize the verified parameters of our flagship codes alongside canonical baselines (including Bravyi--Kitaev, Bravyi--Haah, and Haah--Hastings~\cite{haah2018codes,hastings2018distillation}). All constructions, $\Z_8$ matrix checks, exhaustive distance proofs, and statevector simulations are independently reproducible from our companion repository.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig-gamma-frontier.pdf}
+\caption{Distillation overhead exponent $\gamma = \log(n/k)/\log(d_Z)$ versus physical blocklength $n$ for explicit binary triorthogonal $T$-distillation codes. Our exhaustively certified code $\code{7165, 1027, 7}$ ($\gamma = 0.9983 < 1$, $s = 66$, pure zero-Clifford) crosses the sublogarithmic barrier $\gamma = 1$ at a blocklength $4.0 \times 10^{13}\times$ smaller than Hastings--Haah's first $\gamma < 1$ punctured Reed--Muller threshold ($n \approx 2^{58}$).}
+\label{fig:gamma_frontier}
+\end{figure}
 
 \begin{table}[t]
 \centering
@@ -755,7 +762,7 @@ Every undetectable $Z$-error $e \in \ker(G_S)$ is the physical restriction of a 
 Thus $A_7^{(5\text{-flat})} = 13$ is the exact weight-$7$ logical error count from all $\RM(8,13)$ dual codewords of weight $< 56$. Combining this exact structural term with the Gilbert--Varshamov / random-code expectation $A_7^{(\mathrm{rand})} = \binom{7165}{7}/2^{66} \approx 2{,}599.14$ for higher-weight ($\ge 64$) dual words gives a conservative upper-envelope weight-$7$ enumerator $A_7^{(\mathrm{est})} = 13 + 2{,}599.14 = 2{,}612.14$ for distillation modeling.
 
 \paragraph{3. Magic-State Distillation Overhead and Error Curves.}
-Table~\ref{tab:distill_7165} reports exact single-round and two-level concatenated distillation benchmarks from \texttt{distillation\_benchmarks.json} (\texttt{SHA256: 4c5370c30b6f61e7a590e61c993b7df51cf4daf5d6c6efc1a6d4ba5155e3a6c6}) against Bravyi--Haah $\code{15,1,3}$ (1-, 2-, and 3-level), $\code{49,1,5}$, and Haah--Hastings $\code{937,87,7}$:
+Table~\ref{tab:distill_7165} and Figure~\ref{fig:distillation_7165} report exact single-round and two-level concatenated distillation benchmarks from \texttt{distillation\_benchmarks.json} (\texttt{SHA256: 4c5370c30b6f61e7a590e61c993b7df51cf4daf5d6c6efc1a6d4ba5155e3a6c6}) against Bravyi--Haah $\code{15,1,3}$ (1-, 2-, and 3-level), $\code{49,1,5}$, and Haah--Hastings $\code{937,87,7}$:
 \begin{itemize}
   \item \textbf{Single-round regime, acceptance tradeoff, and synergy with Magic State Cultivation:} Because $n = 7{,}165$ is large, single-round post-selection acceptance scales as $P_{\mathrm{acc}}(p_{\mathrm{in}}) \approx (1 - p_{\mathrm{in}})^{7165}$ below the single-round threshold $p_{\mathrm{th}} = 1 - 2^{-66/7165} = 6.365 \times 10^{-3}$, producing a steep acceptance cliff for noisy physical inputs $p_{\mathrm{in}} \gtrsim 5 \times 10^{-4}$. Crucially, however, recent \emph{magic state cultivation} protocols~\cite{gidney2024cultivation}---experimentally demonstrated on the Google Willow superconducting processor~\cite{rosenfeld2025cultivation}---deliver pre-cultivated $|T\rangle$ states directly at the $p_{\mathrm{in}} \sim 10^{-4}$ regime (fidelity $\approx 0.9999$) and below. Feeding such cultivated states into a \emph{single round} of $\code{7165, 1027, 7}$ bypasses the acceptance cliff completely: at $p_{\mathrm{in}} = 10^{-4}$ ($P_{\mathrm{acc}} = 48.84\%$), one round costs only \textbf{$14.28$ input $|T\rangle$ states per output $|T\rangle$}---strictly cheaper than a single round of $\code{15,1,3}$ ($15.02$)---while suppressing block infidelity straight from $10^{-4}$ to $P_{\mathrm{blk}} \approx 2.61 \times 10^{-25}$ (est.; exact $5$-flat lower bound $1.30 \times 10^{-27}$), fourteen orders of magnitude cleaner than $\code{15,1,3}$ ($3.50 \times 10^{-11}$). For $p_{\mathrm{in}} < 6.97 \times 10^{-5}$, single-round $\code{7165, 1027, 7}$ also beats Haah--Hastings' $\code{937, 87, 7}$ directly ($9.98$ vs.\ $11.29$ at $5 \times 10^{-5}$; $7.49$ vs.\ $10.87$ at $10^{-5}$).
   \item \textbf{Two-level concatenated factory dominance ($p_{\mathrm{in}} \in [10^{-4}, 10^{-2}]$):} Prepending a single lightweight Level-1 $\code{15,1,3}$ round ($p_1 \approx 35 p_{\mathrm{in}}^3$) places Level-2 $\code{7165, 1027, 7}$ deep in its high-acceptance regime ($P_{\mathrm{acc},2} > 99.97\%$ for $p_{\mathrm{in}} \le 10^{-3}$ and $77.2\%$ even at $p_{\mathrm{in}} = 10^{-2}$), achieving effective distance $d_{\mathrm{eff}} = 21$. Across the entire physical noise range $p_{\mathrm{in}} \in [10^{-4}, 10^{-3}]$, this hybrid factory requires only $104.81$--$106.26$ physical $T$-gates per output $|T\rangle$---a \textbf{$35.2\%$ reduction} below $\code{15,1,3} + \code{937, 87, 7}$ ($161.79$--$164.00$) and a \textbf{$53.5\%$ reduction} below 2-level $\code{15,1,3}$ ($225.34$--$228.40$)---while suppressing block infidelity to $1.68 \times 10^{-70}$--$1.72 \times 10^{-49}$ (and still saving $18.9\%$ / $39.8\%$ at $p_{\mathrm{in}} = 10^{-2}$ with $16$ orders of magnitude lower logical infidelity than 2-level $\code{15,1,3}$).
@@ -790,6 +797,13 @@ $10^{-2}$ & $3.61 \times 10^{-5}$ & $\mathbf{157.58}$ & $2.08 \times 10^{-28}$ &
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-distillation-7165.pdf}
+\caption{Magic-state distillation overhead of $\code{7165, 1027, 7}$ from \texttt{distillation\_benchmarks.json}. (a)~Single-round overhead in the Magic State Cultivation regime ($p_{\mathrm{in}} \lesssim 10^{-4}$): at $p_{\mathrm{in}} = 10^{-4}$, a single round requires $14.28$ input $|T\rangle$ states per output $|T\rangle$ (below $\code{15,1,3}$ at $15.02$) while suppressing block infidelity to $P_{\mathrm{blk}} \approx 2.61 \times 10^{-25}$ (est.), and beats Haah--Hastings $\code{937,87,7}$ for $p_{\mathrm{in}} < 6.97 \times 10^{-5}$. (b)~Two-level concatenated factory ($\mathrm{L1} = \code{15,1,3}$, $d_{\mathrm{eff}} = 21$), reducing total physical $T$-count by $35.2\%$ vs.\ $\code{15,1,3}+\code{937,87,7}$ and $53.5\%$ vs.\ $2$-level $\code{15,1,3}$ across $p_{\mathrm{in}} \in [10^{-4}, 10^{-3}]$.}
+\label{fig:distillation_7165}
+\end{figure}
 
 \paragraph{4. Orbit-Count Tightness in the $\RM(4,13)$ Frobenius-$13$ Family.}
 Finally, \texttt{bonus\_orbit\_tightness.json} establishes why $79$ Frobenius-$13$ orbits ($k = 1{,}027$, $n = 7{,}165$, $s = 66$) is tight at the $d_Z = 7$ frontier of $\RM(4,13)$:
