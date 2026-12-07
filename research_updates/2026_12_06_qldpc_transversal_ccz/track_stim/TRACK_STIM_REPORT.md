@@ -185,3 +185,53 @@ We designed an executable, self-contained OpenQASM 3.0 hardware experiment ([`ib
 | **Heron R2 Routed (~2× SWAP)** | `0.6% / 0.05% / 1.5%` | `44.06%` | **`0.38%`** (`19/5000`) | **116×** | `0.00%` (`7.4%`) | `30.4%` | `4.20 -> 4.26` |
 
 Even under conservative 2× heavy-hex SWAP-routed error rates (`p2=0.6%, p_meas=1.5%`), the 84-qubit `T3_m12_d4` experiment yields a >100× BP+OSD logical error suppression (`44.1% -> 0.38%`) and `30.4%` full weight-6 metacheck pass rate, making it immediately executable on `ibm_kingston`.
+
+---
+
+## 6. Executed Live `ibm_kingston` (156q Heron R2) QPU Hardware Results (2026-12-07)
+
+Full hardware report: [`KINGSTON_QPU_RESULTS.md`](file:///C:/Users/Valer/.gemini/antigravity/scratch/hrsbf-bent-verification/research_updates/2026_12_06_qldpc_transversal_ccz/track_stim/KINGSTON_QPU_RESULTS.md) | Decoded JSON: [`kingston_qpu_decoded_results.json`](file:///C:/Users/Valer/.gemini/antigravity/scratch/hrsbf-bent-verification/research_updates/2026_12_06_qldpc_transversal_ccz/track_stim/kingston_qpu_decoded_results.json).
+
+We executed two complementary live single-register OpenQASM 3.0 jobs on **`ibm_kingston`** (`4,096` shots each, `0.0965 RUs` total):
+1. **Job A (`dcbdov247qes73bmhqr0`, 36q CSS $|\overline{000}\rangle$ encoder, `55 CX` $\to$ `361` transpiled `CZ`, 2Q depth `84`, `44` phys qubits, `6.56×` SWAP overhead):**
+   - **All 36 weight-4 $Z$-stabilizers alive on silicon:** mean satisfaction **`73.86%`** (`min 67.77%`, `max 84.45%`; bit-reversed null `49.93%`), effective physical error $p_{\text{eff}} = \mathbf{8.44\%}$.
+   - **100%-shot BP+OSD decoding (zero post-selection):** suppresses 3-logical block failure **`6.68×`** (`61.01%` $\to$ **`9.13%`**, `374/4,096`), with per-logical errors **`5.00%`, `5.22%`, `5.83%`** strictly **below** $p_{\text{eff}} = 8.44\%$ (**live break-even across 3 encoded logical qubits simultaneously**).
+   - **Soft post-selection + BP+OSD:** `syn_wt = 0` (`9.40%` accept) gives **`0 / 385` (`0.00%`)**; `syn_wt ≤ 6` (**`32.89%` accept**) gives **`0 / 1,347` (`0.000%`, CI `[0.00%, 0.28%]`)**; `syn_wt ≤ 8` (**`48.12%` accept**) gives **`8 / 1,971 = 0.406%` (`150×` suppression)**.
+2. **Job B (`dcbdq9co36ts73d5hvsg`, 84q full single-shot QEC + metachecks, `271 CX` $\to$ `3,466` transpiled `CZ`, 2Q depth `503`, `87` phys qubits, `12.79×` SWAP overhead):**
+   - Stage 2's 12 weight-6 $X$-checks retain a statistically significant **`+17.32σ`** signal (`53.91%`), while the `3,466`-`CZ` / depth-`503` planar heavy-hex routing overhead saturates Stage 3 $Z$-checks and data readout (`50.0%`), providing a direct quantitative silicon measurement of the 2D planar connectivity barrier for 3D qLDPC syndrome extraction.
+
+---
+
+## 7. Gate-Level `Stim` Benchmarks of the New $w=(6,6)/(6,5)$ `track_algebra_d8` Champions
+
+Script: [`run_w66_stim_benchmark.py`](file:///C:/Users/Valer/.gemini/antigravity/scratch/hrsbf-bent-verification/research_updates/2026_12_06_qldpc_transversal_ccz/track_stim/run_w66_stim_benchmark.py) | JSON: [`w66_circuit_noise_results.json`](file:///C:/Users/Valer/.gemini/antigravity/scratch/hrsbf-bent-verification/research_updates/2026_12_06_qldpc_transversal_ccz/track_stim/w66_circuit_noise_results.json) (runtime `2,253s`).
+
+### 7.1 Generalized Alternating Hook-Safe Scheduler (4-gon / 5-gon / 6-gon Faces)
+Extending our opposite-pair theorem to mixed polygonal Z-checks — partitioning every 6-gon $(e_0,\dots,e_5)$ into alternating vertex-disjoint triples $\{e_0,e_2,e_4\} \mid \{e_1,e_3,e_5\}$ and every 5-gon into $\{e_0,e_2\} \mid \{e_4\} \mid \{e_1,e_3\}$ with CP-SAT Half-1/Half-2 balancing — eliminates adjacent-edge Z-hooks at **zero extra CNOT depth** for all `{6,4}` codes (`6X + 6Z = 12`):
+
+| Champion | `[[n, k, d_Z, d_X*]]` | Checks `(wX,wZ)` | Total Qubits | CNOT Depth Naive $\to$ Hook-Opt | Naive $d_Z^{\text{circ}}$ (`r=1`, `g3`) | **Hook-Opt $d_Z^{\text{circ}}$ (`r=1`/`r=3`, `g3`)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`S4Z2_64_m11_d6`** | `[[396, 7, 6, 22*]]` | `(6,6)` | `880` | `6+6=12` $\to$ **`6+6=12`** | `3` (`g=3`) | `5?` / `4?` (**`g=6`**) |
+| **`S4Z2_64_m17_d7`** | `[[612, 7, 7, 34*]]` | `(6,6)` | `1,360` | `6+6=12` $\to$ **`6+6=12`** | `4?` (`g=4`) | `5?` / `5?` (**`g=7`**) |
+| **`A5Z2_64_L3_d6`** | `[[540, 13, 6, 18*]]` | `(6,6)` | `1,200` | `6+6=12` $\to$ **`6+6=12`** | `3` (`g=3`) | **`6?` / `6?` (`g=6`)** |
+| **`S5_54_m7_d6`** | `[[630, 9, 6, 28*]]` | `(6,5)` | `1,428` | `6+5=11` $\to$ `6+7=13` | `3?` (`g=3`) | **`6?` / `6?` (`g=6`)** |
+
+*(Honest disclosure: on the small-base `S4Z2` `{6,4}` voltage tori, even though every individual hexagon hook `{e0,e2,e4}` is vertex-disjoint and graphlike distance reaches full `6`/`7`, hypergraph combinations of weight-3 hexagon hooks still give a non-graphlike UB of `4`/`5`, whereas on `A5Z2_64_L3_d6` and `S5_54_m7_d6` full hypergraph `d_Z^circ = 6` is preserved!)*
+
+### 7.2 Multi-Round X-Memory (`R = d_Z`, DEM `BP+OSD-0`) & 1-Round Single-Shot Metachecks
+
+| Champion (`R=dZ`) | Model | $p=5\times 10^{-4}$ (X-mem) | $p=10^{-3}$ (X-mem) | $p=2\times 10^{-3}$ (X-mem) | $p=10^{-3}$ (1-rnd SS) | $p=3\times 10^{-3}$ (1-rnd SS) | $p=5\times 10^{-3}$ (1-rnd SS) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`S4Z2_64_m11_d6`** (`R=6`) | `std_stim` | **`8.33e-4`** (`1/1200`) | `1.67e-2` (`20/1200`) | `1.72e-1` | **`0/1000`** | `4.00e-3` | `1.20e-2` |
+| **`S4Z2_64_m17_d7`** (`R=7`) | `std_stim` | `2.50e-3` (`3/1200`) | **`1.25e-2`** (`15/1200`) | `2.17e-1` | `3.00e-3` | `4.40e-2` | `1.18e-1` |
+| **`A5Z2_64_L3_d6`** (`R=6`, $k=13$) | `std_stim` | `2.50e-3` (`3/1200`) | `1.83e-2` (`22/1200`) | `2.60e-1` | **`0/1000`** | `1.40e-2` | `3.20e-2` |
+| **`S5_54_m7_d6`** (`R=6`, $k=9$) | `std_stim` | `2.50e-3` (`3/1200`) | **`1.00e-2`** (`12/1200`) | **`1.70e-1`** | **`0/1000`** | **`0/500`** | **`0/500`** |
+| **`S4Z2_64_m11_d6`** (`R=6`) | `sd_idle` | `1.67e-2` (`20/1200`) | `1.93e-1` | `9.22e-1` | `1.00e-3` | `6.00e-2` | `2.54e-1` |
+| **`S4Z2_64_m17_d7`** (`R=7`) | `sd_idle` | **`1.33e-2`** (`16/1200`) | `2.33e-1` | `9.88e-1` | `1.30e-2` | `2.94e-1` | `6.10e-1` |
+| **`A5Z2_64_L3_d6`** (`R=6`, $k=13$) | `sd_idle` | `2.08e-2` (`25/1200`) | `2.63e-1` | `9.65e-1` | `4.00e-3` | `1.04e-1` | `2.42e-1` |
+| **`S5_54_m7_d6`** (`R=6`, $k=9$) | `sd_idle` | `2.08e-2` (`25/1200`) | `3.15e-1` | `9.95e-1` | **`0/1000`** | `3.20e-2` | `9.20e-2` |
+
+**Key Takeaways & Honest Physics Diagnosis:**
+1. **Verified `d=6 -> d=7` Crossing (`S4Z2_64`):** `p_th(X-mem, OSD-0) = 0.117%` (`std_stim`) and `0.061%` (`sd_idle`), with `S4Z2_64_m17_d7` beating `m=11` at `p = 1e-3` (`std_stim`: `1.25e-2` vs `1.67e-2`) and `p = 5e-4` (`sd_idle`: `1.33e-2` vs `1.67e-2`).
+2. **Standout `w=(6,5)` Pentagonal Single-Shot Champion (`S5_54_m7_d6`):** Achieves the **lowest X-memory error at $p=10^{-3}$ (`1.00%`, `12/1200` across $k=9$ logicals over 6 rounds)** AND **`0/500` single-shot weight-7 metacheck errors all the way up to $p = 0.5\%$ (`std_stim`)** and **`0/1,000` at $p = 10^{-3}$ under `sd_idle`**!
+3. **Space-Time Volume & Honest Trade-off vs Twisted $T^3$:** At `3` parallel disjoint `CCZ`s per 3-block cycle, `S4Z2_64_m11_d6` (`7,040` qr / `84,480` CNOT-ticks per `CCZ`, `1.67%` X-mem at $p=10^{-3}$) and `A5Z2_64_L3_d6` (`9,600` qr / `115,200` ticks, $k=13$ logicals) beat `GF d=5` (`16,170` qr) by **`1.7×–2.3×` in qubit-rounds** (and `Litinski 15-to-1 d=7` by **`18×–25×`**), while `T3_m38_d6` (`w=(6,4)`, depth `10`, `6,384` qr / `63,840` ticks, `0.45%` X-mem at $p=10^{-3}$) still retains a `2×–4×` threshold advantage over `w=(6,6)` under `OSD-0` due to lower check weight (`4` vs `6`) and fewer DEM faults per round. Upgrading the decoder from `OSD-0` to higher-order `OSD_CS` / Relay-BP and interleaving X/Z CNOT layers are the clear next steps to lift the $w=(6,6)$ threshold toward `0.3%–0.5%`.

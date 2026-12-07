@@ -1,0 +1,55 @@
+{
+  "jobA": {
+    "path": "C:\\Users\\Valer\\.gemini\\antigravity\\scratch\\hrsbf-bent-verification\\research_updates\\2026_12_06_qldpc_transversal_ccz\\track_stim\\kingston_jobA_36q_encoder.qasm",
+    "staged_ref": "C:\\Users\\Valer\\.gemini\\antigravity\\brain\\9e545712-73e8-45ef-9e6c-78a499e8c489\\browser_sandbox\\references\\kingston_jobA_36q_encoder.qasm",
+    "meta": {
+      "qubits": 36,
+      "h": 11,
+      "cx": 55
+    },
+    "sim": {
+      "noiseless_verified_1000_shots": true,
+      "noisy_benchmarks": [
+        {
+          "regime": "Heron_R2_nominal",
+          "raw_logical_Z_fail": 0.2025,
+          "bposd_decoded_logical_Z_fail": 0.0,
+          "suppression_factor": Infinity,
+          "postselected_accept_rate": 0.56725,
+          "postselected_logical_Z_fail": 0.0,
+          "mean_z_stab_violations_out_of_36": 2.2455
+        },
+        {
+          "regime": "Heron_R2_routed_3x",
+          "raw_logical_Z_fail": 0.33675,
+          "bposd_decoded_logical_Z_fail": 0.000732421875,
+          "suppression_factor": 459.776,
+          "postselected_accept_rate": 0.346125,
+          "postselected_logical_Z_fail": 0.0,
+          "mean_z_stab_violations_out_of_36": 4.049
+        },
+        {
+          "regime": "Heron_R2_routed_5x",
+          "raw_logical_Z_fail": 0.44575,
+          "bposd_decoded_logical_Z_fail": 0.00634765625,
+          "suppression_factor": 70.22276923076923,
+          "postselected_accept_rate": 0.20475,
+          "postselected_logical_Z_fail": 0.0,
+          "mean_z_stab_violations_out_of_36": 5.7605
+        }
+      ]
+    }
+  },
+  "jobB": {
+    "path": "C:\\Users\\Valer\\.gemini\\antigravity\\scratch\\hrsbf-bent-verification\\research_updates\\2026_12_06_qldpc_transversal_ccz\\track_stim\\kingston_jobB_84q_singleshot.qasm",
+    "staged_ref": "C:\\Users\\Valer\\.gemini\\antigravity\\brain\\9e545712-73e8-45ef-9e6c-78a499e8c489\\browser_sandbox\\references\\kingston_jobB_84q_singleshot.qasm",
+    "meta": {
+      "qubits": 84,
+      "h": 35,
+      "cx": 271
+    },
+    "ver": {
+      "noiseless_verified_1000_shots": true
+    }
+  }
+}

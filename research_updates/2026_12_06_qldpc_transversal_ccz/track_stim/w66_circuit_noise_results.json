@@ -1,0 +1,1882 @@
+{
+  "p_list": [
+    0.0005,
+    0.001,
+    0.002,
+    0.003,
+    0.005,
+    0.007,
+    0.01
+  ],
+  "distance_audit": {
+    "S4Z2_64_m11_d6": {
+      "n": 396,
+      "k": 7,
+      "mX": 132,
+      "mZ": 352,
+      "total_qubits": 880,
+      "wX": 6,
+      "wZ": 6,
+      "meta_w": 8,
+      "dZ_code": 6,
+      "dX_code_ub": 22,
+      "disjoint_3blk_ccz_lb": 3,
+      "max_slice_rank": 6,
+      "naive_cnot_depth": [
+        6,
+        6,
+        12
+      ],
+      "hook_opt_cnot_depth": [
+        6,
+        6,
+        12
+      ],
+      "naive_dZ_circ_r1": 3,
+      "naive_dZ_circ_r1_exact": true,
+      "naive_dZ_graph_r1": 3,
+      "naive_dZ_graph_r3": 3,
+      "hook_opt_dZ_circ_r1": 5,
+      "hook_opt_dZ_circ_r1_exact": false,
+      "hook_opt_dZ_graph_r1": 6,
+      "hook_opt_dZ_circ_r3": 4,
+      "hook_opt_dZ_circ_r3_exact": false,
+      "hook_opt_dZ_graph_r3": 6
+    },
+    "S4Z2_64_m17_d7": {
+      "n": 612,
+      "k": 7,
+      "mX": 204,
+      "mZ": 544,
+      "total_qubits": 1360,
+      "wX": 6,
+      "wZ": 6,
+      "meta_w": 8,
+      "dZ_code": 7,
+      "dX_code_ub": 34,
+      "disjoint_3blk_ccz_lb": 3,
+      "max_slice_rank": 6,
+      "naive_cnot_depth": [
+        6,
+        6,
+        12
+      ],
+      "hook_opt_cnot_depth": [
+        6,
+        6,
+        12
+      ],
+      "naive_dZ_circ_r1": 4,
+      "naive_dZ_circ_r1_exact": false,
+      "naive_dZ_graph_r1": 4,
+      "naive_dZ_graph_r3": 4,
+      "hook_opt_dZ_circ_r1": 5,
+      "hook_opt_dZ_circ_r1_exact": false,
+      "hook_opt_dZ_graph_r1": 7,
+      "hook_opt_dZ_circ_r3": 5,
+      "hook_opt_dZ_circ_r3_exact": false,
+      "hook_opt_dZ_graph_r3": 7
+    },
+    "A5Z2_64_L3_d6": {
+      "n": 540,
+      "k": 13,
+      "mX": 180,
+      "mZ": 480,
+      "total_qubits": 1200,
+      "wX": 6,
+      "wZ": 6,
+      "meta_w": 8,
+      "dZ_code": 6,
+      "dX_code_ub": 18,
+      "disjoint_3blk_ccz_lb": 3,
+      "max_slice_rank": 12,
+      "naive_cnot_depth": [
+        6,
+        6,
+        12
+      ],
+      "hook_opt_cnot_depth": [
+        6,
+        6,
+        12
+      ],
+      "naive_dZ_circ_r1": 3,
+      "naive_dZ_circ_r1_exact": true,
+      "naive_dZ_graph_r1": 3,
+      "naive_dZ_graph_r3": 3,
+      "hook_opt_dZ_circ_r1": 6,
+      "hook_opt_dZ_circ_r1_exact": false,
+      "hook_opt_dZ_graph_r1": 6,
+      "hook_opt_dZ_circ_r3": 6,
+      "hook_opt_dZ_circ_r3_exact": false,
+      "hook_opt_dZ_graph_r3": 6
+    },
+    "S5_54_m7_d6": {
+      "n": 630,
+      "k": 9,
+      "mX": 210,
+      "mZ": 588,
+      "total_qubits": 1428,
+      "wX": 6,
+      "wZ": 5,
+      "meta_w": 7,
+      "dZ_code": 6,
+      "dX_code_ub": 28,
+      "disjoint_3blk_ccz_lb": 3,
+      "max_slice_rank": 8,
+      "naive_cnot_depth": [
+        6,
+        5,
+        11
+      ],
+      "hook_opt_cnot_depth": [
+        6,
+        7,
+        13
+      ],
+      "naive_dZ_circ_r1": 3,
+      "naive_dZ_circ_r1_exact": false,
+      "naive_dZ_graph_r1": 3,
+      "naive_dZ_graph_r3": 3,
+      "hook_opt_dZ_circ_r1": 6,
+      "hook_opt_dZ_circ_r1_exact": false,
+      "hook_opt_dZ_graph_r1": 6,
+      "hook_opt_dZ_circ_r3": 6,
+      "hook_opt_dZ_circ_r3_exact": false,
+      "hook_opt_dZ_graph_r3": 6
+    }
+  },
+  "qldpc_multiround": {
+    "S4Z2_64_m11_d6": {
+      "rounds": 6,
+      "models": {
+        "std_stim": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 1,
+              "p_L": 0.0008333333333333334,
+              "ci95_lo": 0.00014711516041733368,
+              "ci95_hi": 0.004705350479580486,
+              "per_obs_p_L_mean": 0.00047619047619047624,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 4.7,
+              "p": 0.0005,
+              "p_L_per_round": 0.00013893713877122238
+            },
+            {
+              "shots": 1200,
+              "errors": 20,
+              "p_L": 0.016666666666666666,
+              "ci95_lo": 0.01081459720813932,
+              "ci95_hi": 0.02560348304427927,
+              "per_obs_p_L_mean": 0.007023809523809523,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 9.17,
+              "p": 0.001,
+              "p_L_per_round": 0.002797266724234082
+            },
+            {
+              "shots": 400,
+              "errors": 69,
+              "p_L": 0.1725,
+              "ci95_lo": 0.13863464284363428,
+              "ci95_hi": 0.21259613674915653,
+              "per_obs_p_L_mean": 0.07464285714285715,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 4.96,
+              "p": 0.002,
+              "p_L_per_round": 0.03106494814630223
+            },
+            {
+              "shots": 400,
+              "errors": 223,
+              "p_L": 0.5575,
+              "ci95_lo": 0.5085070928349432,
+              "ci95_hi": 0.6053989534960934,
+              "per_obs_p_L_mean": 0.2475,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 5.49,
+              "p": 0.003,
+              "p_L_per_round": 0.12705768530536365
+            },
+            {
+              "shots": 400,
+              "errors": 391,
+              "p_L": 0.9775,
+              "ci95_lo": 0.9577968763972683,
+              "ci95_hi": 0.9881185518300367,
+              "per_obs_p_L_mean": 0.5035714285714286,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 8.84,
+              "p": 0.005,
+              "p_L_per_round": 0.46867071540869454
+            },
+            {
+              "shots": 400,
+              "errors": 397,
+              "p_L": 0.9925,
+              "ci95_lo": 0.9781838919722998,
+              "ci95_hi": 0.9974461570370148,
+              "per_obs_p_L_mean": 0.49964285714285717,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 12.52,
+              "p": 0.007,
+              "p_L_per_round": 0.5575710429250332
+            },
+            {
+              "shots": 400,
+              "errors": 397,
+              "p_L": 0.9925,
+              "ci95_lo": 0.9781838919722998,
+              "ci95_hi": 0.9974461570370148,
+              "per_obs_p_L_mean": 0.4817857142857142,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 17.6,
+              "p": 0.01,
+              "p_L_per_round": 0.5575710429250332
+            }
+          ]
+        },
+        "sd_idle": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 20,
+              "p_L": 0.016666666666666666,
+              "ci95_lo": 0.01081459720813932,
+              "ci95_hi": 0.02560348304427927,
+              "per_obs_p_L_mean": 0.00619047619047619,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 9.75,
+              "p": 0.0005,
+              "p_L_per_round": 0.002797266724234082
+            },
+            {
+              "shots": 400,
+              "errors": 77,
+              "p_L": 0.1925,
+              "ci95_lo": 0.15686042573701753,
+              "ci95_hi": 0.2339898482317861,
+              "per_obs_p_L_mean": 0.08142857142857143,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 5.15,
+              "p": 0.001,
+              "p_L_per_round": 0.03500790621686112
+            },
+            {
+              "shots": 400,
+              "errors": 369,
+              "p_L": 0.9225,
+              "ci95_lo": 0.8920944082797374,
+              "ci95_hi": 0.9448674104135325,
+              "per_obs_p_L_mean": 0.45892857142857146,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 6.93,
+              "p": 0.002,
+              "p_L_per_round": 0.3470444508513003
+            },
+            {
+              "shots": 400,
+              "errors": 398,
+              "p_L": 0.995,
+              "ci95_lo": 0.9819547100278873,
+              "ci95_hi": 0.9986277757784289,
+              "per_obs_p_L_mean": 0.5060714285714285,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 11.54,
+              "p": 0.003,
+              "p_L_per_round": 0.5864814457999862
+            },
+            {
+              "shots": 400,
+              "errors": 395,
+              "p_L": 0.9875,
+              "ci95_lo": 0.9710758472688621,
+              "ci95_hi": 0.9946493281464495,
+              "per_obs_p_L_mean": 0.4964285714285714,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 14.06,
+              "p": 0.005,
+              "p_L_per_round": 0.5182537580005022
+            },
+            {
+              "shots": 400,
+              "errors": 396,
+              "p_L": 0.99,
+              "ci95_lo": 0.9745730330055918,
+              "ci95_hi": 0.9961045792067212,
+              "per_obs_p_L_mean": 0.5010714285714285,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 17.94,
+              "p": 0.007,
+              "p_L_per_round": 0.535841116638722
+            },
+            {
+              "shots": 400,
+              "errors": 396,
+              "p_L": 0.99,
+              "ci95_lo": 0.9745730330055918,
+              "ci95_hi": 0.9961045792067212,
+              "per_obs_p_L_mean": 0.5014285714285714,
+              "dem_detectors": 924,
+              "dem_faults": 9108,
+              "elapsed_s": 20.84,
+              "p": 0.01,
+              "p_L_per_round": 0.535841116638722
+            }
+          ]
+        }
+      }
+    },
+    "S4Z2_64_m17_d7": {
+      "rounds": 7,
+      "models": {
+        "std_stim": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 3,
+              "p_L": 0.0025,
+              "ci95_lo": 0.0008505665045668181,
+              "ci95_hi": 0.007324595410422663,
+              "per_obs_p_L_mean": 0.0013095238095238095,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 14.19,
+              "p": 0.0005,
+              "p_L_per_round": 0.0003575261034647337
+            },
+            {
+              "shots": 1200,
+              "errors": 15,
+              "p_L": 0.0125,
+              "ci95_lo": 0.00758956855038262,
+              "ci95_hi": 0.020521771014556822,
+              "per_obs_p_L_mean": 0.006309523809523808,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 24.42,
+              "p": 0.001,
+              "p_L_per_round": 0.0017953553047679316
+            },
+            {
+              "shots": 400,
+              "errors": 87,
+              "p_L": 0.2175,
+              "ci95_lo": 0.17986098131336697,
+              "ci95_hi": 0.2605136606254526,
+              "per_obs_p_L_mean": 0.11357142857142856,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 10.31,
+              "p": 0.002,
+              "p_L_per_round": 0.034430635543326815
+            },
+            {
+              "shots": 400,
+              "errors": 293,
+              "p_L": 0.7325,
+              "ci95_lo": 0.6870582978814362,
+              "ci95_hi": 0.7735183242397125,
+              "per_obs_p_L_mean": 0.3560714285714286,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 15.59,
+              "p": 0.003,
+              "p_L_per_round": 0.17169723264515357
+            },
+            {
+              "shots": 400,
+              "errors": 392,
+              "p_L": 0.98,
+              "ci95_lo": 0.9610361296222221,
+              "ci95_hi": 0.9898317354020845,
+              "per_obs_p_L_mean": 0.5021428571428571,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 23.7,
+              "p": 0.005,
+              "p_L_per_round": 0.42813963203217864
+            },
+            {
+              "shots": 400,
+              "errors": 397,
+              "p_L": 0.9925,
+              "ci95_lo": 0.9781838919722998,
+              "ci95_hi": 0.9974461570370148,
+              "per_obs_p_L_mean": 0.5117857142857142,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 39.39,
+              "p": 0.007,
+              "p_L_per_round": 0.5029073710342893
+            },
+            {
+              "shots": 400,
+              "errors": 398,
+              "p_L": 0.995,
+              "ci95_lo": 0.9819547100278873,
+              "ci95_hi": 0.9986277757784289,
+              "per_obs_p_L_mean": 0.5103571428571428,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 56.99,
+              "p": 0.01,
+              "p_L_per_round": 0.5308827214564584
+            }
+          ]
+        },
+        "sd_idle": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 16,
+              "p_L": 0.013333333333333334,
+              "ci95_lo": 0.008223554250972865,
+              "ci95_hi": 0.021549133451462407,
+              "per_obs_p_L_mean": 0.005952380952380953,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 30.17,
+              "p": 0.0005,
+              "p_L_per_round": 0.0019157369621208842
+            },
+            {
+              "shots": 400,
+              "errors": 93,
+              "p_L": 0.2325,
+              "ci95_lo": 0.19376574559820353,
+              "ci95_hi": 0.27632351712262565,
+              "per_obs_p_L_mean": 0.11285714285714286,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 12.89,
+              "p": 0.001,
+              "p_L_per_round": 0.03709680816959349
+            },
+            {
+              "shots": 400,
+              "errors": 395,
+              "p_L": 0.9875,
+              "ci95_lo": 0.9710758472688621,
+              "ci95_hi": 0.9946493281464495,
+              "per_obs_p_L_mean": 0.5014285714285713,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 22.12,
+              "p": 0.002,
+              "p_L_per_round": 0.4652755999733037
+            },
+            {
+              "shots": 400,
+              "errors": 396,
+              "p_L": 0.99,
+              "ci95_lo": 0.9745730330055918,
+              "ci95_hi": 0.9961045792067212,
+              "per_obs_p_L_mean": 0.49964285714285717,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 33.48,
+              "p": 0.003,
+              "p_L_per_round": 0.4820525320768788
+            },
+            {
+              "shots": 400,
+              "errors": 399,
+              "p_L": 0.9975,
+              "ci95_lo": 0.9859763590327523,
+              "ci95_hi": 0.9995585635705656,
+              "per_obs_p_L_mean": 0.5,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 90.15,
+              "p": 0.005,
+              "p_L_per_round": 0.5751093795080331
+            },
+            {
+              "shots": 400,
+              "errors": 395,
+              "p_L": 0.9875,
+              "ci95_lo": 0.9710758472688621,
+              "ci95_hi": 0.9946493281464495,
+              "per_obs_p_L_mean": 0.48999999999999994,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 95.01,
+              "p": 0.007,
+              "p_L_per_round": 0.4652755999733037
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.49892857142857144,
+              "dem_detectors": 1632,
+              "dem_faults": 16320,
+              "elapsed_s": 100.66,
+              "p": 0.01,
+              "p_L_per_round": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "A5Z2_64_L3_d6": {
+      "rounds": 6,
+      "models": {
+        "std_stim": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 3,
+              "p_L": 0.0025,
+              "ci95_lo": 0.0008505665045668181,
+              "ci95_hi": 0.007324595410422663,
+              "per_obs_p_L_mean": 0.0007692307692307692,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 21.77,
+              "p": 0.0005,
+              "p_L_per_round": 0.00041710135871897425
+            },
+            {
+              "shots": 1200,
+              "errors": 22,
+              "p_L": 0.018333333333333333,
+              "ci95_lo": 0.012137743910786043,
+              "ci95_hi": 0.027603032616624203,
+              "per_obs_p_L_mean": 0.006858974358974359,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 39.09,
+              "p": 0.001,
+              "p_L_per_round": 0.003079161555536114
+            },
+            {
+              "shots": 400,
+              "errors": 104,
+              "p_L": 0.26,
+              "ci95_lo": 0.21944094819181173,
+              "ci95_hi": 0.30512511929603503,
+              "per_obs_p_L_mean": 0.09442307692307692,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 18.31,
+              "p": 0.002,
+              "p_L_per_round": 0.04894575882811636
+            },
+            {
+              "shots": 400,
+              "errors": 259,
+              "p_L": 0.6475,
+              "ci95_lo": 0.5994796194705074,
+              "ci95_hi": 0.6927141515525868,
+              "per_obs_p_L_mean": 0.2655769230769231,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 23.92,
+              "p": 0.003,
+              "p_L_per_round": 0.15952167060235134
+            },
+            {
+              "shots": 400,
+              "errors": 399,
+              "p_L": 0.9975,
+              "ci95_lo": 0.9859763590327523,
+              "ci95_hi": 0.9995585635705656,
+              "per_obs_p_L_mean": 0.4834615384615384,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 34.71,
+              "p": 0.005,
+              "p_L_per_round": 0.6315968501359626
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.4959615384615384,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 43.79,
+              "p": 0.007,
+              "p_L_per_round": 1.0
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.505,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 54.19,
+              "p": 0.01,
+              "p_L_per_round": 1.0
+            }
+          ]
+        },
+        "sd_idle": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 25,
+              "p_L": 0.020833333333333332,
+              "ci95_lo": 0.014150549664568654,
+              "ci95_hi": 0.03057427127532908,
+              "per_obs_p_L_mean": 0.0069871794871794865,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 34.93,
+              "p": 0.0005,
+              "p_L_per_round": 0.003502752532170028
+            },
+            {
+              "shots": 400,
+              "errors": 105,
+              "p_L": 0.2625,
+              "ci95_lo": 0.2217860978907582,
+              "ci95_hi": 0.30773240639409016,
+              "per_obs_p_L_mean": 0.09769230769230769,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 20.18,
+              "p": 0.001,
+              "p_L_per_round": 0.04948201770792637
+            },
+            {
+              "shots": 400,
+              "errors": 386,
+              "p_L": 0.965,
+              "ci95_lo": 0.942114344143788,
+              "ci95_hi": 0.9790389000985089,
+              "per_obs_p_L_mean": 0.4359615384615385,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 33.6,
+              "p": 0.002,
+              "p_L_per_round": 0.42806763422686145
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.5046153846153846,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 40.56,
+              "p": 0.003,
+              "p_L_per_round": 1.0
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.49769230769230766,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 64.46,
+              "p": 0.005,
+              "p_L_per_round": 1.0
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.5082692307692308,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 60.88,
+              "p": 0.007,
+              "p_L_per_round": 1.0
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.5146153846153845,
+              "dem_detectors": 1260,
+              "dem_faults": 12420,
+              "elapsed_s": 41.97,
+              "p": 0.01,
+              "p_L_per_round": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "S5_54_m7_d6": {
+      "rounds": 6,
+      "models": {
+        "std_stim": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 3,
+              "p_L": 0.0025,
+              "ci95_lo": 0.0008505665045668181,
+              "ci95_hi": 0.007324595410422663,
+              "per_obs_p_L_mean": 0.0007407407407407408,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 9.96,
+              "p": 0.0005,
+              "p_L_per_round": 0.00041710135871897425
+            },
+            {
+              "shots": 1200,
+              "errors": 12,
+              "p_L": 0.01,
+              "ci95_lo": 0.0057295189337115615,
+              "ci95_hi": 0.017397776218740387,
+              "per_obs_p_L_mean": 0.0033333333333333335,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 20.35,
+              "p": 0.001,
+              "p_L_per_round": 0.0016736538523104416
+            },
+            {
+              "shots": 400,
+              "errors": 68,
+              "p_L": 0.17,
+              "ci95_lo": 0.13636842234813634,
+              "ci95_hi": 0.20990992044765294,
+              "per_obs_p_L_mean": 0.0661111111111111,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 10.3,
+              "p": 0.002,
+              "p_L_per_round": 0.030577678462427094
+            },
+            {
+              "shots": 400,
+              "errors": 215,
+              "p_L": 0.5375,
+              "ci95_lo": 0.4885129330720267,
+              "ci95_hi": 0.5857736188829973,
+              "per_obs_p_L_mean": 0.21694444444444447,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 11.58,
+              "p": 0.003,
+              "p_L_per_round": 0.12060237270844443
+            },
+            {
+              "shots": 400,
+              "errors": 397,
+              "p_L": 0.9925,
+              "ci95_lo": 0.9781838919722998,
+              "ci95_hi": 0.9974461570370148,
+              "per_obs_p_L_mean": 0.4977777777777777,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 18.43,
+              "p": 0.005,
+              "p_L_per_round": 0.5575710429250332
+            },
+            {
+              "shots": 400,
+              "errors": 399,
+              "p_L": 0.9975,
+              "ci95_lo": 0.9859763590327523,
+              "ci95_hi": 0.9995585635705656,
+              "per_obs_p_L_mean": 0.5013888888888889,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 27.93,
+              "p": 0.007,
+              "p_L_per_round": 0.6315968501359626
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.5105555555555555,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 36.93,
+              "p": 0.01,
+              "p_L_per_round": 1.0
+            }
+          ]
+        },
+        "sd_idle": {
+          "X_mem": [
+            {
+              "shots": 1200,
+              "errors": 25,
+              "p_L": 0.020833333333333332,
+              "ci95_lo": 0.014150549664568654,
+              "ci95_hi": 0.03057427127532908,
+              "per_obs_p_L_mean": 0.007870370370370371,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 24.42,
+              "p": 0.0005,
+              "p_L_per_round": 0.003502752532170028
+            },
+            {
+              "shots": 400,
+              "errors": 126,
+              "p_L": 0.315,
+              "ci95_lo": 0.27142015327845737,
+              "ci95_hi": 0.36209952374342447,
+              "per_obs_p_L_mean": 0.11916666666666667,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 10.77,
+              "p": 0.001,
+              "p_L_per_round": 0.06110917463780696
+            },
+            {
+              "shots": 400,
+              "errors": 398,
+              "p_L": 0.995,
+              "ci95_lo": 0.9819547100278873,
+              "ci95_hi": 0.9986277757784289,
+              "per_obs_p_L_mean": 0.4961111111111111,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 18.39,
+              "p": 0.002,
+              "p_L_per_round": 0.5864814457999862
+            },
+            {
+              "shots": 400,
+              "errors": 399,
+              "p_L": 0.9975,
+              "ci95_lo": 0.9859763590327523,
+              "ci95_hi": 0.9995585635705656,
+              "per_obs_p_L_mean": 0.49861111111111117,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 30.58,
+              "p": 0.003,
+              "p_L_per_round": 0.6315968501359626
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.4994444444444446,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 49.49,
+              "p": 0.005,
+              "p_L_per_round": 1.0
+            },
+            {
+              "shots": 400,
+              "errors": 400,
+              "p_L": 1.0,
+              "ci95_lo": 0.9904873594003194,
+              "ci95_hi": 1.0,
+              "per_obs_p_L_mean": 0.4986111111111111,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 61.06,
+              "p": 0.007,
+              "p_L_per_round": 1.0
+            },
+            {
+              "shots": 400,
+              "errors": 399,
+              "p_L": 0.9975,
+              "ci95_lo": 0.9859763590327523,
+              "ci95_hi": 0.9995585635705656,
+              "per_obs_p_L_mean": 0.5069444444444443,
+              "dem_detectors": 1470,
+              "dem_faults": 13986,
+              "elapsed_s": 70.98,
+              "p": 0.01,
+              "p_L_per_round": 0.6315968501359626
+            }
+          ]
+        }
+      }
+    }
+  },
+  "qldpc_singleshot": {
+    "S4Z2_64_m11_d6": {
+      "std_stim": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 0.76,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.08,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.64,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 2,
+          "p_L_singleshot": 0.004,
+          "ci95_lo": 0.0010976075412372681,
+          "ci95_hi": 0.014466014041418871,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.24,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 6,
+          "p_L_singleshot": 0.012,
+          "ci95_lo": 0.005510919967175357,
+          "ci95_hi": 0.025930707718986326,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.69,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 33,
+          "p_L_singleshot": 0.066,
+          "ci95_lo": 0.04737823802541255,
+          "ci95_hi": 0.09123993085941157,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.03,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 77,
+          "p_L_singleshot": 0.154,
+          "ci95_lo": 0.12501019573842537,
+          "ci95_hi": 0.18826604028495975,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.69,
+          "p": 0.01
+        }
+      ],
+      "sd_idle": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.1,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 1,
+          "p_L_singleshot": 0.001,
+          "ci95_lo": 0.00017654182905727173,
+          "ci95_hi": 0.00564270296016047,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.88,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 21,
+          "p_L_singleshot": 0.021,
+          "ci95_lo": 0.013775634089646441,
+          "ci95_hi": 0.03189053475611568,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.1,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 30,
+          "p_L_singleshot": 0.06,
+          "ci95_lo": 0.042348086000950205,
+          "ci95_hi": 0.08436157830624476,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.36,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 127,
+          "p_L_singleshot": 0.254,
+          "ci95_lo": 0.2178196276777558,
+          "ci95_hi": 0.2939316846394487,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.91,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 184,
+          "p_L_singleshot": 0.368,
+          "ci95_lo": 0.32688381653354137,
+          "ci95_hi": 0.41112908275861715,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.11,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 313,
+          "p_L_singleshot": 0.626,
+          "ci95_lo": 0.582777860120605,
+          "ci95_hi": 0.6673007360096074,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.49,
+          "p": 0.01
+        }
+      ]
+    },
+    "S4Z2_64_m17_d7": {
+      "std_stim": [
+        {
+          "shots": 1000,
+          "errors": 1,
+          "p_L_singleshot": 0.001,
+          "ci95_lo": 0.00017654182905727173,
+          "ci95_hi": 0.00564270296016047,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.57,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 3,
+          "p_L_singleshot": 0.003,
+          "ci95_lo": 0.0010207654054443251,
+          "ci95_hi": 0.008783171789427854,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.82,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 12,
+          "p_L_singleshot": 0.012,
+          "ci95_lo": 0.006877579092159561,
+          "ci95_hi": 0.020857473928157594,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.88,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 22,
+          "p_L_singleshot": 0.044,
+          "ci95_lo": 0.029233737680341678,
+          "ci95_hi": 0.06571991441984218,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.4,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 59,
+          "p_L_singleshot": 0.118,
+          "ci95_lo": 0.09259259259259259,
+          "ci95_hi": 0.14923261596501758,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.83,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 143,
+          "p_L_singleshot": 0.286,
+          "ci95_lo": 0.24813939134668295,
+          "ci95_hi": 0.3271239453845436,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 4.95,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 219,
+          "p_L_singleshot": 0.438,
+          "ci95_lo": 0.39514757119288674,
+          "ci95_hi": 0.48179788150494524,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 6.0,
+          "p": 0.01
+        }
+      ],
+      "sd_idle": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.99,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 13,
+          "p_L_singleshot": 0.013,
+          "ci95_lo": 0.0076127471221297755,
+          "ci95_hi": 0.022114652101014598,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.48,
+          "p": 0.001
+        },
+        {
+          "shots": 500,
+          "errors": 54,
+          "p_L_singleshot": 0.108,
+          "ci95_lo": 0.08372241545896647,
+          "ci95_hi": 0.13825528546926177,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.84,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 147,
+          "p_L_singleshot": 0.294,
+          "ci95_lo": 0.2557578175953935,
+          "ci95_hi": 0.3353835252393387,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 5.03,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 305,
+          "p_L_singleshot": 0.61,
+          "ci95_lo": 0.566563167828306,
+          "ci95_hi": 0.6517594160948953,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 6.37,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 336,
+          "p_L_singleshot": 0.672,
+          "ci95_lo": 0.6296726201980068,
+          "ci95_hi": 0.7117045110273624,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 6.86,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 428,
+          "p_L_singleshot": 0.856,
+          "ci95_lo": 0.822508879125479,
+          "ci95_hi": 0.8840623924805179,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 8.09,
+          "p": 0.01
+        }
+      ]
+    },
+    "A5Z2_64_L3_d6": {
+      "std_stim": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.04,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.56,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 3,
+          "p_L_singleshot": 0.003,
+          "ci95_lo": 0.0010207654054443251,
+          "ci95_hi": 0.008783171789427854,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.47,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 7,
+          "p_L_singleshot": 0.014,
+          "ci95_lo": 0.006797703071787358,
+          "ci95_hi": 0.02861342614025071,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.06,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 16,
+          "p_L_singleshot": 0.032,
+          "ci95_lo": 0.01979134135128301,
+          "ci95_hi": 0.05134530159364255,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.73,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 45,
+          "p_L_singleshot": 0.09,
+          "ci95_lo": 0.0679421955899675,
+          "ci95_hi": 0.11830999160537325,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.27,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 95,
+          "p_L_singleshot": 0.19,
+          "ci95_lo": 0.15802683592828387,
+          "ci95_hi": 0.22670042756087622,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.61,
+          "p": 0.01
+        }
+      ],
+      "sd_idle": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.75,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 4,
+          "p_L_singleshot": 0.004,
+          "ci95_lo": 0.0015565629678934295,
+          "ci95_hi": 0.010239720429805971,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.82,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 41,
+          "p_L_singleshot": 0.041,
+          "ci95_lo": 0.03036480400090244,
+          "ci95_hi": 0.055148288901404066,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 4.76,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 52,
+          "p_L_singleshot": 0.104,
+          "ci95_lo": 0.08019382152134363,
+          "ci95_hi": 0.13384487635513181,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.19,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 121,
+          "p_L_singleshot": 0.242,
+          "ci95_lo": 0.20651719550386513,
+          "ci95_hi": 0.28141710765808103,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.79,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 225,
+          "p_L_singleshot": 0.45,
+          "ci95_lo": 0.4069388734465702,
+          "ci95_hi": 0.4938235884065202,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 4.23,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 347,
+          "p_L_singleshot": 0.694,
+          "ci95_lo": 0.6522544304326852,
+          "ci95_hi": 0.7327872175773242,
+          "p_L_ideal_syndrome_postround": 0.002,
+          "elapsed_s": 4.46,
+          "p": 0.01
+        }
+      ]
+    },
+    "S5_54_m7_d6": {
+      "std_stim": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.43,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.09,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.05,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.007624618530903363,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 1.98,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.007624618530903363,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.04,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 9,
+          "p_L_singleshot": 0.018,
+          "ci95_lo": 0.009498085051756854,
+          "ci95_hi": 0.03385204721203399,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.46,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 13,
+          "p_L_singleshot": 0.026,
+          "ci95_lo": 0.0152562373229252,
+          "ci95_hi": 0.04397190104437119,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 4.19,
+          "p": 0.01
+        }
+      ],
+      "sd_idle": [
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 2.14,
+          "p": 0.0005
+        },
+        {
+          "shots": 1000,
+          "errors": 0,
+          "p_L_singleshot": 0.0,
+          "ci95_lo": 0.0,
+          "ci95_hi": 0.0038268985863905225,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.43,
+          "p": 0.001
+        },
+        {
+          "shots": 1000,
+          "errors": 7,
+          "p_L_singleshot": 0.007,
+          "ci95_lo": 0.0033948250792319983,
+          "ci95_hi": 0.014378496926949058,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 6.04,
+          "p": 0.002
+        },
+        {
+          "shots": 500,
+          "errors": 16,
+          "p_L_singleshot": 0.032,
+          "ci95_lo": 0.01979134135128301,
+          "ci95_hi": 0.05134530159364255,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 3.92,
+          "p": 0.003
+        },
+        {
+          "shots": 500,
+          "errors": 46,
+          "p_L_singleshot": 0.092,
+          "ci95_lo": 0.0696823665014548,
+          "ci95_hi": 0.12053932221976234,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 4.67,
+          "p": 0.005
+        },
+        {
+          "shots": 500,
+          "errors": 108,
+          "p_L_singleshot": 0.216,
+          "ci95_lo": 0.18216716501825247,
+          "ci95_hi": 0.2541636183073006,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 5.37,
+          "p": 0.007
+        },
+        {
+          "shots": 500,
+          "errors": 275,
+          "p_L_singleshot": 0.55,
+          "ci95_lo": 0.5061764115934799,
+          "ci95_hi": 0.5930611265534298,
+          "p_L_ideal_syndrome_postround": 0.0,
+          "elapsed_s": 5.51,
+          "p": 0.01
+        }
+      ]
+    }
+  },
+  "thresholds": {
+    "std_stim": {
+      "S4Z2_64_Xmem_d6_d7": 0.0011723443521358264,
+      "S4Z2_64_SingleShot_d6_d7": null
+    },
+    "sd_idle": {
+      "S4Z2_64_Xmem_d6_d7": 0.0006141948114226745,
+      "S4Z2_64_SingleShot_d6_d7": null
+    }
+  },
+  "space_time_volume": {
+    "std_stim": {
+      "p_1e-03": {
+        "ref_GF_d5": {
+          "qubits": 588,
+          "rounds": 27.5,
+          "stv_qubit_rounds_per_CCZ": 16170.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 64680.0,
+          "est_p_L_CCZ": 0.019829188106916,
+          "est_p_L_CCZ_ci95_ub": 0.03464105951110605
+        },
+        "ref_Litinski_d7": {
+          "qubits_1_factory": 1067,
+          "rounds_for_4T": 168.0,
+          "stv_qubit_rounds_per_CCZ": 179256.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 717024.0,
+          "est_p_L_CCZ": 0.013200281430964151
+        },
+        "w66_qldpc_fountains": [
+          {
+            "label": "S4Z2_64_m11_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 4,
+            "q_per_block": 880,
+            "q_3blocks": 2640,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 7040.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 84480.0,
+            "stv_qubit_rounds_per_CCZ_cons": 11440.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 137280.0,
+            "measured_pL_Xmem_dZ_rounds": 0.016666666666666666,
+            "measured_pL_Xmem_ci95_hi": 0.02560348304427927,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "S4Z2_64_m17_d7",
+            "dZ_code": 7,
+            "dZ_circ_r3": 5,
+            "q_per_block": 1360,
+            "q_3blocks": 4080,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 12240.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 146880.0,
+            "stv_qubit_rounds_per_CCZ_cons": 20400.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 244800.0,
+            "measured_pL_Xmem_dZ_rounds": 0.0125,
+            "measured_pL_Xmem_ci95_hi": 0.020521771014556822,
+            "measured_pL_SS_1round": 0.003,
+            "measured_pL_SS_ci95_hi": 0.008783171789427854
+          },
+          {
+            "label": "A5Z2_64_L3_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1200,
+            "q_3blocks": 3600,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 9600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 115200.0,
+            "stv_qubit_rounds_per_CCZ_cons": 15600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 187200.0,
+            "measured_pL_Xmem_dZ_rounds": 0.018333333333333333,
+            "measured_pL_Xmem_ci95_hi": 0.027603032616624203,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "S5_54_m7_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1428,
+            "q_3blocks": 4284,
+            "cnot_depth_per_round": 13,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 11424.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 148512.0,
+            "stv_qubit_rounds_per_CCZ_cons": 18564.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 241332.0,
+            "measured_pL_Xmem_dZ_rounds": 0.01,
+            "measured_pL_Xmem_ci95_hi": 0.017397776218740387,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          }
+        ]
+      },
+      "p_5e-04": {
+        "ref_GF_d5": {
+          "qubits": 588,
+          "rounds": 27.5,
+          "stv_qubit_rounds_per_CCZ": 16170.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 64680.0,
+          "est_p_L_CCZ": 7e-06,
+          "est_p_L_CCZ_ci95_ub": 0.00634545737752381
+        },
+        "ref_Litinski_d7": {
+          "qubits_1_factory": 1067,
+          "rounds_for_4T": 168.0,
+          "stv_qubit_rounds_per_CCZ": 179256.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 717024.0,
+          "est_p_L_CCZ": 1.75e-08
+        },
+        "w66_qldpc_fountains": [
+          {
+            "label": "S4Z2_64_m11_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 4,
+            "q_per_block": 880,
+            "q_3blocks": 2640,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 7040.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 84480.0,
+            "stv_qubit_rounds_per_CCZ_cons": 11440.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 137280.0,
+            "measured_pL_Xmem_dZ_rounds": 0.0008333333333333334,
+            "measured_pL_Xmem_ci95_hi": 0.004705350479580486,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "S4Z2_64_m17_d7",
+            "dZ_code": 7,
+            "dZ_circ_r3": 5,
+            "q_per_block": 1360,
+            "q_3blocks": 4080,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 12240.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 146880.0,
+            "stv_qubit_rounds_per_CCZ_cons": 20400.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 244800.0,
+            "measured_pL_Xmem_dZ_rounds": 0.0025,
+            "measured_pL_Xmem_ci95_hi": 0.007324595410422663,
+            "measured_pL_SS_1round": 0.001,
+            "measured_pL_SS_ci95_hi": 0.00564270296016047
+          },
+          {
+            "label": "A5Z2_64_L3_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1200,
+            "q_3blocks": 3600,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 9600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 115200.0,
+            "stv_qubit_rounds_per_CCZ_cons": 15600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 187200.0,
+            "measured_pL_Xmem_dZ_rounds": 0.0025,
+            "measured_pL_Xmem_ci95_hi": 0.007324595410422663,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "S5_54_m7_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1428,
+            "q_3blocks": 4284,
+            "cnot_depth_per_round": 13,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 11424.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 148512.0,
+            "stv_qubit_rounds_per_CCZ_cons": 18564.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 241332.0,
+            "measured_pL_Xmem_dZ_rounds": 0.0025,
+            "measured_pL_Xmem_ci95_hi": 0.007324595410422663,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          }
+        ]
+      }
+    },
+    "sd_idle": {
+      "p_1e-03": {
+        "ref_GF_d5": {
+          "qubits": 588,
+          "rounds": 27.5,
+          "stv_qubit_rounds_per_CCZ": 16170.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 64680.0,
+          "est_p_L_CCZ": 0.07429471189057821,
+          "est_p_L_CCZ_ci95_ub": 0.09939103741764352
+        },
+        "ref_Litinski_d7": {
+          "qubits_1_factory": 1067,
+          "rounds_for_4T": 168.0,
+          "stv_qubit_rounds_per_CCZ": 179256.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 717024.0,
+          "est_p_L_CCZ": 0.006600175357440248
+        },
+        "w66_qldpc_fountains": [
+          {
+            "label": "S4Z2_64_m11_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 4,
+            "q_per_block": 880,
+            "q_3blocks": 2640,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 7040.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 84480.0,
+            "stv_qubit_rounds_per_CCZ_cons": 11440.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 137280.0,
+            "measured_pL_Xmem_dZ_rounds": 0.1925,
+            "measured_pL_Xmem_ci95_hi": 0.2339898482317861,
+            "measured_pL_SS_1round": 0.001,
+            "measured_pL_SS_ci95_hi": 0.00564270296016047
+          },
+          {
+            "label": "S4Z2_64_m17_d7",
+            "dZ_code": 7,
+            "dZ_circ_r3": 5,
+            "q_per_block": 1360,
+            "q_3blocks": 4080,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 12240.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 146880.0,
+            "stv_qubit_rounds_per_CCZ_cons": 20400.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 244800.0,
+            "measured_pL_Xmem_dZ_rounds": 0.2325,
+            "measured_pL_Xmem_ci95_hi": 0.27632351712262565,
+            "measured_pL_SS_1round": 0.013,
+            "measured_pL_SS_ci95_hi": 0.022114652101014598
+          },
+          {
+            "label": "A5Z2_64_L3_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1200,
+            "q_3blocks": 3600,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 9600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 115200.0,
+            "stv_qubit_rounds_per_CCZ_cons": 15600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 187200.0,
+            "measured_pL_Xmem_dZ_rounds": 0.2625,
+            "measured_pL_Xmem_ci95_hi": 0.30773240639409016,
+            "measured_pL_SS_1round": 0.004,
+            "measured_pL_SS_ci95_hi": 0.010239720429805971
+          },
+          {
+            "label": "S5_54_m7_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1428,
+            "q_3blocks": 4284,
+            "cnot_depth_per_round": 13,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 11424.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 148512.0,
+            "stv_qubit_rounds_per_CCZ_cons": 18564.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 241332.0,
+            "measured_pL_Xmem_dZ_rounds": 0.315,
+            "measured_pL_Xmem_ci95_hi": 0.36209952374342447,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          }
+        ]
+      },
+      "p_5e-04": {
+        "ref_GF_d5": {
+          "qubits": 588,
+          "rounds": 27.5,
+          "stv_qubit_rounds_per_CCZ": 16170.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 64680.0,
+          "est_p_L_CCZ": 0.011557404271212234,
+          "est_p_L_CCZ_ci95_ub": 0.023851012910865242
+        },
+        "ref_Litinski_d7": {
+          "qubits_1_factory": 1067,
+          "rounds_for_4T": 168.0,
+          "stv_qubit_rounds_per_CCZ": 179256.0,
+          "stv_qubit_cnot_ticks_per_CCZ": 717024.0,
+          "est_p_L_CCZ": 1.75e-08
+        },
+        "w66_qldpc_fountains": [
+          {
+            "label": "S4Z2_64_m11_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 4,
+            "q_per_block": 880,
+            "q_3blocks": 2640,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 7040.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 84480.0,
+            "stv_qubit_rounds_per_CCZ_cons": 11440.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 137280.0,
+            "measured_pL_Xmem_dZ_rounds": 0.016666666666666666,
+            "measured_pL_Xmem_ci95_hi": 0.02560348304427927,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "S4Z2_64_m17_d7",
+            "dZ_code": 7,
+            "dZ_circ_r3": 5,
+            "q_per_block": 1360,
+            "q_3blocks": 4080,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 12240.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 146880.0,
+            "stv_qubit_rounds_per_CCZ_cons": 20400.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 244800.0,
+            "measured_pL_Xmem_dZ_rounds": 0.013333333333333334,
+            "measured_pL_Xmem_ci95_hi": 0.021549133451462407,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "A5Z2_64_L3_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1200,
+            "q_3blocks": 3600,
+            "cnot_depth_per_round": 12,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 9600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 115200.0,
+            "stv_qubit_rounds_per_CCZ_cons": 15600.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 187200.0,
+            "measured_pL_Xmem_dZ_rounds": 0.020833333333333332,
+            "measured_pL_Xmem_ci95_hi": 0.03057427127532908,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          },
+          {
+            "label": "S5_54_m7_d6",
+            "dZ_code": 6,
+            "dZ_circ_r3": 6,
+            "q_per_block": 1428,
+            "q_3blocks": 4284,
+            "cnot_depth_per_round": 13,
+            "disjoint_3blk_ccz_lb": 3,
+            "stv_qubit_rounds_per_CCZ_ss": 11424.0,
+            "stv_qubit_cnot_ticks_per_CCZ_ss": 148512.0,
+            "stv_qubit_rounds_per_CCZ_cons": 18564.0,
+            "stv_qubit_cnot_ticks_per_CCZ_cons": 241332.0,
+            "measured_pL_Xmem_dZ_rounds": 0.020833333333333332,
+            "measured_pL_Xmem_ci95_hi": 0.03057427127532908,
+            "measured_pL_SS_1round": 0.0,
+            "measured_pL_SS_ci95_hi": 0.0038268985863905225
+          }
+        ]
+      }
+    }
+  },
+  "total_runtime_s": 2253.3
+}

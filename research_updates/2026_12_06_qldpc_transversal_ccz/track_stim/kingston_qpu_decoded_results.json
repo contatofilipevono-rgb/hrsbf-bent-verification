@@ -1,0 +1,439 @@
+{
+  "backend": "ibm_kingston (156q Heron R2, open-instance, us-east)",
+  "code": "T3_m12_d4 [[36, 3, d_Z=4, d_X=8]], w=(6,4), weight-6 metachecks",
+  "jobA_36q_encoder": {
+    "meta": {
+      "job_id": "dcbdov247qes73bmhqr0",
+      "zip_files": [
+        "job-dcbdov247qes73bmhqr0-info.json",
+        "job-dcbdov247qes73bmhqr0-result.json"
+      ],
+      "backend": "ibm_kingston",
+      "status": "Completed",
+      "created": "2026-12-07T16:19:09.131716Z",
+      "usage": null,
+      "cost": 600,
+      "info_keys": [
+        "backend",
+        "created",
+        "id",
+        "cost",
+        "params",
+        "program",
+        "state",
+        "status",
+        "tags",
+        "user_id"
+      ],
+      "params_keys": [
+        "options",
+        "quantum_program",
+        "schema_version"
+      ],
+      "transpiled_stats": {
+        "physical_qubits_used": 44,
+        "transpiled_cz_gates": 361,
+        "transpiled_2q_depth": 84,
+        "transpiled_total_depth": 171,
+        "transpiled_1q_gates": 867,
+        "transpiled_measurements": 36
+      },
+      "result_top_keys": [
+        "schema_version",
+        "data",
+        "metadata",
+        "passthrough_data",
+        "semantic_role"
+      ],
+      "v2_big_distinct": 4095,
+      "v2_big_top3": [
+        [
+          "110000011101010011001011000100010110",
+          2
+        ],
+        [
+          "011000101011001010110101001001010000",
+          1
+        ],
+        [
+          "100100111100110100000100001001101001",
+          1
+        ]
+      ],
+      "v2_lit_distinct": 4057,
+      "v2_lit_top3": [
+        [
+          "001010110011110100011001001110110010",
+          4
+        ],
+        [
+          "100110111000110000101011101001100110",
+          3
+        ],
+        [
+          "101010011001010111001100100010011011",
+          3
+        ]
+      ],
+      "v2_big_rev_top3": [
+        [
+          "011010001000110100110010101110000011",
+          2
+        ],
+        [
+          "000010100100101011010100110101000110",
+          1
+        ],
+        [
+          "100101100100001000001011001111001001",
+          1
+        ]
+      ],
+      "v2_lit_rev_top3": [
+        [
+          "010011011100100110001011110011010100",
+          4
+        ],
+        [
+          "011001100101110101000011000111011001",
+          3
+        ],
+        [
+          "110110010001001100111010100110010101",
+          3
+        ]
+      ],
+      "decoded_format": "Qiskit_v2.0_bool_packed",
+      "chosen_bitorder": "little"
+    },
+    "analysis": {
+      "shots": 4096,
+      "endianness_check": {
+        "LE_mean_Z_stab_satisfaction": 0.7386067708333333,
+        "BE_mean_Z_stab_satisfaction": 0.49930826822916663,
+        "confirmed_little_endian": true
+      },
+      "mean_Z_stab_satisfaction_36_checks": 0.7386067708333333,
+      "min_max_Z_stab_satisfaction": [
+        0.677734375,
+        0.844482421875
+      ],
+      "mean_Z_stab_violations_out_of_36": 9.41015625,
+      "est_effective_data_X_error_rate": 0.08442616691408328,
+      "raw_logical_Z_fail_count": 2499,
+      "raw_logical_Z_fail_rate": 0.610107421875,
+      "raw_logical_Z_ci95": [
+        0.5950742934866241,
+        0.624934206353955
+      ],
+      "raw_per_logical_fail_rates": [
+        0.31591796875,
+        0.423828125,
+        0.406982421875
+      ],
+      "postselected_exact_zero_syndrome": {
+        "accepted": 385,
+        "accept_rate": 0.093994140625,
+        "fail_count": 0,
+        "fail_rate": 0.0,
+        "ci95": [
+          0.0,
+          0.009879601359525316
+        ]
+      },
+      "graded_postselection_raw": {
+        "wt_le_0": {
+          "accepted": 385,
+          "accept_rate": 0.093994140625,
+          "raw_fail_count": 0,
+          "raw_fail_rate": 0.0
+        },
+        "wt_le_2": {
+          "accepted": 385,
+          "accept_rate": 0.093994140625,
+          "raw_fail_count": 0,
+          "raw_fail_rate": 0.0
+        },
+        "wt_le_4": {
+          "accepted": 1035,
+          "accept_rate": 0.252685546875,
+          "raw_fail_count": 256,
+          "raw_fail_rate": 0.24734299516908212
+        },
+        "wt_le_6": {
+          "accepted": 1347,
+          "accept_rate": 0.328857421875,
+          "raw_fail_count": 456,
+          "raw_fail_rate": 0.33853006681514475
+        },
+        "wt_le_8": {
+          "accepted": 1971,
+          "accept_rate": 0.481201171875,
+          "raw_fail_count": 835,
+          "raw_fail_rate": 0.42364282090309485
+        }
+      },
+      "bposd_decoding_sweep": {
+        "p_0.03": {
+          "decoded_fail_count": 374,
+          "decoded_fail_rate": 0.09130859375,
+          "ci95": [
+            0.0828659110023473,
+            0.10051717384658931
+          ],
+          "suppression_vs_raw": 6.681818181818182,
+          "per_logical_fail": [
+            0.050048828125,
+            0.05224609375,
+            0.058349609375
+          ],
+          "mean_correction_weight": 3.1962890625
+        },
+        "p_0.05": {
+          "decoded_fail_count": 377,
+          "decoded_fail_rate": 0.092041015625,
+          "ci95": [
+            0.08356598146211847,
+            0.10128057456092399
+          ],
+          "suppression_vs_raw": 6.628647214854111,
+          "per_logical_fail": [
+            0.051025390625,
+            0.052734375,
+            0.058349609375
+          ],
+          "mean_correction_weight": 3.1962890625
+        },
+        "p_0.08": {
+          "decoded_fail_count": 375,
+          "decoded_fail_rate": 0.091552734375,
+          "ci95": [
+            0.0830992488993266,
+            0.10077165967431195
+          ],
+          "suppression_vs_raw": 6.664,
+          "per_logical_fail": [
+            0.05029296875,
+            0.052490234375,
+            0.058349609375
+          ],
+          "mean_correction_weight": 3.1962890625
+        },
+        "p_0.12": {
+          "decoded_fail_count": 374,
+          "decoded_fail_rate": 0.09130859375,
+          "ci95": [
+            0.0828659110023473,
+            0.10051717384658931
+          ],
+          "suppression_vs_raw": 6.681818181818182,
+          "per_logical_fail": [
+            0.050048828125,
+            0.052490234375,
+            0.058349609375
+          ],
+          "mean_correction_weight": 3.1962890625
+        },
+        "p_0.18": {
+          "decoded_fail_count": 374,
+          "decoded_fail_rate": 0.09130859375,
+          "ci95": [
+            0.0828659110023473,
+            0.10051717384658931
+          ],
+          "suppression_vs_raw": 6.681818181818182,
+          "per_logical_fail": [
+            0.05029296875,
+            0.05224609375,
+            0.058349609375
+          ],
+          "mean_correction_weight": 3.1962890625
+        }
+      },
+      "best_bposd_prior": 0.03,
+      "soft_postselection_bposd": {
+        "syn_wt_le_4": {
+          "accepted": 1035,
+          "accept_rate": 0.252685546875,
+          "decoded_fail_count": 0,
+          "decoded_fail_rate": 0.0
+        },
+        "syn_wt_le_6": {
+          "accepted": 1347,
+          "accept_rate": 0.328857421875,
+          "decoded_fail_count": 0,
+          "decoded_fail_rate": 0.0
+        },
+        "syn_wt_le_8": {
+          "accepted": 1971,
+          "accept_rate": 0.481201171875,
+          "decoded_fail_count": 8,
+          "decoded_fail_rate": 0.004058853373921867
+        },
+        "syn_wt_le_10": {
+          "accepted": 2471,
+          "accept_rate": 0.603271484375,
+          "decoded_fail_count": 24,
+          "decoded_fail_rate": 0.00971266693646297
+        },
+        "syn_wt_le_12": {
+          "accepted": 3008,
+          "accept_rate": 0.734375,
+          "decoded_fail_count": 60,
+          "decoded_fail_rate": 0.0199468085106383
+        }
+      }
+    }
+  },
+  "jobB_84q_singleshot": {
+    "meta": {
+      "job_id": "dcbdq9co36ts73d5hvsg",
+      "zip_files": [
+        "job-dcbdq9co36ts73d5hvsg-info.json",
+        "job-dcbdq9co36ts73d5hvsg-result.json"
+      ],
+      "backend": "ibm_kingston",
+      "status": "Completed",
+      "created": "2026-12-07T16:21:57.834216Z",
+      "usage": null,
+      "cost": 600,
+      "info_keys": [
+        "backend",
+        "created",
+        "id",
+        "cost",
+        "params",
+        "program",
+        "state",
+        "status",
+        "tags",
+        "user_id"
+      ],
+      "params_keys": [
+        "options",
+        "quantum_program",
+        "schema_version"
+      ],
+      "transpiled_stats": {
+        "physical_qubits_used": 87,
+        "transpiled_cz_gates": 3466,
+        "transpiled_2q_depth": 503,
+        "transpiled_total_depth": 1038,
+        "transpiled_1q_gates": 7509,
+        "transpiled_measurements": 84
+      },
+      "result_top_keys": [
+        "schema_version",
+        "data",
+        "metadata",
+        "passthrough_data",
+        "semantic_role"
+      ],
+      "v2_big_distinct": 4096,
+      "v2_big_top3": [
+        [
+          "000101111111111110010000111111000000000011001101111010110010001001110111101101110001",
+          1
+        ],
+        [
+          "010010100001100101001000001010111100100111001010000011101001101000011111001001011111",
+          1
+        ],
+        [
+          "011010010000011001100001000000101011110011111010111111001010110011001101100101000010",
+          1
+        ]
+      ],
+      "v2_lit_distinct": 4096,
+      "v2_lit_top3": [
+        [
+          "111010001111111100001001001111110000000010110011110101110100010011101110111011010010",
+          1
+        ],
+        [
+          "100010000101001010010100000100111101001110010000010110010111100001010100111111111010",
+          1
+        ],
+        [
+          "100101100110000010000110010000000011110101011111001111110011010110110011001010010010",
+          1
+        ]
+      ],
+      "v2_big_rev_top3": [
+        [
+          "100011101101111011100100010011010111101100110000000000111111000010011111111111101000",
+          1
+        ],
+        [
+          "111110100100111110000101100101110000010100111001001111010100000100101001100001010010",
+          1
+        ],
+        [
+          "010000101001101100110011010100111111010111110011110101000000100001100110000010010110",
+          1
+        ]
+      ],
+      "v2_lit_rev_top3": [
+        [
+          "010010110111011101110010001011101011110011010000000011111100100100001111111100010111",
+          1
+        ],
+        [
+          "010111111111001010100001111010011010000010011100101111001000001010010100101000010001",
+          1
+        ],
+        [
+          "010010010100110011011010110011111100111110101011110000000010011000010000011001101001",
+          1
+        ]
+      ],
+      "decoded_format": "Qiskit_v2.0_bool_packed",
+      "chosen_bitorder": "little"
+    },
+    "analysis": {
+      "shots": 4096,
+      "endianness_check": {
+        "LE_data_HZ_sat": 0.49991861979166663,
+        "BE_data_HZ_sat": 0.4981553819444444,
+        "LE_metacheck_sat": 0.5008138020833333,
+        "BE_metacheck_sat": 0.5011393229166667
+      },
+      "X_check_12_ancillas_mean_satisfaction": 0.5390625,
+      "X_check_z_score_above_random": 17.32,
+      "Z_check_36_ancillas_mean_satisfaction": 0.4969957139756944,
+      "Z_check_z_score_above_random": -2.31,
+      "metacheck_12_weight6_mean_satisfaction": 0.5008138020833333,
+      "metacheck_z_score_above_random": 0.36,
+      "data_HZ_36_mean_satisfaction": 0.49991861979166663,
+      "data_HZ_z_score_above_random": -0.06,
+      "ancilla_cz_vs_data_HZ_agreement": 0.5022989908854166,
+      "ancilla_vs_data_z_score": 1.77,
+      "all_12_metachecks_zero_shots": 2,
+      "all_12_metachecks_zero_rate": 0.00048828125,
+      "raw_logical_Z_fail_count": 3605,
+      "raw_logical_Z_fail_rate": 0.880126953125,
+      "raw_per_logical_fail_rates": [
+        0.50537109375,
+        0.500244140625,
+        0.517822265625
+      ],
+      "bposd_decoded_logical_Z_fail_count": 3634,
+      "bposd_decoded_logical_Z_fail_rate": 0.88720703125,
+      "bposd_ci95": [
+        0.877154060007335,
+        0.896534367369957
+      ],
+      "bposd_per_logical_fail_rates": [
+        0.509033203125,
+        0.49560546875,
+        0.521240234375
+      ],
+      "singleshot_metacheck_repair": {
+        "mean_hamming_err_cz_vs_data_before": 17.917236328125,
+        "mean_hamming_err_cz_vs_data_after": 18.0078125,
+        "shots_improved": 1577,
+        "shots_worsened": 1708
+      }
+    }
+  }
+}
