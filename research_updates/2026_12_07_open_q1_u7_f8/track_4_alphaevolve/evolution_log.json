@@ -1,0 +1,202 @@
+{
+  "generations": [
+    {
+      "gen": 0,
+      "phase": "Seed Audit & C Bit-Sliced Kernel-SA Engine (ae_kernel_solver.c)",
+      "result": "Proved all Track 1 & 2 seeds are maximal in K_lin(M) (exhaustive D<=9 in 0.2-0.6s); discovered ultra-sparse wt-13 logicals in K_lin(G_0) on Q^-(3,8) and Tits ovoid (n=65, r=4, d=4) and wt-19 on A^2/P^2."
+    },
+    {
+      "gen": 1,
+      "phase": "Symmetry-Orbit Expansion (PGO^-(4,8), Sz(8), AGL(2,8), PGL(3,8)) & Max-dimK Beam Search",
+      "result": "Fixed exact projective scaling lambda_i^{-deg mod 7} (5/5 sanity pass), harvested 2,061-5,075 sparse orbit vectors; diagnosed incompatibility between generic sparse vectors and dense monomials, motivating the ST3O Unpuncturing & Re-Puncturing Bijection."
+    },
+    {
+      "gen": 2,
+      "phase": "ST3O Bijection + Compiled C Evolutionary Puncture Optimizer v1->v2 (ae_puncture_evolve.c)",
+      "result": "Evolved v1 -> v2 (epoch-stamped hash tables + Metropolis early-exit cap + 2-swap mutations = 20x speedup). Broke d=4 rate 1/8 with [[67,10,4]]_8 (rate 0.1493, fp=48, gamma=1.3721) and [[66,11,4]]_8 (rate 1/6=0.1667, fp=48, gamma=1.2925!), plus [[69,9,4]]_8 (fp=45) and [[64,13,3]]_8 (fp=48)."
+    },
+    {
+      "gen": 3,
+      "phase": "Exact Multi-Threaded C Weight-7 MITM Prover (ae_exact_mitm_w7.c) & First d_Z=8 Discovery",
+      "result": "Certified FIRST EVER exact d_Z=8 CCZ->CCZ codes over F_8: [[74,3,8]]_8 (fp=48, gamma=1.5415), [[75,2,8]]_8 (fp=48), and [[77,1,8]]_8 (fp=45). Also proved [[76,1]]_8 has d_Z >= 8 (wt-9 witness)."
+    },
+    {
+      "gen": 4,
+      "phase": "Wave A/B/D: New Cyclic/tr4/High-Degree RM & PRM ST3O Parents + Wave C F_4 CS->CS",
+      "result": "Discovered A^2(F_8) deg<=3,4,5 and P^2(F_8) deg=5,6 ST3O parents. Smashed d=4 at n=64 ([[64,9,4]]_8 fp=42), d=4 at fp=45 ([[61,9,4]]_8), d=5 record ([[64,6,5]]_8 fp=45 rate=0.0938 gamma=1.4708 < 1.5, [[65,6,5]]_8 fp=42, [[72,6,5]]_8 fp=45), d=6 compact ([[67,4,6]]_8 fp=42), and compact d=7/8 hits from A^2 deg<=4. Plus 4 verified F_4 CS->CS codes on A^3(F_4)."
+    }
+  ],
+  "final_certified_summary": [
+    {
+      "name": "AE_P2deg5_64to13_d3",
+      "n": 64,
+      "k": 13,
+      "d_Z": 3,
+      "fp": 48,
+      "rate": 0.2031,
+      "gamma": 1.4509
+    },
+    {
+      "name": "AE_A2deg4_59to11_d3",
+      "n": 59,
+      "k": 11,
+      "d_Z": 3,
+      "fp": 45,
+      "rate": 0.1864,
+      "gamma": 1.5289
+    },
+    {
+      "name": "AE_P2deg5_66to11_d4",
+      "n": 66,
+      "k": 11,
+      "d_Z": 4,
+      "fp": 48,
+      "rate": 0.1667,
+      "gamma": 1.2925
+    },
+    {
+      "name": "AE_P2deg5_67to10_d4",
+      "n": 67,
+      "k": 10,
+      "d_Z": 4,
+      "fp": 48,
+      "rate": 0.1493,
+      "gamma": 1.3721
+    },
+    {
+      "name": "AE_A2deg4_61to9_d4",
+      "n": 61,
+      "k": 9,
+      "d_Z": 4,
+      "fp": 45,
+      "rate": 0.1475,
+      "gamma": 1.3804
+    },
+    {
+      "name": "AE_P2deg6_64to9_d4",
+      "n": 64,
+      "k": 9,
+      "d_Z": 4,
+      "fp": 42,
+      "rate": 0.1406,
+      "gamma": 1.415
+    },
+    {
+      "name": "AE_P2deg4_69to9_d4",
+      "n": 69,
+      "k": 9,
+      "d_Z": 4,
+      "fp": 45,
+      "rate": 0.1304,
+      "gamma": 1.4693
+    },
+    {
+      "name": "AE_A2deg4_64to6_d5",
+      "n": 64,
+      "k": 6,
+      "d_Z": 5,
+      "fp": 45,
+      "rate": 0.0938,
+      "gamma": 1.4708
+    },
+    {
+      "name": "AE_A2deg3_65to6_d5",
+      "n": 65,
+      "k": 6,
+      "d_Z": 5,
+      "fp": 42,
+      "rate": 0.0923,
+      "gamma": 1.4804
+    },
+    {
+      "name": "AE_P2deg4_72to6_d5",
+      "n": 72,
+      "k": 6,
+      "d_Z": 5,
+      "fp": 45,
+      "rate": 0.0833,
+      "gamma": 1.544
+    },
+    {
+      "name": "AE_A2deg4_66to4_d6",
+      "n": 66,
+      "k": 4,
+      "d_Z": 6,
+      "fp": 45,
+      "rate": 0.0606,
+      "gamma": 1.5646
+    },
+    {
+      "name": "AE_A2deg3_67to4_d6",
+      "n": 67,
+      "k": 4,
+      "d_Z": 6,
+      "fp": 42,
+      "rate": 0.0597,
+      "gamma": 1.573
+    },
+    {
+      "name": "AE_A2deg4_67to3_d7",
+      "n": 67,
+      "k": 3,
+      "d_Z": 7,
+      "fp": 45,
+      "rate": 0.0448,
+      "gamma": 1.5962
+    },
+    {
+      "name": "AE_P2deg4_76to2_d7",
+      "n": 76,
+      "k": 2,
+      "d_Z": 7,
+      "fp": 45,
+      "rate": 0.0263,
+      "gamma": 1.8693
+    },
+    {
+      "name": "AE_A2deg3_70to1_d7",
+      "n": 70,
+      "k": 1,
+      "d_Z": 7,
+      "fp": 42,
+      "rate": 0.0143,
+      "gamma": 2.1833
+    },
+    {
+      "name": "AE_P2deg5_74to3_d8",
+      "n": 74,
+      "k": 3,
+      "d_Z": 8,
+      "fp": 48,
+      "rate": 0.0405,
+      "gamma": 1.5415
+    },
+    {
+      "name": "AE_A2deg4_68to2_d8",
+      "n": 68,
+      "k": 2,
+      "d_Z": 8,
+      "fp": 45,
+      "rate": 0.0294,
+      "gamma": 1.6958
+    },
+    {
+      "name": "AE_P2deg5_75to2_d8",
+      "n": 75,
+      "k": 2,
+      "d_Z": 8,
+      "fp": 48,
+      "rate": 0.0267,
+      "gamma": 1.7429
+    },
+    {
+      "name": "AE_P2deg4_77to1_d8",
+      "n": 77,
+      "k": 1,
+      "d_Z": 8,
+      "fp": 45,
+      "rate": 0.013,
+      "gamma": 2.0889
+    }
+  ]
+}

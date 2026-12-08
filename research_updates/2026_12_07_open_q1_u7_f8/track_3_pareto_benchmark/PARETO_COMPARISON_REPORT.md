@@ -1,0 +1,198 @@
+# Head-to-Head Pareto Frontier Benchmark vs. arXiv:2608.09727v1 (Gong–Pattison–Rall–Wills, Aug 2026)
+
+## 1. Engine Calibration Summary (`gong2026_pareto_engine.py` + `calibration_check.json`)
+- **Independent Qubit-Level Transversal Gate Verification:** **41/41** published protocols (all $\mathbb{F}_8$ `CCZ->CCZ`, $\mathbb{F}_4$ `CS->CS`, and binary `T`-input factories) verified in Gong et al.'s exact self-dual normal bases (Eqs. 46–47, mod-2 cubic phase polynomial + mod-8 gadgetized Eq. 38).
+- **Remark C.5 Footprint Compression:** `16CCZ->2CCZ` (`15 -> 12` qubits) and `64T->2CCZ [HH18]` (`17 -> 10` qubits) reproduced exactly.
+- **Tables 6–9 Calibration:** **38/38 benchmarks PASSED** (`13/13` Table 7 + Tables 6, 8, 9), matching every published leading-order coefficient, `err@1e-6`, `fp`, `time_rate`, and `vol_rate` to **3 significant figures (`<= 0.35%` relative error)**.
+
+## 2. Independent Zero-Trust Verification of New Champions (53/53 PASS)
+
+| Protocol | Source | `[[n, k, d_Z]]_q` | Rate `k/n` | `gamma` | `fp` (comp) | `d_Z` Cert | Qubit Gate |
+|---|---|---|---:|---:|---:|---|---|
+| `64CS->8CS[d3,track4]` | track4 | `[[64, 8, 3]]_4` | 0.1250 | 1.8928 | 24 (24) | `exact_mitm_indep` | **PASS** |
+| `32CS->2CS[d3,track4]` | track4 | `[[32, 2, 3]]_4` | 0.0625 | 2.5237 | 12 (10) | `exact_mitm_indep` | **PASS** |
+| `48CS->3CS[d3,track4]` | track4 | `[[48, 3, 3]]_4` | 0.0625 | 2.5237 | 14 (14) | `exact_mitm_indep` | **PASS** |
+| `64CS->2CS[d4,track4]` | track4 | `[[64, 2, 4]]_4` | 0.0312 | 2.5000 | 18 (18) | `exact_mitm_indep` | **PASS** |
+| `64CCZ->14CCZ[d3,track2]` | track2 | `[[64, 14, 3]]_8` | 0.2188 | 1.3834 | 51 (51) | `exact_mitm_indep` | **PASS** |
+| `73CCZ->15CCZ[d3,track2]` | track2 | `[[73, 15, 3]]_8` | 0.2055 | 1.4404 | 54 (54) | `exact_mitm_indep` | **PASS** |
+| `64CCZ->13CCZ[d3,track4]` | track4 | `[[64, 13, 3]]_8` | 0.2031 | 1.4509 | 48 (48) | `exact_mitm_indep` | **PASS** |
+| `64CCZ->12CCZ[d3,track2]` | track2 | `[[64, 12, 3]]_8` | 0.1875 | 1.5237 | 45 (45) | `exact_mitm_indep` | **PASS** |
+| `59CCZ->11CCZ[d3,track4]` | track4 | `[[59, 11, 3]]_8` | 0.1864 | 1.5289 | 45 (45) | `exact_mitm_indep` | **PASS** |
+| `109CCZ->19CCZ[d3,track1]` | track1 | `[[109, 19, 3]]_8` | 0.1743 | 1.5901 | 87 (87) | `exact_mitm_indep` | **PASS** |
+| `106CCZ->18CCZ[d3,track1]` | track1 | `[[106, 18, 3]]_8` | 0.1698 | 1.6139 | 78 (78) | `exact_mitm_indep` | **PASS** |
+| `48CCZ->8CCZ[d3,track2]` | track2 | `[[48, 8, 3]]_8` | 0.1667 | 1.6309 | 33 (33) | `exact_mitm_indep` | **PASS** |
+| `106CCZ->17CCZ[d3,track1]` | track1 | `[[106, 17, 3]]_8` | 0.1604 | 1.6659 | 75 (75) | `exact_mitm_indep` | **PASS** |
+| `25CCZ->4CCZ[d3,track2]` | track2 | `[[25, 4, 3]]_8` | 0.1600 | 1.6681 | 21 (21) | `exact_mitm_indep` | **PASS** |
+| `57CCZ->9CCZ[d3,track1]` | track1 | `[[57, 9, 3]]_8` | 0.1579 | 1.6801 | 39 (39) | `exact_mitm_indep` | **PASS** |
+| `32CCZ->5CCZ[d3,track2]` | track2 | `[[32, 5, 3]]_8` | 0.1562 | 1.6897 | 24 (24) | `exact_mitm_indep` | **PASS** |
+| `32CCZ->4CCZ[d3,track1]` | track1 | `[[32, 4, 3]]_8` | 0.1250 | 1.8928 | 27 (21) | `exact_mitm_indep` | **PASS** |
+| `25CCZ->3CCZ[d3,track1]` | track1 | `[[25, 3, 3]]_8` | 0.1200 | 1.9299 | 21 (15) | `exact_mitm_indep` | **PASS** |
+| `66CCZ->11CCZ[d4,track4]` | track4 | `[[66, 11, 4]]_8` | 0.1667 | 1.2925 | 48 (48) | `exact_mitm_indep` | **PASS** |
+| `67CCZ->10CCZ[d4,track4]` | track4 | `[[67, 10, 4]]_8` | 0.1493 | 1.3721 | 48 (48) | `exact_mitm_indep` | **PASS** |
+| `61CCZ->9CCZ[d4,track4]` | track4 | `[[61, 9, 4]]_8` | 0.1475 | 1.3804 | 45 (45) | `exact_mitm_indep` | **PASS** |
+| `64CCZ->9CCZ[d4,track4]` | track4 | `[[64, 9, 4]]_8` | 0.1406 | 1.4150 | 42 (42) | `exact_mitm_indep` | **PASS** |
+| `58CCZ->8CCZ[d4,track1]` | track1 | `[[58, 8, 4]]_8` | 0.1379 | 1.4290 | 39 (39) | `exact_mitm_indep` | **PASS** |
+| `69CCZ->9CCZ[d4,track4]` | track4 | `[[69, 9, 4]]_8` | 0.1304 | 1.4693 | 45 (45) | `exact_mitm_indep` | **PASS** |
+| `65CCZ->7CCZ[d4,track2]` | track2 | `[[65, 7, 4]]_8` | 0.1077 | 1.6075 | 33 (33) | `exact_mitm_indep` | **PASS** |
+| `73CCZ->6CCZ[d4,track2]` | track2 | `[[73, 6, 4]]_8` | 0.0822 | 1.8024 | 36 (36) | `exact_mitm_indep` | **PASS** |
+| `32CCZ->1CCZ[d4,track2]` | track2 | `[[32, 1, 4]]_8` | 0.0312 | 2.5000 | 18 (18) | `exact_mitm_indep` | **PASS** |
+| `64CCZ->2CCZ[d4,track1]` | track1 | `[[64, 2, 4]]_8` | 0.0312 | 2.5000 | 27 (27) | `exact_mitm_indep` | **PASS** |
+| `64CCZ->6CCZ[d5,track4]` | track4 | `[[64, 6, 5]]_8` | 0.0938 | 1.4708 | 45 (45) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `65CCZ->6CCZ[d5,track4]` | track4 | `[[65, 6, 5]]_8` | 0.0923 | 1.4804 | 42 (42) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `72CCZ->6CCZ[d5,track4]` | track4 | `[[72, 6, 5]]_8` | 0.0833 | 1.5440 | 45 (45) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `73CCZ->5CCZ[d5,track2]` | track2 | `[[73, 5, 5]]_8` | 0.0685 | 1.6658 | 39 (39) | `indep_ge5_certified_d5` | **PASS** |
+| `62CCZ->4CCZ[d5,track1]` | track1 | `[[62, 4, 5]]_8` | 0.0645 | 1.7030 | 39 (39) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `73CCZ->4CCZ[d5,track2]` | track2 | `[[73, 4, 5]]_8` | 0.0548 | 1.8045 | 39 (39) | `indep_ge5_certified_d5` | **PASS** |
+| `65CCZ->3CCZ[d5,track2]` | track2 | `[[65, 3, 5]]_8` | 0.0462 | 1.9111 | 33 (33) | `indep_ge5_certified_d5` | **PASS** |
+| `70CCZ->3CCZ[d5,track1]` | track1 | `[[70, 3, 5]]_8` | 0.0429 | 1.9571 | 36 (36) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `72CCZ->2CCZ[d5,track1]` | track1 | `[[72, 2, 5]]_8` | 0.0278 | 2.2266 | 30 (30) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `65CCZ->1CCZ[d5,track1]` | track1 | `[[65, 1, 5]]_8` | 0.0154 | 2.5937 | 27 (27) | `indep_ge5_exact_witness_d5` | **PASS** |
+| `73CCZ->5CCZ[d6,track2]` | track2 | `[[73, 5, 6]]_8` | 0.0685 | 1.4963 | 45 (45) | `indep_ge5_certified_d6` | **PASS** |
+| `66CCZ->4CCZ[d6,track4]` | track4 | `[[66, 4, 6]]_8` | 0.0606 | 1.5646 | 45 (45) | `indep_ge5_exact_witness_d6` | **PASS** |
+| `67CCZ->4CCZ[d6,track4]` | track4 | `[[67, 4, 6]]_8` | 0.0597 | 1.5730 | 42 (42) | `indep_ge5_exact_witness_d6` | **PASS** |
+| `71CCZ->3CCZ[d6,track1]` | track1 | `[[71, 3, 6]]_8` | 0.0423 | 1.7659 | 39 (39) | `indep_ge5_exact_witness_d6` | **PASS** |
+| `72CCZ->1CCZ[d6,track1]` | track1 | `[[72, 1, 6]]_8` | 0.0139 | 2.3869 | 36 (36) | `indep_ge5_exact_witness_d6` | **PASS** |
+| `73CCZ->4CCZ[d7,track2]` | track2 | `[[73, 4, 7]]_8` | 0.0548 | 1.4924 | 48 (48) | `indep_ge5_certified_d7` | **PASS** |
+| `67CCZ->3CCZ[d7,track4]` | track4 | `[[67, 3, 7]]_8` | 0.0448 | 1.5962 | 45 (45) | `indep_ge5_exact_witness_d7` | **PASS** |
+| `73CCZ->2CCZ[d7,track2]` | track2 | `[[73, 2, 7]]_8` | 0.0274 | 1.8487 | 45 (45) | `indep_ge5_certified_d7` | **PASS** |
+| `76CCZ->2CCZ[d7,track4]` | track4 | `[[76, 2, 7]]_8` | 0.0263 | 1.8693 | 45 (45) | `indep_ge5_exact_witness_d7` | **PASS** |
+| `70CCZ->1CCZ[d7,track4]` | track4 | `[[70, 1, 7]]_8` | 0.0143 | 2.1833 | 42 (42) | `indep_ge5_exact_witness_d7` | **PASS** |
+| `73CCZ->1CCZ[d7,track1]` | track1 | `[[73, 1, 7]]_8` | 0.0137 | 2.2049 | 39 (39) | `indep_ge5_exact_witness_d7` | **PASS** |
+| `74CCZ->3CCZ[d8,track4]` | track4 | `[[74, 3, 8]]_8` | 0.0405 | 1.5415 | 48 (48) | `indep_ge5_exact_witness_d8` | **PASS** |
+| `68CCZ->2CCZ[d8,track4]` | track4 | `[[68, 2, 8]]_8` | 0.0294 | 1.6958 | 45 (45) | `indep_ge5_exact_witness_d8` | **PASS** |
+| `75CCZ->2CCZ[d8,track4]` | track4 | `[[75, 2, 8]]_8` | 0.0267 | 1.7429 | 48 (48) | `indep_ge5_exact_witness_d8` | **PASS** |
+| `77CCZ->1CCZ[d8,track4]` | track4 | `[[77, 1, 8]]_8` | 0.0130 | 2.0889 | 45 (45) | `indep_ge5_exact_witness_d8` | **PASS** |
+
+## 3. STRICT Gong et al. Rules (`spatial_footprint <= 75`, `d_concat <= 8`) — Head-to-Head Pareto Wins
+
+### Task: `T->CCZ` (Strict `fp <= 75, d <= 8`)
+
+| Input `p` | Metric | Our Winning Chain | `d` | `fp` | Output Error | Our Rate | Best Gong et al. Chain (at `<=` err) | Rate Gain |
+|---|---|---|---:|---:|---:|---:|---|---:|
+| `0.001` | `time_rate` | `(8T->CCZ)*(61CCZ->9CCZ[d4,track4])` | 8 | 49 | `1.12e-18` | `1.830e-02` | `(20T->4T)*(64T->2CCZ)` | **2.987x (+198.7%)** |
+| `0.001` | `time_rate` | `(8T->CCZ)*(66CCZ->11CCZ[d4,track4])` | 8 | 52 | `1.14e-17` | `2.067e-02` | `(8T->CCZ)*(14CCZ->4CCZ)*(8CCZ->2CCZ)` | **2.3333x (+133.33%)** |
+| `0.001` | `time_rate` | `(8T->CCZ)*(64CCZ->14CCZ[d3,track2])` | 6 | 55 | `8.85e-13` | `2.712e-02` | `(20T->3CCZ)*(24CCZ->4CCZ)` | **1.1071x (+10.71%)** |
+| `0.001` | `vol_rate` | `(8T->CCZ)*(61CCZ->9CCZ[d4,track4])` | 8 | 49 | `1.12e-18` | `3.734e-04` | `(14T->2T)*(8T->CCZ)*(8CCZ->2CCZ)` | **2.6295x (+162.95%)** |
+| `0.001` | `vol_rate` | `(8T->CCZ)*(58CCZ->8CCZ[d4,track1])` | 8 | 43 | `8.08e-18` | `3.978e-04` | `(64T->2CCZ)*(8CCZ->2CCZ)` | **1.523x (+52.3%)** |
+| `1e-06` | `time_rate` | `(8T->CCZ)*(61CCZ->9CCZ[d4,track4])` | 8 | 49 | `1.11e-42` | `1.844e-02` | `(20T->4T)*(64T->2CCZ)` | **2.9509x (+195.09%)** |
+| `1e-06` | `time_rate` | `(8T->CCZ)*(66CCZ->11CCZ[d4,track4])` | 8 | 52 | `1.13e-41` | `2.083e-02` | `(8T->CCZ)*(14CCZ->4CCZ)*(8CCZ->2CCZ)` | **2.3333x (+133.33%)** |
+| `1e-06` | `time_rate` | `(8T->CCZ)*(64CCZ->14CCZ[d3,track2])` | 6 | 55 | `8.80e-31` | `2.734e-02` | `(20T->3CCZ)*(24CCZ->4CCZ)` | **1.0938x (+9.38%)** |
+| `1e-06` | `vol_rate` | `(8T->CCZ)*(61CCZ->9CCZ[d4,track4])` | 8 | 49 | `1.11e-42` | `3.764e-04` | `(14T->2T)*(8T->CCZ)*(8CCZ->2CCZ)` | **2.6136x (+161.36%)** |
+| `1e-06` | `vol_rate` | `(8T->CCZ)*(58CCZ->8CCZ[d4,track1])` | 8 | 43 | `8.02e-42` | `4.010e-04` | `(64T->2CCZ)*(8CCZ->2CCZ)` | **1.4371x (+43.71%)** |
+
+### Task: `CS->CCZ` (Strict `fp <= 75, d <= 8`)
+
+| Input `p` | Metric | Our Winning Chain | `d` | `fp` | Output Error | Our Rate | Best Gong et al. Chain (at `<=` err) | Rate Gain |
+|---|---|---|---:|---:|---:|---:|---|---:|
+| `0.001` | `time_rate` | `(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 5 | 49 | `9.49e-14` | `1.744e-02` | `(6CS->2CS)*(21CS->4CS)*(2CS->CCZ)` | **1.1119x (+11.19%)** |
+| `0.001` | `time_rate` | `(2CS->CCZ)*(61CCZ->9CCZ[d4,track4])` | 4 | 49 | `4.80e-10` | `2.789e-02` | `(16CS->7CS)*(4CS->CS)*(2CS->CCZ)` | **1.0535x (+5.35%)** |
+| `0.001` | `vol_rate` | `(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 8 | 49 | `4.70e-21` | `1.092e-04` | `(12CS->5CS)*(4CS->CS)*(4CS->CS)*(2CS->CCZ)` | **1.2379x (+23.79%)** |
+| `0.001` | `vol_rate` | `(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 8 | 52 | `1.04e-20` | `1.372e-04` | `(10CS->4CS)*(4CS->CS)*(4CS->CS)*(2CS->CCZ)` | **1.2993x (+29.93%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 8 | 49 | `4.55e-45` | `7.351e-03` | `(12CS->5CS)*(4CS->CS)*(4CS->CS)*(2CS->CCZ)` | **1.1291x (+12.91%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 8 | 52 | `1.01e-44` | `1.013e-02` | `(8CS->3CS)*(6CS->2CS)*(4CS->CS)*(2CS->CCZ)` | **1.2969x (+29.69%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(73CCZ->4CCZ[d7,track2])` | 7 | 52 | `1.19e-38` | `1.369e-02` | `(16CS->2CS)*(12CS->5CS)*(2CS->CCZ)` | **1.0518x (+5.18%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(67CCZ->4CCZ[d6,track4])` | 6 | 46 | `2.31e-34` | `1.492e-02` | `(16CS->2CS)*(12CS->5CS)*(2CS->CCZ)` | **1.146x (+14.6%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(73CCZ->5CCZ[d6,track2])` | 6 | 49 | `4.44e-33` | `1.712e-02` | `(21CS->4CS)*(6CS->2CS)*(2CS->CCZ)` | **1.0785x (+7.85%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 5 | 49 | `9.30e-29` | `2.343e-02` | `(6CS->2CS)*(21CS->4CS)*(2CS->CCZ)` | **1.4762x (+47.62%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(61CCZ->9CCZ[d4,track4])` | 4 | 49 | `4.73e-22` | `3.688e-02` | `(16CS->7CS)*(4CS->CS)*(2CS->CCZ)` | **1.3487x (+34.87%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(66CCZ->11CCZ[d4,track4])` | 4 | 52 | `4.70e-21` | `4.166e-02` | `(8CS->3CS)*(8CS->3CS)*(2CS->CCZ)` | **1.1849x (+18.49%)** |
+| `1e-06` | `time_rate` | `(2CS->CCZ)*(64CCZ->14CCZ[d3,track2])` | 3 | 55 | `2.26e-15` | `5.467e-02` | `(21CS->4CS)*(2CS->CCZ)` | **1.1482x (+14.82%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 8 | 49 | `4.55e-45` | `1.500e-04` | `(12CS->5CS)*(4CS->CS)*(4CS->CS)*(2CS->CCZ)` | **1.6591x (+65.91%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 8 | 52 | `1.01e-44` | `1.948e-04` | `(10CS->4CS)*(4CS->CS)*(4CS->CS)*(2CS->CCZ)` | **1.8082x (+80.82%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(67CCZ->4CCZ[d6,track4])` | 6 | 46 | `2.31e-34` | `3.244e-04` | `(16CS->2CS)*(4CS->CS)*(2CS->CCZ)` | **1.0796x (+7.96%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(73CCZ->5CCZ[d6,track2])` | 6 | 49 | `4.44e-33` | `3.494e-04` | `(12CS->CS)*(4CS->CS)*(2CS->CCZ)` | **1.0732x (+7.32%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 5 | 49 | `9.30e-29` | `4.782e-04` | `(4CS->CS)*(2CS->CCZ)*(9CCZ->CCZ)` | **1.1706x (+17.06%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(65CCZ->6CCZ[d5,track4])` | 5 | 46 | `1.08e-27` | `5.015e-04` | `(4CS->CS)*(2CS->CCZ)*(9CCZ->CCZ)` | **1.2278x (+22.78%)** |
+| `1e-06` | `vol_rate` | `(2CS->CCZ)*(61CCZ->9CCZ[d4,track4])` | 4 | 49 | `4.73e-22` | `7.526e-04` | `(8CS->3CS)*(4CS->CS)*(2CS->CCZ)` | **1.0275x (+2.75%)** |
+
+## 4. STRICT Footprint (`fp <= 75`) + High-Distance Single-Round Codes (`d_concat <= 16`)
+Because Gong et al. discovered **zero** $\mathbb{F}_8$ `CCZ->CCZ` codes with $d \ge 5$, our new compact `[[64,6,5]]_8 (fp=45)`, `[[65,6,5]]_8 (fp=42)`, `[[73,5,6]]_8 (fp=45)`, `[[67,4,6]]_8 (fp=42)`, `[[73,4,7]]_8 (fp=48)`, `[[74,3,8]]_8 (fp=48)`, and `[[68,2,8]]_8 (fp=45)` protocols shatter Gong et al.'s deepest `fp <= 75` error floor (`2.97e-21` at `p=1e-3`) by **2 to 17.3 orders of magnitude**, while using **smaller footprint** and **higher time & volumetric rates**!
+
+| Task | `p` | Metric | Our Winning Chain (`fp <= 75`) | `d` | `fp` | Output Error | Our Rate | Gain vs Gong et al. |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 49 | `1.66e-38` | `3.647e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 52 | `4.44e-38` | `5.027e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 49 | `9.91e-34` | `5.552e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 52 | `8.16e-33` | `6.795e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 46 | `3.29e-29` | `7.403e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(66CCZ->4CCZ[d6,track4])` | 12 | 49 | `1.17e-28` | `7.515e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 49 | `3.28e-28` | `8.493e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 49 | `1.42e-24` | `1.162e-02` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 49 | `1.66e-38` | `7.443e-05` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 52 | `4.44e-38` | `9.667e-05` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 49 | `9.91e-34` | `1.133e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 52 | `8.16e-33` | `1.307e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 46 | `3.29e-29` | `1.609e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 49 | `3.28e-28` | `1.733e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(62CCZ->4CCZ[d5,track1])` | 10 | 43 | `8.43e-25` | `1.860e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 49 | `1.42e-24` | `2.372e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(65CCZ->6CCZ[d5,track4])` | 10 | 46 | `1.32e-23` | `2.488e-04` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 53 | `5.70e-39` | `1.824e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 56 | `1.36e-38` | `2.514e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(16CS->CS)*(2CS->CCZ)*(66CCZ->11CCZ[d4,track4])` | 16 | 64 | `2.06e-36` | `2.521e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 53 | `4.10e-34` | `2.776e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 56 | `2.88e-33` | `3.397e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 50 | `1.26e-29` | `3.701e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(66CCZ->4CCZ[d6,track4])` | 12 | 53 | `6.69e-29` | `3.758e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 53 | `1.45e-28` | `4.247e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 53 | `6.73e-25` | `5.812e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 53 | `5.70e-39` | `3.441e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 56 | `1.36e-38` | `4.488e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(2CS->CCZ)*(9CCZ->CCZ)*(65CCZ->6CCZ[d5,track4])` | 15 | 55 | `1.13e-35` | `4.494e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 53 | `4.10e-34` | `5.238e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 56 | `2.88e-33` | `6.067e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 50 | `1.26e-29` | `7.403e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 53 | `1.45e-28` | `8.012e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 53 | `6.73e-25` | `1.097e-04` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(65CCZ->6CCZ[d5,track4])` | 10 | 50 | `6.61e-24` | `1.145e-04` | **NEW ERROR FLOOR** |
+
+## 5. Extended Regime (`fp <= 200`, `d_concat <= 16`) — Top Additional Pareto Champions
+
+| Task | `p` | Metric | Our Winning Chain | `d` | `fp` | Output Error | Our Rate | Gain vs Gong `fp<=75` |
+|---|---|---|---|---:|---:|---:|---:|---:|
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 49 | `1.66e-38` | `3.647e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 52 | `4.44e-38` | `5.027e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 49 | `9.91e-34` | `5.552e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 52 | `8.16e-33` | `6.795e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 46 | `3.29e-29` | `7.403e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(66CCZ->4CCZ[d6,track4])` | 12 | 49 | `1.17e-28` | `7.515e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 49 | `3.28e-28` | `8.493e-03` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(8T->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 49 | `1.42e-24` | `1.162e-02` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `time_rate` | `(20T->3CCZ)*(59CCZ->11CCZ[d3,track4])` | 6 | 145 | `4.88e-14` | `2.741e-02` | **1.1186x** |
+| `T->CCZ` | `0.001` | `time_rate` | `(20T->3CCZ)*(64CCZ->14CCZ[d3,track2])` | 6 | 163 | `2.80e-13` | `3.216e-02` | **1.3125x** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 49 | `1.66e-38` | `7.443e-05` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 52 | `4.44e-38` | `9.667e-05` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 49 | `9.91e-34` | `1.133e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 52 | `8.16e-33` | `1.307e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 46 | `3.29e-29` | `1.609e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 49 | `3.28e-28` | `1.733e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(62CCZ->4CCZ[d5,track1])` | 10 | 43 | `8.43e-25` | `1.860e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 49 | `1.42e-24` | `2.372e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `0.001` | `vol_rate` | `(8T->CCZ)*(65CCZ->6CCZ[d5,track4])` | 10 | 46 | `1.32e-23` | `2.488e-04` | **NEW ERROR FLOOR** |
+| `T->CCZ` | `1e-06` | `time_rate` | `(20T->3CCZ)*(59CCZ->11CCZ[d3,track4])` | 6 | 145 | `4.85e-32` | `2.797e-02` | **1.1186x** |
+| `T->CCZ` | `1e-06` | `time_rate` | `(20T->3CCZ)*(64CCZ->14CCZ[d3,track2])` | 6 | 163 | `2.78e-31` | `3.281e-02` | **1.3125x** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 53 | `5.70e-39` | `1.824e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 56 | `1.36e-38` | `2.514e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(16CS->CS)*(2CS->CCZ)*(66CCZ->11CCZ[d4,track4])` | 16 | 64 | `2.06e-36` | `2.521e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 53 | `4.10e-34` | `2.776e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 56 | `2.88e-33` | `3.397e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 50 | `1.26e-29` | `3.701e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(66CCZ->4CCZ[d6,track4])` | 12 | 53 | `6.69e-29` | `3.758e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 53 | `1.45e-28` | `4.247e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `time_rate` | `(4CS->CS)*(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 53 | `6.73e-25` | `5.812e-03` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(68CCZ->2CCZ[d8,track4])` | 16 | 53 | `5.70e-39` | `3.441e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(74CCZ->3CCZ[d8,track4])` | 16 | 56 | `1.36e-38` | `4.488e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(2CS->CCZ)*(9CCZ->CCZ)*(65CCZ->6CCZ[d5,track4])` | 15 | 55 | `1.13e-35` | `4.494e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->3CCZ[d7,track4])` | 14 | 53 | `4.10e-34` | `5.238e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->4CCZ[d7,track2])` | 14 | 56 | `2.88e-33` | `6.067e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(67CCZ->4CCZ[d6,track4])` | 12 | 50 | `1.26e-29` | `7.403e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(73CCZ->5CCZ[d6,track2])` | 12 | 53 | `1.45e-28` | `8.012e-05` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(64CCZ->6CCZ[d5,track4])` | 10 | 53 | `6.73e-25` | `1.097e-04` | **NEW ERROR FLOOR** |
+| `CS->CCZ` | `0.001` | `vol_rate` | `(4CS->CS)*(2CS->CCZ)*(65CCZ->6CCZ[d5,track4])` | 10 | 50 | `6.61e-24` | `1.145e-04` | **NEW ERROR FLOOR** |
+
+## 6. Generated Artifacts
+- `gong2026_pareto_engine.py`: Exact Appendix D engine + independent qubit-level gate verifier + Remark C.5 compressor.
+- `fast_f8_highd.py`: Exact `d=5` MITM & triple-hash `d=6, 7, 8` vectorized NumPy weight-enumerator evaluator.
+- `calibration_check.json`: Full 38/38 calibration results against Tables 6–9.
+- `new_pareto_results.json`: Full machine-readable Pareto frontier results across all regimes.
+- `fig_pareto_beat_gong2026.pdf`: Publication-quality 2×2 Pareto frontier figure.

@@ -1,0 +1,112 @@
+{
+  "f64_subfield_subcodes": [
+    {
+      "curve": "g1_y2+y=x3+c",
+      "g": 1,
+      "N_aff": 80,
+      "r_max": 11,
+      "dim_F64": 11,
+      "dim_F8": 1,
+      "d_perp_leq3": 2,
+      "uniq_proj_cols": 1
+    },
+    {
+      "curve": "g2_y2+y=1x5+1x3+1x+8",
+      "g": 2,
+      "N_aff": 96,
+      "r_max": 14,
+      "dim_F64": 13,
+      "dim_F8": 1,
+      "d_perp_leq3": 2,
+      "uniq_proj_cols": 1
+    },
+    {
+      "curve": "g3_y4+y=x3+0",
+      "g": 3,
+      "N_aff": 112,
+      "r_max": 16,
+      "dim_F64": 14,
+      "dim_F8": 1,
+      "d_perp_leq3": 2,
+      "uniq_proj_cols": 1
+    },
+    {
+      "curve": "g4_y2+y=x9+0",
+      "g": 4,
+      "N_aff": 128,
+      "r_max": 19,
+      "dim_F64": 16,
+      "dim_F8": 4,
+      "d_perp_leq3": 2,
+      "uniq_proj_cols": 64
+    },
+    {
+      "curve": "g7_y8+y=x3+0",
+      "g": 7,
+      "N_aff": 176,
+      "r_max": 26,
+      "dim_F64": 20,
+      "dim_F8": 3,
+      "d_perp_leq3": 2,
+      "uniq_proj_cols": 64
+    },
+    {
+      "curve": "g28_Hermitian_y8+y=x9",
+      "g": 28,
+      "N_aff": 512,
+      "r_max": 80,
+      "dim_F64": 53,
+      "dim_F8": 7,
+      "d_perp_leq3": 3,
+      "uniq_proj_cols": 512
+    }
+  ],
+  "f64_2pt_and_twisted": [
+    {
+      "curve": "g1_y2+y=x3+c",
+      "N_nz": 78,
+      "two_pt_best_dim8": 1,
+      "two_pt_d_perp_leq3": 2,
+      "twisted_best_dim8": 1,
+      "twisted_d_perp_leq3": 2
+    },
+    {
+      "curve": "g2_y2+y=1x5+1x3+1x+8",
+      "N_nz": 96,
+      "two_pt_best_dim8": 1,
+      "two_pt_d_perp_leq3": 2,
+      "twisted_best_dim8": 2,
+      "twisted_d_perp_leq3": 2
+    },
+    {
+      "curve": "g3_y4+y=x3+0",
+      "N_nz": 108,
+      "two_pt_best_dim8": 1,
+      "two_pt_d_perp_leq3": 2,
+      "twisted_best_dim8": 1,
+      "twisted_d_perp_leq3": 2
+    },
+    {
+      "curve": "g4_y2+y=x9+0",
+      "N_nz": 126,
+      "two_pt_best_dim8": 4,
+      "two_pt_d_perp_leq3": 2,
+      "twisted_best_dim8": 3,
+      "twisted_d_perp_leq3": 2
+    }
+  ],
+  "f8_curves": [
+    {
+      "name": "F8_elliptic_g1",
+      "n_pts": 13
+    },
+    {
+      "name": "F8_hyperelliptic_g2",
+      "n_pts": 17
+    },
+    {
+      "name": "F8_Klein_quartic_g3",
+      "n_pts": 24
+    }
+  ]
+}
