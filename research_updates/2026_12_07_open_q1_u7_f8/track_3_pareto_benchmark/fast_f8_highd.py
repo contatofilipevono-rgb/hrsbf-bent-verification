@@ -1,6 +1,6 @@
 """Fast vectorized NumPy Tier-2.5/3 exact & importance-sampled weight-d evaluator for F_8 codes (d=5,6,7),
 plus full zero-trust verification of ALL 32 champions from Track 1 & Track 2!"""
-import json, math, os, time
+import json, math, os, pathlib, subprocess, tempfile, time
 from fractions import Fraction
 from math import comb
 import numpy as np
@@ -62,7 +62,76 @@ def fast_f8_large_d_eval(
     G0 = np.asarray(G0, dtype=np.int64)
     k, n = G1.shape
     r = G0.shape[0]
-    assert 3 * r <= 62, f"3r={3*r} exceeds int64"
+    assert 3 * r <= 63, f"3r={3*r} exceeds int64"
+
+    # Prefer compiled hardened multi-threaded C engine (audit/indep_cd_exact_and_is.exe) when available:
+    # - Exact MITM for d=5 (0.05s)
+    # - 16M..64M unbiased triple-hash importance sampling for d=6,7,8 (~1-4s, tight 99% CI!)
+    c_exe = pathlib.Path(__file__).resolve().parent.parent / "audit" / "indep_cd_exact_and_is.exe"
+    if c_exe.exists() and d in (5, 6, 7, 8) and k <= 21 and r <= 21 and n <= 128:
+        w1 = float(q_weights[0]) / 3.0
+        w2 = float(q_weights[1]) / 3.0
+        w3 = float(q_weights[2])
+        mode = "exact" if d == 5 else "is"
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as tf:
+            for row in G1:
+                tf.write(" ".join(str(int(x)) for x in row) + "\n")
+            for row in G0:
+                tf.write(" ".join(str(int(x)) for x in row) + "\n")
+            tf_path = tf.name
+        try:
+            proc = subprocess.run(
+                [
+                    str(c_exe),
+                    mode,
+                    str(d),
+                    str(k),
+                    str(r),
+                    str(n),
+                    f"{w1:.17g}",
+                    f"{w2:.17g}",
+                    f"{w3:.17g}",
+                    str(int(n_samples)),
+                    str(int(seed)),
+                    tf_path,
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        finally:
+            pathlib.Path(tf_path).unlink(missing_ok=True)
+        out_line = proc.stdout.strip().splitlines()[-1]
+        kv = {}
+        for tok in out_line.split()[1:]:
+            if "=" in tok:
+                kk, vv = tok.split("=", 1)
+                kv[kk] = vv
+        if mode == "exact":
+            return {
+                "method": "exact_c_mitm_d5",
+                "d": 5,
+                "n_codewords_d": int(kv.get("hits_acc", 0)),
+                "C_d_acc_exact": float(kv["C_d_acc"]),
+                "C_d_err_exact": float(kv["C_d_err"]),
+                "elapsed_sec": round(time.time() - t0, 2),
+            }
+        else:
+            c_err = float(kv["C_d_err"])
+            se = float(kv["se"])
+            return {
+                "method": f"c_triple_hash_is_d{d}",
+                "d": d,
+                "n_samples": int(kv["nsamples"]),
+                "hits_err": int(kv["hits_err"]),
+                "C_d_acc_est": float(kv["C_d_acc"]),
+                "C_d_err_est": c_err,
+                "se_err": se,
+                "rel_se_pct": float(kv["rel_se_pct"]),
+                "ci99_lo": float(kv["ci99_lo"]),
+                "ci99_hi": float(kv["ci99_hi"]),
+                "elapsed_sec": round(time.time() - t0, 2),
+            }
 
     # Pack syndromes s_tbl[c, v] (uint64) and logicals l_tbl[c, v] (uint64, up to 20 logicals -> 60 bits)
     s_tbl = np.zeros((n, 8), dtype=np.uint64)

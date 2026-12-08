@@ -473,12 +473,20 @@ static void run_is(uint64_t n_samples, uint64_t seed) {
         wa[t].seed = mix64(seed + 0x9e3779b97f4a7c15ULL * (uint64_t)(t + 1));
         if (wa[t].seed == 0) wa[t].seed = 123456789ULL + (uint64_t)t;
         wa[t].scale = scale;
-        pthread_create(&th[t], NULL, is_worker, &wa[t]);
+        int rc = pthread_create(&th[t], NULL, is_worker, &wa[t]);
+        if (rc != 0) {
+            fprintf(stderr, "FATAL: pthread_create failed for thread %d (rc=%d)\n", t, rc);
+            exit(3);
+        }
     }
     double tot_err = 0.0, tot_err2 = 0.0, tot_acc = 0.0;
     uint64_t tot_hits = 0;
     for (int t = 0; t < n_threads; t++) {
-        pthread_join(th[t], NULL);
+        int rc = pthread_join(th[t], NULL);
+        if (rc != 0) {
+            fprintf(stderr, "FATAL: pthread_join failed for thread %d (rc=%d)\n", t, rc);
+            exit(3);
+        }
         tot_err += wa[t].sum_err;
         tot_err2 += wa[t].sum_err2;
         tot_acc += wa[t].sum_acc;

@@ -1630,19 +1630,24 @@ def build_gong2026_f8_protocols(max_k_d2: int = 12) -> Dict[str, Protocol]:
             G1_24[r, c] = F8_MUL[f8_pow(x, a)][F8_MUL[f8_pow(y, b)][f8_pow(z, d_)]]
     protos["24CCZ->4CCZ"] = build_f8_protocol("24CCZ->4CCZ", G1_24, G0_24, d=3)
 
-    # 6. 64CCZ -> 8CCZ (d=4, Con. 1165, symmetric choice Eq. 1176)
-    log_exps_64 = [(1, 3), (2, 2), (2, 4), (3, 1), (3, 4), (4, 2), (4, 3), (4, 4)]
+    # 6. 64CCZ -> 8CCZ (d=4, Con. 4.11, ALL THREE published exponent sets Eqs. 55, 56, 57!)
     stab_exps_64 = [(0, 0), (1, 0), (0, 1), (2, 0), (0, 2)]
     pts64 = [(x, y) for x in range(8) for y in range(8)]
-    G1_64 = np.zeros((8, 64), dtype=int)
     G0_64 = np.zeros((5, 64), dtype=int)
-    for r, (a, b) in enumerate(log_exps_64):
-        for c, (x, y) in enumerate(pts64):
-            G1_64[r, c] = F8_MUL[f8_pow(x, a)][f8_pow(y, b)]
     for r, (a, b) in enumerate(stab_exps_64):
         for c, (x, y) in enumerate(pts64):
             G0_64[r, c] = F8_MUL[f8_pow(x, a)][f8_pow(y, b)]
-    protos["64CCZ->8CCZ"] = build_f8_protocol("64CCZ->8CCZ", G1_64, G0_64, d=4)
+    published_64_8_sets = [
+        ("64CCZ->8CCZ", [(1, 3), (2, 2), (2, 4), (3, 1), (3, 4), (4, 2), (4, 3), (4, 4)]),        # Eq. (56) symmetric
+        ("64CCZ->8CCZ[Eq55]", [(1, 2), (1, 5), (2, 5), (2, 6), (4, 2), (4, 6), (5, 1), (5, 5)]),  # Eq. (55)
+        ("64CCZ->8CCZ[Eq57]", [(1, 5), (2, 1), (2, 4), (5, 1), (5, 2), (5, 5), (6, 2), (6, 4)]),  # Eq. (57)
+    ]
+    for pname, log_exps_64 in published_64_8_sets:
+        G1_64 = np.zeros((8, 64), dtype=int)
+        for r, (a, b) in enumerate(log_exps_64):
+            for c, (x, y) in enumerate(pts64):
+                G1_64[r, c] = F8_MUL[f8_pow(x, a)][f8_pow(y, b)]
+        protos[pname] = build_f8_protocol(pname, G1_64, G0_64, d=4)
 
     return protos
 
@@ -2037,16 +2042,30 @@ def _compose_tree_step_general(
                 return err_poly[proto.d]
             elif proto.q == 8 and proto.G1_fq is not None and proto.G0_fq is not None and proto.d in (5, 6, 7, 8):
                 from fast_f8_highd import fast_f8_large_d_eval
-                cache_key = (tuple(str(x) for x in q_weights), proto.d)
+                # Exact homogeneity of degree d: C_d(alpha * q) == alpha^d * C_d(q)!
+                q_scale = sum(q_weights)
+                q_norm = tuple(x / q_scale for x in q_weights) if q_scale > 0 else q_weights
+                cache_key = (tuple(str(x) for x in q_norm), proto.d)
                 if cache_key not in proto._top_dist_cache:
-                    r_checks = proto.G0_fq.shape[0]
-                    nsamp = (2_400_000 if r_checks >= 14 else 1_400_000) if proto.d == 8 else 600_000
+                    is_uniform_8t = (q_norm == (Fraction(3, 7), Fraction(3, 7), Fraction(1, 7)))
+                    is_2cs = (q_norm == (Fraction(5, 8), Fraction(1, 4), Fraction(1, 8)))
+                    if proto.d == 8:
+                        nsamp = 64_000_000 if (is_uniform_8t or is_2cs) else 4_000_000
+                    elif proto.d in (6, 7):
+                        nsamp = 8_000_000 if (is_uniform_8t or is_2cs) else 2_000_000
+                    else:
+                        nsamp = 1_000_000
                     proto._top_dist_cache[cache_key] = fast_f8_large_d_eval(
-                        proto.G1_fq, proto.G0_fq, proto.d, q_weights, n_samples=nsamp
+                        proto.G1_fq, proto.G0_fq, proto.d, q_norm, n_samples=nsamp
                     )
-                res_hi = proto._top_dist_cache[cache_key]
-                if "C_d_err_exact" in res_hi:
-                    return float(res_hi["C_d_err_exact"])
+                base_res = proto._top_dist_cache[cache_key]
+                mult = float(q_scale) ** proto.d
+                if "C_d_err_exact" in base_res:
+                    return float(base_res["C_d_err_exact"]) * mult
+                res_hi = dict(base_res)
+                for k_sc in ("C_d_acc_est", "C_d_err_est", "se_err", "ci99_lo", "ci99_hi"):
+                    if k_sc in res_hi:
+                        res_hi[k_sc] = float(res_hi[k_sc]) * mult
                 return res_hi
             else:
                 res_t3 = certified_large_d_leading_bound(
@@ -2318,6 +2337,7 @@ def evaluate_chain(
         spacetime_by_p[str(p)] = compute_chain_spacetime(chain, p_phys=p, use_high_fp_hh18=use_high_fp_hh18)
 
     chain_str = "*".join(f"({pr.name})" for pr in chain)
+    is_exact_coeff = (tier_info == "exact" or tier_info.startswith("exact_"))
     return {
         "chain": chain_str,
         "protocols": [pr.name for pr in chain],
@@ -2329,6 +2349,8 @@ def evaluate_chain(
         "d_total": d_tot,
         "C_lead": C_lead_float,
         "C_lead_exact": str(C_lead) if isinstance(C_lead, Fraction) else f"{C_lead_float:.6g}",
+        "is_exact": is_exact_coeff,
+        "eval_kind": "EXACT" if is_exact_coeff else "IS-EST",
         "log10_C_lead": math.log10(C_lead_float) if C_lead_float > 0 else float("-inf"),
         "errors": errors_by_p,
         "fp": spacetime_by_p[str(p_values[0])]["fp"],

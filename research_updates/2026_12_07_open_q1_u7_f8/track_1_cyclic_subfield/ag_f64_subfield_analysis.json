@@ -48,7 +48,19 @@
       "dim_F64": 20,
       "dim_F8": 3,
       "d_perp_leq3": 2,
-      "uniq_proj_cols": 64
+      "uniq_proj_cols": 64,
+      "f8_basis_note": "{1, x^3, y + w*x^3} (w^8+w=1); y+w*x^3 separates split y-fibers, while x -> zeta*x (zeta^3=1) collapses 3-to-1"
+    },
+    {
+      "curve": "g12_z4+z2+z=x9",
+      "g": 12,
+      "N_aff": 256,
+      "r_max": 39,
+      "dim_F64": 28,
+      "dim_F8": 4,
+      "d_perp_leq3": 2,
+      "uniq_proj_cols": 64,
+      "f8_basis_note": "{1, x+x^8, x^9, (w+1)*x+w*x^8} (Table 4 maximal Hermitian quotient, Gamma=1 uniform, 0 twisted 3-orth violations)"
     },
     {
       "curve": "g28_Hermitian_y8+y=x9",
@@ -58,7 +70,8 @@
       "dim_F64": 53,
       "dim_F8": 7,
       "d_perp_leq3": 3,
-      "uniq_proj_cols": 512
+      "uniq_proj_cols": 512,
+      "f8_basis_note": "{1, x+x^8, x^9, (w+1)*x+w*x^8, y+w*x^9, x^10+x*y+x^8*y, (w+1)*x^10+(w+1)*x*y+w*x^8*y} (all pole <= 80; y^9 has pole 81 > r_max)"
     }
   ],
   "f64_2pt_and_twisted": [

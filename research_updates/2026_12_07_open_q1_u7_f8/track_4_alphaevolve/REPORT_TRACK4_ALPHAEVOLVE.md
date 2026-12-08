@@ -11,31 +11,31 @@
 Every single champion below has passed **double-independent exact verification**:
 1. Exact $\mathbb{F}_8$ full rank (`rank([G_1; G_0]) == k + r`).
 2. Exact twisted 3-orthogonality $\sum_{i=1}^n g_{a,i}^4 g_{b,i}^2 g_{c,i} = \delta_{a=b=c<k}$ ($\Gamma = (1,\dots,1)$, $\beta = 1$, $\tau = (1,\dots,1)$).
-3. Exact qubit-level binarized `CCZ^k` phase-polynomial verification (degrees 1, 2, AND 3) in Gong et al.'s Eq. (46)–(47) self-dual normal basis `(7, 3, 5)`.
-4. **100% Exact certified $d_Z$**: zero-miss multi-threaded C canonical-pivot MITM prover (`ae_exact_mitm_w7.exe`) proving `NONE_UP_TO (d_Z - 1)` **plus** an independently verified explicit weight-$d_Z$ witness $z \in G_0^\perp \setminus G^\perp$.
+3. **Exact qubit-level binarized $U_7^{\otimes k}$ / $\mathrm{CCZ}^{\otimes k}$ verification** in Gong et al.'s Eq. (46)–(47) self-dual normal basis `(7, 3, 5)`: physical transversal $U_7^{\otimes n} = (X^{\otimes 3}\mathrm{CCZ}X^{\otimes 3})^{\otimes n}$ implements exact logical $U_7^{\otimes k}$ with **zero** Clifford correction; bare physical $\mathrm{CCZ}^{\otimes n}$ has exact disjoint logical cubic terms (zero spurious cubic terms) and requires an explicit diagonal Clifford (`Z`/`CZ`) correction certified per matrix in `audit/clifford_and_gate_certificates.json` (preserving the $Z$-fault accounting identically; for example, `AE_P2deg5_74to3_d8` requires diagonal `Z` on binary rows `0..14` plus `21` diagonal `CZ` pairs).
+4. **100% Exact certified $d_Z$**: hardened multi-threaded C canonical-pivot MITM prover (`ae_exact_mitm_w7.c`, with strict thread-creation/join checks and exact pivot-count coverage verification) independently cross-checked by `audit/indep_mitm_w7.c` proving `NONE_UP_TO (d_Z - 1)` **plus** an independently verified explicit weight-$d_Z$ witness $z \in G_0^\perp \setminus G^\perp$.
 
 ### Master Record Table ($\mathbb{F}_8$, `CCZ -> CCZ`)
 
-| Code Name | `[[n, k, d_Z]]_8` | `r` | `fp = 3m` | Rate `k/n` | `gamma = log(n/k)/log(d_Z)` | `d_X` (UB / LB) | Headline Milestone |
+| Code Name | `[[n, k, d_Z]]_8` | `r` | `fp = 3m` | Rate `k/n` | `gamma = log(n/k)/log(d_Z)` | `d_X` (UB / LB) | Headline Milestone (vs. `arXiv:2608.09727v1` & Tracks 1–4) |
 |---|---|---:|---:|---:|---:|---|---|
-| **`AE_P2deg5_66to11_d4`** | **`[[66, 11, 4]]_8`** | 5 | **48** | **`0.1667` (`1/6`)** | **`1.2925`** | `26 (>=18)` | **ALL-TIME `d=4` RATE & `gamma` RECORD** (+33.3% vs Gong `64->8`, +20.9% vs T1 `58->8`; lowest `gamma` of any code across ALL tracks!) |
+| **`AE_P2deg5_66to11_d4`** | **`[[66, 11, 4]]_8`** | 5 | **48** | **`0.1667` (`1/6`)** | **`1.2925`** | `26 (>=18)` | **Best `d=4` rate & `gamma` across all tracks** (+33.3% vs Gong `64->8`, +20.9% vs T1 `58->8`; lowest `gamma` in this study) |
 | **`AE_P2deg5_67to10_d4`** | **`[[67, 10, 4]]_8`** | 6 | **48** | **`0.1493`** | **`1.3721`** | `27 (>=18)` | `d=4` rate `0.1493` at `fp=48` |
-| **`AE_A2deg4_61to9_d4`** | **`[[61, 9, 4]]_8`** | 6 | **45** | **`0.1475`** | **`1.3804`** | `26 (>=17)` | **BEST `fp=45` `d=4` CODE** (+18.0% vs `64->8`) |
-| **`AE_P2deg6_64to9_d4`** | **`[[64, 9, 4]]_8`** | 5 | **42** | **`0.1406`** | **`1.4150`** | `21 (>=19)` | **DIRECTLY BEATS `64->8` AT IDENTICAL `n=64`** (`fp=42`, `+1` logical!) |
+| **`AE_A2deg4_61to9_d4`** | **`[[61, 9, 4]]_8`** | 6 | **45** | **`0.1475`** | **`1.3804`** | `26 (>=17)` | **Best `fp=45` `d=4` code** (+18.0% vs `64->8`; `20.45x` lower $C_8$ vs Eq. 56, `20.21x` vs Eqs. 55/57) |
+| **`AE_P2deg6_64to9_d4`** | **`[[64, 9, 4]]_8`** | 5 | **42** | **`0.1406`** | **`1.4150`** | `21 (>=19)` | **Directly beats `64->8` at identical `n=64`** (`fp=42`, `+1` logical) |
 | `AE_P2deg4_69to9_d4` | `[[69, 9, 4]]_8` | 6 | 45 | `0.1304` | `1.4693` | `31 (>=19)` | Beats `64->8` at `fp=45` |
-| **`AE_A2deg4_64to6_d5`** | **`[[64, 6, 5]]_8`** | 9 | **45** | **`0.0938`** | **`1.4708`** | `29 (>=19)` | **ALL-TIME `d=5` RATE & `gamma` RECORD** (+36.9% vs T2 `73->5`, +45.3% vs T1 `62->4`; **FIRST `d=5` with `gamma < 1.50`!**) |
-| **`AE_A2deg3_65to6_d5`** | **`[[65, 6, 5]]_8`** | 8 | **42** | **`0.0923`** | **`1.4804`** | `32 (>=20)` | **BEST `fp=42` `d=5` CODE** (`gamma < 1.50`!) |
+| **`AE_A2deg4_64to6_d5`** | **`[[64, 6, 5]]_8`** | 9 | **45** | **`0.0938`** | **`1.4708`** | `29 (>=19)` | **Best `d=5` rate & `gamma` across all tracks** (+36.9% vs T2 `73->5`, +45.3% vs T1 `62->4`; `gamma < 1.50`) |
+| **`AE_A2deg3_65to6_d5`** | **`[[65, 6, 5]]_8`** | 8 | **42** | **`0.0923`** | **`1.4804`** | `32 (>=20)` | **Best `fp=42` `d=5` code** (`gamma < 1.50`) |
 | `AE_P2deg4_72to6_d5` | `[[72, 6, 5]]_8` | 9 | 45 | `0.0833` | `1.5440` | `35 (>=19)` | Beats T2 `73->5` at `fp=45` |
 | **`AE_A2deg4_66to4_d6`** | **`[[66, 4, 6]]_8`** | 11 | **45** | **`0.0606`** | **`1.5646`** | `36 (>=19)` | Compact `n=66` `d=6` (`fp=45`) |
-| **`AE_A2deg3_67to4_d6`** | **`[[67, 4, 6]]_8`** | 10 | **42** | **`0.0597`** | **`1.5730`** | `34 (>=20)` | **BEST `fp=42` `d=6` CODE** (strictly dominates T1 `71->3` in rate & `gamma`) |
-| **`AE_A2deg4_67to3_d7`** | **`[[67, 3, 7]]_8`** | 12 | **45** | **`0.0448`** | **`1.5962`** | `37 (>=19)` | **BEST `fp=45` `d=7` CODE** (+63.5% rate vs T2 `73->2` at `fp=45`!) |
+| **`AE_A2deg3_67to4_d6`** | **`[[67, 4, 6]]_8`** | 10 | **42** | **`0.0597`** | **`1.5730`** | `34 (>=20)` | **Best `fp=42` `d=6` code** (strictly dominates T1 `71->3` in rate & `gamma`) |
+| **`AE_A2deg4_67to3_d7`** | **`[[67, 3, 7]]_8`** | 12 | **45** | **`0.0448`** | **`1.5962`** | `37 (>=19)` | **Best `fp=45` `d=7` code** (+63.5% rate vs T2 `73->2` at `fp=45`) |
 | `AE_P2deg4_76to2_d7` | `[[76, 2, 7]]_8` | 13 | 45 | `0.0263` | `1.8693` | `38 (>=21)` | Exact `d=7` at `fp=45` |
 | **`AE_A2deg3_70to1_d7`** | **`[[70, 1, 7]]_8`** | 13 | **42** | **`0.0143`** | **`2.1833`** | `37 (>=23)` | Compact `fp=42` exact `d=7` |
-| **`AE_P2deg5_74to3_d8`** | **`[[74, 3, 8]]_8`** | 13 | **48** | **`0.0405`** | **`1.5415`** | `41 (>=19)` | **FIRST EVER EXACT `d_Z=8` `CCZ->CCZ` CODE (`k=3`)!** (`NONE_UP_TO 7` + wt-8 witness) |
-| **`AE_A2deg4_68to2_d8`** | **`[[68, 2, 8]]_8`** | 13 | **45** | **`0.0294`** | **`1.6958`** | `38 (>=19)` | **MOST COMPACT EXACT `d_Z=8` (`n=68, k=2, fp=45`)!** |
-| `AE_P2deg5_75to2_d8` | `[[75, 2, 8]]_8` | 14 | 48 | `0.0267` | `1.7429` | `42 (>=19)` | Exact `d_Z=8` (`k=2`, `fp=48`) |
-| **`AE_P2deg4_77to1_d8`** | **`[[77, 1, 8]]_8`** | 14 | **45** | **`0.0130`** | **`2.0889`** | `39 (>=22)` | Exact `d_Z=8` (`k=1`, `fp=45`) |
-| **`AE_P2deg5_64to13_d3`** | **`[[64, 13, 3]]_8`** | 3 | **48** | **`0.2031`** | **`1.4509`** | `26 (>=16)` | **BEST `fp=48` `d=3` CODE** (`>20%` rate at `fp=48 < 51`) |
+| **`AE_P2deg5_74to3_d8`** | **`[[74, 3, 8]]_8`** | 13 | **48** | **`0.0405`** | **`1.5415`** | `41 (>=19)` | **Explicit compact exact `d_Z=8` (`k=3, fp=48`)** (`NONE_UP_TO 7` + wt-8 witness; 64M IS `C_16=4.24e10 ± 1.07%`) |
+| **`AE_A2deg4_68to2_d8`** | **`[[68, 2, 8]]_8`** | 13 | **45** | **`0.0294`** | **`1.6958`** | `38 (>=19)` | **Most compact exact `d_Z=8` (`n=68, k=2, fp=45`)** (64M IS `C_16=1.88e10 ± 1.30%`) |
+| `AE_P2deg5_75to2_d8` | `[[75, 2, 8]]_8` | 14 | 48 | `0.0267` | `1.7429` | `42 (>=19)` | Exact `d_Z=8` (`k=2`, `fp=48`, 64M IS `C_16=5.55e9 ± 3.09%`) |
+| **`AE_P2deg4_77to1_d8`** | **`[[77, 1, 8]]_8`** | 14 | **45** | **`0.0130`** | **`2.0889`** | `39 (>=22)` | Exact `d_Z=8` (`k=1`, `fp=45`, 64M IS `C_16=1.12e9 ± 7.59%`) |
+| **`AE_P2deg5_64to13_d3`** | **`[[64, 13, 3]]_8`** | 3 | **48** | **`0.2031`** | **`1.4509`** | `26 (>=16)` | **Best `fp=48` `d=3` code** (`>20%` rate at `fp=48 < 51`) |
 | `AE_A2deg4_59to11_d3` | `[[59, 11, 3]]_8` | 4 | 45 | `0.1864` | `1.5289` | `24 (>=16)` | Compact `n=59` `d=3` at `fp=45` |
 
 *(Note: Two additional sub-punctures — `[[76, 1]]_8` (`fp=48`) from `P^2(F_8)` deg=5 and `[[69, 1]]_8` (`fp=45`) from `A^2(F_8)` deg<=4 — were proved to satisfy `NONE_UP_TO 7` (`d_Z >= 8`) with weight-9 Brouwer–Zimmermann witnesses, suggesting probable `d_Z = 9`. Because weight-8 exhaustion was not completed, they are excluded from `champions_alphaevolve.json` under our strict zero-unproved-claim rule.)*
@@ -67,7 +67,7 @@ Our evolutionary loop evolved **both the mathematical representation and the com
 ### Generation 4 — New High-Degree RM/PRM/Cyclic/$C_{46}$ ST3O Parents + Bonus $\mathbb{F}_4$ (`CS -> CS`) Evolution
 - **Wave D (`attack_waveD_rm_parents.py`):** Used exact CP-SAT MIS to construct **brand-new** high-degree Reed–Muller and Projective Reed–Muller ST3O parents on $\mathbb{A}^2(\mathbb{F}_8)$ (`deg <= 3, 4, 5` $\to N=71, 70, 66$) and $\mathbb{P}^2(\mathbb{F}_8)$ (`deg = 5, 6` $\to N=73, 74, 75$), then evolved optimal punctures with `ae_puncture_evolve.exe`. This shattered `d=4` at $n=64$ (**`[[64, 9, 4]]_8`**, `fp=42`) and `fp=45` (**`[[61, 9, 4]]_8`**), shattered `d=5` (**`[[64, 6, 5]]_8`**, `gamma=1.4708 < 1.5`, and **`[[65, 6, 5]]_8`** `fp=42`), and discovered **`[[67, 4, 6]]_8`** (`fp=42`), **`[[67, 3, 7]]_8`** (`fp=45`), and **`[[68, 2, 8]]_8`** (`fp=45`).
 - **Wave B (`attack_waveB_compact_d3.py`):** Characterized the exact 46-dimensional binary linear code $C_{46} \subset \mathbb{F}_2^{73}$ of all $PG(2,8)$ subsets with valid ST3O $G_0$, testing 10 XOR-of-lines compact geometries ($n=16..37$) and ST3O even-weight growth; best compact codes matched `[[16,2,3]]_8` to `[[33,5,3]]_8` (`rate=0.1515`), confirming `24->4` (`rate=1/6`) remains remarkably tight for $n \le 36$.
-- **Wave C (`attack_waveC_f4_cs.py`, Bonus $\mathbb{F}_4$ `CS -> CS`):** Independently verified 4 exact binary mod-4 `CS -> CS` codes on $\mathbb{A}^3(\mathbb{F}_4)$ and strips (`[[64, 8, 3]]_4` `fp=24`, `[[64, 2, 4]]_4` `fp=18`, `[[32, 2, 3]]_4` `fp=12`, `[[48, 3, 3]]_4` `fp=14`), stored in `f4_bonus_champions` of `champions_alphaevolve.json`.
+- **Wave C (`attack_waveC_f4_cs.py`, Bonus $\mathbb{F}_4$ `CS -> CS`):** Independently verified 4 exact binary mod-4 `CS -> CS` codes (with diagonal Clifford corrections recorded in `audit/clifford_and_gate_certificates.json`) on $\mathbb{A}^3(\mathbb{F}_4)$ and strips (`[[64, 8, 3]]_4` `fp=24`, `[[64, 2, 4]]_4` `fp=18`, `[[32, 2, 3]]_4` `fp=12`, `[[48, 3, 3]]_4` `fp=14`), stored in `f4_bonus_champions` of `champions_alphaevolve.json`. All four codes have exact binary qubit $Z$-distance **`d_F2 = 4`** under independent qubit $Z$ errors (so direct `|CS>` injection scales as $O(p^4)$, matching the benchmark engine).
 
 ---
 

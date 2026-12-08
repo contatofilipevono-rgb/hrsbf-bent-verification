@@ -233,12 +233,18 @@ def find_maximal_curves():
             curves.append((f"g7_y8+y=x3+{c}", 7, 8, 3, pts))
             break
 
-    # g=12: y^4 + y = x^9 + c (target 256 affine)
-    for c in range(64):
-        pts = artin_schreier_points(4, lambda x, c=c: int(POW64[x, 9]) ^ c)
-        if len(pts) == 256:
-            curves.append((f"g12_y4+y=x9+{c}", 12, 4, 9, pts))
-            break
+    # g=12: maximal Hermitian quotient z^4 + z^2 + z = x^9 (Table 4 of arXiv:2608.09727v1, 256 affine points)
+    lhs_g12 = {}
+    for z in range(64):
+        val = int(POW64[z, 4]) ^ int(POW64[z, 2]) ^ z
+        lhs_g12.setdefault(val, []).append(z)
+    pts_g12 = []
+    for x in range(64):
+        rhs = int(POW64[x, 9])
+        for z in lhs_g12.get(rhs, []):
+            pts_g12.append((x, z))
+    if len(pts_g12) == 256:
+        curves.append(("g12_z4+z2+z=x9", 12, 4, 9, pts_g12))
 
     # g=28: y^8 + y = x^9 (512 affine, Hermitian)
     pts = artin_schreier_points(8, lambda x: int(POW64[x, 9]))

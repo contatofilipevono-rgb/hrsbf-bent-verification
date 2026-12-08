@@ -8,13 +8,13 @@
 | :---: | :--- | :--- | :--- |
 | **3** | `24 -> 4` (rate `0.1667` = `1/6`, fp `21`, $\gamma=1.631$) | `[[109, 19, 3]]_8` (rate `0.1743` = `1/5.74`, fp `87`, $\gamma=1.590$); `fp<=75`: `[[106, 17, 3]]_8` (rate `0.1604` = `1/6.24`, fp `75`, $\gamma=1.666$) | **Beats `1/6` rate** via cyclic & trace-projected constacyclic codes |
 | **4** | `64 -> 8` (rate `0.1250` = `1/8`, fp `39`, $\gamma=1.500$) | `[[58, 8, 4]]_8` (rate `0.1379` = `1/7.25`, fp `39`, $\gamma=1.429$) | **STRICTLY DOMINATES `64->8`** (fewer input CCZs, same $k=8$, same fp `39`, `+10.3%` rate, $\gamma=1.429 < 1.500$!) |
-| **5** | *None exist in arXiv:2608.09727v1* | `[[62, 4, 5]]_8` (rate `0.0645` = `1/15.50`, fp `39`, $\gamma=1.703$); ultra-low fp: `[[65, 1, 5]]_8` (rate `0.0154` = `1/65.00`, fp `27`, $\gamma=2.594$) | **FIRST compact $d=5$ `CCZ->CCZ` codes** (`fp=39` and `fp=27` $\ll 75$!) |
-| **6** | *None exist in arXiv:2608.09727v1* | `[[71, 3, 6]]_8` (rate `0.0423` = `1/23.67`, fp `39`, $\gamma=1.766$); ultra-low fp: `[[72, 1, 6]]_8` (rate `0.0139` = `1/72.00`, fp `36`, $\gamma=2.387$) | **FIRST compact $d=6$ `CCZ->CCZ` codes** (`fp=39` and `fp=36` $\ll 75$!) |
-| **7** | *None exist in arXiv:2608.09727v1* | `[[73, 1, 7]]_8` (rate `0.0137` = `1/73.00`, fp `39`, $\gamma=2.205$) | **FIRST exact $d=7$ `CCZ->CCZ` code over $\mathbb{F}_8$!** |
+| **5** | *None exist in arXiv:2608.09727v1* | `[[62, 4, 5]]_8` (rate `0.0645` = `1/15.50`, fp `39`, $\gamma=1.703$); ultra-low fp: `[[65, 1, 5]]_8` (rate `0.0154` = `1/65.00`, fp `27`, $\gamma=2.594$) | **Explicit compact $d=5$ `CCZ->CCZ` codes beyond Table 1** (`fp=39` and `fp=27` $\ll 75$) |
+| **6** | *None exist in arXiv:2608.09727v1* | `[[71, 3, 6]]_8` (rate `0.0423` = `1/23.67`, fp `39`, $\gamma=1.766$); ultra-low fp: `[[72, 1, 6]]_8` (rate `0.0139` = `1/72.00`, fp `36`, $\gamma=2.387$) | **Explicit compact $d=6$ `CCZ->CCZ` codes beyond Table 1** (`fp=39` and `fp=36` $\ll 75$) |
+| **7** | *None exist in arXiv:2608.09727v1* | `[[73, 1, 7]]_8` (rate `0.0137` = `1/73.00`, fp `39`, $\gamma=2.205$) | **Explicit compact exact $d=7$ `CCZ->CCZ` code beyond Table 1** |
 
 ## 2. Full Certified Track 1 Pareto Table
 
-Every code below is 100% independently verified for: (i) full $\mathbb{F}_8$-rank, (ii) exact twisted 3-orthogonality with uniform all-ones metric $\Gamma=(1,\dots,1), \beta=1, \tau=(1,\dots,1)$, (iii) independent binarized qubit-level transversal `CCZ` verification in Gong et al.'s self-dual normal basis (Eq. 46–47, checking ALL degree-1, degree-2, and degree-3 terms for zero stabilizer action), and (iv) certified $d_Z$ via exact C meet-in-the-middle (`libmitm_f8.dll`) + explicit logical-$Z$ witness verification.
+Every code below is 100% independently verified for: (i) full $\mathbb{F}_8$-rank, (ii) exact twisted 3-orthogonality with uniform all-ones metric $\Gamma=(1,\dots,1), \beta=1, \tau=(1,\dots,1)$, (iii) independent binarized qubit-level transversal gate verification in Gong et al.'s self-dual normal basis (Eq. 46–47): physical transversal $U_7^{\otimes n} = (X^{\otimes 3}\mathrm{CCZ}X^{\otimes 3})^{\otimes n}$ implements exact logical $U_7^{\otimes k}$ with **zero** Clifford correction, whereas bare physical $\mathrm{CCZ}^{\otimes n}$ implements exact logical $\mathrm{CCZ}^{\otimes k}$ up to an explicit diagonal Clifford (`Z`/`CZ`) correction certified for every matrix in `audit/clifford_and_gate_certificates.json` (preserving the $Z$-fault accounting identically), and (iv) certified $d_Z$ via exact C meet-in-the-middle (`libmitm_f8.dll`) + explicit logical-$Z$ witness verification.
 
 | Protocol Name | $n$ | $k$ | $r$ | $d_Z$ (Status) | $d_X$ LB | Rate $k/n$ | Overhead $n/k$ | $\gamma$ | Uncomp. fp | Comp. fp UB | Family |
 | :--- | ---: | ---: | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
@@ -52,17 +52,23 @@ Applying this to weighted cyclic codes of length $N = 7M$ with $\Gamma_i = \alph
 Deleting $t$ rows from $G_1$ while keeping $G_0$ fixed strictly preserves twisted 3-orthogonality, reduces spatial footprint by $3t$ qubits, and can only keep or increase $d_Z$ (since $G'^{\perp} \supset G^\perp$ turns $Z$-errors affecting only deleted logicals into trivial $Z$-stabilizers).
 
 
-## 4. Definitive Answer to Open Question #1 (Last Sentence): Subfield Subcodes $C|_{\mathbb{F}_8}$ of $\mathbb{F}_{64}$ Maximal Curves
+## 4. Computational Census for Open Question #1 (Last Sentence): 1-Point Subfield Subcodes $C|_{\mathbb{F}_8}$ of $\mathbb{F}_{64}$ Maximal Curves
 
-We exhaustively constructed all 6 Artin-Schreier maximal curves over $\mathbb{F}_{64}$ ($g \in \{1, 2, 3, 4, 7, 28\}$, including the Hermitian curve $y^8+y=x^9$ of $N_{\text{aff}}=512$ points) and computed exact subfield subcodes $C_L(D, rQ) \cap \mathbb{F}_8^N$ up to $r_{\max} = \lfloor (N+2g-2)/7 \rfloor$, as well as 2-point divisors and diagonal twists $\operatorname{diag}(v) C_L(D, rQ) \cap \mathbb{F}_8^N$:
+We constructed 7 maximal curves over $\mathbb{F}_{64}$ from Table 4 of `arXiv:2608.09727v1` ($g \in \{1, 2, 3, 4, 7, 12, 28\}$, including the genus-12 Hermitian quotient $z^4+z^2+z=x^9$ with $N_{\text{aff}}=256$ and the genus-28 Hermitian curve $y^8+y=x^9$ with $N_{\text{aff}}=512$) and computed the exact 1-point subfield subcodes $C_L(D, rQ_\infty) \cap \mathbb{F}_8^{N_{\text{aff}}}$ up to the twisted-3-orthogonality pole cutoff $r_{\max} = \lfloor (N_{\text{aff}}+2g-2)/7 \rfloor$, along with selected 2-point divisors and monomial twists $\operatorname{diag}(x^s) C_L(D, rQ_\infty) \cap \mathbb{F}_8^{N_{\text{aff}}}$ for $g \in \{1,2,3,4\}$ (full data in `ag_f64_subfield_analysis.json`):
 
-| $\mathbb{F}_{64}$ Maximal Curve | $g$ | $N_{\text{aff}}$ | $r_{\max}$ | $\dim_{\mathbb{F}_{64}}$ | $\dim_{\mathbb{F}_8}(C \cap \mathbb{F}_8^N)$ | Unique Proj. Cols | Exact $d^\perp$ |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
-| `g1_y2+y=x3+c` | 1 | 80 | 11 | 11 | **1** | 1 | **2** |
-| `g2_y2+y=1x5+1x3+1x+8` | 2 | 96 | 14 | 13 | **1** | 1 | **2** |
-| `g3_y4+y=x3+0` | 3 | 112 | 16 | 14 | **1** | 1 | **2** |
-| `g4_y2+y=x9+0` | 4 | 128 | 19 | 16 | **4** | 64 | **2** |
-| `g7_y8+y=x3+0` | 7 | 176 | 26 | 20 | **3** | 64 | **2** |
-| `g28_Hermitian_y8+y=x9` | 28 | 512 | 80 | 53 | **7** | 512 | **3** |
+| $\mathbb{F}_{64}$ Maximal Curve | $g$ | $N_{\text{aff}}$ | $r_{\max}$ | $\dim_{\mathbb{F}_{64}}$ | $\dim_{\mathbb{F}_8}(C \cap \mathbb{F}_8^N)$ | Unique Proj. Cols | Exact $d^\perp$ | Explicit $\mathbb{F}_8$ Subfield Basis (pole $\le r_{\max}$) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: | :--- |
+| `g1_y2+y=x3+c` | 1 | 80 | 11 | 11 | **1** | 1 | **2** | $\{1\}$ |
+| `g2_y2+y=1x5+1x3+1x+8` | 2 | 96 | 14 | 13 | **1** | 1 | **2** | $\{1\}$ |
+| `g3_y4+y=x3+0` | 3 | 112 | 16 | 14 | **1** | 1 | **2** | $\{1\}$ |
+| `g4_y2+y=x9+0` | 4 | 128 | 19 | 16 | **4** | 64 | **2** | $\{1,\; x+x^8,\; x^9,\; (w+1)x+wx^8\}$ |
+| `g7_y8+y=x3+0` | 7 | 176 | 26 | 20 | **3** | 64 | **2** | $\{1,\; x^3,\; y+wx^3\}$ ($w^2+w+1=0 \Rightarrow w^8+w=1$) |
+| `g12_z4+z2+z=x9` | 12 | 256 | 39 | 28 | **4** | 64 | **2** | $\{1,\; x+x^8,\; x^9,\; (w+1)x+wx^8\}$ |
+| `g28_Hermitian_y8+y=x9` | 28 | 512 | 80 | 53 | **7** | 512 | **3** | $\{1,\; x+x^8,\; x^9,\; (w+1)x+wx^8,\; y+wx^9,\; x^{10}+xy+x^8y,\; (w+1)x^{10}+(w+1)xy+wx^8y\}$ |
 
-**Structural Obstruction (Fiber Collapse):** Any $f \in \mathcal{L}(rQ)$ taking values in $\mathbb{F}_8$ on all $N$ $\mathbb{F}_{64}$-rational points satisfies $f^8 - f = 0$ on $D$, forcing $r \ge N/8$, which leaves only a narrow window $N/8 \le r \le (N+2g-2)/7$. On $g=1,2,3$ curves only constants survive ($\dim_{\mathbb{F}_8} = 1$). On $g=4$ ($y^2+y=x^9$) and $g=7$ ($y^8+y=x^3$), only functions of $x$ alone ($x^8+x, x^9$) fit inside $r_{\max}$, collapsing every $y$-fiber to identical columns (`uniq_proj_cols = 64 < N`) and forcing **$d^\perp = 2$**. On the $g=28$ Hermitian curve ($N=512$), $y^9$ finally separates fibers at $r_{\max}=80$ (`dim_F8 = 7`), yet **$d^\perp = 3$** (so puncturing only gives $d_Z = 2$ at rate $\le 6/506$). Even 2-point divisors and monomial twists $v_i = x_i^s$ remain trapped at $\dim_{\mathbb{F}_8} \le 3, d^\perp = 2$. Thus, **naive AG subfield subcodes over $\mathbb{F}_{64}$ fail to beat $\mathbb{F}_8$-native constructions**, whereas **extended cyclic & trace-projected constacyclic codes** (specifically the $Q^-(3,8)$ ovoid length $N=65$, $\mathrm{PG}(2,8)$ length $N=73$, and Mersenne $N=127$) dramatically break Gong et al.'s records across $d = 3, 4, 5, 6, 7$.
+**Scope of the Obstruction (Specific Checked Evaluation Spaces):** Across all seven 1-point evaluation spaces $C_L(D, rQ_\infty) \cap \mathbb{F}_8^{N_{\text{aff}}}$ ($r \le r_{\max}$) above—and the checked 2-point and monomial-twist variants for $g \in \{1,2,3,4\}$—no code achieves $d^\perp \ge 4$ (and hence puncturing yields at best $d_Z \le 2$):
+- On $g \in \{1, 2, 3\}$, only constants lie in $C_L(D, r_{\max} Q_\infty) \cap \mathbb{F}_8^N$ ($\dim_{\mathbb{F}_8} = 1$, $d^\perp = 2$).
+- On $g = 4$ ($y^2+y=x^9$) and $g = 12$ ($z^4+z^2+z=x^9$, which has uniform residue $\Gamma = \mathbf{1}$ and 0 twisted 3-orthogonality violations), the $\mathbb{F}_8$-valued functions inside $\mathcal{L}(r_{\max} Q_\infty)$ depend only on $x$, giving `uniq_proj_cols = 64 < N` and $d^\perp = 2$.
+- On $g = 7$ ($y^8+y=x^3$), $y + w x^3$ (pole order $24 \le r_{\max}=26$, where $w \in \mathbb{F}_{64}$ satisfies $w^8+w=1$) **does** lie inside the pole cutoff and separates every split $y$-fiber; however, the full 3-dimensional $\mathbb{F}_8$-basis $\{1, x^3, y+wx^3\}$ is invariant under $x \mapsto \zeta x$ ($\zeta^3=1$), leaving `uniq_proj_cols = 64 < 176` and $d^\perp = 2$.
+- On the $g = 28$ Hermitian curve ($y^8+y=x^9$, $N_{\text{aff}}=512, r_{\max}=80$), the 7-dimensional $\mathbb{F}_8$-basis above (all having pole order $\le 80$; note $y^9$ has pole order $81 > r_{\max}$ and does not appear) separates all 512 points via $y + w x^9$ and its products with $x, x^8$, yet exact inspection gives $d^\perp = 3$ (puncturing yields only $d_Z = 2$ at rate $\le 6/506$).
+- This negative result applies specifically to the checked 1-point (and tested 2-point/monomial-twist) evaluation spaces above; more general multi-point divisors, non-monomial twists, or non-standard curve models (e.g., $g=6, 9, 10$ from Table 4) remain outside this census. In contrast, our $\mathbb{F}_8$-native **extended cyclic and trace-projected constacyclic codes** ($N=65, 73, 127, 217$) directly yield compact $d_Z \in \{3, 4, 5, 6, 7\}$ protocols.

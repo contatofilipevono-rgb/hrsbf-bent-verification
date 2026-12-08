@@ -11,6 +11,7 @@ Produces:
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
 import math
 import os
@@ -209,12 +210,22 @@ def discover_and_verify_new_champions() -> Tuple[List[Protocol], List[Dict[str, 
 
         n_eff = v.get("active_ccz_cols", n) if q == 8 else n
         gate_str = "CCZ" if q == 8 else "CS"
-        # Clean short label
-        short_id = f"{n_eff}{gate_str}->{k}{gate_str}[d{d_exact},{src}]"
-        sig = (q, n_eff, k, d_exact, comp["uncompressed_fp"], src)
-        if sig in seen_sigs:
+        # Deduplicate ONLY by exact matrix/metric identity (never prune distinct matrices before comparing C_d!)
+        h = hashlib.sha256()
+        h.update(f"{q}:{cand['beta']}:".encode())
+        h.update(np.ascontiguousarray(G1, dtype=np.uint8).tobytes())
+        h.update(np.ascontiguousarray(G0, dtype=np.uint8).tobytes())
+        if cand["Gamma"] is not None:
+            h.update(np.ascontiguousarray(cand["Gamma"], dtype=np.uint8).tobytes())
+        mat_sig = h.hexdigest()[:12]
+        if mat_sig in seen_sigs:
             continue
-        seen_sigs.add(sig)
+        seen_sigs.add(mat_sig)
+
+        # Clean unique short label (append raw_name suffix if duplicate short_id exists)
+        base_id = f"{n_eff}{gate_str}->{k}{gate_str}[d{d_exact},{src}]"
+        existing_names = {p.name for p in verified_protos}
+        short_id = base_id if base_id not in existing_names else f"{n_eff}{gate_str}->{k}{gate_str}[d{d_exact},{raw_name}]"
 
         if q == 8:
             pr = build_f8_protocol(
@@ -223,13 +234,20 @@ def discover_and_verify_new_champions() -> Tuple[List[Protocol], List[Dict[str, 
             )
             verified_protos.append(pr)
             if comp["saved_qubits"] > 0:
+                comp_name = f"{n_eff}{gate_str}->{k}{gate_str}[d{d_exact},c,{src}]"
+                if comp_name in existing_names:
+                    comp_name = f"{n_eff}{gate_str}->{k}{gate_str}[d{d_exact},c,{raw_name}]"
                 pr_c = build_f8_protocol(
-                    name=f"{n_eff}{gate_str}->{k}{gate_str}[d{d_exact},c,{src}]", G1=G1, G0=G0, d=d_exact, source=src,
+                    name=comp_name, G1=G1, G0=G0, d=d_exact, source=src,
                     Gamma=cand["Gamma"], beta=cand["beta"], use_compressed_fp=True,
                 )
                 verified_protos.append(pr_c)
         else:
-            d_q_top = exact_z_distance_fq(build_f4_protocol("tmp", G1, G0, d_exact).L, build_f4_protocol("tmp", G1, G0, d_exact).S, 2, max_d=4) if d_exact == 3 and n <= 32 else d_exact
+            # Always compute exact binary qubit Z-distance d_F2 (up to 4) for EVERY F_4 CS->CS code!
+            tmp_f4 = build_f4_protocol("tmp", G1, G0, d_exact)
+            d_q_top = exact_z_distance_fq(tmp_f4.L, tmp_f4.S, 2, max_d=4)
+            if d_q_top > 4:
+                d_q_top = d_exact
             pr = build_f4_protocol(name=short_id, G1=G1, G0=G0, d=d_exact, source=src, d_qubit_top=d_q_top)
             verified_protos.append(pr)
 
@@ -243,7 +261,9 @@ def discover_and_verify_new_champions() -> Tuple[List[Protocol], List[Dict[str, 
             "k": k,
             "r": r,
             "d_Z": d_exact,
+            "d_qubit_top": d_q_top if q == 4 else d_exact,
             "d_cert": d_cert,
+            "matrix_sha256_12": mat_sig,
             "rate_k_over_n": round(k / n_eff, 6),
             "overhead_n_over_k": round(n_eff / k, 4),
             "gamma_exp": round(gamma_exp, 4),
@@ -259,27 +279,12 @@ def discover_and_verify_new_champions() -> Tuple[List[Protocol], List[Dict[str, 
 
 def _select_competitive_new_subset(new_protos: List[Protocol]) -> List[Protocol]:
     """
-    Keep ALL Pareto-undominated new protocols per (q, d) in (rate=k/n, fp), so we don't waste time
-    evaluating redundant clones while guaranteeing 100% of potentially optimal new protocols are included!
+    Keep ALL distinct verified matrices (zero pre-pruning before comparing exact/IS error coefficients!).
+    Distinct matrices with identical (n, k, d, fp) can have markedly different C_d coefficients
+    (e.g., Gong et al. Eqs. 55/57 vs Eq. 56, or different F_8 constructions), so every verified
+    protocol enters the candidate pool.
     """
-    by_qd: Dict[Tuple[int, int], List[Protocol]] = {}
-    for pr in new_protos:
-        by_qd.setdefault((pr.q, pr.d), []).append(pr)
-    kept = []
-    for (q, d), plist in sorted(by_qd.items()):
-        # Keep any protocol that is not strictly dominated in BOTH rate >= and fp <= (and n <=) by another
-        for p in plist:
-            dominated = False
-            for o in plist:
-                if o is p:
-                    continue
-                if (o.k / o.n >= p.k / p.n - 1e-12) and (o.fp <= p.fp) and (o.n <= p.n):
-                    if (o.k / o.n > p.k / p.n + 1e-12) or (o.fp < p.fp) or (o.n < p.n):
-                        dominated = True
-                        break
-            if not dominated:
-                kept.append(p)
-    return kept
+    return list(new_protos)
 
 
 def run_pareto_benchmark(
@@ -292,13 +297,32 @@ def run_pareto_benchmark(
 ) -> Dict[str, Any]:
     chains = generate_candidate_chains(pool, in_state, out_state, max_fp=max_fp, max_d=max_d, max_levels=max_levels)
     evaluated = []
+    skipped_unsupported: List[Dict[str, str]] = []
+    failed_unexpected: List[Dict[str, str]] = []
+
     for ch in chains:
-        # Skip slow multi-copy d=4 new codes with n > 50 when copies > 2 (already fp > 100 anyway)
+        ch_str = "*".join(f"({p.name})" for p in ch)
+        # Explicit pre-check for known unsupported evaluator regimes (e.g. non-final d>=5 or multi-copy d>=5)
+        unsupported_reason = None
+        copies = 1
+        for idx, pr in enumerate(ch):
+            is_last = (idx == len(ch) - 1) or (idx == len(ch) - 2 and ch[-1].is_synthesis)
+            if idx >= 1 and (not pr.is_synthesis):
+                if pr.d >= 5 and not is_last:
+                    unsupported_reason = f"non_final_high_d(proto={pr.name}, d={pr.d})"
+                    break
+                if pr.d >= 5 and copies > 1:
+                    unsupported_reason = f"multi_copy_high_d(proto={pr.name}, d={pr.d}, copies={copies})"
+                    break
+            copies *= pr.k
+        if unsupported_reason is not None:
+            skipped_unsupported.append({"chain": ch_str, "reason": unsupported_reason})
+            continue
         try:
             res = evaluate_chain(ch)
             evaluated.append(res)
-        except Exception:
-            continue
+        except Exception as exc:
+            failed_unexpected.append({"chain": ch_str, "error": f"{type(exc).__name__}: {exc}"})
 
     frontiers = {}
     for p_key in ("0.001", "1e-06"):
@@ -315,7 +339,19 @@ def run_pareto_benchmark(
         "out_state": out_state,
         "max_fp": max_fp,
         "max_d": max_d,
+        "max_levels": max_levels,
+        "num_chains_generated": len(chains),
         "num_chains_evaluated": len(evaluated),
+        "candidate_ledger": {
+            "total_generated": len(chains),
+            "evaluated_ok": len(evaluated),
+            "evaluated_exact": sum(1 for r in evaluated if r.get("is_exact", True)),
+            "evaluated_is": sum(1 for r in evaluated if not r.get("is_exact", True)),
+            "skipped_unsupported": len(skipped_unsupported),
+            "failed_unexpected": len(failed_unexpected),
+            "skipped_examples": skipped_unsupported[:10],
+            "failure_examples": failed_unexpected[:10],
+        },
         "frontiers": frontiers,
     }
 
@@ -363,6 +399,9 @@ def compute_head_to_head_wins(
             ref_chain = "BEYOND_GONG_FLOOR"
             ref_err = None
             ref_y = None
+        t3 = r.get("tier3_meta") or {}
+        is_exact = bool(r.get("is_exact", r.get("tier", "exact") in ("exact", "exact_f8_mitm_d5", "exact_c_mitm_d5")))
+        eval_tag = "EXACT" if is_exact else f"IS-EST(±{t3.get('rel_se_pct', '?')}%SE,N={t3.get('n_samples', '?')})"
         wins.append({
             "our_chain": r["chain"],
             "d_total": r["d_total"],
@@ -377,6 +416,10 @@ def compute_head_to_head_wins(
             "rate_speedup_x": round(ratio, 4) if math.isfinite(ratio) else "NEW_FLOOR",
             "rate_gain_pct": round(100.0 * (ratio - 1.0), 2) if math.isfinite(ratio) else "NEW_FLOOR",
             "tier": r["tier"],
+            "is_exact": is_exact,
+            "eval_tag": eval_tag,
+            "ci99_lo_err": (t3["ci99_lo"] * (float(p_key) ** r["d_total"]) * (1.0 + r["d_total"] * float(p_key))) if "ci99_lo" in t3 else None,
+            "ci99_hi_err": (t3["ci99_hi"] * (float(p_key) ** r["d_total"]) * (1.0 + r["d_total"] * float(p_key))) if "ci99_hi" in t3 else None,
         })
     return wins
 
@@ -435,6 +478,16 @@ def plot_pareto_comparison(
                 ax.step(xg, yg, where="post", color="#D62728", linestyle=ls, linewidth=1.9, alpha=0.88, zorder=2)
                 ax.scatter(xg, yg, color="#D62728", s=16, alpha=0.78, zorder=3)
 
+            # 2b. Gong et al. (2026) MATCHED-BUDGET high-distance frontier (fp<=75, d<=16, e.g. (8T->CCZ)*(8CCZ->2CCZ)^3!)
+            if p_key == "0.001":
+                xg16 = [r["errors"][p_key] for r in f75["gong2026"]]
+                yg16 = [r["spacetime"][p_key][metric] for r in f75["gong2026"]]
+                high_g_idx = [i for i, r in enumerate(f75["gong2026"]) if r["d_total"] > 8]
+                if high_g_idx:
+                    end_gi = min(len(xg16) - 1, max(high_g_idx) + 1)
+                    ax.step(xg16[: end_gi + 1], yg16[: end_gi + 1], where="post", color="#E65100", linestyle=":", linewidth=1.8, alpha=0.92, zorder=3)
+                    ax.scatter([xg16[i] for i in high_g_idx], [yg16[i] for i in high_g_idx], color="#E65100", marker="s", s=34, edgecolors="black", linewidths=0.4, zorder=5)
+
             # 3. OUR NEW strict frontier (fp<=75, d<=8) (emerald teal)
             xo = [r["errors"][p_key] for r in fs["ours_all"]]
             yo = [r["spacetime"][p_key][metric] for r in fs["ours_all"]]
@@ -446,28 +499,30 @@ def plot_pareto_comparison(
                     ax.scatter(nx, ny, color="#00695C", marker="*", s=95, edgecolors="black", linewidths=0.45, zorder=6)
 
             # 4. OUR NEW high-distance frontier INSIDE fp<=75 (clean monotonic f75["ours_all"] segment!) (indigo)
-            # Only draw the high-d extension where d_total > 8 (monotonic, zero drop!)
+            # Distinguish EXACT (filled diamond) vs IS-EST (hollow diamond with indigo edge)
             if p_key == "0.001":
                 xf75 = [r["errors"][p_key] for r in f75["ours_all"]]
                 yf75 = [r["spacetime"][p_key][metric] for r in f75["ours_all"]]
                 high_idx = [i for i, r in enumerate(f75["ours_all"]) if r["uses_our_new"] and r["d_total"] > 8]
                 if high_idx:
-                    # Include one connecting point to the right of high_idx (next point in f75["ours_all"])
                     end_i = min(len(xf75) - 1, max(high_idx) + 1)
                     seg_x = xf75[: end_i + 1]
                     seg_y = yf75[: end_i + 1]
                     ax.step(seg_x, seg_y, where="post", color="#5E35B1", linestyle=ls, linewidth=2.0, alpha=0.92, zorder=4)
-                    xh = [xf75[i] for i in high_idx]
-                    yh = [yf75[i] for i in high_idx]
-                    ax.scatter(xh, yh, color="#5E35B1", marker="D", s=44, edgecolors="black", linewidths=0.45, zorder=6)
+                    ex_i = [i for i in high_idx if f75["ours_all"][i].get("is_exact", False)]
+                    is_i = [i for i in high_idx if not f75["ours_all"][i].get("is_exact", False)]
+                    if ex_i:
+                        ax.scatter([xf75[i] for i in ex_i], [yf75[i] for i in ex_i], color="#5E35B1", marker="D", s=46, edgecolors="black", linewidths=0.5, zorder=6)
+                    if is_i:
+                        ax.scatter([xf75[i] for i in is_i], [yf75[i] for i in is_i], facecolors="white", marker="D", s=48, edgecolors="#5E35B1", linewidths=1.3, zorder=6)
 
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.invert_xaxis()
 
-        # Set clean margins so annotations stay comfortably inside frame
+        # Set clean margins so ALL matched-budget d=16 points (down to 4.5e-42) stay inside frame
         if p_key == "0.001":
-            ax.set_xlim(3e-2, 1e-39)
+            ax.set_xlim(3e-2, 1e-43)
         else:
             ax.set_xlim(3e-5, 1e-48)
 
@@ -476,6 +531,7 @@ def plot_pareto_comparison(
         fs_CS = res_strict["CS->CCZ"]["frontiers"][fkey]["ours_all"]
         f75_T = res_fp75_d16["T->CCZ"]["frontiers"][fkey]["ours_all"]
         gong_T = res_strict["T->CCZ"]["frontiers"][fkey]["gong2026"]
+        gong_T16 = res_fp75_d16["T->CCZ"]["frontiers"][fkey]["gong2026"]
         gong_CS = res_strict["CS->CCZ"]["frontiers"][fkey]["gong2026"]
 
         def _gain_str(r_pt: Dict[str, Any], g_front: List[Dict[str, Any]]) -> str:
@@ -514,17 +570,24 @@ def plot_pareto_comparison(
         if p_key == "0.001":
             if len(strict_T_new) >= 1:
                 p_hi = strict_T_new[-1]
-                _annotate(p_hi, f"{_short(p_hi)} (d={p_hi['d_total']}, fp={p_hi['fp']})\n{_gain_str(p_hi, gong_T)}", (10, 26), "#00695C", "#E0F2F1", ha="left")
+                _annotate(p_hi, f"{_short(p_hi)} (d={p_hi['d_total']}, fp={p_hi['fp']}, EXACT)\n{_gain_str(p_hi, gong_T)}", (10, 26), "#00695C", "#E0F2F1", ha="left")
             if len(strict_T_new) >= 2:
                 p_lo = strict_T_new[0]
                 off = (-16, -34) if metric == "vol_rate" else (-18, -36)
-                _annotate(p_lo, f"{_short(p_lo)} (d={p_lo['d_total']}, fp={p_lo['fp']})\n{_gain_str(p_lo, gong_T)}", off, "#00695C", "#E0F2F1", ha="right")
+                _annotate(p_lo, f"{_short(p_lo)} (d={p_lo['d_total']}, fp={p_lo['fp']}, EXACT)\n{_gain_str(p_lo, gong_T)}", off, "#00695C", "#E0F2F1", ha="right")
+            # Annotate Gong matched-budget d=16 floor (4.50e-42) and our headline 8T*74->3 (d=16, IS-64M, 1.07% SE)!
+            gong_d16_pts = [g for g in gong_T16 if g["d_total"] == 16]
+            if gong_d16_pts:
+                pg16 = gong_d16_pts[0]
+                _annotate(pg16, f"Gong matched d=16\n(fp={pg16['fp']}, EXACT: {pg16['errors'][p_key]:.1e})", (-12, 22), "#BF360C", "#FFF3E0", ha="right")
             if len(highd_T_new) >= 1:
                 ph1 = highd_T_new[-1]
-                _annotate(ph1, f"{_short(ph1)} (d={ph1['d_total']}, fp={ph1['fp']})\n{_gain_str(ph1, gong_T)}", (14, 24), "#4527A0", "#EDE7F6", ha="left")
-            if len(highd_T_new) >= 2:
-                ph0 = highd_T_new[0]
-                _annotate(ph0, f"{_short(ph0)} (d={ph0['d_total']}, fp={ph0['fp']})\n{_gain_str(ph0, gong_T)}", (-20, -34), "#4527A0", "#EDE7F6", ha="center")
+                tag1 = "EXACT" if ph1.get("is_exact", False) else "IS"
+                _annotate(ph1, f"{_short(ph1)} (d={ph1['d_total']}, fp={ph1['fp']}, {tag1})\n{_gain_str(ph1, gong_T16)}", (14, 24), "#4527A0", "#EDE7F6", ha="left")
+            d16_74 = [r for r in highd_T_new if "74CCZ->3CCZ" in r["chain"]]
+            if d16_74:
+                ph0 = d16_74[0]
+                _annotate(ph0, f"{_short(ph0)} (d=16, fp={ph0['fp']}, IS-64M)\n{_gain_str(ph0, gong_T16)}", (-10, 28), "#4527A0", "#EDE7F6", ha="center")
         else:
             if len(strict_CS_new) >= 1:
                 pc1 = strict_CS_new[-1]
@@ -548,15 +611,16 @@ def plot_pareto_comparison(
 
     legend_handles = [
         Line2D([0], [0], color="#9E9E9E", lw=1.2, ls="-", label=r"Pre-2026 baseline ($|\mathrm{T}\rangle$ solid / $|\mathrm{CS}\rangle$ dashed)"),
-        Line2D([0], [0], color="#D62728", lw=1.9, ls="-", marker="o", markersize=4, label=r"Gong et al. (2026) Published Frontier ($\mathrm{fp}\leq 75, d\leq 8$)"),
-        Line2D([0], [0], color="#00897B", lw=2.3, ls="-", marker="*", markersize=9, markerfacecolor="#00695C", markeredgecolor="black", label=r"OUR NEW Frontier — STRICT ($\mathrm{fp}\leq 75, d\leq 8$)"),
-        Line2D([0], [0], color="#5E35B1", lw=2.0, ls="-", marker="D", markersize=6, markeredgecolor="black", label=r"OUR NEW Frontier — HIGH-DISTANCE ($\mathrm{fp}\leq 75, d=10..16$)"),
+        Line2D([0], [0], color="#D62728", lw=1.9, ls="-", marker="o", markersize=4, label=r"Gong et al. (2026) Published ($\mathrm{fp}\leq 75, d\leq 8$, EXACT)"),
+        Line2D([0], [0], color="#E65100", lw=1.8, ls=":", marker="s", markersize=5, markeredgecolor="black", label=r"Gong et al. Matched-Budget ($\mathrm{fp}\leq 75, d\leq 16$, EXACT)"),
+        Line2D([0], [0], color="#00897B", lw=2.3, ls="-", marker="*", markersize=9, markerfacecolor="#00695C", markeredgecolor="black", label=r"OUR NEW Frontier — STRICT ($\mathrm{fp}\leq 75, d\leq 8$, EXACT)"),
+        Line2D([0], [0], color="#5E35B1", lw=2.0, ls="-", marker="D", markersize=6, markerfacecolor="#5E35B1", markeredgecolor="black", label=r"OUR NEW High-Distance ($\mathrm{fp}\leq 75, d=10..16$: filled=EXACT, hollow=IS-64M)"),
         Line2D([0], [0], color="black", lw=1.5, ls="-", label=r"Solid = $|\mathrm{T}\rangle$ injection  |  Dashed = $|\mathrm{CS}\rangle$ injection"),
     ]
     fig.legend(handles=legend_handles, loc="lower center", ncol=3, frameon=True, bbox_to_anchor=(0.5, 0.003))
     fig.suptitle(
-        r"Beating Gong–Pattison–Rall–Wills (arXiv:2608.09727v1): Exact $|\mathrm{CCZ}\rangle$ Distillation Pareto Frontiers",
-        fontsize=12.5,
+        r"Beating Gong–Pattison–Rall–Wills (arXiv:2608.09727v1): Matched-Budget $|\mathrm{CCZ}\rangle$ Pareto Frontiers (Exact & IS-64M)",
+        fontsize=12.0,
         fontweight="bold",
         y=0.985,
     )
@@ -577,26 +641,43 @@ def write_markdown_report(payload: Dict[str, Any], out_md: str) -> None:
     lines = [
         "# Head-to-Head Pareto Frontier Benchmark vs. arXiv:2608.09727v1 (Gong–Pattison–Rall–Wills, Aug 2026)",
         "",
-        "## 1. Engine Calibration Summary (`gong2026_pareto_engine.py` + `calibration_check.json`)",
-        "- **Independent Qubit-Level Transversal Gate Verification:** **41/41** published protocols (all $\\mathbb{F}_8$ `CCZ->CCZ`, $\\mathbb{F}_4$ `CS->CS`, and binary `T`-input factories) verified in Gong et al.'s exact self-dual normal bases (Eqs. 46–47, mod-2 cubic phase polynomial + mod-8 gadgetized Eq. 38).",
+        "## 1. Engine Calibration & Candidate Ledger Summary (`gong2026_pareto_engine.py` + `calibration_check.json`)",
+        "- **Independent Qubit-Level Transversal Gate Verification:** **43/43** published protocols (all $\\mathbb{F}_8$ `CCZ->CCZ` including ALL THREE published `64CCZ->8CCZ` matrices Eqs. 55, 56, 57, all $\\mathbb{F}_4$ `CS->CS`, and binary `T`-input factories) verified in Gong et al.'s exact self-dual normal bases (Eqs. 46–47, mod-2 cubic phase polynomial + mod-8 gadgetized Eq. 38). Physical transversal gate identity: $U_7^{\\otimes n} = (X^{\\otimes 3}\\mathrm{CCZ}X^{\\otimes 3})^{\\otimes n}$ requires zero Clifford correction; bare $\\mathrm{CCZ}^{\\otimes n}$ requires explicit diagonal `Z`/`CZ` Clifford corrections recorded in `audit/clifford_and_gate_certificates.json` (preserving the $Z$-fault model identically).",
         "- **Remark C.5 Footprint Compression:** `16CCZ->2CCZ` (`15 -> 12` qubits) and `64T->2CCZ [HH18]` (`17 -> 10` qubits) reproduced exactly.",
         "- **Tables 6–9 Calibration:** **38/38 benchmarks PASSED** (`13/13` Table 7 + Tables 6, 8, 9), matching every published leading-order coefficient, `err@1e-6`, `fp`, `time_rate`, and `vol_rate` to **3 significant figures (`<= 0.35%` relative error)**.",
+        "- **Exact vs. Sampled Transparency & Zero Silent Drops:** Every chain below is explicitly tagged **`EXACT`** (analytical / MITM / MacWilliams) vs. **`IS-EST`** (unbiased multi-threaded C triple-hash importance sampling with `N=16M..64M` draws and explicit 99% CI). All distinct verified matrices compete without pre-pruning before $C_d$ evaluation, and all 4 bonus $\\mathbb{F}_4$ codes use their exact binary qubit $Z$-distance `d_F2 = 4` under direct `|CS>` injection.",
+        "",
+        "### Complete Candidate Ledger (Zero Silent Exception Drops)",
+        "| Regime | Task | Generated | Evaluated OK (`EXACT` / `IS-EST`) | Skipped (Unsupported) | Unexpected Failures |",
+        "|---|---|---:|---|---:|---:|",
+    ]
+    for reg_lbl, reg_key in (("Strict `fp<=75, d<=8`", "strict_fp75_d8"), ("Matched `fp<=75, d<=16`", "strict_fp75_d16"), ("Extended `fp<=200, d<=16`", "extended_fp200_d16")):
+        for tk in ("T->CCZ", "CS->CCZ", "T->CS", "CS->CS"):
+            led = payload[reg_key][tk].get("candidate_ledger", {})
+            lines.append(
+                f"| {reg_lbl} | `{tk}` | {led.get('total_generated', '?')} | "
+                f"{led.get('evaluated_ok', '?')} ({led.get('evaluated_exact', '?')} / {led.get('evaluated_is', '?')}) | "
+                f"{led.get('skipped_unsupported', 0)} | **{led.get('failed_unexpected', 0)}** |"
+            )
+
+    lines += [
         "",
         f"## 2. Independent Zero-Trust Verification of New Champions ({len(passed_ver)}/{len(ver)} PASS)",
         "",
-        "| Protocol | Source | `[[n, k, d_Z]]_q` | Rate `k/n` | `gamma` | `fp` (comp) | `d_Z` Cert | Qubit Gate |",
+        "| Protocol | Source | `[[n, k, d_Z]]_q` (`d_F2`) | Rate `k/n` | `gamma` | `fp` (comp) | `d_Z` Cert | Qubit Gate |",
         "|---|---|---|---:|---:|---:|---|---|",
     ]
     for v in sorted(passed_ver, key=lambda x: (x["q"], x["d_Z"], -x["rate_k_over_n"], x["fp_uncompressed"])):
+        d_note = f" (`d_F2={v.get('d_qubit_top', v['d_Z'])}`)" if v["q"] == 4 else ""
         lines.append(
-            f"| `{v['name']}` | {v['source']} | `[[{v['n']}, {v['k']}, {v['d_Z']}]]_{v['q']}` | "
+            f"| `{v['name']}` | {v['source']} | `[[{v['n']}, {v['k']}, {v['d_Z']}]]_{v['q']}`{d_note} | "
             f"{v['rate_k_over_n']:.4f} | {v['gamma_exp']:.4f} | {v['fp_uncompressed']} ({v['fp_compressed']}) | "
             f"`{v['d_cert']}` | **PASS** |"
         )
 
     lines += [
         "",
-        "## 3. STRICT Gong et al. Rules (`spatial_footprint <= 75`, `d_concat <= 8`) — Head-to-Head Pareto Wins",
+        "## 3. STRICT Gong et al. Rules (`spatial_footprint <= 75`, `d_concat <= 8`) — Matched-Budget Head-to-Head Wins",
         "",
     ]
     for task_key in ("T->CCZ", "CS->CCZ", "T->CS", "CS->CS"):
@@ -605,24 +686,38 @@ def write_markdown_report(payload: Dict[str, Any], out_md: str) -> None:
             continue
         lines.append(f"### Task: `{task_key}` (Strict `fp <= 75, d <= 8`)")
         lines.append("")
-        lines.append("| Input `p` | Metric | Our Winning Chain | `d` | `fp` | Output Error | Our Rate | Best Gong et al. Chain (at `<=` err) | Rate Gain |")
-        lines.append("|---|---|---|---:|---:|---:|---:|---|---:|")
+        lines.append("| Input `p` | Metric | Our Winning Chain | `d` | `fp` | Eval | Output Error | Our Rate | Best Gong et al. Chain (matched `fp<=75, d<=8`) | Rate Gain |")
+        lines.append("|---|---|---|---:|---:|---|---:|---:|---|---:|")
         for p_key in ("0.001", "1e-06"):
             for metric in ("time_rate", "vol_rate"):
                 for w in ws_s[task_key][f"p={p_key}_{metric}"]:
                     gain = f"**{w['rate_speedup_x']}x (+{w['rate_gain_pct']}%)**" if isinstance(w["rate_speedup_x"], float) else "**NEW ERROR FLOOR**"
                     lines.append(
-                        f"| `{p_key}` | `{metric}` | `{w['our_chain']}` | {w['d_total']} | {w['fp']} | "
+                        f"| `{p_key}` | `{metric}` | `{w['our_chain']}` | {w['d_total']} | {w['fp']} | `{w.get('eval_tag', 'EXACT')}` | "
                         f"`{w['our_err']:.2e}` | `{w['our_rate']:.3e}` | `{w['gong_ref_chain']}` | {gain} |"
                     )
         lines.append("")
 
+    # Extract matched-budget Gong d=16 comparators explicitly!
+    gong_d16_t = [r for r in payload["strict_fp75_d16"]["T->CCZ"]["frontiers"]["p=0.001_time_rate"]["gong2026"] if r["d_total"] == 16]
+    gong_d16_note = (
+        "Under **matched budget (`fp <= 75`, `d_concat <= 16`, up to 4 levels)**, Gong et al.'s `T->CCZ` frontier includes "
+        "exact 4-level `d=16` chains down to `4.50e-42` at `p=1e-3` — specifically `(8T->CCZ)*(8CCZ->2CCZ)^3` (`fp = 67`, exact "
+        "$C_{16} = 368{,}293{,}445{,}632$, `err = 3.74e-37`, `time = 1.94e-3`, `vol = 2.89e-5`), `(14T->2T)*(64T->2CCZ)*(8CCZ->2CCZ)` "
+        "(`fp = 75`, `err = 2.02e-40`, `time = 1.10e-3`, `vol = 1.62e-5`), and `(14T->2T)*(14T->2T)*(8T->CCZ)*(8CCZ->2CCZ)` "
+        "(`fp = 67`, exact `err = 4.50e-42`, `time = 6.29e-4`, `vol = 9.39e-6`). Against this **full matched-budget** `fp <= 75, d <= 16` "
+        "Gong frontier, our compact `d_Z = 5..8` codes deliver **`1.46x` to `4.57x` higher time rate** and **`1.52x` to `5.89x` higher "
+        "volumetric rate** (at strictly smaller footprints `fp = 46..52` vs `67..75`), and specifically beat `(8T->CCZ)*(8CCZ->2CCZ)^3` "
+        "in both error (~`8.6x` to `340x` lower, IS-64M estimates) and rate. On `CS->CCZ` (`p = 1e-3`), `(4CS->CS)*(2CS->CCZ)*(d=8)` "
+        "also lowers the matched-budget `fp <= 75, d <= 16` error floor."
+    )
+
     lines += [
-        "## 4. STRICT Footprint (`fp <= 75`) + High-Distance Single-Round Codes (`d_concat <= 16`)",
-        "Because Gong et al. discovered **zero** $\\mathbb{F}_8$ `CCZ->CCZ` codes with $d \\ge 5$, our new compact `[[73,5,5]]_8 (fp=39)`, `[[62,4,5]]_8 (fp=39)`, `[[73,5,6]]_8 (fp=45)`, `[[71,3,6]]_8 (fp=39)`, `[[73,4,7]]_8 (fp=48)`, and `[[73,1,7]]_8 (fp=39)` protocols shatter Gong et al.'s deepest `fp <= 75` error floor (`2.97e-21` at `p=1e-3`) by **2 to 11+ orders of magnitude**, while using **smaller footprint** and **higher time & volumetric rates**!",
+        "## 4. MATCHED-BUDGET High-Distance Regime (`fp <= 75`, `d_concat <= 16`, 4-Level Gong Baseline Included)",
+        gong_d16_note,
         "",
-        "| Task | `p` | Metric | Our Winning Chain (`fp <= 75`) | `d` | `fp` | Output Error | Our Rate | Gain vs Gong et al. |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|",
+        "| Task | `p` | Metric | Our Winning Chain (`fp <= 75`) | `d` | `fp` | Eval | Output Error | Our Rate | Best Matched Gong (`fp<=75, d<=16`) | Gain vs Matched Gong |",
+        "|---|---|---|---|---:|---:|---|---:|---:|---|---:|",
     ]
     for task_key in ("T->CCZ", "CS->CCZ"):
         for p_key in ("0.001", "1e-06"):
@@ -630,18 +725,18 @@ def write_markdown_report(payload: Dict[str, Any], out_md: str) -> None:
                 for w in ws_75[task_key][f"p={p_key}_{metric}"]:
                     if w["d_total"] <= 8:
                         continue
-                    gain = f"**{w['rate_speedup_x']}x**" if isinstance(w["rate_speedup_x"], float) else "**NEW ERROR FLOOR**"
+                    gain = f"**{w['rate_speedup_x']}x**" if isinstance(w["rate_speedup_x"], float) else "**NEW MATCHED FLOOR**"
                     lines.append(
-                        f"| `{task_key}` | `{p_key}` | `{metric}` | `{w['our_chain']}` | {w['d_total']} | {w['fp']} | "
-                        f"`{w['our_err']:.2e}` | `{w['our_rate']:.3e}` | {gain} |"
+                        f"| `{task_key}` | `{p_key}` | `{metric}` | `{w['our_chain']}` | {w['d_total']} | {w['fp']} | `{w.get('eval_tag', '?')}` | "
+                        f"`{w['our_err']:.2e}` | `{w['our_rate']:.3e}` | `{w['gong_ref_chain']}` | {gain} |"
                     )
 
     lines += [
         "",
-        "## 5. Extended Regime (`fp <= 200`, `d_concat <= 16`) — Top Additional Pareto Champions",
+        "## 5. MATCHED-BUDGET Extended Regime (`fp <= 200`, `d_concat <= 16`) — Additional Pareto Champions",
         "",
-        "| Task | `p` | Metric | Our Winning Chain | `d` | `fp` | Output Error | Our Rate | Gain vs Gong `fp<=75` |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|",
+        "| Task | `p` | Metric | Our Winning Chain | `d` | `fp` | Eval | Output Error | Our Rate | Best Matched Gong (`fp<=200, d<=16`) | Gain vs Matched Gong |",
+        "|---|---|---|---|---:|---:|---|---:|---:|---|---:|",
     ]
     for task_key in ("T->CCZ", "CS->CCZ"):
         for p_key in ("0.001", "1e-06"):
@@ -649,10 +744,10 @@ def write_markdown_report(payload: Dict[str, Any], out_md: str) -> None:
                 for w in ws_ext[task_key][f"p={p_key}_{metric}"]:
                     if w["fp"] <= 75 and w["d_total"] <= 8:
                         continue
-                    gain = f"**{w['rate_speedup_x']}x**" if isinstance(w["rate_speedup_x"], float) else "**NEW ERROR FLOOR**"
+                    gain = f"**{w['rate_speedup_x']}x**" if isinstance(w["rate_speedup_x"], float) else "**NEW MATCHED FLOOR**"
                     lines.append(
-                        f"| `{task_key}` | `{p_key}` | `{metric}` | `{w['our_chain']}` | {w['d_total']} | {w['fp']} | "
-                        f"`{w['our_err']:.2e}` | `{w['our_rate']:.3e}` | {gain} |"
+                        f"| `{task_key}` | `{p_key}` | `{metric}` | `{w['our_chain']}` | {w['d_total']} | {w['fp']} | `{w.get('eval_tag', '?')}` | "
+                        f"`{w['our_err']:.2e}` | `{w['our_rate']:.3e}` | `{w['gong_ref_chain']}` | {gain} |"
                     )
 
     lines += [
@@ -699,16 +794,18 @@ def main() -> None:
         key = f"{in_st}->{out_st}"
         t_s = time.time()
         res_strict[key] = run_pareto_benchmark(pool, in_st, out_st, max_fp=75, max_d=8, max_levels=4)
+        print(f"     {key} strict done ({res_strict[key]['num_chains_evaluated']} chains, {time.time()-t_s:.1f}s)", flush=True)
         res_fp75_d16[key] = merge_benchmark_results(
-            res_strict[key], run_pareto_benchmark(pool, in_st, out_st, max_fp=75, max_d=16, max_levels=3)
+            res_strict[key], run_pareto_benchmark(pool, in_st, out_st, max_fp=75, max_d=16, max_levels=4)
         )
+        print(f"     {key} fp75_d16 done ({res_fp75_d16[key]['num_chains_evaluated']} chains, {time.time()-t_s:.1f}s)", flush=True)
         res_ext[key] = merge_benchmark_results(
             res_fp75_d16[key], run_pareto_benchmark(pool, in_st, out_st, max_fp=200, max_d=16, max_levels=2)
         )
         print(
-            f"   {key:<8}: strict={res_strict[key]['num_chains_evaluated']}, "
-            f"fp75_d16={res_fp75_d16[key]['num_chains_evaluated']}, "
-            f"ext={res_ext[key]['num_chains_evaluated']} chains [{time.time()-t_s:.1f}s]",
+            f"   {key:<8}: strict={res_strict[key]['num_chains_evaluated']}(fail={res_strict[key]['candidate_ledger']['failed_unexpected']}), "
+            f"fp75_d16={res_fp75_d16[key]['num_chains_evaluated']}(fail={res_fp75_d16[key]['candidate_ledger']['failed_unexpected']}), "
+            f"ext={res_ext[key]['num_chains_evaluated']}(fail={res_ext[key]['candidate_ledger']['failed_unexpected']}) chains [{time.time()-t_s:.1f}s]",
             flush=True,
         )
 
@@ -719,10 +816,12 @@ def main() -> None:
         for p_key in ("0.001", "1e-06"):
             for metric in ("time_rate", "vol_rate"):
                 fkey = f"p={p_key}_{metric}"
-                fg = res_strict[key]["frontiers"][fkey]["gong2026"]
-                wins_summary["strict_fp75_d8"][key][fkey] = compute_head_to_head_wins(fg, res_strict[key]["frontiers"][fkey]["ours_all"], p_key, metric)
-                wins_summary["strict_fp75_d16"][key][fkey] = compute_head_to_head_wins(fg, res_fp75_d16[key]["frontiers"][fkey]["ours_all"], p_key, metric)
-                wins_summary["extended_fp200_d16"][key][fkey] = compute_head_to_head_wins(fg, res_ext[key]["frontiers"][fkey]["ours_all"], p_key, metric)
+                fg_d8 = res_strict[key]["frontiers"][fkey]["gong2026"]
+                fg_d16 = res_fp75_d16[key]["frontiers"][fkey]["gong2026"]
+                fg_ext = res_ext[key]["frontiers"][fkey]["gong2026"]
+                wins_summary["strict_fp75_d8"][key][fkey] = compute_head_to_head_wins(fg_d8, res_strict[key]["frontiers"][fkey]["ours_all"], p_key, metric)
+                wins_summary["strict_fp75_d16"][key][fkey] = compute_head_to_head_wins(fg_d16, res_fp75_d16[key]["frontiers"][fkey]["ours_all"], p_key, metric)
+                wins_summary["extended_fp200_d16"][key][fkey] = compute_head_to_head_wins(fg_ext, res_ext[key]["frontiers"][fkey]["ours_all"], p_key, metric)
 
     out_json = os.path.join(BASE_DIR, "new_pareto_results.json")
     payload = {

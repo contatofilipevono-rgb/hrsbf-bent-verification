@@ -413,6 +413,7 @@ static void process_pivot(int w, int p) {
 }
 
 static int G_p_hi = 0;
+static volatile long G_pivots_done = 0;
 #ifdef _WIN32
 static DWORD WINAPI pivot_worker(LPVOID unused) {
     (void)unused;
@@ -420,6 +421,7 @@ static DWORD WINAPI pivot_worker(LPVOID unused) {
         long p = InterlockedIncrement(&G_next_p) - 1;
         if (p > G_p_hi) break;
         process_pivot(G_cur_w, (int)p);
+        InterlockedIncrement(&G_pivots_done);
     }
     return 0;
 }
@@ -430,6 +432,7 @@ static void *pivot_worker(void *unused) {
         long p = __sync_fetch_and_add(&G_next_p, 1);
         if (p > G_p_hi) break;
         process_pivot(G_cur_w, (int)p);
+        __sync_fetch_and_add(&G_pivots_done, 1);
     }
     return NULL;
 }
@@ -480,18 +483,54 @@ int main(int argc, char **argv) {
         int p_lo = (w == 7) ? 3 : 2;
         G_p_hi = (w == 5) ? (G_n - 3) : (G_n - 4);
         G_next_p = p_lo;
+        G_pivots_done = 0;
+        long expected_pivots = (G_p_hi >= p_lo) ? (long)(G_p_hi - p_lo + 1) : 0;
         int nt = nthreads;
         if (w == 7 && nt > 8) nt = 8; /* keep peak RAM < 8 * 128MB = 1GB */
 #ifdef _WIN32
         HANDLE th[32];
-        for (int t = 0; t < nt; t++) th[t] = CreateThread(NULL, 0, pivot_worker, NULL, 0, NULL);
-        WaitForMultipleObjects(nt, th, TRUE, INFINITE);
-        for (int t = 0; t < nt; t++) CloseHandle(th[t]);
+        for (int t = 0; t < nt; t++) {
+            th[t] = CreateThread(NULL, 0, pivot_worker, NULL, 0, NULL);
+            if (!th[t]) {
+                fprintf(stderr, "FATAL: CreateThread failed at t=%d\n", t);
+                return 3;
+            }
+        }
+        DWORD wrc = WaitForMultipleObjects(nt, th, TRUE, INFINITE);
+        if (wrc != WAIT_OBJECT_0) {
+            fprintf(stderr, "FATAL: WaitForMultipleObjects failed (rc=%lu)\n", (unsigned long)wrc);
+            return 3;
+        }
+        for (int t = 0; t < nt; t++) {
+            DWORD ec = 1;
+            if (!GetExitCodeThread(th[t], &ec) || ec != 0) {
+                fprintf(stderr, "FATAL: worker thread %d failed (ec=%lu)\n", t, (unsigned long)ec);
+                return 3;
+            }
+            CloseHandle(th[t]);
+        }
 #else
         pthread_t th[32];
-        for (int t = 0; t < nt; t++) pthread_create(&th[t], NULL, pivot_worker, NULL);
-        for (int t = 0; t < nt; t++) pthread_join(th[t], NULL);
+        for (int t = 0; t < nt; t++) {
+            int rc = pthread_create(&th[t], NULL, pivot_worker, NULL);
+            if (rc != 0) {
+                fprintf(stderr, "FATAL: pthread_create failed (t=%d rc=%d)\n", t, rc);
+                return 3;
+            }
+        }
+        for (int t = 0; t < nt; t++) {
+            int rc = pthread_join(th[t], NULL);
+            if (rc != 0) {
+                fprintf(stderr, "FATAL: pthread_join failed (t=%d rc=%d)\n", t, rc);
+                return 3;
+            }
+        }
 #endif
+        if (!G_found && G_pivots_done != expected_pivots) {
+            fprintf(stderr, "FATAL: incomplete pivot coverage at w=%d (%ld != %ld)\n",
+                    w, G_pivots_done, expected_pivots);
+            return 3;
+        }
     }
 
 #ifdef _WIN32

@@ -81,6 +81,7 @@ typedef struct {
 #define HT_MASK (HT_SIZE - 1ULL)
 
 static Entry *HT = NULL;
+static uint64_t g_ht_used = 0;
 static int g_n, g_k, g_r, g_max_w;
 static uint64_t S0[8][128];
 static uint64_t S1[8][128];
@@ -100,6 +101,11 @@ static void ht_insert_and_check(uint64_t s0, uint64_t s1, uint8_t w, uint8_t max
     uint64_t key = canon_syn(s0, g_r, &sc);
     uint64_t s1c = scale_syn(s1, INV8[sc], g_k);
 
+    if (g_ht_used >= (HT_SIZE * 3ULL) / 4ULL) {
+        fprintf(stderr, "FATAL: hash table load exceeded 75%% (%llu / %llu)\n",
+                (unsigned long long)g_ht_used, (unsigned long long)HT_SIZE);
+        exit(3);
+    }
     uint64_t slot = hash64(key) & HT_MASK;
     while (HT[slot].key != 0) {
         if (HT[slot].key == key) {
@@ -116,18 +122,28 @@ static void ht_insert_and_check(uint64_t s0, uint64_t s1, uint8_t w, uint8_t max
     HT[slot].syn1_c = s1c;
     HT[slot].w = w;
     HT[slot].max_i = max_i;
+    g_ht_used++;
 }
 
 typedef struct {
     int tid;
     int n_threads;
+    uint64_t checked_w4;
+    int ok;
 } ThreadArg;
+
+static uint64_t comb4(int m) {
+    if (m < 4) return 0;
+    uint64_t mm = (uint64_t)m;
+    return (mm * (mm - 1) * (mm - 2) * (mm - 3)) / 24ULL;
+}
 
 static void *worker_w4(void *arg) {
     ThreadArg *ta = (ThreadArg *)arg;
     int tid = ta->tid;
     int nt = ta->n_threads;
     int n = g_n, r = g_r, k = g_k;
+    uint64_t local_checked = 0;
 
     /* Enumerate canonical weight-4 vectors v with 3 <= i0 < i1 < i2 < i3 < n, v[i0] = 1 */
     int pair_idx = 0;
@@ -136,7 +152,7 @@ static void *worker_w4(void *arg) {
         uint64_t s1_0 = S1[1][i0];
         for (int i1 = i0 + 1; i1 < n - 2; i1++) {
             if ((pair_idx++ % nt) != tid) continue;
-            if (g_found) return NULL;
+            if (g_found) { ta->checked_w4 = local_checked; ta->ok = 1; return NULL; }
             for (int v1 = 1; v1 <= 7; v1++) {
                 uint64_t s0_1 = s0_0 ^ S0[v1][i1];
                 uint64_t s1_1 = s1_0 ^ S1[v1][i1];
@@ -146,6 +162,7 @@ static void *worker_w4(void *arg) {
                         uint64_t s1_2 = s1_1 ^ S1[v2][i2];
                         for (int i3 = i2 + 1; i3 < n; i3++) {
                             for (int v3 = 1; v3 <= 7; v3++) {
+                                local_checked++;
                                 uint64_t s0 = s0_2 ^ S0[v3][i3];
                                 if (s0 == 0) continue; /* weight-4 logical already checked in Step 1 */
                                 uint8_t sc = 0;
@@ -158,6 +175,8 @@ static void *worker_w4(void *arg) {
                                         if ((HT[slot].syn1_c ^ s1c) != 0) {
                                             g_found = 1;
                                             g_found_w = (int)HT[slot].w + 4;
+                                            ta->checked_w4 = local_checked;
+                                            ta->ok = 1;
                                             return NULL;
                                         }
                                     }
@@ -170,6 +189,8 @@ static void *worker_w4(void *arg) {
             }
         }
     }
+    ta->checked_w4 = local_checked;
+    ta->ok = 1;
     return NULL;
 }
 
@@ -250,9 +271,32 @@ int main(int argc, char **argv) {
         for (int t = 0; t < n_threads; t++) {
             args[t].tid = t;
             args[t].n_threads = n_threads;
-            pthread_create(&th[t], NULL, worker_w4, &args[t]);
+            args[t].checked_w4 = 0;
+            args[t].ok = 0;
+            int rc = pthread_create(&th[t], NULL, worker_w4, &args[t]);
+            if (rc != 0) {
+                fprintf(stderr, "FATAL: pthread_create failed (t=%d rc=%d)\n", t, rc);
+                free(HT);
+                return 3;
+            }
         }
-        for (int t = 0; t < n_threads; t++) pthread_join(th[t], NULL);
+        uint64_t total_checked = 0;
+        for (int t = 0; t < n_threads; t++) {
+            int rc = pthread_join(th[t], NULL);
+            if (rc != 0 || !args[t].ok) {
+                fprintf(stderr, "FATAL: worker %d failed (join_rc=%d ok=%d)\n", t, rc, args[t].ok);
+                free(HT);
+                return 3;
+            }
+            total_checked += args[t].checked_w4;
+        }
+        uint64_t expected_w4 = comb4(g_n - 3) * 343ULL;
+        if (!g_found && total_checked != expected_w4) {
+            fprintf(stderr, "FATAL: incomplete w4 coverage %llu != %llu\n",
+                    (unsigned long long)total_checked, (unsigned long long)expected_w4);
+            free(HT);
+            return 3;
+        }
     }
 
     free(HT);
@@ -260,6 +304,6 @@ int main(int argc, char **argv) {
         printf("FOUND weight_le=%d\n", g_found_w);
         return 1;
     }
-    printf("PASS NONE_UP_TO %d\n", g_max_w);
+    printf("PASS NONE_UP_TO %d (ht_used=%llu)\n", g_max_w, (unsigned long long)g_ht_used);
     return 0;
 }

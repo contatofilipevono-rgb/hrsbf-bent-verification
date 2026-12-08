@@ -13,18 +13,18 @@
 Every single protocol below is **100% verified** across four independent checks:
 1. Full rank over $\mathbb{F}_8$ ($\mathrm{rank}([G_1; G_0]) = k + r$).
 2. Exact twisted 3-orthogonality $\sum_{i=1}^n \Gamma_i g_{a,i}^4 g_{b,i}^2 g_{c,i} = \tau_a \delta_{a=b=c\le k}$ with $\Gamma = (1,\dots,1)$, $\beta = 1$, $\tau_a = 1$ (all $\mathrm{tr}_{\mathbb{F}_8/\mathbb{F}_2}(\beta \Gamma_i) = \mathrm{tr}_{\mathbb{F}_8/\mathbb{F}_2}(\beta \tau_a) = 1$).
-3. **Independent qubit-level transversal $\mathrm{CCZ}^{\otimes k}$ verification** via exact binarization in Gong et al.'s self-dual normal basis $(\alpha_0, \alpha_1, \alpha_2) = (\alpha^2+\alpha+1, \alpha+1, \alpha^2+1)$ (Eq. 46–47, $\alpha^3 = \alpha+1$), proving directly that physical $\mathrm{CCZ}^{\otimes n}$ on triplets $(3j, 3j+1, 3j+2)$ implements exact disjoint logical $\mathrm{CCZ}^{\otimes k}$ on $(3a, 3a+1, 3a+2)$ with zero spurious degree-3 terms.
+3. **Independent qubit-level transversal $U_7^{\otimes k}$ / $\mathrm{CCZ}^{\otimes k}$ verification** via exact binarization in Gong et al.'s self-dual normal basis $(\alpha_0, \alpha_1, \alpha_2) = (\alpha^2+\alpha+1, \alpha+1, \alpha^2+1)$ (Eq. 46–47, $\alpha^3 = \alpha+1$): physical transversal $U_7^{\otimes n} = (X^{\otimes 3}\mathrm{CCZ}X^{\otimes 3})^{\otimes n}$ implements exact logical $U_7^{\otimes k}$ with **zero** Clifford correction; bare physical $\mathrm{CCZ}^{\otimes n}$ on triplets $(3j, 3j+1, 3j+2)$ produces exact disjoint cubic logical $\mathrm{CCZ}^{\otimes k}$ terms on $(3a, 3a+1, 3a+2)$ (zero spurious degree-3 terms) up to an explicit diagonal Clifford (`Z`/`CZ`) correction certified per matrix in `audit/clifford_and_gate_certificates.json` (preserving the $Z$-fault model identically).
 4. **Exact certified qudit Z-distance $d_Z = \min\{\mathrm{wt}_{\mathbb{F}_8}(z) : z \in G_0^\perp \setminus G^\perp\}$** via compiled exhaustive C iterative-deepening solver `dz.exe` (never an unproved upper bound).
 
 ### Headline Records Beating arXiv:2608.09727v1 Table 1
 
-1. **SHATTERED the $d=3$ rate & $\gamma$ records via Pencil-Superposition:**
-   - **`64 -> 14` ($d_Z = 3$, $\mathrm{fp} = 51 \le 75$):** Rate $= 14/64 = 7/32 = \mathbf{0.21875}$ (**+31.25% higher rate** than Gong et al.'s Klein quartic `24 -> 4` at $0.1667$!), and distillation exponent $\gamma = \log(64/14)/\log 3 = \mathbf{1.3834}$ (crushing both $1.6309$ at $d=3$ and $1.5000$ at $d=4$!).
-   - **`73 -> 15` ($d_Z = 3$, $\mathrm{fp} = 54 \le 75$):** Rate $= 15/73 = \mathbf{0.2055}$ (**+23.3% higher rate** than `24 -> 4`!), $\gamma = \mathbf{1.4404}$.
+1. **Higher $d=3$ rate & lower $\gamma$ via Pencil-Superposition:**
+   - **`64 -> 14` ($d_Z = 3$, $\mathrm{fp} = 51 \le 75$):** Rate $= 14/64 = 7/32 = \mathbf{0.21875}$ (**+31.25% higher rate** than Gong et al.'s Klein quartic `24 -> 4` at $0.1667$), and distillation exponent $\gamma = \log(64/14)/\log 3 = \mathbf{1.3834}$ (below both $1.6309$ at $d=3$ and $1.5000$ at $d=4$).
+   - **`73 -> 15` ($d_Z = 3$, $\mathrm{fp} = 54 \le 75$):** Rate $= 15/73 = \mathbf{0.2055}$ (**+23.3% higher rate** than `24 -> 4`), $\gamma = \mathbf{1.4404}$.
    - **`64 -> 12` ($d_Z = 3$, $\mathrm{fp} = 45 \le 75$):** Rate $= 12/64 = 3/16 = \mathbf{0.1875}$ (**+12.5% higher rate** at a smaller footprint $\mathrm{fp}=45$), $\gamma = 1.5237$.
-2. **FIRST EVER $d = 5, 6, 7$ $\mathrm{CCZ}\to\mathrm{CCZ}$ PROTOCOLS OVER $\mathbb{F}_8$ (Gong et al. had ZERO protocols for $d \ge 5$), ALL WITH $\mathrm{fp} \le 48 \le 75$ AND TWO WITH $\gamma < 1.5000$:**
-   - **`73 -> 4` ($d_Z = 7$, $r=12$, $\mathrm{fp} = 48 \le 75$):** Rate $= 4/73 = 0.0548$, **$\gamma = \mathbf{1.4924} < 1.5000$** — first ever $d=7$ $\mathrm{CCZ}\to\mathrm{CCZ}$ protocol AND strictly lower $\gamma$ than EVERY protocol in arXiv:2608.09727v1 Table 1!
-   - **`73 -> 5` ($d_Z = 6$, $r=10$, $\mathrm{fp} = 45 \le 75$):** Rate $= 5/73 = 0.0685$, **$\gamma = \mathbf{1.4963} < 1.5000$** — first ever $d=6$ $\mathrm{CCZ}\to\mathrm{CCZ}$ protocol, also beating every Table 1 protocol in $\gamma$!
+2. **Explicit compact $d = 5, 6, 7$ $\mathrm{CCZ}\to\mathrm{CCZ}$ protocols over $\mathbb{F}_8$ beyond `arXiv:2608.09727v1` Table 1 (all with $\mathrm{fp} \le 48 \le 75$, two with $\gamma < 1.5000$):**
+   - **`73 -> 4` ($d_Z = 7$, $r=12$, $\mathrm{fp} = 48 \le 75$):** Rate $= 4/73 = 0.0548$, **$\gamma = \mathbf{1.4924} < 1.5000$** — compact $d=7$ $\mathrm{CCZ}\to\mathrm{CCZ}$ protocol with strictly lower $\gamma$ than every protocol in `arXiv:2608.09727v1` Table 1.
+   - **`73 -> 5` ($d_Z = 6$, $r=10$, $\mathrm{fp} = 45 \le 75$):** Rate $= 5/73 = 0.0685$, **$\gamma = \mathbf{1.4963} < 1.5000$** — compact $d=6$ $\mathrm{CCZ}\to\mathrm{CCZ}$ protocol, also below $1.5000$ in $\gamma$.
    - **`73 -> 5` ($d_Z = 5$, $r=8$, $\mathrm{fp} = 39 \le 75$):** Rate $= 5/73 = 0.0685$, $\gamma = 1.6658$, same footprint as `64 -> 8` ($d=4$) at higher distance $d=5$!
    - **`65 -> 3` ($d_Z = 5$, $r=8$, $\mathrm{fp} = 33 \le 75$):** Compact $d=5$ protocol on the elliptic quadric ovoid $Q^-(3,8)$ with $\mathrm{fp} = 33$.
 3. **NEW COMPACT $d = 4$ OVOID & STRIP PROTOCOLS (STRICTLY SMALLER FOOTPRINT THAN `64 -> 8`, $\mathrm{fp}=39$):**

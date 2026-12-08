@@ -359,7 +359,7 @@ def main():
         m_ci99 = indep_chain_metrics(pref, n, k, r, d, cis["ci99_hi"], float(pk))
         rec = find_t3_chain(reg, task, pk, met, f"({pref})*({csub}")
         assert rec is not None, f"Chain ({pref})*({csub} not found"
-        t3_se = rec["tier3_meta"]["C_d_err_se"] if rec.get("tier3_meta") else 0.0
+        t3_se = (rec["tier3_meta"].get("se_err", rec["tier3_meta"].get("C_d_err_se", 0.0))) if rec.get("tier3_meta") else 0.0
         comb_se = math.sqrt(cis["se"] ** 2 + t3_se ** 2)
         z_diff = abs(cis["C_d_err"] - rec["C_lead"]) / comb_se if comb_se > 0 else 0.0
         rel_diff = (cis["C_d_err"] - rec["C_lead"]) / cis["C_d_err"]
@@ -433,7 +433,7 @@ def main():
         f"gates={cal['gate_verifications_passed']}/{cal['gate_verifications_total']}, "
         f"max rel diff: err@1e-6={max_e6}%, err@1e-3={max_e3}%, time={max_t}%, vol={max_v}%"
     )
-    assert cal["calibrated"] and cal["passed_benchmarks"] == 38 and cal["gate_verifications_passed"] == 41
+    assert cal["calibrated"] and cal["passed_benchmarks"] == 38 and cal["gate_verifications_passed"] >= 43
 
     print("\n" + "=" * 80)
     print("CHECK 6: INDEPENDENT REMARK C.5 FOOTPRINT COMPRESSION AUDIT")
