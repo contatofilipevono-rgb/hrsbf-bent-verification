@@ -1,0 +1,1185 @@
+{
+  "schema_version": "track_hermitian_ag_v1",
+  "cpsat_sanity_15_1_3": {
+    "code": "[[15,1,3]]",
+    "d_Z_exact": 3,
+    "status": "OPTIMAL"
+  },
+  "method2_f4_triorthogonal_and_nogo": {
+    "curve": "Hermitian H_2 over F_4 (y^2 + y = x^3, N=8, g=1)",
+    "binary_matrix_shape": [
+      4,
+      24
+    ],
+    "all_weights_pairs_triples_even": true,
+    "m_ge_3_symmetric_no_go": "Tr_{F_{2^m}/F_2}(x^3) has algebraic degree 2 (nonlinear) for all m >= 3, whereas sum_r (A x)_r^3 = sum_r (A x)_r is linear mod 2."
+  },
+  "total_runtime_s": 650.35,
+  "codes": [
+    {
+      "name": "RS_F8_M8_K1_d3",
+      "is_champion": false,
+      "curve_name": "RS_F8_M8",
+      "curve_type": "Reed-Solomon",
+      "curve_params": {
+        "q": 8,
+        "M": 8
+      },
+      "m": 3,
+      "q": 8,
+      "mu": 6,
+      "p_subrank": 2,
+      "g": 0,
+      "M": 8,
+      "N": 7,
+      "K": 1,
+      "r": 2,
+      "R_max": 6,
+      "n_ccz": 42,
+      "k_ccz": 2,
+      "n_qubits_3blk": 126,
+      "n_qubits_compact_3blk": 63,
+      "d_Z_RR": 3,
+      "d_X_RR": 15,
+      "overhead_ccz": 21.0,
+      "gamma_ccz": 2.771244,
+      "gamma_mult_packed_bonus": 1.771244,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 3,
+        "d_X_RR": 15,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 42,
+            "k": 2,
+            "rank_H_X": 6,
+            "rank_H_Z": 34,
+            "rk_S_fq": 2,
+            "rk_S_perp_RR_fq": 5,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 42,
+            "k": 2,
+            "rank_H_X": 6,
+            "rank_H_Z": 34,
+            "rk_S_fq": 2,
+            "rk_S_perp_RR_fq": 5,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 42,
+            "k": 2,
+            "rank_H_X": 6,
+            "rank_H_Z": 34,
+            "rk_S_fq": 2,
+            "rk_S_perp_RR_fq": 5,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 2,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 8,
+        "total_binary_triples_certified": 512,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.002,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 512,
+        "direct_binary_time_s": 0.0
+      },
+      "cpsat_exact_dz": [
+        {
+          "block": 0,
+          "mode": "CPSAT_EXACT",
+          "d_Z_exact": 3,
+          "status": "OPTIMAL"
+        },
+        {
+          "block": 1,
+          "mode": "CPSAT_EXACT",
+          "d_Z_exact": 3,
+          "status": "OPTIMAL"
+        },
+        {
+          "block": 2,
+          "mode": "CPSAT_EXACT",
+          "d_Z_exact": 3,
+          "status": "OPTIMAL"
+        }
+      ],
+      "total_cert_time_s": 0.11
+    },
+    {
+      "name": "RS_F16_M16_K2_d4",
+      "is_champion": false,
+      "curve_name": "RS_F16_M16",
+      "curve_type": "Reed-Solomon",
+      "curve_params": {
+        "q": 16,
+        "M": 16
+      },
+      "m": 4,
+      "q": 16,
+      "mu": 9,
+      "p_subrank": 2,
+      "g": 0,
+      "M": 16,
+      "N": 14,
+      "K": 2,
+      "r": 4,
+      "R_max": 14,
+      "n_ccz": 126,
+      "k_ccz": 4,
+      "n_qubits_3blk": 378,
+      "n_qubits_compact_3blk": 168,
+      "d_Z_RR": 4,
+      "d_X_RR": 40,
+      "overhead_ccz": 31.5,
+      "gamma_ccz": 2.48864,
+      "gamma_mult_packed_bonus": 1.403677,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 4,
+        "d_X_RR": 40,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 126,
+            "k": 4,
+            "rank_H_X": 12,
+            "rank_H_Z": 110,
+            "rk_S_fq": 3,
+            "rk_S_perp_RR_fq": 11,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 126,
+            "k": 4,
+            "rank_H_X": 12,
+            "rank_H_Z": 110,
+            "rk_S_fq": 3,
+            "rk_S_perp_RR_fq": 11,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 126,
+            "k": 4,
+            "rank_H_X": 12,
+            "rank_H_Z": 110,
+            "rk_S_fq": 3,
+            "rk_S_perp_RR_fq": 11,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 4,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 16,
+        "total_binary_triples_certified": 4096,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.001,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 4096,
+        "direct_binary_time_s": 0.001
+      },
+      "cpsat_exact_dz": [
+        {
+          "block": 0,
+          "mode": "CPSAT_EXACT",
+          "d_Z_exact": 4,
+          "status": "OPTIMAL"
+        },
+        {
+          "block": 1,
+          "mode": "CPSAT_EXACT",
+          "d_Z_exact": 4,
+          "status": "OPTIMAL"
+        },
+        {
+          "block": 2,
+          "mode": "CPSAT_EXACT",
+          "d_Z_exact": 4,
+          "status": "OPTIMAL"
+        }
+      ],
+      "total_cert_time_s": 4.56
+    },
+    {
+      "name": "Herm_F16_L9_K1_d4",
+      "is_champion": false,
+      "curve_name": "Herm_F16_L9",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 16,
+        "d_y": 4,
+        "d_x": 5,
+        "L": 9,
+        "L_max": 16,
+        "M": 36,
+        "g": 6
+      },
+      "m": 4,
+      "q": 16,
+      "mu": 9,
+      "p_subrank": 2,
+      "g": 6,
+      "M": 36,
+      "N": 35,
+      "K": 1,
+      "r": 15,
+      "R_max": 46,
+      "n_ccz": 315,
+      "k_ccz": 2,
+      "n_qubits_3blk": 945,
+      "n_qubits_compact_3blk": 420,
+      "d_Z_RR": 4,
+      "d_X_RR": 80,
+      "overhead_ccz": 157.5,
+      "gamma_ccz": 3.649604,
+      "gamma_mult_packed_bonus": 2.564642,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 4,
+        "d_X_RR": 80,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 315,
+            "k": 2,
+            "rank_H_X": 36,
+            "rank_H_Z": 277,
+            "rk_S_fq": 9,
+            "rk_S_perp_RR_fq": 26,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 315,
+            "k": 2,
+            "rank_H_X": 36,
+            "rank_H_Z": 277,
+            "rk_S_fq": 9,
+            "rk_S_perp_RR_fq": 26,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 315,
+            "k": 2,
+            "rank_H_X": 36,
+            "rank_H_Z": 277,
+            "rk_S_fq": 9,
+            "rk_S_perp_RR_fq": 26,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 2,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 38,
+        "total_binary_triples_certified": 54872,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.005,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 54872,
+        "direct_binary_time_s": 0.002
+      },
+      "cpsat_exact_dz": [
+        {
+          "block": 0,
+          "mode": "MITM_EXHAUSTIVE_W<=4",
+          "min_found": null,
+          "proven_ge": 5
+        },
+        {
+          "block": 1,
+          "mode": "MITM_EXHAUSTIVE_W<=4",
+          "min_found": null,
+          "proven_ge": 5
+        },
+        {
+          "block": 2,
+          "mode": "MITM_EXHAUSTIVE_W<=4",
+          "min_found": null,
+          "proven_ge": 5
+        }
+      ],
+      "total_cert_time_s": 0.24
+    },
+    {
+      "name": "Herm_F16_H4_K5_d9",
+      "is_champion": true,
+      "curve_name": "Herm_F16_H4",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 16,
+        "d_y": 4,
+        "d_x": 5,
+        "L": 16,
+        "L_max": 16,
+        "M": 64,
+        "g": 6
+      },
+      "m": 4,
+      "q": 16,
+      "mu": 9,
+      "p_subrank": 2,
+      "g": 6,
+      "M": 64,
+      "N": 59,
+      "K": 5,
+      "r": 24,
+      "R_max": 74,
+      "n_ccz": 531,
+      "k_ccz": 10,
+      "n_qubits_3blk": 1593,
+      "n_qubits_compact_3blk": 708,
+      "d_Z_RR": 9,
+      "d_X_RR": 140,
+      "overhead_ccz": 53.1,
+      "gamma_ccz": 1.807816,
+      "gamma_mult_packed_bonus": 1.123281,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 9,
+        "d_X_RR": 140,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 531,
+            "k": 10,
+            "rank_H_X": 56,
+            "rank_H_Z": 465,
+            "rk_S_fq": 14,
+            "rk_S_perp_RR_fq": 45,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 531,
+            "k": 10,
+            "rank_H_X": 56,
+            "rank_H_Z": 465,
+            "rk_S_fq": 14,
+            "rk_S_perp_RR_fq": 45,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 531,
+            "k": 10,
+            "rank_H_X": 56,
+            "rank_H_Z": 465,
+            "rk_S_fq": 14,
+            "rk_S_perp_RR_fq": 45,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 10,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 66,
+        "total_binary_triples_certified": 287496,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.016,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 287496,
+        "direct_binary_time_s": 0.032
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 1.12
+    },
+    {
+      "name": "RS_F64_M64_K10_d12",
+      "is_champion": true,
+      "curve_name": "RS_F64_M64",
+      "curve_type": "Reed-Solomon",
+      "curve_params": {
+        "q": 64,
+        "M": 64
+      },
+      "m": 6,
+      "q": 64,
+      "mu": 15,
+      "p_subrank": 3,
+      "g": 0,
+      "M": 64,
+      "N": 54,
+      "K": 10,
+      "r": 20,
+      "R_max": 62,
+      "n_ccz": 810,
+      "k_ccz": 30,
+      "n_qubits_3blk": 2430,
+      "n_qubits_compact_3blk": 972,
+      "d_Z_RR": 12,
+      "d_X_RR": 204,
+      "overhead_ccz": 27.0,
+      "gamma_ccz": 1.326342,
+      "gamma_mult_packed_bonus": 0.678657,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 12,
+        "d_X_RR": 204,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 810,
+            "k": 30,
+            "rank_H_X": 66,
+            "rank_H_Z": 714,
+            "rk_S_fq": 11,
+            "rk_S_perp_RR_fq": 43,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 810,
+            "k": 30,
+            "rank_H_X": 66,
+            "rank_H_Z": 714,
+            "rk_S_fq": 11,
+            "rk_S_perp_RR_fq": 43,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 810,
+            "k": 30,
+            "rank_H_X": 66,
+            "rank_H_Z": 714,
+            "rk_S_fq": 11,
+            "rk_S_perp_RR_fq": 43,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 30,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 96,
+        "total_binary_triples_certified": 884736,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.029,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 884736,
+        "direct_binary_time_s": 1.668
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 4.56
+    },
+    {
+      "name": "AS_F64_z2_K19_d19",
+      "is_champion": true,
+      "curve_name": "AS_F64_z2",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 64,
+        "d_y": 2,
+        "d_x": 9,
+        "L": 64,
+        "L_max": 64,
+        "M": 128,
+        "g": 4
+      },
+      "m": 6,
+      "q": 64,
+      "mu": 15,
+      "p_subrank": 3,
+      "g": 4,
+      "M": 128,
+      "N": 109,
+      "K": 19,
+      "r": 44,
+      "R_max": 134,
+      "n_ccz": 1635,
+      "k_ccz": 57,
+      "n_qubits_3blk": 4905,
+      "n_qubits_compact_3blk": 1962,
+      "d_Z_RR": 19,
+      "d_X_RR": 390,
+      "overhead_ccz": 28.684211,
+      "gamma_ccz": 1.139893,
+      "gamma_mult_packed_bonus": 0.593291,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 19,
+        "d_X_RR": 390,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 1635,
+            "k": 57,
+            "rank_H_X": 132,
+            "rank_H_Z": 1446,
+            "rk_S_fq": 22,
+            "rk_S_perp_RR_fq": 87,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 1635,
+            "k": 57,
+            "rank_H_X": 132,
+            "rank_H_Z": 1446,
+            "rk_S_fq": 22,
+            "rk_S_perp_RR_fq": 87,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 1635,
+            "k": 57,
+            "rank_H_X": 132,
+            "rank_H_Z": 1446,
+            "rk_S_fq": 22,
+            "rk_S_perp_RR_fq": 87,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 57,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 189,
+        "total_binary_triples_certified": 6751269,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.062,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 6751269,
+        "direct_binary_time_s": 0.302
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 1.43
+    },
+    {
+      "name": "AS_F64_y8x3_K26_d24",
+      "is_champion": true,
+      "curve_name": "AS_F64_y8x3",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 64,
+        "d_y": 8,
+        "d_x": 3,
+        "L": 22,
+        "L_max": 22,
+        "M": 176,
+        "g": 7
+      },
+      "m": 6,
+      "q": 64,
+      "mu": 15,
+      "p_subrank": 3,
+      "g": 7,
+      "M": 176,
+      "N": 150,
+      "K": 26,
+      "r": 62,
+      "R_max": 188,
+      "n_ccz": 2250,
+      "k_ccz": 78,
+      "n_qubits_3blk": 6750,
+      "n_qubits_compact_3blk": 2700,
+      "d_Z_RR": 24,
+      "d_X_RR": 528,
+      "overhead_ccz": 28.846154,
+      "gamma_ccz": 1.057873,
+      "gamma_mult_packed_bonus": 0.55145,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 24,
+        "d_X_RR": 528,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 2250,
+            "k": 78,
+            "rank_H_X": 180,
+            "rank_H_Z": 1992,
+            "rk_S_fq": 30,
+            "rk_S_perp_RR_fq": 120,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 2250,
+            "k": 78,
+            "rank_H_X": 180,
+            "rank_H_Z": 1992,
+            "rk_S_fq": 30,
+            "rk_S_perp_RR_fq": 120,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 2250,
+            "k": 78,
+            "rank_H_X": 180,
+            "rank_H_Z": 1992,
+            "rk_S_fq": 30,
+            "rk_S_perp_RR_fq": 120,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 78,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 258,
+        "total_binary_triples_certified": 17173512,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.211,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 17173512,
+        "direct_binary_time_s": 1.403
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 7.49
+    },
+    {
+      "name": "RS_F256_M256_K50_d36",
+      "is_champion": true,
+      "curve_name": "RS_F256_M256",
+      "curve_type": "Reed-Solomon",
+      "curve_params": {
+        "q": 256,
+        "M": 256
+      },
+      "m": 8,
+      "q": 256,
+      "mu": 24,
+      "p_subrank": 4,
+      "g": 0,
+      "M": 256,
+      "N": 206,
+      "K": 50,
+      "r": 84,
+      "R_max": 254,
+      "n_ccz": 4944,
+      "k_ccz": 200,
+      "n_qubits_3blk": 14832,
+      "n_qubits_compact_3blk": 4944,
+      "d_Z_RR": 36,
+      "d_X_RR": 976,
+      "overhead_ccz": 24.72,
+      "gamma_ccz": 0.895101,
+      "gamma_mult_packed_bonus": 0.395101,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 36,
+        "d_X_RR": 976,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 4944,
+            "k": 200,
+            "rank_H_X": 280,
+            "rank_H_Z": 4464,
+            "rk_S_fq": 35,
+            "rk_S_perp_RR_fq": 171,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 4944,
+            "k": 200,
+            "rank_H_X": 280,
+            "rank_H_Z": 4464,
+            "rk_S_fq": 35,
+            "rk_S_perp_RR_fq": 171,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 4944,
+            "k": 200,
+            "rank_H_X": 280,
+            "rank_H_Z": 4464,
+            "rk_S_fq": 35,
+            "rk_S_perp_RR_fq": 171,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 200,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 480,
+        "total_binary_triples_certified": 110592000,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 0.892,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 110592000,
+        "direct_binary_time_s": 11.206
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 20.35
+    },
+    {
+      "name": "Herm_F64_H8_K79_d55",
+      "is_champion": true,
+      "curve_name": "Herm_F64_H8",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 64,
+        "d_y": 8,
+        "d_x": 9,
+        "L": 64,
+        "L_max": 64,
+        "M": 512,
+        "g": 28
+      },
+      "m": 6,
+      "q": 64,
+      "mu": 15,
+      "p_subrank": 3,
+      "g": 28,
+      "M": 512,
+      "N": 433,
+      "K": 79,
+      "r": 188,
+      "R_max": 566,
+      "n_ccz": 6495,
+      "k_ccz": 237,
+      "n_qubits_3blk": 19485,
+      "n_qubits_compact_3blk": 7794,
+      "d_Z_RR": 55,
+      "d_X_RR": 1470,
+      "overhead_ccz": 27.405063,
+      "gamma_ccz": 0.826167,
+      "gamma_mult_packed_bonus": 0.424544,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 55,
+        "d_X_RR": 1470,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 6495,
+            "k": 237,
+            "rank_H_X": 492,
+            "rank_H_Z": 5766,
+            "rk_S_fq": 82,
+            "rk_S_perp_RR_fq": 351,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 6495,
+            "k": 237,
+            "rank_H_X": 492,
+            "rank_H_Z": 5766,
+            "rk_S_fq": 82,
+            "rk_S_perp_RR_fq": 351,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 6495,
+            "k": 237,
+            "rank_H_X": 492,
+            "rank_H_Z": 5766,
+            "rk_S_fq": 82,
+            "rk_S_perp_RR_fq": 351,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 237,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 729,
+        "total_binary_triples_certified": 387420489,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 7.446,
+        "direct_binary_mode": "EXHAUSTIVE_ALL_D3",
+        "direct_binary_triples_checked": 387420489,
+        "direct_binary_time_s": 58.356
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 87.38
+    },
+    {
+      "name": "AS_F256_z2_K99_d62",
+      "is_champion": true,
+      "curve_name": "AS_F256_z2",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 256,
+        "d_y": 2,
+        "d_x": 17,
+        "L": 256,
+        "L_max": 256,
+        "M": 512,
+        "g": 8
+      },
+      "m": 8,
+      "q": 256,
+      "mu": 24,
+      "p_subrank": 4,
+      "g": 8,
+      "M": 512,
+      "N": 413,
+      "K": 99,
+      "r": 175,
+      "R_max": 526,
+      "n_ccz": 9912,
+      "k_ccz": 396,
+      "n_qubits_3blk": 29736,
+      "n_qubits_compact_3blk": 9912,
+      "d_Z_RR": 62,
+      "d_X_RR": 1904,
+      "overhead_ccz": 25.030303,
+      "gamma_ccz": 0.780223,
+      "gamma_mult_packed_bonus": 0.346082,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 62,
+        "d_X_RR": 1904,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 9912,
+            "k": 396,
+            "rank_H_X": 552,
+            "rank_H_Z": 8964,
+            "rk_S_fq": 69,
+            "rk_S_perp_RR_fq": 344,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 9912,
+            "k": 396,
+            "rank_H_X": 552,
+            "rank_H_Z": 8964,
+            "rk_S_fq": 69,
+            "rk_S_perp_RR_fq": 344,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 9912,
+            "k": 396,
+            "rank_H_X": 552,
+            "rank_H_Z": 8964,
+            "rk_S_fq": 69,
+            "rk_S_perp_RR_fq": 344,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 396,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 948,
+        "total_binary_triples_certified": 851971392,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 4.069,
+        "direct_binary_mode": "LOGICAL_ALL_DIAG_PLUS_5000_RAND",
+        "direct_binary_triples_checked": 5396,
+        "direct_binary_time_s": 0.161
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 27.2
+    },
+    {
+      "name": "Suzuki_F32_S32_K100_d77",
+      "is_champion": true,
+      "curve_name": "Suzuki_F32",
+      "curve_type": "Suzuki",
+      "curve_params": {
+        "q": 32,
+        "q0": 4,
+        "M": 1024,
+        "g": 124
+      },
+      "m": 5,
+      "q": 32,
+      "mu": 13,
+      "p_subrank": 3,
+      "g": 124,
+      "M": 1024,
+      "N": 924,
+      "K": 100,
+      "r": 423,
+      "R_max": 1270,
+      "n_ccz": 12012,
+      "k_ccz": 300,
+      "n_qubits_3blk": 36036,
+      "n_qubits_compact_3blk": 13860,
+      "d_Z_RR": 77,
+      "d_X_RR": 2505,
+      "overhead_ccz": 40.04,
+      "gamma_ccz": 0.849458,
+      "gamma_mult_packed_bonus": 0.511888,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 77,
+        "d_X_RR": 2505,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 12012,
+            "k": 300,
+            "rank_H_X": 1000,
+            "rank_H_Z": 10712,
+            "rk_S_fq": 200,
+            "rk_S_perp_RR_fq": 724,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 12012,
+            "k": 300,
+            "rank_H_X": 1000,
+            "rank_H_Z": 10712,
+            "rk_S_fq": 200,
+            "rk_S_perp_RR_fq": 724,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 12012,
+            "k": 300,
+            "rank_H_X": 1000,
+            "rank_H_Z": 10712,
+            "rk_S_fq": 200,
+            "rk_S_perp_RR_fq": 724,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 300,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 1300,
+        "total_binary_triples_certified": 2197000000,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 48.381,
+        "direct_binary_mode": "LOGICAL_ALL_DIAG_PLUS_5000_RAND",
+        "direct_binary_triples_checked": 5300,
+        "direct_binary_time_s": 0.607
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 105.74
+    },
+    {
+      "name": "AS_F256_z4_L194_K151_d77",
+      "is_champion": true,
+      "curve_name": "AS_F256_z4_L194",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 256,
+        "d_y": 4,
+        "d_x": 17,
+        "L": 194,
+        "L_max": 256,
+        "M": 776,
+        "g": 24
+      },
+      "m": 8,
+      "q": 256,
+      "mu": 24,
+      "p_subrank": 4,
+      "g": 24,
+      "M": 776,
+      "N": 625,
+      "K": 151,
+      "r": 274,
+      "R_max": 822,
+      "n_ccz": 15000,
+      "k_ccz": 604,
+      "n_qubits_3blk": 45000,
+      "n_qubits_compact_3blk": 15000,
+      "d_Z_RR": 77,
+      "d_X_RR": 2808,
+      "overhead_ccz": 24.834437,
+      "gamma_ccz": 0.739497,
+      "gamma_mult_packed_bonus": 0.327011,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 77,
+        "d_X_RR": 2808,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 15000,
+            "k": 604,
+            "rank_H_X": 800,
+            "rank_H_Z": 13596,
+            "rk_S_fq": 100,
+            "rk_S_perp_RR_fq": 525,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 15000,
+            "k": 604,
+            "rank_H_X": 800,
+            "rank_H_Z": 13596,
+            "rk_S_fq": 100,
+            "rk_S_perp_RR_fq": 525,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 15000,
+            "k": 604,
+            "rank_H_X": 800,
+            "rank_H_Z": 13596,
+            "rk_S_fq": 100,
+            "rk_S_perp_RR_fq": 525,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 604,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 1404,
+        "total_binary_triples_certified": 2767587264,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 35.146,
+        "direct_binary_mode": "LOGICAL_ALL_DIAG_PLUS_5000_RAND",
+        "direct_binary_triples_checked": 5604,
+        "direct_binary_time_s": 0.924
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 102.64
+    },
+    {
+      "name": "AS_F256_z4_full_K200_d110",
+      "is_champion": true,
+      "curve_name": "AS_F256_z4_full",
+      "curve_type": "Artin-Schreier/Hermitian",
+      "curve_params": {
+        "q": 256,
+        "d_y": 4,
+        "d_x": 17,
+        "L": 256,
+        "L_max": 256,
+        "M": 1024,
+        "g": 24
+      },
+      "m": 8,
+      "q": 256,
+      "mu": 24,
+      "p_subrank": 4,
+      "g": 24,
+      "M": 1024,
+      "N": 824,
+      "K": 200,
+      "r": 356,
+      "R_max": 1070,
+      "n_ccz": 19776,
+      "k_ccz": 800,
+      "n_qubits_3blk": 59328,
+      "n_qubits_compact_3blk": 19776,
+      "d_Z_RR": 110,
+      "d_X_RR": 3744,
+      "overhead_ccz": 24.72,
+      "gamma_ccz": 0.682401,
+      "gamma_mult_packed_bonus": 0.301215,
+      "css_and_rr_cert": {
+        "css_orthogonality_pass": true,
+        "exact_ranks_pass": true,
+        "rr_distance_proof_certified": true,
+        "d_Z_RR": 110,
+        "d_X_RR": 3744,
+        "blocks": [
+          {
+            "block": 0,
+            "n": 19776,
+            "k": 800,
+            "rank_H_X": 1064,
+            "rank_H_Z": 17912,
+            "rk_S_fq": 133,
+            "rk_S_perp_RR_fq": 691,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 1,
+            "n": 19776,
+            "k": 800,
+            "rank_H_X": 1064,
+            "rank_H_Z": 17912,
+            "rk_S_fq": 133,
+            "rk_S_perp_RR_fq": 691,
+            "RR_exact_dual_certified": true
+          },
+          {
+            "block": 2,
+            "n": 19776,
+            "k": 800,
+            "rank_H_X": 1064,
+            "rank_H_Z": 17912,
+            "rk_S_fq": 133,
+            "rk_S_perp_RR_fq": 691,
+            "RR_exact_dual_certified": true
+          }
+        ]
+      },
+      "ccz_invariance_cert": {
+        "stabilizer_invariance_pass": true,
+        "disjoint_logical_ccz_exact": 800,
+        "zero_logical_cross_terms": true,
+        "D_basis_per_block": 1864,
+        "total_binary_triples_certified": 6476460544,
+        "deductive_bit_exact_exhaustive_pass": true,
+        "deductive_time_s": 94.123,
+        "direct_binary_mode": "LOGICAL_ALL_DIAG_PLUS_5000_RAND",
+        "direct_binary_triples_checked": 5800,
+        "direct_binary_time_s": 0.658
+      },
+      "cpsat_exact_dz": null,
+      "total_cert_time_s": 286.42
+    }
+  ]
+}

@@ -1,0 +1,2388 @@
+{
+  "track": "Track B: Decoded Quantum Interferometry (DQI) Stacked with Algebraic & qLDPC Decoders",
+  "date": "2026-12-07",
+  "exact_statevector_verification": {
+    "max_abs_error": 3.552713678800501e-15,
+    "cases": [
+      {
+        "name": "RM(1,3) [m=8,n=4,d_perp=4] ell=1 random-v (exact)",
+        "m": 8,
+        "n": 4,
+        "ell": 1,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.6767766952966369,
+        "sat_semicircle": 0.8307189138830738,
+        "sat_post_analytic": 0.6767766952966369,
+        "sat_post_sv": 0.6767766952966368,
+        "sat_nopost_analytic": 0.6767766952966369,
+        "sat_nopost_sv": 0.6767766952966368,
+        "P_post_analytic": 1.0000000000000002,
+        "P_post_sv": 1.0,
+        "max_abs_error": 2.220446049250313e-16,
+        "opt_sat_frac": 0.75,
+        "prob_opt_post": 0.7285533905932737,
+        "prob_opt_random": 0.25,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "RM(1,3) [m=8,n=4,d_perp=4] ell=1 planted-v (exact)",
+        "m": 8,
+        "n": 4,
+        "ell": 1,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.6767766952966369,
+        "sat_semicircle": 0.8307189138830738,
+        "sat_post_analytic": 0.6767766952966369,
+        "sat_post_sv": 0.6767766952966368,
+        "sat_nopost_analytic": 0.6767766952966369,
+        "sat_nopost_sv": 0.6767766952966368,
+        "P_post_analytic": 1.0000000000000002,
+        "P_post_sv": 1.0,
+        "max_abs_error": 2.220446049250313e-16,
+        "opt_sat_frac": 0.875,
+        "prob_opt_post": 0.3044575214724776,
+        "prob_opt_random": 0.0625,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "BCH(15,7,5) [m=15,n=8,d_perp=5] ell=2 planted-0 (boundary boost!)",
+        "m": 15,
+        "n": 8,
+        "ell": 2,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.7185812841434001,
+        "sat_semicircle": 0.839934634239519,
+        "sat_post_analytic": 0.7991982080753861,
+        "sat_post_sv": 0.799198208075387,
+        "sat_nopost_analytic": 0.7991982080753861,
+        "sat_nopost_sv": 0.7991982080753871,
+        "P_post_analytic": 1.0000000000000002,
+        "P_post_sv": 1.0000000000000002,
+        "max_abs_error": 9.992007221626409e-16,
+        "opt_sat_frac": 1.0,
+        "prob_opt_post": 0.4300660591934916,
+        "prob_opt_random": 0.00390625,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "BCH(15,7,5) [m=15,n=8,d_perp=5] ell=2 random-v (boundary)",
+        "m": 15,
+        "n": 8,
+        "ell": 2,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.7185812841434001,
+        "sat_semicircle": 0.839934634239519,
+        "sat_post_analytic": 0.7398123952002724,
+        "sat_post_sv": 0.7398123952002729,
+        "sat_nopost_analytic": 0.7398123952002724,
+        "sat_nopost_sv": 0.7398123952002728,
+        "P_post_analytic": 1.0,
+        "P_post_sv": 1.0,
+        "max_abs_error": 4.440892098500626e-16,
+        "opt_sat_frac": 0.9333333333333333,
+        "prob_opt_post": 0.2185712028495573,
+        "prob_opt_random": 0.00390625,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "BCH(15,7,5) [m=15,n=8,d_perp=5] ell=2 BpOsdDecoder (imperfect!)",
+        "m": 15,
+        "n": 8,
+        "ell": 2,
+        "decoder": "bposd",
+        "p_k": [
+          1.0,
+          1.0,
+          0.8952380952380953
+        ],
+        "sat_tridiag_ideal": 0.7185812841434001,
+        "sat_semicircle": 0.839934634239519,
+        "sat_post_analytic": 0.6974505369883574,
+        "sat_post_sv": 0.6974505369883575,
+        "sat_nopost_analytic": 0.6922862126687608,
+        "sat_nopost_sv": 0.6922862126687607,
+        "P_post_analytic": 0.972325045173575,
+        "P_post_sv": 0.972325045173575,
+        "max_abs_error": 1.1102230246251565e-16,
+        "opt_sat_frac": 0.8666666666666667,
+        "prob_opt_post": 0.08933363318047739,
+        "prob_opt_random": 0.00390625,
+        "num_residual_sectors": 10
+      },
+      {
+        "name": "BCH(15,7,5) [m=15,n=8,d_perp=5] ell=3 LUT (beyond d_perp/2!)",
+        "m": 15,
+        "n": 8,
+        "ell": 3,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          0.2967032967032967
+        ],
+        "sat_tridiag_ideal": 0.7869492613192438,
+        "sat_semicircle": 0.8999999999999999,
+        "sat_post_analytic": 0.7263546450508074,
+        "sat_post_sv": 0.7263546450508079,
+        "sat_nopost_analytic": 0.7168822542894039,
+        "sat_nopost_sv": 0.7168822542894044,
+        "P_post_analytic": 0.8835943079958065,
+        "P_post_sv": 0.8835943079958064,
+        "max_abs_error": 5.551115123125783e-16,
+        "opt_sat_frac": 0.8,
+        "prob_opt_post": 0.5490081791853705,
+        "prob_opt_random": 0.03125,
+        "num_residual_sectors": 48
+      },
+      {
+        "name": "RM(1,4)-dual [m=16,n=11,d_perp=8] ell=3 random-v (exact)",
+        "m": 16,
+        "n": 11,
+        "ell": 3,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.7787261369922795,
+        "sat_semicircle": 0.8903123748998998,
+        "sat_post_analytic": 0.7787261369922831,
+        "sat_post_sv": 0.7787261369922799,
+        "sat_nopost_analytic": 0.7787261369922831,
+        "sat_nopost_sv": 0.7787261369922795,
+        "P_post_analytic": 1.0000000000000002,
+        "P_post_sv": 0.9999999999999997,
+        "max_abs_error": 3.552713678800501e-15,
+        "opt_sat_frac": 0.875,
+        "prob_opt_post": 0.3675978436771308,
+        "prob_opt_random": 0.00390625,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "Punctured-RM [m=15,n=11,d_perp=7] ell=3 planted-0 (boundary)",
+        "m": 15,
+        "n": 11,
+        "ell": 3,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.7869492613192438,
+        "sat_semicircle": 0.8999999999999999,
+        "sat_post_analytic": 0.7869492613192464,
+        "sat_post_sv": 0.7869492613192441,
+        "sat_nopost_analytic": 0.7869492613192464,
+        "sat_nopost_sv": 0.7869492613192437,
+        "P_post_analytic": 1.0000000000000002,
+        "P_post_sv": 1.0,
+        "max_abs_error": 2.6645352591003757e-15,
+        "opt_sat_frac": 1.0,
+        "prob_opt_post": 0.183955472342625,
+        "prob_opt_random": 0.00048828125,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "Golay(24,12,8) [m=24,n=12,d_perp=8] ell=3 random-v (exact)",
+        "m": 24,
+        "n": 12,
+        "ell": 3,
+        "decoder": "lut",
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "sat_tridiag_ideal": 0.7311807281835793,
+        "sat_semicircle": 0.8307189138830738,
+        "sat_post_analytic": 0.7311807281835776,
+        "sat_post_sv": 0.7311807281835805,
+        "sat_nopost_analytic": 0.7311807281835776,
+        "sat_nopost_sv": 0.7311807281835807,
+        "P_post_analytic": 0.9999999999999999,
+        "P_post_sv": 1.0,
+        "max_abs_error": 3.1086244689504383e-15,
+        "opt_sat_frac": 0.875,
+        "prob_opt_post": 0.06616198241315302,
+        "prob_opt_random": 0.000244140625,
+        "num_residual_sectors": 1
+      },
+      {
+        "name": "Golay(24,12,8) [m=24,n=12,d_perp=8] ell=3 BpOsdDecoder (imperfect!)",
+        "m": 24,
+        "n": 12,
+        "ell": 3,
+        "decoder": "bposd",
+        "p_k": [
+          1.0,
+          0.9583333333333334,
+          0.5579710144927537,
+          0.283596837944664
+        ],
+        "sat_tridiag_ideal": 0.7311807281835793,
+        "sat_semicircle": 0.8307189138830738,
+        "sat_post_analytic": 0.6636024288639215,
+        "sat_post_sv": 0.6636024288639217,
+        "sat_nopost_analytic": 0.6283560513179473,
+        "sat_nopost_sv": 0.6283560513179504,
+        "P_post_analytic": 0.6143952496791494,
+        "P_post_sv": 0.6143952496791494,
+        "max_abs_error": 3.1086244689504383e-15,
+        "opt_sat_frac": 0.8333333333333334,
+        "prob_opt_post": 0.09090476906446819,
+        "prob_opt_random": 0.00146484375,
+        "num_residual_sectors": 441
+      }
+    ]
+  },
+  "code_family_benchmark": {
+    "elapsed_seconds": 416.63,
+    "binary_sweep": [
+      {
+        "family": "Bin-RS",
+        "name": "RS_16[15,11]->bin[m=60,n=16,ell=2]",
+        "m": 60,
+        "n": 16,
+        "rank_B": 16,
+        "alpha": 0.2667,
+        "ell": 2,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.6112,
+        "dqi_emp_post": 0.6112,
+        "dqi_emp_nopost": 0.6112,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.6833,
+          "sa": 0.7167,
+          "walksat": 0.75,
+          "classical_bposd": 0.7333,
+          "cpsat": 0.75,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.75,
+          "dqi_post_minus_best_classical": -0.1388,
+          "dqi_nopost_minus_best_classical": -0.1388
+        },
+        "planted_20": {
+          "prange": 0.6833,
+          "sa": 0.7,
+          "walksat": 0.7833,
+          "classical_bposd": 0.7333,
+          "cpsat": 0.7667,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7833,
+          "dqi_post_minus_best_classical": -0.1722,
+          "dqi_nopost_minus_best_classical": -0.1722
+        }
+      },
+      {
+        "family": "Bin-RS",
+        "name": "RS_16[15,7]->bin[m=60,n=32,ell=4]",
+        "m": 60,
+        "n": 32,
+        "rank_B": 32,
+        "alpha": 0.5333,
+        "ell": 4,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.681,
+        "dqi_emp_post": 0.681,
+        "dqi_emp_nopost": 0.681,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7833,
+          "sa": 0.7167,
+          "walksat": 0.7667,
+          "classical_bposd": 0.85,
+          "cpsat": 0.7333,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.85,
+          "dqi_post_minus_best_classical": -0.169,
+          "dqi_nopost_minus_best_classical": -0.169
+        },
+        "planted_20": {
+          "prange": 0.8333,
+          "sa": 0.7333,
+          "walksat": 0.7667,
+          "classical_bposd": 0.8667,
+          "cpsat": 0.7667,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8667,
+          "dqi_post_minus_best_classical": -0.1856,
+          "dqi_nopost_minus_best_classical": -0.1856
+        }
+      },
+      {
+        "family": "Bin-RS",
+        "name": "RS_32[31,23]->bin[m=155,n=40,ell=4]",
+        "m": 155,
+        "n": 40,
+        "rank_B": 40,
+        "alpha": 0.2581,
+        "ell": 4,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.6139,
+        "dqi_emp_post": 0.6139,
+        "dqi_emp_nopost": 0.6139,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.6742,
+          "sa": 0.6355,
+          "walksat": 0.6806,
+          "classical_bposd": 0.7129,
+          "cpsat": 0.6484,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7129,
+          "dqi_post_minus_best_classical": -0.099,
+          "dqi_nopost_minus_best_classical": -0.099
+        },
+        "planted_20": {
+          "prange": 0.671,
+          "sa": 0.6581,
+          "walksat": 0.6839,
+          "classical_bposd": 0.7226,
+          "cpsat": 0.6258,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7226,
+          "dqi_post_minus_best_classical": -0.1087,
+          "dqi_nopost_minus_best_classical": -0.1087
+        }
+      },
+      {
+        "family": "Bin-RS",
+        "name": "RS_32[31,15]->bin[m=155,n=80,ell=8]",
+        "m": 155,
+        "n": 80,
+        "rank_B": 80,
+        "alpha": 0.5161,
+        "ell": 8,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.678,
+        "dqi_emp_post": 0.678,
+        "dqi_emp_nopost": 0.678,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7903,
+          "sa": 0.629,
+          "walksat": 0.6871,
+          "classical_bposd": 0.8161,
+          "cpsat": 0.6484,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8161,
+          "dqi_post_minus_best_classical": -0.1382,
+          "dqi_nopost_minus_best_classical": -0.1382
+        },
+        "planted_20": {
+          "prange": 0.7935,
+          "sa": 0.6581,
+          "walksat": 0.6839,
+          "classical_bposd": 0.8258,
+          "cpsat": 0.6452,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8258,
+          "dqi_post_minus_best_classical": -0.1478,
+          "dqi_nopost_minus_best_classical": -0.1478
+        }
+      },
+      {
+        "family": "Bin-RS",
+        "name": "RS_32[31,7]->bin[m=155,n=120,ell=12]",
+        "m": 155,
+        "n": 120,
+        "rank_B": 120,
+        "alpha": 0.7742,
+        "ell": 12,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.726,
+        "dqi_emp_post": 0.726,
+        "dqi_emp_nopost": 0.726,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.9065,
+          "sa": 0.6355,
+          "walksat": 0.6935,
+          "classical_bposd": 0.9323,
+          "cpsat": 0.6419,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.9323,
+          "dqi_post_minus_best_classical": -0.2062,
+          "dqi_nopost_minus_best_classical": -0.2062
+        },
+        "planted_20": {
+          "prange": 0.9161,
+          "sa": 0.6452,
+          "walksat": 0.6839,
+          "classical_bposd": 0.929,
+          "cpsat": 0.6516,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.929,
+          "dqi_post_minus_best_classical": -0.203,
+          "dqi_nopost_minus_best_classical": -0.203
+        }
+      },
+      {
+        "family": "RM",
+        "name": "RM(2,5) [m=32,n=16,d=8,ell=3]",
+        "m": 32,
+        "n": 16,
+        "rank_B": 16,
+        "alpha": 0.5,
+        "ell": 3,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.7018,
+        "dqi_emp_post": 0.7018,
+        "dqi_emp_nopost": 0.7018,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.8125,
+          "sa": 0.8125,
+          "walksat": 0.8125,
+          "classical_bposd": 0.6562,
+          "cpsat": 0.8125,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.8125,
+          "dqi_post_minus_best_classical": -0.1107,
+          "dqi_nopost_minus_best_classical": -0.1107
+        },
+        "planted_20": {
+          "prange": 0.8125,
+          "sa": 0.8125,
+          "walksat": 0.8125,
+          "classical_bposd": 0.6562,
+          "cpsat": 0.8125,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.8125,
+          "dqi_post_minus_best_classical": -0.1107,
+          "dqi_nopost_minus_best_classical": -0.1107
+        }
+      },
+      {
+        "family": "RM",
+        "name": "RM(3,6) [m=64,n=22,d=8,ell=3]",
+        "m": 64,
+        "n": 22,
+        "rank_B": 22,
+        "alpha": 0.3438,
+        "ell": 3,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.6443,
+        "dqi_emp_post": 0.6443,
+        "dqi_emp_nopost": 0.6443,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.75,
+          "sa": 0.7656,
+          "walksat": 0.8125,
+          "classical_bposd": 0.7031,
+          "cpsat": 0.7969,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8125,
+          "dqi_post_minus_best_classical": -0.1682,
+          "dqi_nopost_minus_best_classical": -0.1682
+        },
+        "planted_20": {
+          "prange": 0.7188,
+          "sa": 0.7812,
+          "walksat": 0.8125,
+          "classical_bposd": 0.75,
+          "cpsat": 0.8125,
+          "cpsat_status": [
+            "FEASIBLE",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.8125,
+          "dqi_post_minus_best_classical": -0.1682,
+          "dqi_nopost_minus_best_classical": -0.1682
+        }
+      },
+      {
+        "family": "RM",
+        "name": "RM(2,6) [m=64,n=42,d=16,ell=7]",
+        "m": 64,
+        "n": 42,
+        "rank_B": 42,
+        "alpha": 0.6562,
+        "ell": 7,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.7494,
+        "dqi_emp_post": 0.7494,
+        "dqi_emp_nopost": 0.7494,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.8828,
+          "sa": 0.8516,
+          "walksat": 0.9297,
+          "classical_bposd": 0.8516,
+          "cpsat": 0.9453,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.9453,
+          "dqi_post_minus_best_classical": -0.1959,
+          "dqi_nopost_minus_best_classical": -0.1959
+        },
+        "planted_20": {
+          "prange": 0.9062,
+          "sa": 0.8281,
+          "walksat": 0.9062,
+          "classical_bposd": 0.9219,
+          "cpsat": 0.9062,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.9219,
+          "dqi_post_minus_best_classical": -0.1725,
+          "dqi_nopost_minus_best_classical": -0.1725
+        }
+      },
+      {
+        "family": "RM-Punc",
+        "name": "Punc-RM(2,6) [m=63,n=41,d=15,ell=7]",
+        "m": 63,
+        "n": 41,
+        "rank_B": 41,
+        "alpha": 0.6508,
+        "ell": 7,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.7512,
+        "dqi_emp_post": 0.7512,
+        "dqi_emp_nopost": 0.7512,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.873,
+          "sa": 0.8413,
+          "walksat": 0.9206,
+          "classical_bposd": 0.9206,
+          "cpsat": 0.9206,
+          "cpsat_status": [
+            "FEASIBLE",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.9206,
+          "dqi_post_minus_best_classical": -0.1694,
+          "dqi_nopost_minus_best_classical": -0.1694
+        },
+        "planted_20": {
+          "prange": 0.873,
+          "sa": 0.8571,
+          "walksat": 0.9048,
+          "classical_bposd": 0.873,
+          "cpsat": 0.9048,
+          "cpsat_status": [
+            "OPTIMAL",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.9048,
+          "dqi_post_minus_best_classical": -0.1536,
+          "dqi_nopost_minus_best_classical": -0.1536
+        }
+      },
+      {
+        "family": "RM",
+        "name": "RM(4,7) [m=128,n=29,d=8,ell=3]",
+        "m": 128,
+        "n": 29,
+        "rank_B": 29,
+        "alpha": 0.2266,
+        "ell": 3,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.6026,
+        "dqi_emp_post": 0.6026,
+        "dqi_emp_nopost": 0.6026,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.6602,
+          "sa": 0.6992,
+          "walksat": 0.7383,
+          "classical_bposd": 0.5859,
+          "cpsat": 0.7305,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7383,
+          "dqi_post_minus_best_classical": -0.1357,
+          "dqi_nopost_minus_best_classical": -0.1357
+        },
+        "planted_20": {
+          "prange": 0.6641,
+          "sa": 0.6953,
+          "walksat": 0.7578,
+          "classical_bposd": 0.6875,
+          "cpsat": 0.7109,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7578,
+          "dqi_post_minus_best_classical": -0.1552,
+          "dqi_nopost_minus_best_classical": -0.1552
+        }
+      },
+      {
+        "family": "RM-Punc",
+        "name": "Punc-RM(3,7) [m=127,n=63,d=15,ell=7]",
+        "m": 127,
+        "n": 63,
+        "rank_B": 63,
+        "alpha": 0.4961,
+        "ell": 7,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.6805,
+        "dqi_emp_post": 0.6805,
+        "dqi_emp_nopost": 0.6805,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7717,
+          "sa": 0.748,
+          "walksat": 0.8583,
+          "classical_bposd": 0.811,
+          "cpsat": 0.8504,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8583,
+          "dqi_post_minus_best_classical": -0.1778,
+          "dqi_nopost_minus_best_classical": -0.1778
+        },
+        "planted_20": {
+          "prange": 0.7874,
+          "sa": 0.7638,
+          "walksat": 0.8504,
+          "classical_bposd": 0.811,
+          "cpsat": 0.8346,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8504,
+          "dqi_post_minus_best_classical": -0.1699,
+          "dqi_nopost_minus_best_classical": -0.1699
+        }
+      },
+      {
+        "family": "RM",
+        "name": "RM(2,7) [m=128,n=99,d=32,ell=15]",
+        "m": 128,
+        "n": 99,
+        "rank_B": 99,
+        "alpha": 0.7734,
+        "ell": 15,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.7792,
+        "dqi_emp_post": 0.7792,
+        "dqi_emp_nopost": 0.7792,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.9023,
+          "sa": 0.7852,
+          "walksat": 0.8164,
+          "classical_bposd": 0.9492,
+          "cpsat": 0.8633,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.9492,
+          "dqi_post_minus_best_classical": -0.17,
+          "dqi_nopost_minus_best_classical": -0.17
+        },
+        "planted_20": {
+          "prange": 0.9141,
+          "sa": 0.7734,
+          "walksat": 0.8438,
+          "classical_bposd": 0.9297,
+          "cpsat": 0.8984,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.9297,
+          "dqi_post_minus_best_classical": -0.1505,
+          "dqi_nopost_minus_best_classical": -0.1505
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "Golay[24,12,8] [m=24,n=12,ell=3]",
+        "m": 24,
+        "n": 12,
+        "rank_B": 12,
+        "alpha": 0.5,
+        "ell": 3,
+        "decoder_mode": "exact_theory",
+        "dqi_ideal_tridiag": 0.7312,
+        "dqi_emp_post": 0.7312,
+        "dqi_emp_nopost": 0.7312,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.8542,
+          "sa": 0.8542,
+          "walksat": 0.8542,
+          "classical_bposd": 0.8542,
+          "cpsat": 0.8542,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.8542,
+          "dqi_post_minus_best_classical": -0.123,
+          "dqi_nopost_minus_best_classical": -0.123
+        },
+        "planted_20": {
+          "prange": 0.8333,
+          "sa": 0.875,
+          "walksat": 0.875,
+          "classical_bposd": 0.625,
+          "cpsat": 0.875,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.875,
+          "dqi_post_minus_best_classical": -0.1438,
+          "dqi_nopost_minus_best_classical": -0.1438
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[31,16,d>=7] [m=31,n=15,ell=3]",
+        "m": 31,
+        "n": 15,
+        "rank_B": 15,
+        "alpha": 0.4839,
+        "ell": 3,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.7048,
+        "dqi_emp_post": 0.7048,
+        "dqi_emp_nopost": 0.7048,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.8387,
+          "sa": 0.8387,
+          "walksat": 0.8387,
+          "classical_bposd": 0.8387,
+          "cpsat": 0.8387,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.8387,
+          "dqi_post_minus_best_classical": -0.1339,
+          "dqi_nopost_minus_best_classical": -0.1339
+        },
+        "planted_20": {
+          "prange": 0.9032,
+          "sa": 0.9032,
+          "walksat": 0.9032,
+          "classical_bposd": 0.871,
+          "cpsat": 0.9032,
+          "cpsat_status": [
+            "OPTIMAL",
+            "OPTIMAL"
+          ],
+          "best_classical": 0.9032,
+          "dqi_post_minus_best_classical": -0.1984,
+          "dqi_nopost_minus_best_classical": -0.1984
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[63,45,d>=7] [m=63,n=18,ell=3]",
+        "m": 63,
+        "n": 18,
+        "rank_B": 18,
+        "alpha": 0.2857,
+        "ell": 3,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.6454,
+        "dqi_emp_post": 0.6454,
+        "dqi_emp_nopost": 0.6454,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7063,
+          "sa": 0.7698,
+          "walksat": 0.7698,
+          "classical_bposd": 0.7381,
+          "cpsat": 0.7698,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7698,
+          "dqi_post_minus_best_classical": -0.1244,
+          "dqi_nopost_minus_best_classical": -0.1244
+        },
+        "planted_20": {
+          "prange": 0.7302,
+          "sa": 0.7619,
+          "walksat": 0.7937,
+          "classical_bposd": 0.7143,
+          "cpsat": 0.7937,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7937,
+          "dqi_post_minus_best_classical": -0.1482,
+          "dqi_nopost_minus_best_classical": -0.1482
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[63,36,d>=11] [m=63,n=27,ell=5]",
+        "m": 63,
+        "n": 27,
+        "rank_B": 27,
+        "alpha": 0.4286,
+        "ell": 5,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.7044,
+        "dqi_emp_post": 0.7044,
+        "dqi_emp_nopost": 0.7044,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7778,
+          "sa": 0.7778,
+          "walksat": 0.8571,
+          "classical_bposd": 0.7143,
+          "cpsat": 0.8571,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8571,
+          "dqi_post_minus_best_classical": -0.1528,
+          "dqi_nopost_minus_best_classical": -0.1528
+        },
+        "planted_20": {
+          "prange": 0.7619,
+          "sa": 0.7619,
+          "walksat": 0.8254,
+          "classical_bposd": 0.7302,
+          "cpsat": 0.8254,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8254,
+          "dqi_post_minus_best_classical": -0.121,
+          "dqi_nopost_minus_best_classical": -0.121
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[63,30,d>=13] [m=63,n=33,ell=6]",
+        "m": 63,
+        "n": 33,
+        "rank_B": 33,
+        "alpha": 0.5238,
+        "ell": 6,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.729,
+        "dqi_emp_post": 0.729,
+        "dqi_emp_nopost": 0.729,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.8254,
+          "sa": 0.8095,
+          "walksat": 0.8889,
+          "classical_bposd": 0.8413,
+          "cpsat": 0.873,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8889,
+          "dqi_post_minus_best_classical": -0.1599,
+          "dqi_nopost_minus_best_classical": -0.1599
+        },
+        "planted_20": {
+          "prange": 0.8254,
+          "sa": 0.8254,
+          "walksat": 0.873,
+          "classical_bposd": 0.8254,
+          "cpsat": 0.873,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.873,
+          "dqi_post_minus_best_classical": -0.1441,
+          "dqi_nopost_minus_best_classical": -0.1441
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[127,92,d>=11] [m=127,n=35,ell=5]",
+        "m": 127,
+        "n": 35,
+        "rank_B": 35,
+        "alpha": 0.2756,
+        "ell": 5,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.6457,
+        "dqi_emp_post": 0.6457,
+        "dqi_emp_nopost": 0.6457,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.6969,
+          "sa": 0.6811,
+          "walksat": 0.752,
+          "classical_bposd": 0.7283,
+          "cpsat": 0.752,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.752,
+          "dqi_post_minus_best_classical": -0.1062,
+          "dqi_nopost_minus_best_classical": -0.1062
+        },
+        "planted_20": {
+          "prange": 0.7402,
+          "sa": 0.6693,
+          "walksat": 0.7402,
+          "classical_bposd": 0.6378,
+          "cpsat": 0.7402,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7402,
+          "dqi_post_minus_best_classical": -0.0944,
+          "dqi_nopost_minus_best_classical": -0.0944
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[127,64,d>=21] [m=127,n=63,ell=10]",
+        "m": 127,
+        "n": 63,
+        "rank_B": 63,
+        "alpha": 0.4961,
+        "ell": 10,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.7235,
+        "dqi_emp_post": 0.7235,
+        "dqi_emp_nopost": 0.7235,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7913,
+          "sa": 0.7126,
+          "walksat": 0.8307,
+          "classical_bposd": 0.8307,
+          "cpsat": 0.8386,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8386,
+          "dqi_post_minus_best_classical": -0.1151,
+          "dqi_nopost_minus_best_classical": -0.1151
+        },
+        "planted_20": {
+          "prange": 0.7717,
+          "sa": 0.7638,
+          "walksat": 0.8346,
+          "classical_bposd": 0.8189,
+          "cpsat": 0.8346,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8346,
+          "dqi_post_minus_best_classical": -0.1112,
+          "dqi_nopost_minus_best_classical": -0.1112
+        }
+      },
+      {
+        "family": "Golay/BCH",
+        "name": "BCH[255,131,d>=37] [m=255,n=124,ell=18]",
+        "m": 255,
+        "n": 124,
+        "rank_B": 124,
+        "alpha": 0.4863,
+        "ell": 18,
+        "decoder_mode": "exact",
+        "dqi_ideal_tridiag": 0.7245,
+        "dqi_emp_post": 0.7245,
+        "dqi_emp_nopost": 0.7245,
+        "P_post": 1.0,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "random_v": {
+          "prange": 0.7627,
+          "sa": 0.6451,
+          "walksat": 0.7745,
+          "classical_bposd": 0.802,
+          "cpsat": 0.802,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.802,
+          "dqi_post_minus_best_classical": -0.0775,
+          "dqi_nopost_minus_best_classical": -0.0775
+        },
+        "planted_20": {
+          "prange": 0.7608,
+          "sa": 0.651,
+          "walksat": 0.7882,
+          "classical_bposd": 0.8039,
+          "cpsat": 0.8118,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8118,
+          "dqi_post_minus_best_classical": -0.0873,
+          "dqi_nopost_minus_best_classical": -0.0873
+        }
+      },
+      {
+        "family": "qLDPC-CSS",
+        "name": "BB-qLDPC[[72,12,6]] H_X [m=72,n=36,r=30]",
+        "m": 72,
+        "n": 36,
+        "rank_B": 30,
+        "alpha": 0.4167,
+        "ell": 4,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.6658,
+        "dqi_emp_post": 0.6405,
+        "dqi_emp_nopost": 0.6318,
+        "P_post": 0.8522,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          0.904,
+          0.292
+        ],
+        "random_v": {
+          "prange": 0.7986,
+          "sa": 0.8264,
+          "walksat": 0.8264,
+          "classical_bposd": 0.7847,
+          "cpsat": 0.8264,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8264,
+          "dqi_post_minus_best_classical": -0.1858,
+          "dqi_nopost_minus_best_classical": -0.1946
+        },
+        "planted_20": {
+          "prange": 0.7778,
+          "sa": 0.8333,
+          "walksat": 0.8333,
+          "classical_bposd": 0.8194,
+          "cpsat": 0.8333,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8333,
+          "dqi_post_minus_best_classical": -0.1928,
+          "dqi_nopost_minus_best_classical": -0.2015
+        }
+      },
+      {
+        "family": "qLDPC-CSS",
+        "name": "Gross-qLDPC[[144,12,12]] H_X [m=144,n=72,r=66]",
+        "m": 144,
+        "n": 72,
+        "rank_B": 66,
+        "alpha": 0.4583,
+        "ell": 4,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.6181,
+        "dqi_emp_post": 0.6174,
+        "dqi_emp_nopost": 0.6168,
+        "P_post": 0.9953,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.976
+        ],
+        "random_v": {
+          "prange": 0.7708,
+          "sa": 0.8611,
+          "walksat": 0.8472,
+          "classical_bposd": 0.8056,
+          "cpsat": 0.8125,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8611,
+          "dqi_post_minus_best_classical": -0.2437,
+          "dqi_nopost_minus_best_classical": -0.2443
+        },
+        "planted_20": {
+          "prange": 0.7778,
+          "sa": 0.8542,
+          "walksat": 0.8472,
+          "classical_bposd": 0.8056,
+          "cpsat": 0.8264,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8542,
+          "dqi_post_minus_best_classical": -0.2368,
+          "dqi_nopost_minus_best_classical": -0.2373
+        }
+      },
+      {
+        "family": "cLDPC",
+        "name": "Reg-(3,6) LDPC [m=64,n=32]",
+        "m": 64,
+        "n": 32,
+        "rank_B": 32,
+        "alpha": 0.5,
+        "ell": 6,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.7273,
+        "dqi_emp_post": 0.6478,
+        "dqi_emp_nopost": 0.6344,
+        "P_post": 0.8205,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          0.808,
+          0.404,
+          0.192,
+          0.112
+        ],
+        "random_v": {
+          "prange": 0.7891,
+          "sa": 0.8516,
+          "walksat": 0.8516,
+          "classical_bposd": 0.8359,
+          "cpsat": 0.8516,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8516,
+          "dqi_post_minus_best_classical": -0.2038,
+          "dqi_nopost_minus_best_classical": -0.2171
+        },
+        "planted_20": {
+          "prange": 0.8125,
+          "sa": 0.8594,
+          "walksat": 0.8594,
+          "classical_bposd": 0.8281,
+          "cpsat": 0.8438,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8594,
+          "dqi_post_minus_best_classical": -0.2116,
+          "dqi_nopost_minus_best_classical": -0.2249
+        }
+      },
+      {
+        "family": "cLDPC",
+        "name": "Reg-(3,6) LDPC [m=128,n=64]",
+        "m": 128,
+        "n": 64,
+        "rank_B": 64,
+        "alpha": 0.5,
+        "ell": 10,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.7226,
+        "dqi_emp_post": 0.645,
+        "dqi_emp_nopost": 0.6373,
+        "P_post": 0.8847,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.984,
+          0.816,
+          0.368,
+          0.112,
+          0.036,
+          0.016,
+          0.004
+        ],
+        "random_v": {
+          "prange": 0.8125,
+          "sa": 0.8555,
+          "walksat": 0.8594,
+          "classical_bposd": 0.8125,
+          "cpsat": 0.8008,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8594,
+          "dqi_post_minus_best_classical": -0.2144,
+          "dqi_nopost_minus_best_classical": -0.222
+        },
+        "planted_20": {
+          "prange": 0.8008,
+          "sa": 0.8516,
+          "walksat": 0.8633,
+          "classical_bposd": 0.8125,
+          "cpsat": 0.8203,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8633,
+          "dqi_post_minus_best_classical": -0.2183,
+          "dqi_nopost_minus_best_classical": -0.226
+        }
+      },
+      {
+        "family": "cLDPC",
+        "name": "Reg-(3,9) LDPC [m=144,n=48]",
+        "m": 144,
+        "n": 48,
+        "rank_B": 48,
+        "alpha": 0.3333,
+        "ell": 7,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.6699,
+        "dqi_emp_post": 0.5858,
+        "dqi_emp_nopost": 0.5792,
+        "P_post": 0.8329,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          0.54,
+          0.076,
+          0.048,
+          0.012,
+          0.008
+        ],
+        "random_v": {
+          "prange": 0.7153,
+          "sa": 0.7882,
+          "walksat": 0.7951,
+          "classical_bposd": 0.7326,
+          "cpsat": 0.7674,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7951,
+          "dqi_post_minus_best_classical": -0.2093,
+          "dqi_nopost_minus_best_classical": -0.216
+        },
+        "planted_20": {
+          "prange": 0.7083,
+          "sa": 0.7917,
+          "walksat": 0.809,
+          "classical_bposd": 0.7639,
+          "cpsat": 0.7674,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.809,
+          "dqi_post_minus_best_classical": -0.2232,
+          "dqi_nopost_minus_best_classical": -0.2299
+        }
+      },
+      {
+        "family": "cLDPC",
+        "name": "Reg-(3,12) LDPC [m=240,n=60]",
+        "m": 240,
+        "n": 60,
+        "rank_B": 60,
+        "alpha": 0.25,
+        "ell": 8,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.644,
+        "dqi_emp_post": 0.5615,
+        "dqi_emp_nopost": 0.557,
+        "P_post": 0.76,
+        "p_k": [
+          1.0,
+          1.0,
+          0.988,
+          0.3,
+          0.052,
+          0.008,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "random_v": {
+          "prange": 0.6708,
+          "sa": 0.7458,
+          "walksat": 0.7375,
+          "classical_bposd": 0.6792,
+          "cpsat": 0.7,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7458,
+          "dqi_post_minus_best_classical": -0.1843,
+          "dqi_nopost_minus_best_classical": -0.1888
+        },
+        "planted_20": {
+          "prange": 0.6667,
+          "sa": 0.7583,
+          "walksat": 0.7417,
+          "classical_bposd": 0.6792,
+          "cpsat": 0.7125,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.7583,
+          "dqi_post_minus_best_classical": -0.1968,
+          "dqi_nopost_minus_best_classical": -0.2013
+        }
+      },
+      {
+        "family": "cLDPC",
+        "name": "Reg-(3,6) LDPC [m=256,n=128]",
+        "m": 256,
+        "n": 128,
+        "rank_B": 128,
+        "alpha": 0.5,
+        "ell": 14,
+        "decoder_mode": "bposd",
+        "dqi_ideal_tridiag": 0.6946,
+        "dqi_emp_post": 0.6569,
+        "dqi_emp_nopost": 0.6479,
+        "P_post": 0.8551,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.992,
+          0.976,
+          0.864,
+          0.712,
+          0.368,
+          0.072,
+          0.016,
+          0.004
+        ],
+        "random_v": {
+          "prange": 0.7793,
+          "sa": 0.8477,
+          "walksat": 0.834,
+          "classical_bposd": 0.8125,
+          "cpsat": 0.7852,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8477,
+          "dqi_post_minus_best_classical": -0.1908,
+          "dqi_nopost_minus_best_classical": -0.1997
+        },
+        "planted_20": {
+          "prange": 0.7734,
+          "sa": 0.8438,
+          "walksat": 0.832,
+          "classical_bposd": 0.8047,
+          "cpsat": 0.793,
+          "cpsat_status": [
+            "FEASIBLE",
+            "FEASIBLE"
+          ],
+          "best_classical": 0.8438,
+          "dqi_post_minus_best_classical": -0.1869,
+          "dqi_nopost_minus_best_classical": -0.1958
+        }
+      }
+    ],
+    "native_fp_opi": [
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_29 [m=28, k=8, ell=4]",
+        "p": 29,
+        "m": 28,
+        "n_vars_fp": 8,
+        "ell": 4,
+        "alpha": 0.286,
+        "dqi_exact": 0.7451,
+        "dqi_semicircle": 0.8374,
+        "prange_2000x": 0.9048,
+        "lagrange_sa": 0.9405,
+        "best_classical": 0.9405,
+        "dqi_vs_best_classical": -0.1954
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_29 [m=28, k=14, ell=7]",
+        "p": 29,
+        "m": 28,
+        "n_vars_fp": 14,
+        "ell": 7,
+        "alpha": 0.5,
+        "dqi_exact": 0.8464,
+        "dqi_semicircle": 0.9241,
+        "prange_2000x": 0.9524,
+        "lagrange_sa": 1.0,
+        "best_classical": 1.0,
+        "dqi_vs_best_classical": -0.1536
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_59 [m=58, k=12, ell=6]",
+        "p": 59,
+        "m": 58,
+        "n_vars_fp": 12,
+        "ell": 6,
+        "alpha": 0.207,
+        "dqi_exact": 0.7307,
+        "dqi_semicircle": 0.7978,
+        "prange_2000x": 0.7989,
+        "lagrange_sa": 0.8276,
+        "best_classical": 0.8276,
+        "dqi_vs_best_classical": -0.0969
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_59 [m=58, k=28, ell=14]",
+        "p": 59,
+        "m": 58,
+        "n_vars_fp": 28,
+        "ell": 14,
+        "alpha": 0.483,
+        "dqi_exact": 0.8716,
+        "dqi_semicircle": 0.9235,
+        "prange_2000x": 0.8966,
+        "lagrange_sa": 0.9253,
+        "best_classical": 0.9253,
+        "dqi_vs_best_classical": -0.0537
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_127 [m=126, k=26, ell=13]",
+        "p": 127,
+        "m": 126,
+        "n_vars_fp": 26,
+        "ell": 13,
+        "alpha": 0.206,
+        "dqi_exact": 0.7569,
+        "dqi_semicircle": 0.8011,
+        "prange_2000x": 0.7275,
+        "lagrange_sa": 0.7698,
+        "best_classical": 0.7698,
+        "dqi_vs_best_classical": -0.0129
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_127 [m=126, k=62, ell=31]",
+        "p": 127,
+        "m": 126,
+        "n_vars_fp": 62,
+        "ell": 31,
+        "alpha": 0.492,
+        "dqi_exact": 0.8965,
+        "dqi_semicircle": 0.9287,
+        "prange_2000x": 0.8519,
+        "lagrange_sa": 0.873,
+        "best_classical": 0.873,
+        "dqi_vs_best_classical": 0.0235
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_257 [m=256, k=52, ell=26]",
+        "p": 257,
+        "m": 256,
+        "n_vars_fp": 52,
+        "ell": 26,
+        "alpha": 0.203,
+        "dqi_exact": 0.771,
+        "dqi_semicircle": 0.8005,
+        "prange_2000x": 0.7031,
+        "lagrange_sa": 0.7135,
+        "best_classical": 0.7135,
+        "dqi_vs_best_classical": 0.0575
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_257 [m=256, k=128, ell=64]",
+        "p": 257,
+        "m": 256,
+        "n_vars_fp": 128,
+        "ell": 64,
+        "alpha": 0.5,
+        "dqi_exact": 0.9114,
+        "dqi_semicircle": 0.932,
+        "prange_2000x": 0.8281,
+        "lagrange_sa": 0.8464,
+        "best_classical": 0.8464,
+        "dqi_vs_best_classical": 0.0651
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_509 [m=508, k=102, ell=51]",
+        "p": 509,
+        "m": 508,
+        "n_vars_fp": 102,
+        "ell": 51,
+        "alpha": 0.201,
+        "dqi_exact": 0.7801,
+        "dqi_semicircle": 0.7997,
+        "prange_2000x": 0.6654,
+        "lagrange_sa": 0.687,
+        "best_classical": 0.687,
+        "dqi_vs_best_classical": 0.0931
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_509 [m=508, k=254, ell=127]",
+        "p": 509,
+        "m": 508,
+        "n_vars_fp": 254,
+        "ell": 127,
+        "alpha": 0.5,
+        "dqi_exact": 0.9191,
+        "dqi_semicircle": 0.9325,
+        "prange_2000x": 0.8022,
+        "lagrange_sa": 0.81,
+        "best_classical": 0.81,
+        "dqi_vs_best_classical": 0.1091
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_1009 [m=1008, k=202, ell=101]",
+        "p": 1009,
+        "m": 1008,
+        "n_vars_fp": 202,
+        "ell": 101,
+        "alpha": 0.2,
+        "dqi_exact": 0.7869,
+        "dqi_semicircle": 0.7999,
+        "prange_2000x": 0.6518,
+        "lagrange_sa": 0.6597,
+        "best_classical": 0.6597,
+        "dqi_vs_best_classical": 0.1272
+      },
+      {
+        "family": "OPI-Fp-RS",
+        "name": "OPI F_1009 [m=1008, k=504, ell=252]",
+        "p": 1009,
+        "m": 1008,
+        "n_vars_fp": 504,
+        "ell": 252,
+        "alpha": 0.5,
+        "dqi_exact": 0.9241,
+        "dqi_semicircle": 0.9328,
+        "prange_2000x": 0.7832,
+        "lagrange_sa": 0.7927,
+        "best_classical": 0.7927,
+        "dqi_vs_best_classical": 0.1314
+      }
+    ],
+    "imperfect_decoding_sensitivity": [
+      {
+        "label": "BCH[63,36,11] (dense cyclic, ell_alg=5)",
+        "m": 63,
+        "n": 27,
+        "ell_max": 6,
+        "ell_alg": 5,
+        "sat_exact_alg": 0.7044,
+        "sat_ideal_ell_max": 0.729,
+        "sat_bposd_mode1_post": 0.6258,
+        "P_post_mode1": 0.6728,
+        "sat_bposd_mode1_w_tridiag": 0.6051,
+        "P_post_w_tridiag": 0.2786,
+        "sat_bposd_mode2_nopost": 0.6054,
+        "sat_bposd_mode2_w_tridiag": 0.5336,
+        "p_k": [
+          1.0,
+          1.0,
+          0.8367,
+          0.5367,
+          0.28,
+          0.13,
+          0.0567
+        ],
+        "q_post_k": [
+          1.0,
+          0.8367,
+          0.46,
+          0.1767,
+          0.0667,
+          0.0167
+        ],
+        "q_res_k": [
+          1.0,
+          0.8367,
+          0.4633,
+          0.1867,
+          0.08,
+          0.0567
+        ]
+      },
+      {
+        "label": "BCH[127,64,21] (dense cyclic, ell_alg=10)",
+        "m": 127,
+        "n": 63,
+        "ell_max": 10,
+        "ell_alg": 10,
+        "sat_exact_alg": 0.7235,
+        "sat_ideal_ell_max": 0.7235,
+        "sat_bposd_mode1_post": 0.6041,
+        "P_post_mode1": 0.2184,
+        "sat_bposd_mode1_w_tridiag": 0.5842,
+        "P_post_w_tridiag": 0.0616,
+        "sat_bposd_mode2_nopost": 0.5795,
+        "sat_bposd_mode2_w_tridiag": 0.5196,
+        "p_k": [
+          1.0,
+          1.0,
+          0.87,
+          0.58,
+          0.3667,
+          0.2533,
+          0.13,
+          0.08,
+          0.0233,
+          0.0167,
+          0.0133
+        ],
+        "q_post_k": [
+          1.0,
+          0.87,
+          0.5333,
+          0.2833,
+          0.1967,
+          0.0733,
+          0.0433,
+          0.0067,
+          0.0067,
+          0.01
+        ],
+        "q_res_k": [
+          1.0,
+          0.87,
+          0.5467,
+          0.3233,
+          0.2533,
+          0.1433,
+          0.1,
+          0.08,
+          0.0733,
+          0.0633
+        ]
+      },
+      {
+        "label": "RM(2,6) [64,22,16] (dense RM, ell_alg=7)",
+        "m": 64,
+        "n": 42,
+        "ell_max": 7,
+        "ell_alg": 7,
+        "sat_exact_alg": 0.7494,
+        "sat_ideal_ell_max": 0.7494,
+        "sat_bposd_mode1_post": 0.6798,
+        "P_post_mode1": 0.6911,
+        "sat_bposd_mode1_w_tridiag": 0.6761,
+        "P_post_w_tridiag": 0.6349,
+        "sat_bposd_mode2_nopost": 0.6334,
+        "sat_bposd_mode2_w_tridiag": 0.6127,
+        "p_k": [
+          1.0,
+          0.4531,
+          0.9,
+          0.8333,
+          0.7567,
+          0.6733,
+          0.54,
+          0.4233
+        ],
+        "q_post_k": [
+          0.4531,
+          0.3633,
+          0.7467,
+          0.6633,
+          0.56,
+          0.3767,
+          0.2933
+        ],
+        "q_res_k": [
+          0.4531,
+          0.3633,
+          0.7467,
+          0.6633,
+          0.5633,
+          0.38,
+          0.3
+        ]
+      },
+      {
+        "label": "Gross-qLDPC[[144,12,12]] H_X (w_stab=6!)",
+        "m": 144,
+        "n": 72,
+        "ell_max": 5,
+        "ell_alg": 2,
+        "sat_exact_alg": 0.572,
+        "sat_ideal_ell_max": 0.6371,
+        "sat_bposd_mode1_post": 0.634,
+        "P_post_mode1": 0.9721,
+        "sat_bposd_mode1_w_tridiag": 0.6339,
+        "P_post_w_tridiag": 0.9716,
+        "sat_bposd_mode2_nopost": 0.6306,
+        "sat_bposd_mode2_w_tridiag": 0.6301,
+        "p_k": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          0.9733,
+          0.8867
+        ],
+        "q_post_k": [
+          1.0,
+          1.0,
+          1.0,
+          0.97,
+          0.8833
+        ],
+        "q_res_k": [
+          1.0,
+          1.0,
+          1.0,
+          0.97,
+          0.8833
+        ]
+      },
+      {
+        "label": "Reg-(3,6) cLDPC [m=128,n=64] (girth>=6)",
+        "m": 128,
+        "n": 64,
+        "ell_max": 12,
+        "ell_alg": null,
+        "sat_exact_alg": null,
+        "sat_ideal_ell_max": 0.7471,
+        "sat_bposd_mode1_post": 0.6456,
+        "P_post_mode1": 0.8781,
+        "sat_bposd_mode1_w_tridiag": 0.5457,
+        "P_post_w_tridiag": 0.0442,
+        "sat_bposd_mode2_nopost": 0.6373,
+        "sat_bposd_mode2_w_tridiag": 0.502,
+        "p_k": [
+          1.0,
+          1.0,
+          0.9967,
+          1.0,
+          0.99,
+          0.8067,
+          0.38,
+          0.11,
+          0.05,
+          0.0367,
+          0.0167,
+          0.0133,
+          0.0
+        ],
+        "q_post_k": [
+          1.0,
+          0.9967,
+          1.0,
+          0.9867,
+          0.8,
+          0.3567,
+          0.0433,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "q_res_k": [
+          1.0,
+          0.9967,
+          1.0,
+          0.9867,
+          0.8,
+          0.3567,
+          0.0467,
+          0.01,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "label": "Reg-(3,12) cLDPC [m=240,n=60] (girth>=6)",
+        "m": 240,
+        "n": 60,
+        "ell_max": 10,
+        "ell_alg": null,
+        "sat_exact_alg": null,
+        "sat_ideal_ell_max": 0.6649,
+        "sat_bposd_mode1_post": 0.5611,
+        "P_post_mode1": 0.781,
+        "sat_bposd_mode1_w_tridiag": 0.5125,
+        "P_post_w_tridiag": 0.0037,
+        "sat_bposd_mode2_nopost": 0.5565,
+        "sat_bposd_mode2_w_tridiag": 0.5,
+        "p_k": [
+          1.0,
+          1.0,
+          0.9767,
+          0.2833,
+          0.06,
+          0.0067,
+          0.0067,
+          0.0,
+          0.0033,
+          0.0,
+          0.0
+        ],
+        "q_post_k": [
+          1.0,
+          0.9767,
+          0.2833,
+          0.0167,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "q_res_k": [
+          1.0,
+          0.9767,
+          0.2833,
+          0.0167,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "supplementary_checks": {
+    "gross_deep_ell14": {
+      "p_k": [
+        1.0,
+        1.0,
+        1.0,
+        0.9967,
+        0.9533,
+        0.8967,
+        0.56,
+        0.1733,
+        0.0367,
+        0.0267,
+        0.0067,
+        0.0033,
+        0.0,
+        0.0033,
+        0.0
+      ],
+      "q_post_k": [
+        1.0,
+        1.0,
+        0.9967,
+        0.9467,
+        0.8933,
+        0.5367,
+        0.1467,
+        0.01,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q_res_k": [
+        1.0,
+        1.0,
+        0.9967,
+        0.9467,
+        0.8933,
+        0.54,
+        0.1467,
+        0.0133,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sat_ideal_14": 0.7549,
+      "sat_mode1_post": 0.644,
+      "P_post": 0.8437,
+      "sat_mode2_nopost": 0.6331
+    },
+    "overconstrained_bch255": [
+      {
+        "name": "BCH[255,223,d>=9]",
+        "m": 255,
+        "n": 32,
+        "ell": 4,
+        "alpha": 0.1255,
+        "dqi": 0.5891,
+        "prange": 0.5922,
+        "sa": 0.6392,
+        "walksat": 0.6549,
+        "bposd": 0.5686,
+        "cpsat": 0.6549,
+        "gap": -0.0658
+      },
+      {
+        "name": "BCH[255,207,d>=13]",
+        "m": 255,
+        "n": 48,
+        "ell": 6,
+        "alpha": 0.1882,
+        "dqi": 0.6165,
+        "prange": 0.6275,
+        "sa": 0.6275,
+        "walksat": 0.6745,
+        "bposd": 0.6588,
+        "cpsat": 0.698,
+        "gap": -0.0815
+      },
+      {
+        "name": "BCH[255,187,d>=19]",
+        "m": 255,
+        "n": 68,
+        "ell": 9,
+        "alpha": 0.2667,
+        "dqi": 0.6502,
+        "prange": 0.6824,
+        "sa": 0.6353,
+        "walksat": 0.698,
+        "bposd": 0.698,
+        "cpsat": 0.698,
+        "gap": -0.0478
+      },
+      {
+        "name": "BCH[255,171,d>=23]",
+        "m": 255,
+        "n": 84,
+        "ell": 11,
+        "alpha": 0.3294,
+        "dqi": 0.6694,
+        "prange": 0.7137,
+        "sa": 0.6275,
+        "walksat": 0.7137,
+        "bposd": 0.7216,
+        "cpsat": 0.7294,
+        "gap": -0.06
+      },
+      {
+        "name": "BCH[255,147,d>=29]",
+        "m": 255,
+        "n": 108,
+        "ell": 14,
+        "alpha": 0.4235,
+        "dqi": 0.695,
+        "prange": 0.7333,
+        "sa": 0.6392,
+        "walksat": 0.7725,
+        "bposd": 0.7725,
+        "cpsat": 0.7647,
+        "gap": -0.0776
+      }
+    ]
+  },
+  "ibm_kingston_blueprint": {
+    "circuit_name": "dqi_rm13_kingston",
+    "code": "RM(1,3) [8, 4, 4] Extended Hamming (self-dual)",
+    "m": 8,
+    "n": 4,
+    "d_perp": 4,
+    "ell": 1,
+    "v_target": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "opt_sat_frac": 0.875,
+    "num_qubits": 16,
+    "native_isa_counts": {
+      "cz": 93,
+      "sx": 169,
+      "x": 0,
+      "rz": 285
+    },
+    "logical_cz_depth": 54,
+    "heavy_hex_routing": {
+      "logical_cz": 93,
+      "heavy_hex_swaps": 99,
+      "routed_cz_total": 390,
+      "routed_cz_depth": 225
+    },
+    "exact_verification": {
+      "analytic_sat": 0.6767766952966369,
+      "gate_sv_sat": 0.6767766952966564,
+      "abs_error": 1.9539925233402755e-14,
+      "ancilla_clean_prob": 1.0000000000000289
+    },
+    "heron_r2_noise_sweep_logical": [
+      {
+        "p_2q": 0.0,
+        "p_1q": 0.0,
+        "p_ro": 0.0,
+        "sat_raw": 0.676777,
+        "sat_post": 0.676777,
+        "P_post": 1.0,
+        "advantage_raw_vs_random": 0.176777,
+        "advantage_post_vs_random": 0.176777
+      },
+      {
+        "p_2q": 0.001,
+        "p_1q": 0.00015,
+        "p_ro": 0.005,
+        "sat_raw": 0.657658,
+        "sat_post": 0.666438,
+        "P_post": 0.886867,
+        "advantage_raw_vs_random": 0.157658,
+        "advantage_post_vs_random": 0.166438
+      },
+      {
+        "p_2q": 0.0025,
+        "p_1q": 0.00025,
+        "p_ro": 0.01,
+        "sat_raw": 0.63595,
+        "sat_post": 0.656804,
+        "P_post": 0.739433,
+        "advantage_raw_vs_random": 0.13595,
+        "advantage_post_vs_random": 0.156804
+      },
+      {
+        "p_2q": 0.005,
+        "p_1q": 0.0005,
+        "p_ro": 0.015,
+        "sat_raw": 0.611992,
+        "sat_post": 0.648288,
+        "P_post": 0.583633,
+        "advantage_raw_vs_random": 0.111992,
+        "advantage_post_vs_random": 0.148288
+      },
+      {
+        "p_2q": 0.01,
+        "p_1q": 0.001,
+        "p_ro": 0.02,
+        "sat_raw": 0.576942,
+        "sat_post": 0.619945,
+        "P_post": 0.361,
+        "advantage_raw_vs_random": 0.076942,
+        "advantage_post_vs_random": 0.119945
+      }
+    ],
+    "heron_r2_noise_sweep_routed": [
+      {
+        "p_2q": 0.006290322580645161,
+        "p_1q": 0.0008387096774193549,
+        "p_ro": 0.008,
+        "sat_raw": 0.591767,
+        "sat_post": 0.632873,
+        "P_post": 0.5726,
+        "advantage_raw_vs_random": 0.091767,
+        "advantage_post_vs_random": 0.132873,
+        "p_2q_hw": 0.0015,
+        "p_2q_eff_routed": 0.00629
+      },
+      {
+        "p_2q": 0.010483870967741934,
+        "p_1q": 0.0010483870967741935,
+        "p_ro": 0.01,
+        "sat_raw": 0.575758,
+        "sat_post": 0.62507,
+        "P_post": 0.474233,
+        "advantage_raw_vs_random": 0.075758,
+        "advantage_post_vs_random": 0.12507,
+        "p_2q_hw": 0.0025,
+        "p_2q_eff_routed": 0.010484
+      },
+      {
+        "p_2q": 0.016774193548387096,
+        "p_1q": 0.0016774193548387097,
+        "p_ro": 0.015,
+        "sat_raw": 0.530933,
+        "sat_post": 0.576684,
+        "P_post": 0.241467,
+        "advantage_raw_vs_random": 0.030933,
+        "advantage_post_vs_random": 0.076684,
+        "p_2q_hw": 0.004,
+        "p_2q_eff_routed": 0.016774
+      }
+    ],
+    "qasm3_file": "dqi_rm13_kingston.qasm"
+  }
+}

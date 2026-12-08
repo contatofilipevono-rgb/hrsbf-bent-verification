@@ -1,0 +1,130 @@
+{
+  "circuit_name": "dqi_rm13_kingston",
+  "code": "RM(1,3) [8, 4, 4] Extended Hamming (self-dual)",
+  "m": 8,
+  "n": 4,
+  "d_perp": 4,
+  "ell": 1,
+  "v_target": [
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+  ],
+  "opt_sat_frac": 0.875,
+  "num_qubits": 16,
+  "native_isa_counts": {
+    "cz": 93,
+    "sx": 169,
+    "x": 0,
+    "rz": 285
+  },
+  "logical_cz_depth": 54,
+  "heavy_hex_routing": {
+    "logical_cz": 93,
+    "heavy_hex_swaps": 99,
+    "routed_cz_total": 390,
+    "routed_cz_depth": 225
+  },
+  "exact_verification": {
+    "analytic_sat": 0.6767766952966369,
+    "gate_sv_sat": 0.6767766952966564,
+    "abs_error": 1.9539925233402755e-14,
+    "ancilla_clean_prob": 1.0000000000000289
+  },
+  "heron_r2_noise_sweep_logical": [
+    {
+      "p_2q": 0.0,
+      "p_1q": 0.0,
+      "p_ro": 0.0,
+      "sat_raw": 0.676777,
+      "sat_post": 0.676777,
+      "P_post": 1.0,
+      "advantage_raw_vs_random": 0.176777,
+      "advantage_post_vs_random": 0.176777
+    },
+    {
+      "p_2q": 0.001,
+      "p_1q": 0.00015,
+      "p_ro": 0.005,
+      "sat_raw": 0.657658,
+      "sat_post": 0.666438,
+      "P_post": 0.886867,
+      "advantage_raw_vs_random": 0.157658,
+      "advantage_post_vs_random": 0.166438
+    },
+    {
+      "p_2q": 0.0025,
+      "p_1q": 0.00025,
+      "p_ro": 0.01,
+      "sat_raw": 0.63595,
+      "sat_post": 0.656804,
+      "P_post": 0.739433,
+      "advantage_raw_vs_random": 0.13595,
+      "advantage_post_vs_random": 0.156804
+    },
+    {
+      "p_2q": 0.005,
+      "p_1q": 0.0005,
+      "p_ro": 0.015,
+      "sat_raw": 0.611992,
+      "sat_post": 0.648288,
+      "P_post": 0.583633,
+      "advantage_raw_vs_random": 0.111992,
+      "advantage_post_vs_random": 0.148288
+    },
+    {
+      "p_2q": 0.01,
+      "p_1q": 0.001,
+      "p_ro": 0.02,
+      "sat_raw": 0.576942,
+      "sat_post": 0.619945,
+      "P_post": 0.361,
+      "advantage_raw_vs_random": 0.076942,
+      "advantage_post_vs_random": 0.119945
+    }
+  ],
+  "heron_r2_noise_sweep_routed": [
+    {
+      "p_2q": 0.006290322580645161,
+      "p_1q": 0.0008387096774193549,
+      "p_ro": 0.008,
+      "sat_raw": 0.591767,
+      "sat_post": 0.632873,
+      "P_post": 0.5726,
+      "advantage_raw_vs_random": 0.091767,
+      "advantage_post_vs_random": 0.132873,
+      "p_2q_hw": 0.0015,
+      "p_2q_eff_routed": 0.00629
+    },
+    {
+      "p_2q": 0.010483870967741934,
+      "p_1q": 0.0010483870967741935,
+      "p_ro": 0.01,
+      "sat_raw": 0.575758,
+      "sat_post": 0.62507,
+      "P_post": 0.474233,
+      "advantage_raw_vs_random": 0.075758,
+      "advantage_post_vs_random": 0.12507,
+      "p_2q_hw": 0.0025,
+      "p_2q_eff_routed": 0.010484
+    },
+    {
+      "p_2q": 0.016774193548387096,
+      "p_1q": 0.0016774193548387097,
+      "p_ro": 0.015,
+      "sat_raw": 0.530933,
+      "sat_post": 0.576684,
+      "P_post": 0.241467,
+      "advantage_raw_vs_random": 0.030933,
+      "advantage_post_vs_random": 0.076684,
+      "p_2q_hw": 0.004,
+      "p_2q_eff_routed": 0.016774
+    }
+  ],
+  "qasm3_file": "dqi_rm13_kingston.qasm"
+}
