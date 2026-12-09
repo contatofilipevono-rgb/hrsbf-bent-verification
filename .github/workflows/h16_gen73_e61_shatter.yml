@@ -1,0 +1,27 @@
+name: H16 Gen 73 e=61 beta 8-Leaf Shatter + Gamma {3,35,61} Census
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen73:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Run Gen 73 e=61 Shatter & Gamma Census
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen73_e61_beta_shatter_probe.py 2>&1 | tee gen73_e61_shatter.log
+      - name: Upload Gen 73 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen73-e61-shatter
+          path: |
+            gen73_e61_shatter.log
+            cert_gen73_e61_shatter.json
