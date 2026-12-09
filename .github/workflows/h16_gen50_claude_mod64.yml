@@ -1,0 +1,26 @@
+name: H16 Gen 50 - Claude's Mod-64 Cubics Zero-Trust Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen50_mod64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        run: python3 -m pip install --quiet numpy python-sat
+      - name: Run Gen 50 Claude Mod-64 Cubics Test
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen50_claude_mod64_cubics.py 2>&1 | tee gen50_claude_mod64.log
+      - name: Upload Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen50-claude-mod64
+          path: |
+            cert_gen50_claude_mod64.json
+            gen50_claude_mod64.log
