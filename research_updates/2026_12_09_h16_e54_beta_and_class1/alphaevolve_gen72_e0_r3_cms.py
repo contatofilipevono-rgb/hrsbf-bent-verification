@@ -28,6 +28,37 @@ sys.path[:0] = [str(_HERE)]
 import alphaevolve_gen68_e0_cms_xor as g68
 
 
+def rref_nullspace_exact(rows, n_vars):
+    piv = {}
+    for r in rows:
+        v = r
+        while v:
+            p = v.bit_length() - 1
+            if p in piv:
+                v ^= piv[p]
+            else:
+                piv[p] = v
+                break
+    # Full bottom-up back-reduction so every pivot row has 0 in all other pivot columns!
+    for p in sorted(piv.keys()):
+        for kp in list(piv.keys()):
+            if kp > p and ((piv[kp] >> p) & 1):
+                piv[kp] ^= piv[p]
+    piv_cols = set(piv.keys())
+    free_cols = [c for c in range(n_vars) if c not in piv_cols]
+    basis = []
+    for fc in free_cols:
+        vec = 1 << fc
+        for pc, prow in piv.items():
+            if (prow >> fc) & 1:
+                vec |= (1 << pc)
+        basis.append(vec)
+    for vec in basis:
+        for r in rows:
+            assert ((r & vec).bit_count() & 1) == 0
+    return basis
+
+
 def build_L0_mod_H():
     orbits, L0_basis, z_reps, _ = g68.build_L0_system()
     expansions = [g68.expand_orbit_antipodal(orb) for orb in orbits]
@@ -50,7 +81,7 @@ def build_L0_mod_H():
             pair_zm_104[key] = m104
 
     # H = kernel of ALL (um, zm) with du in {1, 2} inside L0 (should have dim 10!)
-    H_basis_104 = g68.rref_nullspace_f2(list(pair_zm_104.values()), 104)
+    H_basis_104 = rref_nullspace_exact(list(pair_zm_104.values()), 104)
     assert len(H_basis_104) == 10, f"Expected dim(H)=10, got {len(H_basis_104)}"
 
     # Pick 94 pivot coordinates of L0/H by taking a complement of H_basis_104 in F_2^104!
