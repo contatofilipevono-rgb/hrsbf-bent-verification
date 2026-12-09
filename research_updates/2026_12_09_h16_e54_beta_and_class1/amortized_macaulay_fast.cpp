@@ -291,15 +291,18 @@ struct Deg2Sys {
                 if (ins3(std::move(v))) return true;
             }
         }
-        // Check if any new linear eqs dropped into piv3_col[1..D]!
-        for (int c = 1; c <= D; ++c) {
+        // Copy back ALL new deg<=2 eqs (both new linears AND new quadratics!) from piv3_col[1..n_cols2-1]!
+        int added_le2 = 0;
+        for (int c = 1; c < n_cols2; ++c) {
             if (piv3_col[c] >= 0 && piv_col[c] < 0) {
                 BitRow v(nw2);
                 for (size_t wi = 0; wi < nw2; ++wi) v.w[wi] = piv3_vec[piv3_col[c]].w[wi];
                 insert(std::move(v));
+                added_le2++;
+                if (is_unsat()) return true;
             }
         }
-        return is_unsat();
+        return is_unsat() || (added_le2 > 0);
     }
 };
 
@@ -579,9 +582,10 @@ int main(int argc, char** argv) {
         if (sys.count_quad() >= 3 * sys.D) {
             for (int iter = 0; iter < 15 && !sys.is_unsat(); ++iter) {
                 int qcap = (sys.D <= 52) ? 450 : 140;
-                if (sys.try_quad_xl3_close(qcap)) break;
-                if (sys.count_lin() == 0) break;
+                bool progressed = sys.try_quad_xl3_close(qcap);
+                if (sys.is_unsat()) break;
                 while (!sys.is_unsat() && sys.count_lin() > 0) sys = sys.substitute_linears();
+                if (!progressed && sys.count_lin() == 0) break;
             }
             if (sys.is_unsat()) {
                 unsat_qxl3++;
