@@ -117,7 +117,7 @@ def _worker_close_s9_xl3(task):
         if res_xl3["status"] == "UNSAT" and res_xl3.get("proof_verified"):
             return {
                 "root": z_int, "closed": True, "closed_by": "xl3_verified_proof",
-                "xl3_proof_sha256": res_xl3["proof_sha256"],
+                "xl3_proof_sha256": res_xl3.get("proof_sha256", ""),
                 "time_s": round(time.perf_counter() - t0, 3),
             }
     return {"root": z_int, "closed": False, "sig": sig, "time_s": round(time.perf_counter() - t0, 3)}
