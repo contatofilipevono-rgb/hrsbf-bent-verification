@@ -16,6 +16,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 #include <unordered_map>
 #include <vector>
 #ifdef _OPENMP
@@ -308,8 +309,12 @@ struct Deg2Sys {
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <parent.bin>\n";
+        std::cerr << "Usage: " << argv[0] << " <parent.bin> [--no-qxl3]\n";
         return 1;
+    }
+    bool do_qxl3 = true;
+    for (int ai = 2; ai < argc; ++ai) {
+        if (std::string(argv[ai]) == "--no-qxl3") do_qxl3 = false;
     }
     auto t_start = std::chrono::steady_clock::now();
     FILE* f = fopen(argv[1], "rb");
@@ -579,7 +584,7 @@ int main(int argc, char** argv) {
         }
 
         // If super-overdetermined (e.g. q >= 3 * D), run quad-only XL3 + linear cascade to 1=0!
-        if (sys.count_quad() >= 3 * sys.D) {
+        if (do_qxl3 && sys.count_quad() >= 3 * sys.D) {
             for (int iter = 0; iter < 15 && !sys.is_unsat(); ++iter) {
                 int qcap = (sys.D <= 52) ? 450 : 140;
                 bool progressed = sys.try_quad_xl3_close(qcap);

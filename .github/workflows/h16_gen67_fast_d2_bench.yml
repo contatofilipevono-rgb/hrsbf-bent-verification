@@ -1,0 +1,51 @@
+name: H16 Gen 67 Fast Parallel + C++ Amortized Class I Closer
+
+on:
+  workflow_dispatch:
+    inputs:
+      e_val:
+        description: "Fiber e (1, 11, 33, 43)"
+        required: false
+        default: "43"
+      d0:
+        description: "D0 root"
+        required: false
+        default: "0"
+      d1:
+        description: "D1 root"
+        required: false
+        default: "8"
+      d2:
+        description: "D2 root (-1 for all)"
+        required: false
+        default: "5"
+
+jobs:
+  gen67:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Run Gen 67 Fast Closer
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen67_fast_class1_closer.py \
+            --e ${{ github.event.inputs.e_val || '43' }} \
+            --d0 ${{ github.event.inputs.d0 || '0' }} \
+            --d1 ${{ github.event.inputs.d1 || '8' }} \
+            --d2 ${{ github.event.inputs.d2 || '5' }} \
+            --workers 4 \
+            --deadline-s 2200 \
+            --out cert_gen67_fast_class1.json 2>&1 | tee gen67_fast_class1.log
+      - name: Upload Gen 67 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen67-fast-class1
+          path: |
+            gen67_fast_class1.log
+            cert_gen67_fast_class1.json
