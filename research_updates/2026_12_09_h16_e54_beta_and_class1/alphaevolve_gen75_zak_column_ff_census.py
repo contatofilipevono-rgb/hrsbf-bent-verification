@@ -34,6 +34,7 @@ import json
 import sys
 import time
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 import numpy as np
 
@@ -56,7 +57,25 @@ sys.path[:0] = [
 ]
 
 import verify_gen29_m9 as h
-import alphaevolve_gen68_e0_cms_xor as g68
+
+
+def build_116_orbits():
+    seen = set()
+    orbits = []
+    for comb in combinations(range(16), 4):
+        m = sum(1 << i for i in comb)
+        if m in seen:
+            continue
+        orb = []
+        cur = m
+        for _ in range(16):
+            if cur not in seen:
+                seen.add(cur)
+                orb.append(cur)
+            cur = ((cur << 1) | (cur >> 15)) & 0xFFFF
+        orbits.append(orb)
+    assert len(orbits) == 116
+    return orbits
 
 
 def rot8_right(u):
@@ -102,7 +121,7 @@ def verify_convention_against_real_rotS():
     # Build random RotS quartic truth table on 2^16
     idx = np.arange(65536, dtype=np.uint16)
     tt = np.zeros(65536, dtype=np.uint8)
-    orbs = g68.build_116_orbits()
+    orbs = build_116_orbits()
     for k in range(116):
         if rng.integers(0, 2):
             for m in orbs[k]:
