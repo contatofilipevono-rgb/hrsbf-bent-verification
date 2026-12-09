@@ -607,10 +607,19 @@ int main(int argc, char** argv) {
     printf("{\"D_act\":%d,\"D_free\":%d,\"n_q\":%d,\"n_c\":%d,\"n_leaves\":%d,\"ker_top\":%zu,"
            "\"m_top_s\":%.4f,\"spec_total_s\":%.4f,\"cpp_total_s\":%.4f,"
            "\"unsat_total\":%d,\"unsat_r1\":%d,\"unsat_lin\":%d,\"unsat_qxl3\":%d,"
-           "\"surv\":%d,\"sample_surv_D\":%d,\"sample_surv_Q\":%d}\n",
+           "\"surv\":%d,\"sample_surv_D\":%d,\"sample_surv_Q\":%d,\"surv_roots\":[",
            D_act, D_free, n_q, n_c, n_leaves, kernel_combs.size(),
            t_top_s, t_spec_s, t_tot_s,
            total_unsat, unsat_r1, unsat_lin, unsat_qxl3,
            n_leaves - total_unsat, first_surv_D, first_surv_Q);
+    bool first_p = true;
+    for (int i = 0; i < n_leaves; ++i) {
+        if (surv_D[i] >= 0) {
+            if (!first_p) printf(",");
+            printf("%u", z_roots[i]);
+            first_p = false;
+        }
+    }
+    printf("]}\n");
     return 0;
 }

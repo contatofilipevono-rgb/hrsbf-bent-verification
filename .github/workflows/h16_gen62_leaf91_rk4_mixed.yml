@@ -1,0 +1,35 @@
+name: H16 Gen 62 - B1_11 leaf91 Symplectic RK4 Split & Mixed-Block 7560 Rank
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen62:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy python-sat
+      - name: Run Gen 62 (leaf91 Symplectic RK4 + Mixed-Block 7560)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen62_leaf91_rk4_and_mixed7560.py 2>&1 | tee gen62_leaf91_rk4_mixed.log
+      - name: Upload Gen 62 results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gen62-leaf91-rk4-mixed
+          path: |
+            gen62_leaf91_rk4_mixed.log
+            cert_gen62_leaf91_rk4_mixed.json
