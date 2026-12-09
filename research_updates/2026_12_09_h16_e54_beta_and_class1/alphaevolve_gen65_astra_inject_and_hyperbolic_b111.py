@@ -122,10 +122,9 @@ def main():
     sr_b1, chg_b1 = s60.inject_psets_into_s9(sr_leaf91, ps_b1, lib9, tbl1)
     print(f"\n  *** [B1_11 leaf91 + Astra 8 polys] chg={chg_b1} -> sig={ssig.state_sig(sr_b1)} ***", flush=True)
 
-    tw_z2 = engine.extract_full_tower(sr_b1, tbl1, lib_fast, verify_zt=True)
-    lf_z2 = next(l for l in reversed(tw_z2["levels"]) if l["q_mons"] and l["z_dim"])
-    z2_roots = engine.enumerate_z_roots_c(lib_fast, lf_z2["z_dim"], lf_z2["q_mons"])
-    print(f"  [B1_11 Z_2] z_dim={lf_z2['z_dim']}, roots={z2_roots}", flush=True)
+    _, bt_z2 = g44.pick_best_branching_subtower(sr_b1, tbl1, lib_fast)
+    z2_roots = bt_z2["roots"]
+    print(f"  [B1_11 Z_2] mode={bt_z2['mode']} z_dim={bt_z2['z_dim']}, roots={z2_roots}", flush=True)
 
     # Check all 3 roots of Z_2 and run 128-slice hyperbolic Z_14 on the one with q=22!
     best_r = None
@@ -133,7 +132,7 @@ def main():
     best_lf14 = None
     best_tw14 = None
     for r2 in z2_roots:
-        eqs2 = engine.point_to_extra_lin_eqs(r2, lf_z2["z_dim"], lf_z2["P_proj"], tw_z2["f_act"])
+        eqs2 = engine.point_to_extra_lin_eqs(r2, bt_z2["z_dim"], bt_z2["P_proj"], bt_z2["f_act"])
         sr_r2 = s9.run_branch_cascade(lib9, sr_b1["_buf"], sr_b1["_quad_ids"], sr_b1["_cub_ids"], sr_b1["_lin_pivs"], eqs2, tbl1, max_xl_rounds=80, verify_subst=False)
         tw14 = engine.extract_full_tower(sr_r2, tbl1, lib_fast, verify_zt=True)
         lf14 = next((l for l in reversed(tw14["levels"]) if l["q_mons"] and l["z_dim"]), None)
