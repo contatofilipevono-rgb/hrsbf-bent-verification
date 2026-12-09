@@ -1,0 +1,48 @@
+name: H16 Gen 44 - RK2-First L2/L3 Tower Closure (B0_00 Type B + B0_11 Class I gamma)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  close_rk2_l3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cell: B0_00, e: 3 }
+          - { cell: B0_00, e: 21 }
+          - { cell: B0_00, e: 29 }
+          - { cell: B0_00, e: 31 }
+          - { cell: B0_00, e: 35 }
+          - { cell: B0_00, e: 53 }
+          - { cell: B0_00, e: 61 }
+          - { cell: B0_00, e: 63 }
+          - { cell: B0_11, e: 1 }
+          - { cell: B0_11, e: 11 }
+          - { cell: B0_11, e: 33 }
+          - { cell: B0_11, e: 43 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python & build tools
+        run: |
+          python3 -m pip install --quiet numpy python-sat
+      - name: Run Gen 44 RK2-First L2/L3 Closure on ${{ matrix.cell }} e=${{ matrix.e }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen44_rk2_l3_close.py \
+            --cell ${{ matrix.cell }} \
+            --e ${{ matrix.e }} \
+            --workers 4 \
+            --deadline-s 2700 \
+            --out-json cert_gen44_${{ matrix.cell }}_e${{ matrix.e }}.json 2>&1 | tee gen44_${{ matrix.cell }}_e${{ matrix.e }}.log
+      - name: Upload Certificate & Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen44-${{ matrix.cell }}-e${{ matrix.e }}
+          path: |
+            cert_gen44_${{ matrix.cell }}_e${{ matrix.e }}.json
+            gen44_${{ matrix.cell }}_e${{ matrix.e }}.log
