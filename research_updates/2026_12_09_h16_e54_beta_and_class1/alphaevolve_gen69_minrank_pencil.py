@@ -38,6 +38,7 @@ sys.path[:0] = [
 
 import verify_gen29_m9 as h
 import audit_profile_and_overlap as apo
+import b111_census as bc
 import SOLVE_B111_B011_POISSON_ALGEBRA as spois
 import alphaevolve_gen28_fast_close_e54 as engine
 import alphaevolve_gen44_rk2_l3_close as g44
@@ -110,24 +111,32 @@ def main():
     out = {"targets": []}
 
     # 1. B1_11 leaf91 (m=54, k=41, n=30 -> t=2, 2M trials!)
-    env_b1 = spois.build_cell_root_sound("B1_11", libs)
-    tbl = env_b1["tbl"]
-    sr_b1 = spois.fix_a14_fiber(env_b1, 1, lib9)
-    cb1, orig1 = env_b1["cb111"], env_b1["origin111"]
-    m9_mask = h.mask([1, 9, 15, 28])
-    ps_m9 = {1 << i for i, v in enumerate(cb1) if (v & m9_mask).bit_count() & 1} | ({0} if (orig1 & m9_mask).bit_count() & 1 else set())
-    sr_b1, _ = s60.inject_psets_into_s9(sr_b1, [ps_m9], lib9, tbl)
-    _, _, alpha_rows = apo.profiles()
-    b1_t = {z: (int(alpha_rows[0, ci]) // 16) & 1 for ci, z in enumerate(h.reps[1:], start=1)}
-    sr_b1, _ = g44.inject_mod32_quads(sr_b1, env_b1, b1_t, lib9)
-    for target_r in (1, 4):
-        _, bt = g44.pick_best_branching_subtower(sr_b1, tbl, lib_fast)
-        use_r = target_r if target_r in bt["roots"] else bt["roots"][0]
-        eqs = engine.point_to_extra_lin_eqs(use_r, bt["z_dim"], bt["P_proj"], bt["f_act"])
-        sr_b1 = s9.run_branch_cascade(lib9, sr_b1["_buf"], sr_b1["_quad_ids"], sr_b1["_cub_ids"], sr_b1["_lin_pivs"], eqs, tbl, max_xl_rounds=80, verify_subst=False)
+    Path("gen35").mkdir(exist_ok=True)
+    patterns = bc.audited_profiles()
+    env1 = spois.build_cell_root_sound("B1_11", libs)
+    root1, tbl = env1["root"], env1["tbl"]
+    start1, direct1 = env1["origin111"], env1["cb111"]
+    value, form = bc.symmetry(1, "label")
+    extra = [(h.mapv(direct1, f), h.dot(f, value ^ start1)) for f in env1["a14_forms"]]
+    extra.append((h.mapv(direct1, form), h.dot(form, start1)))
+    st = s9.run_branch_cascade(lib9, root1["_buf"], root1["_quad_ids"], root1["_cub_ids"], root1["_lin_pivs"], extra, tbl, max_xl_rounds=25, verify_subst=True)
+    act = sorted(set(range(111)) - st["_lin_pivs"].keys())
+    _, _, y, dx = s60.build_affine_tt_basis(env1["o_tt_111"], env1["b_tt_111"], st["_lin_pivs"], act)
+    _, _, common, _ = bc.conditions(start1 ^ h.xor_selected(direct1, y), [h.xor_selected(direct1, v) for v in dx], act, patterns)
+    known = [s9.row_to_pset(st["_buf"], idx, tbl) for idx in st["_quad_ids"]]
+    sr_r1, _ = s60.inject_psets_into_s9(st, [common[i] for i in bc.rank_basis(common, known)], lib9, tbl)
+    tw1 = engine.extract_full_tower(sr_r1, tbl, lib_fast, verify_zt=True)
+    lf1 = next(l for l in reversed(tw1["levels"]) if l["q_mons"] and l["z_dim"])
+    sr_z3 = s9.run_branch_cascade(lib9, sr_r1["_buf"], sr_r1["_quad_ids"], sr_r1["_cub_ids"], sr_r1["_lin_pivs"],
+                                  engine.point_to_extra_lin_eqs(1, lf1["z_dim"], lf1["P_proj"], tw1["f_act"]), tbl, max_xl_rounds=25, verify_subst=False)
+    tw2 = engine.extract_full_tower(sr_z3, tbl, lib_fast, verify_zt=True)
+    lf2 = next(l for l in reversed(tw2["levels"]) if l["q_mons"] and l["z_dim"])
+    sr_b1 = s9.run_branch_cascade(lib9, sr_z3["_buf"], sr_z3["_quad_ids"], sr_z3["_cub_ids"], sr_z3["_lin_pivs"],
+                                  engine.point_to_extra_lin_eqs(4, lf2["z_dim"], lf2["P_proj"], tw2["f_act"]), tbl, max_xl_rounds=25, verify_subst=False)
     out["targets"].append(extract_B_and_run_minrank("B1_11_leaf91", sr_b1, tbl, cb_bin, mr_bin, t_val=2, n_trials=2000000))
 
     # 2. B0_11 e=29 beta (m=102, k=43, n=35 -> t=3, 2M trials!)
+    m9_mask = h.mask([1, 9, 15, 28])
     env_b0 = spois.build_cell_root_sound("B0_11", libs)
     cb0, orig0 = env_b0["cb111"], env_b0["origin111"]
     ps_ell0 = {1 << i for i, v in enumerate(cb0) if (v & m9_mask).bit_count() & 1} | ({0} if (orig0 & m9_mask).bit_count() & 1 else set())
