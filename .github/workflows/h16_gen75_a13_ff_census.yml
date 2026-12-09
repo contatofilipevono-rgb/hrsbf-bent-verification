@@ -1,0 +1,27 @@
+name: H16 Gen 75 Hidden Zak Column A13_ff Census
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen75:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Run Gen 75 A13_ff Census
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen75_zak_column_ff_census.py 2>&1 | tee gen75_a13_ff_census.log
+      - name: Upload Gen 75 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen75-a13-ff-census
+          path: |
+            gen75_a13_ff_census.log
+            cert_gen75_a13_ff_census.json
