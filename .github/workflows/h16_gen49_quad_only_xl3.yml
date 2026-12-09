@@ -1,0 +1,26 @@
+name: H16 Gen 49 - Quad-Only XL3 Speedup Benchmark (B0_11 e=43 D2/D3/D4)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen49_bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        run: python3 -m pip install --quiet numpy python-sat
+      - name: Run Gen 49 Quad-Only XL3 Benchmark
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen49_quad_only_xl3_bench.py 2>&1 | tee gen49_quad_only_xl3.log
+      - name: Upload Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen49-quad-only-xl3
+          path: |
+            cert_gen49_quad_only_xl3.json
+            gen49_quad_only_xl3.log
