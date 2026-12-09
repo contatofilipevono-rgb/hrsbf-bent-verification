@@ -108,7 +108,7 @@ def extract_polar_and_dr(sr, tbl):
 
     # Common radical R = ker(vstack(B_0, ..., B_{q-1}))
     all_rows = [row for B in B_list for row in B if row]
-    # RREF all_rows to find pivot cols (Z_piv) and nullspace basis (R_basis)
+    # True RREF of all_rows (eliminate BOTH above and below pivot!)
     piv = {}
     for r in all_rows:
         x = r
@@ -117,12 +117,13 @@ def extract_polar_and_dr(sr, tbl):
             if p in piv:
                 x ^= piv[p]
             else:
-                # back-eliminate for true RREF
-                for k in list(piv.keys()):
-                    if (piv[k] >> p) & 1:
-                        piv[k] ^= x
                 piv[p] = x
                 break
+    # Back-eliminate all lower pivot bits so piv is TRUE RREF!
+    for p in sorted(piv.keys()):
+        for k in list(piv.keys()):
+            if k != p and ((piv[k] >> p) & 1):
+                piv[k] ^= piv[p]
     piv_cols = sorted(piv.keys())
     piv_set = set(piv_cols)
     free_cols = [c for c in range(D) if c not in piv_set]
@@ -134,6 +135,10 @@ def extract_polar_and_dr(sr, tbl):
             if (prow >> fc) & 1:
                 vec |= (1 << pc)
         R_basis.append(vec)
+    # Zero-Trust verify every R_basis vector is strictly in cap_i ker(B_i)!
+    for rv in R_basis:
+        for row in all_rows:
+            assert ((row & rv).bit_count() & 1) == 0, "ZT FAIL: R_basis not in ker(B)!"
 
     # Z complement basis: standard unit vectors e_{pc} for pc in piv_cols!
     # Check: V = span(Z_basis) (+) span(R_basis) because R_basis has identity on free_cols!
@@ -360,6 +365,8 @@ def main():
         f_act, D, n_q, B_list, R_basis, dr_forms, rk_dr = extract_polar_and_dr(sr_t, tbl)
         print(f"\n--- [{tag}] D={D}, q={n_q}, dim_R={len(R_basis)}, rk(D_R)={rk_dr} ---", flush=True)
         min_rk, hist, best_by_rank = sift_polar_ranks(tag, D, n_q, B_list, n_rand=3000)
+        chosen2, chosen2_rks = pick_k_independent_combos(best_by_rank, k=2)
+        res_best2 = test_adr_cosets(f"{tag}_BEST2", sr_t, tbl, lib9, lib_fast, f_act, dr_forms, chosen2, chosen2_rks)
         chosen, chosen_rks = pick_k_independent_combos(best_by_rank, k=4)
         res_best = test_adr_cosets(f"{tag}_BEST4", sr_t, tbl, lib9, lib_fast, f_act, dr_forms, chosen, chosen_rks)
         # Also test first 4 basis quadratics as control!
@@ -369,7 +376,7 @@ def main():
         out["targets"][tag] = {
             "D": D, "q": n_q, "dim_R": len(R_basis), "rk_dr": rk_dr,
             "min_polar_rank": min_rk, "polar_hist": hist,
-            "best4": res_best, "ctrl4": res_ctrl,
+            "best2": res_best2, "best4": res_best, "ctrl4": res_ctrl,
         }
 
     out["total_s"] = round(time.perf_counter() - t0, 2)
