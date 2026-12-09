@@ -99,39 +99,20 @@ def _unpack_worker_state(payload, buf_len, nw):
 
 
 def run_s9_batch_parallel(sr, bt, lib9, tbl, rem_roots, workers):
-    global _FORK_LIB9, _FORK_TBL, _FORK_SR, _FORK_BT
-    if len(rem_roots) <= 1 or workers <= 1:
-        closed_cnt = 0
-        surv = []
-        for z_pt in rem_roots:
-            eqs = engine.point_to_extra_lin_eqs(z_pt, bt["z_dim"], bt["P_proj"], bt["f_act"])
-            sr_c = spois.s9.run_branch_cascade(
-                lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
-                eqs, tbl, max_xl_rounds=80, verify_subst=False
-            )
-            if sr_c["closed_unsat"]:
-                closed_cnt += 1
-            else:
-                surv.append((int(z_pt), sr_c))
-        return closed_cnt, surv
-
-    _FORK_LIB9 = lib9
-    _FORK_TBL = tbl
-    _FORK_SR = sr
-    _FORK_BT = bt
-    buf_len = len(sr["_buf"])
-    nw = int(tbl["n_col_words"])
-    ctx = mp.get_context("fork")
-    n_proc = min(workers, len(rem_roots))
+    # NOTE: lib9 uses OpenMP (libgomp) internally; calling fork() after libgomp init deadlocks on Linux!
+    # Running lib9 in-process lets lib9 use all OpenMP threads cleanly with zero IPC overhead.
     closed_cnt = 0
     surv = []
-    with ctx.Pool(processes=n_proc) as pool:
-        for z_pt, is_closed, payload in pool.imap_unordered(_s9_worker, rem_roots):
-            if is_closed:
-                closed_cnt += 1
-            else:
-                surv.append((z_pt, _unpack_worker_state(payload, buf_len, nw)))
-    surv.sort(key=lambda x: x[0])
+    for z_pt in rem_roots:
+        eqs = engine.point_to_extra_lin_eqs(z_pt, bt["z_dim"], bt["P_proj"], bt["f_act"])
+        sr_c = spois.s9.run_branch_cascade(
+            lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+            eqs, tbl, max_xl_rounds=80, verify_subst=False
+        )
+        if sr_c["closed_unsat"]:
+            closed_cnt += 1
+        else:
+            surv.append((int(z_pt), sr_c))
     return closed_cnt, surv
 
 
@@ -193,8 +174,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     D_free = len(bt["f_act"]) - bt["z_dim"]
     t_lvl = time.perf_counter()
 
-    # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 64 and n_roots >= 4!
-    if D_free <= 64 and bt["n_roots"] >= 4:
+    # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 72 and n_roots >= 4!
+    if D_free <= 72 and bt["n_roots"] >= 4:
         unsat_cpp, surv_roots, cpp_res = cpp_amortized_filter(tag, sr, bt, tbl, cpp_bin)
         print(f"  [{tag} D{depth} C++FAST] Z_{bt['z_dim']} ({bt['n_roots']} roots, D_free={D_free}) -> "
               f"UNSAT={unsat_cpp}/{bt['n_roots']}, surv={len(surv_roots)} in {cpp_res['cpp_total_s']}s", flush=True)
