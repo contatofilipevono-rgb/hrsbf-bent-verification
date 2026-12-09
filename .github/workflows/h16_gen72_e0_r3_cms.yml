@@ -1,0 +1,27 @@
+name: H16 Gen 72 CryptoMiniSat5 R3 + 255 Balanced on L_0/H (dim 94)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen72:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy pycryptosat
+      - name: Run Gen 72 (CryptoMiniSat5 R3 + Balanced on L_0/H)
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen72_e0_r3_cms.py 2>&1 | tee gen72_e0_r3_cms.log
+      - name: Upload Gen 72 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen72-e0-r3-cms
+          path: |
+            gen72_e0_r3_cms.log
+            cert_gen72_e0_r3_cms.json
