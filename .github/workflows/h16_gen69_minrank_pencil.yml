@@ -1,0 +1,27 @@
+name: H16 Gen 69 Goubin-Courtois MinRank Detector on L_aff(Z)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen69:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Run Gen 69 MinRank Detector
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen69_minrank_pencil.py 2>&1 | tee gen69_minrank_pencil.log
+      - name: Upload Gen 69 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen69-minrank-pencil
+          path: |
+            gen69_minrank_pencil.log
+            cert_gen69_minrank_pencil.json
