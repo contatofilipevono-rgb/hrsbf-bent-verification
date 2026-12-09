@@ -1,0 +1,27 @@
+name: H16 Gen 68 CryptoMiniSat5 Native XOR-Gauss on B0_00 e=0 (L_0)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen68:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy pycryptosat
+      - name: Run Gen 68 (CryptoMiniSat5 XOR on L_0)
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen68_e0_cms_xor.py 2>&1 | tee gen68_e0_cms_xor.log
+      - name: Upload Gen 68 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen68-e0-cms-xor
+          path: |
+            gen68_e0_cms_xor.log
+            cert_gen68_e0_cms_xor.json
