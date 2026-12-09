@@ -1,0 +1,46 @@
+name: H16 Gen 56 - C++ OpenMP Amortized Macaulay + Iterated 1=0 Closure
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen56:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy python-sat
+
+      - name: Run Gen 56 (C++ OpenMP Amortized + Iterated Closure)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u -c "
+          import subprocess, pathlib
+          p = pathlib.Path('research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen55_cpp_amortized_bench.py')
+          s = p.read_text()
+          s = s.replace('\"-O3\", \"-march=native\"', '\"-O3\", \"-march=native\", \"-fopenmp\"')
+          p.write_text(s)
+          "
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen55_cpp_amortized_bench.py 2>&1 | tee gen56_cpp_close.log
+
+      - name: Upload Gen 56 results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gen56-cpp-close
+          path: |
+            gen56_cpp_close.log
+            cert_gen55_cpp_amortized.json
