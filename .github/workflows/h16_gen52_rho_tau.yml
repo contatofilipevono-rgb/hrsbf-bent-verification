@@ -1,0 +1,39 @@
+name: H16 Gen 52 - Claude Q2 (rho, tau) & 4-Leaf D2 Closure Bench
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen52:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy python-sat
+
+      - name: Run Gen 52 (rho/tau + 4-leaf D2 bench)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen52_rho_tau_and_amortized.py 2>&1 | tee gen52_rho_tau.log
+
+      - name: Upload Gen 52 results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gen52-rho-tau-bench
+          path: |
+            gen52_rho_tau.log
+            cert_gen52_rho_tau_and_bench.json
