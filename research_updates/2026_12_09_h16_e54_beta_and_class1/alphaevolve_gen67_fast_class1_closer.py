@@ -12,6 +12,7 @@ Fixes BOTH Gen 61 bottlenecks:
 """
 
 import argparse
+import ctypes
 import json
 import multiprocessing as mp
 import os
@@ -63,14 +64,38 @@ def _s9_worker(z_pt):
     )
     if sr_c["closed_unsat"]:
         return (int(z_pt), True, None)
+    # Extract ONLY active rows (quad_ids + cub_ids) as compact uint64 array (~10 MB vs 456 MB full ctypes buf)
+    nw = int(_FORK_TBL["NW"])
+    buf_np = np.ctypeslib.as_array(sr_c["_buf"])
+    act_ids = sorted(set(sr_c["_quad_ids"]) | set(sr_c["_cub_ids"]))
+    rows_compact = np.empty((len(act_ids), nw), dtype=np.uint64)
+    for idx, pid in enumerate(act_ids):
+        rows_compact[idx] = buf_np[pid * nw : (pid + 1) * nw]
     return (int(z_pt), False, {
-        "_buf": sr_c["_buf"],
+        "act_ids": act_ids,
+        "rows_compact": rows_compact,
         "_quad_ids": sr_c["_quad_ids"],
         "_cub_ids": sr_c["_cub_ids"],
         "_lin_pivs": sr_c["_lin_pivs"],
         "closed_unsat": False,
         "dim": sr_c.get("dim"),
     })
+
+
+def _unpack_worker_state(payload, buf_len, nw):
+    buf = (ctypes.c_uint64 * buf_len)()
+    buf_np = np.ctypeslib.as_array(buf)
+    rows_compact = payload["rows_compact"]
+    for idx, pid in enumerate(payload["act_ids"]):
+        buf_np[pid * nw : (pid + 1) * nw] = rows_compact[idx]
+    return {
+        "_buf": buf,
+        "_quad_ids": payload["_quad_ids"],
+        "_cub_ids": payload["_cub_ids"],
+        "_lin_pivs": payload["_lin_pivs"],
+        "closed_unsat": False,
+        "dim": payload["dim"],
+    }
 
 
 def run_s9_batch_parallel(sr, bt, lib9, tbl, rem_roots, workers):
@@ -94,6 +119,8 @@ def run_s9_batch_parallel(sr, bt, lib9, tbl, rem_roots, workers):
     _FORK_TBL = tbl
     _FORK_SR = sr
     _FORK_BT = bt
+    buf_len = len(sr["_buf"])
+    nw = int(tbl["NW"])
     ctx = mp.get_context("fork")
     n_proc = min(workers, len(rem_roots))
     closed_cnt = 0
@@ -103,7 +130,7 @@ def run_s9_batch_parallel(sr, bt, lib9, tbl, rem_roots, workers):
             if is_closed:
                 closed_cnt += 1
             else:
-                surv.append((z_pt, payload))
+                surv.append((z_pt, _unpack_worker_state(payload, buf_len, nw)))
     surv.sort(key=lambda x: x[0])
     return closed_cnt, surv
 
