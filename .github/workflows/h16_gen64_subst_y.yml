@@ -1,0 +1,35 @@
+name: H16 Gen 64 - Exact y_i = F_i(z) Substitution on B1_11 leaf91 (D=91 -> D=71)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy python-sat
+      - name: Run Gen 64 (Exact y=F(z) substitution -> 71 vars)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen64_leaf91_subst_y_71vars.py 2>&1 | tee gen64_leaf91_71vars.log
+      - name: Upload Gen 64 results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gen64-leaf91-71vars
+          path: |
+            gen64_leaf91_71vars.log
+            cert_gen64_leaf91_71vars.json
