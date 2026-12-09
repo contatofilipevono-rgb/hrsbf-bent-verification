@@ -56,3 +56,47 @@
    - **Gen 53 (GitHub Actions matriz 16–20 runners + GCP 12-vCPU):** fechar em paralelo os 4 representantes `{1, 11, 33, 43}` com certificados JSON por ramo.
 2. **Quebrar o platô `rk(D_R) = q` (`B1_11 leaf91` e `B0_11 {3, 29, 35, 61}`):**
    - Já que mod 32 e a sombra cúbica mod 64 estão dentro do ideal atual, a próxima fonte genuinamente nova tem que ser: **(a)** desigualdades/identidades assinadas não-lineares de Walsh (Parseval/autocorrelação de grau 4 em blocos ou acoplamento com a dual $f^*$), **(b)** eliminação estrutural com CaDiCaL+LRAT (`cake_lpr`) após redução de variáveis, ou **(c)** `block_macaulay_f2` com fixação de $d_r - 4$ variáveis de $r_{\text{free}}$ onde a queda cúbica é matematicamente garantida.
+
+
+---
+
+## Atualização Gens 52–66 (2026-12-09) — Estado da Arte Consolidado
+
+### 1. Fronteira Linear Walsh–Smith em Grau $\le 3$: `[PROVADO — 100% ESGOTADA]` (Gens 47, 50, 51, 53)
+- **Gen 51 (`48347069033`)**: 9/9 cúbicas puramente de fibra (`mod 64`, grau 4 global $\to$ grau 3 na fibra) passaram Zero-Trust 64-pt (`degs=[3]*9`) e deram `chg = False` em `B1_11 leaf91` e `B0_11 e=29 beta`.
+- **Gen 53 (`48352979945`)**: 3/3 cúbicas `mod 128` (`[20], [15,23], [15,35]`) passaram Zero-Trust 64-pt e deram `chg = False` em ambas as folhas.
+- **Conclusão:** `CG12 + CG11 + AC180 + A13` já implicam **toda** a sombra de grau $\le 3$ das congruências lineares de Walsh–Smith até `mod 128`.
+
+### 2. Motor C++ OpenMP de Macaulay Amortizado (`amortized_macaulay_fast.cpp`, Gens 55–58, 61, 67)
+- **Princípio `[PROVADO]`:** Em ramos irmãos que diferem apenas pelas constantes $\varepsilon$, a matriz de grau máximo `M_top` é idêntica. Eliminamos `M_top` **uma única vez** e aplicamos o núcleo à esquerda $\{\lambda_k\}$ em paralelo (`#pragma omp parallel for`) em todas as folhas.
+- **Marcos validados:**
+  - `e=43 D1->D2` (16 folhas): `8.28s` C++ (`222 ms/folha`) vs `212.5s` `s9` (**25,6× mais rápido**).
+  - `e=43 D4->D5` (64 folhas, `D_free=58`, run `48392505506`): **`64/64 UNSAT (SURV=0)` em `9.40s`** (`75 ms/folha`) vs `62.93s` `s9` (**6,7× mais rápido**).
+- **Regra de ouro operacional (Gen 61 $\to$ Gen 67):** Rodar o C++ com `--no-qxl3` (Round 1 + cascata linear apenas, `~0.15s/folha`, fecha 50–98%) e enviar apenas os sobreviventes para `s9` paralelo em `mp.get_context("fork").Pool`.
+
+### 3. Partição Hiperbólica de $Z_{14}$ em 128 Fatias (`8.256 -> 128`, redução `64,5×`, Gens 60 e 65)
+- **Teorema `[PROVADO]`:** Toda quadrática em 14 variáveis com 8.256 zeros tem soma de caracteres $+128 \implies$ posto polar $r = 14$ e forma normal hiperbólica $Q(a', b') = \sum_{i=1}^7 a'_i b'_i = 0$.
+- Fixando apenas $a' \in \mathbb{F}_2^7$, as 8.256 raízes particionam-se exatamente em **128 fatias afins disjuntas** ($a'=0$ livre + 127 hiperplanos $a'\cdot b'=0$).
+- **Validado Zero-Trust 16.384/16.384 pontos:**
+  - **Gen 60 v2 (`48394549121`)**: `B0_11 e=3 beta` cai `(97,20,372) -> 128 fatias (89..90, 19, 372)` em `91.8s`.
+  - **Gen 65 v2 (`48405172747`)**: Após injetar os 8 polinômios assinados A13 do Astra (`H16_Gen44_A13_acoplamentos`) na `B1_11 leaf91`, `root=3` cai **`dim=91 -> dim=81` (127 fatias) / `82` (1 fatia)** em `77.71s`.
+
+### 4. Cortes de Posto Polar Baixo $A D_R r = \varepsilon$ (Gens 59 e 62)
+- **Descoberta `[PROVADO]`:** Peneira sobre `span(q_1..q_20)` encontrou **2 quadráticas independentes de posto polar 4** tanto em `B1_11 leaf91` quanto em `B0_11 e=29 beta`.
+- **Gen 59 v2 (`48394394224`)**: Corte $k=4$ (`rks=[4,4,12,12]`) fechou **`8/16 (50%) UNSAT` em `14.5s`** na `B0_11 e=29 beta` (vs `0/16` controle).
+- **Gen 62 (`48396440011`)**: Split simplético de 2 bits nas duas `rk=4` fechou **`32/64 (50%) UNSAT` em `43.8s`** na `B1_11 leaf91`, descendo os sobreviventes de `91 -> 84`.
+
+### 5. Colapso de $R^3$ (`rk = 18 / 7`) e Lápis Bilinear Universal $L_{\text{aff}}(Z) \cdot U = b(Z, Y)$ (Gens 62–64, 66 + Astra Gen 63)
+- **Origem provada (Astra `H16_Gen63_radical_CG11`):** Na base adaptada ao radical $V = Z \oplus Y \oplus U$, `CG12` anula-se identicamente em $R^3$; `CG11` contribui `7` (7 órbitas livres de $\binom{8}{3}$ na camada `(3,8)`) + `11` da direção excepcional `(2,2)` presente apenas em `B1_11` (logo `rk(R^3) = 18` em `B1_11` e **`7`** em `B0_11` e `B0_00`).
+- **Gen 66 v2 (`48412860942`, usando `change_basis.cpp`):** Dentro das `138 / 149` equações lineares em $U$, extraímos um **lápis 100% puramente bilinear em $(Z, U)$** (ZERO dependência em $Y$ na matriz $L$):
+  - **`B1_11 leaf91` `(41, 20, 30)`:** `L_aff(Z)` é **`54 × 30`**, `eval rk(L_aff(Z)) = [30, 30]/30`, `syz_deg0 = syz_deg1 = 0`.
+  - **`B0_11 e=29 beta` `(43, 19, 35)`:** `L_aff(Z)` é **`102 × 35`** (quase **3× sobredeterminado!**), `eval rk(L_aff(Z)) = [35, 35]/35`, `syz_deg0 = syz_deg1 = 0`.
+  - **Significado:** Não há sizígia livre de grau $\le 1$ em $Z_{43}$, mas qualquer ponto $Z$ produz um sistema linear `102 × 35` em $U$ (probabilidade de consistência $2^{-67}$).
+
+### 6. Fibra $e = 0$ ($L$, $\dim 108$, $\deg_u g_z \le 2$ para todo $z$ — Teoremas Puros do Claude, 100% independentes de `C5`)
+- **Subcaso afim (`dim 56`) `[PROVADO — VAZIO]`:** $\pi(0) = \pi(e_0) = \dots = \pi(e_7) = 0 \implies \pi$ nunca é bijetora.
+- **Identidade de cobertura ponderada $R_3$ `[PROVADO]`:**
+  - $c_{115} = 0$, $c_{57} = c_{113}$, $g_{ff}$ não constante e balanceada, $g_{55}$ não constante;
+  - $c_{99} = 1 \iff \operatorname{wt}(g_{33}) \in \{112, 144\}$;
+  - $\operatorname{wt}(g_{11}) \in \{112, 144\} \iff \operatorname{wt}(g_{77}) \in \{112, 144\}$;
+  - Em **`B0_00, e = 0`** ($g_0 = 0$, $\dim 104$): **todas as 255 fibras quadráticas $g_z$ ($z \ne 0$) devem ser estritamente balanceadas**.
