@@ -378,7 +378,7 @@ def main():
     print("\n================ PART 1: B1_11 (e=1, Z3=1, Z6=4) SIGNED COUPLINGS ================", flush=True)
     Path("gen35").mkdir(exist_ok=True)
     patterns = bc.audited_profiles()
-    b111_walsh_rows = [rec["walsh"] for rec in json.loads(Path("gen35/b111_profiles.json").read_text())["profiles"]]
+    b111_walsh_rows = [rec["walsh"] for rec in json.loads(Path("gen35/b111_profiles.json").read_text())]
     assert len(b111_walsh_rows) == 110, f"Expected 110 B1_11 profiles, got {len(b111_walsh_rows)}"
     env1 = spois.build_cell_root_sound("B1_11", libs)
     root1, tbl = env1["root"], env1["tbl"]
