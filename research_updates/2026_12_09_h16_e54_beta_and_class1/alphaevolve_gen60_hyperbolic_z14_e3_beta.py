@@ -250,7 +250,8 @@ def main():
     print(f"  [Z_14 leaf] z_dim={lf['z_dim']}, n_q={len(lf['q_mons'])}", flush=True)
     assert lf["z_dim"] == 14 and len(lf["q_mons"]) == 1, f"Unexpected Z_dim={lf['z_dim']}, n_q={len(lf['q_mons'])}"
 
-    slices = symplectic_hyperbolic_slices_z14(lf["q_mons"][0], z_dim=14)
+    q_mons_int = [sum(1 << v for v in mon) if isinstance(mon, (tuple, list, set, frozenset)) else int(mon) for mon in lf["q_mons"][0]]
+    slices = symplectic_hyperbolic_slices_z14(q_mons_int, z_dim=14)
 
     _G_SR, _G_TBL, _G_LIB9, _G_LIBFAST = sr, tbl, lib9, lib_fast
     _G_PPROJ, _G_FACT = lf["P_proj"], tw["f_act"]
