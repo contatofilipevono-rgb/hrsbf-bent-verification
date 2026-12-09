@@ -1,0 +1,27 @@
+name: H16 Gen 74 Rank-1 Shatter Depth-2 Pilot (e=3 gamma & e=61 beta)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen74:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Run Gen 74 Rank-1 Depth-2 Pilot
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen74_rank1_close_pilot.py 2>&1 | tee gen74_rank1_close_pilot.log
+      - name: Upload Gen 74 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen74-rank1-close-pilot
+          path: |
+            gen74_rank1_close_pilot.log
+            cert_gen74_rank1_close_pilot.json
