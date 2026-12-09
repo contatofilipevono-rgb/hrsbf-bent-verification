@@ -1,0 +1,27 @@
+name: H16 Gen 45 - Astra Signed Couplings + Primordial a=0xff 16-Orbit Engine
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen45_signed_and_ff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        run: python3 -m pip install --quiet numpy python-sat
+      - name: Run Gen 45 Signed Couplings + Primordial a=0xff
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen45_signed_and_offdiag_ff.py \
+            --out-json cert_gen45_signed_and_offdiag_ff.json 2>&1 | tee gen45_signed_and_offdiag_ff.log
+      - name: Upload Certificate & Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen45-signed-and-offdiag-ff
+          path: |
+            cert_gen45_signed_and_offdiag_ff.json
+            gen45_signed_and_offdiag_ff.log
