@@ -1,0 +1,39 @@
+name: H16 Gen 54 - Amortized Macaulay Speedup Bench (D1->D2 & D4->D5)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen54:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy python-sat
+
+      - name: Run Gen 54 (Amortized Macaulay vs s9)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen54_amortized_macaulay_bench.py 2>&1 | tee gen54_amortized.log
+
+      - name: Upload Gen 54 results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gen54-amortized-bench
+          path: |
+            gen54_amortized.log
+            cert_gen54_amortized_bench.json
