@@ -1,0 +1,35 @@
+name: H16 Gen 43 - B0_11 Class I Mod-32 Central Walsh + L2 Tower Closure
+
+on:
+  workflow_dispatch:
+
+jobs:
+  close_class1_mod32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        e: [1, 3, 11, 29, 33, 35, 43, 61]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python & build tools
+        run: |
+          python3 --version
+          gcc --version | head -n 1
+          g++ --version | head -n 1
+          python3 -m pip install --quiet numpy
+      - name: Run Gen 43 Mod-32 + L2 Tower Closure on e=${{ matrix.e }}
+        run: |
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen43_b011_class1_mod32_close.py \
+            --e ${{ matrix.e }} \
+            --workers 4 \
+            --out-json cert_gen43_b011_e${{ matrix.e }}.json 2>&1 | tee gen43_b011_e${{ matrix.e }}.log
+      - name: Upload Certificate & Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen43-b011-mod32-e${{ matrix.e }}
+          path: |
+            cert_gen43_b011_e${{ matrix.e }}.json
+            gen43_b011_e${{ matrix.e }}.log
