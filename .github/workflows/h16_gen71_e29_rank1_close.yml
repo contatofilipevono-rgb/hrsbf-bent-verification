@@ -1,0 +1,27 @@
+name: H16 Gen 71 Rank-1 Shatter Census on {29,3,35,61} + e=29 Depth-2 Probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen71:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Run Gen 71 Rank-1 Census & e=29 Probe
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen71_e29_rank1_close.py 2>&1 | tee gen71_e29_rank1_close.log
+      - name: Upload Gen 71 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen71-e29-rank1-close
+          path: |
+            gen71_e29_rank1_close.log
+            cert_gen71_e29_rank1_close.json
