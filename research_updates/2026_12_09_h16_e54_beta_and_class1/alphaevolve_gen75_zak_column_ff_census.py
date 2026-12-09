@@ -56,12 +56,7 @@ sys.path[:0] = [
 ]
 
 import verify_gen29_m9 as h
-import audit_profile_and_overlap as apo
-import b111_census as bc
-import SOLVE_B111_B011_POISSON_ALGEBRA as spois
-import SOLVE_B111_SIG_INJECT as ssig
-import alphaevolve_gen28_fast_close_e54 as engine
-import alphaevolve_gen44_rk2_l3_close as g44
+import alphaevolve_gen68_e0_cms_xor as g68
 
 
 def rot8_right(u):
@@ -107,9 +102,10 @@ def verify_convention_against_real_rotS():
     # Build random RotS quartic truth table on 2^16
     idx = np.arange(65536, dtype=np.uint16)
     tt = np.zeros(65536, dtype=np.uint8)
+    orbs = g68.build_116_orbits()
     for k in range(116):
         if rng.integers(0, 2):
-            for m in h.orbits[k]:
+            for m in orbs[k]:
                 tt ^= ((idx & m) == m).astype(np.uint8)
     # Check if tt is invariant under (x >> 1) | ((x & 1) << 15)
     rot_idx = ((idx >> 1) | ((idx & 1) << 15))
