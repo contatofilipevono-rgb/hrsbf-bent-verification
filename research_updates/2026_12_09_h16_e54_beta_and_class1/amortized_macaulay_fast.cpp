@@ -575,10 +575,11 @@ int main(int argc, char** argv) {
             continue;
         }
 
-        // If super-overdetermined (e.g. q >= 3 * D), try fast quad-only XL3 + linear cascade!
+        // If super-overdetermined (e.g. q >= 3 * D), run quad-only XL3 + linear cascade to 1=0!
         if (sys.count_quad() >= 3 * sys.D) {
-            for (int iter = 0; iter < 5 && !sys.is_unsat(); ++iter) {
-                if (sys.try_quad_xl3_close(120)) break;
+            for (int iter = 0; iter < 15 && !sys.is_unsat(); ++iter) {
+                int qcap = (sys.D <= 52) ? 450 : 140;
+                if (sys.try_quad_xl3_close(qcap)) break;
                 if (sys.count_lin() == 0) break;
                 while (!sys.is_unsat() && sys.count_lin() > 0) sys = sys.substitute_linears();
             }
