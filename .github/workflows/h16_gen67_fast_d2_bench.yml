@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: pip install numpy
+        run: pip install numpy python-sat
       - name: Run Gen 67 Fast Closer
         run: |
           python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen67_fast_class1_closer.py \
