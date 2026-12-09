@@ -65,7 +65,7 @@ def _s9_worker(z_pt):
     if sr_c["closed_unsat"]:
         return (int(z_pt), True, None)
     # Extract ONLY active rows (quad_ids + cub_ids) as compact uint64 array (~10 MB vs 456 MB full ctypes buf)
-    nw = int(_FORK_TBL["NW"])
+    nw = int(_FORK_TBL["n_col_words"])
     buf_np = np.ctypeslib.as_array(sr_c["_buf"])
     act_ids = sorted(set(sr_c["_quad_ids"]) | set(sr_c["_cub_ids"]))
     rows_compact = np.empty((len(act_ids), nw), dtype=np.uint64)
@@ -120,7 +120,7 @@ def run_s9_batch_parallel(sr, bt, lib9, tbl, rem_roots, workers):
     _FORK_SR = sr
     _FORK_BT = bt
     buf_len = len(sr["_buf"])
-    nw = int(tbl["NW"])
+    nw = int(tbl["n_col_words"])
     ctx = mp.get_context("fork")
     n_proc = min(workers, len(rem_roots))
     closed_cnt = 0
