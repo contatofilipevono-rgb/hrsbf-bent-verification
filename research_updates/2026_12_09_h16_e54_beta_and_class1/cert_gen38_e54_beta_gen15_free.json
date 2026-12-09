@@ -1,0 +1,1299 @@
+{
+  "generation": "38_E54_BETA_100PCT_GEN15_FREE_FULL_CLOSURE",
+  "gen15_used": false,
+  "symmetry_cut": "4x_M5_ell_A_ell_B",
+  "root_sig": {
+    "closed": false,
+    "dim": 98,
+    "quads": 21,
+    "cubs": 371
+  },
+  "level1_z6_roots": [
+    12,
+    13,
+    24,
+    27,
+    32,
+    35,
+    41,
+    42,
+    45,
+    46,
+    52,
+    53,
+    58,
+    59,
+    60,
+    61
+  ],
+  "branches": {
+    "13": {
+      "z6": 13,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 12,
+      "survivors_count": 4,
+      "sample_survivors": [
+        {
+          "root": 3,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 881,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  878
+                ],
+                [
+                  68,
+                  878
+                ]
+              ]
+            }
+          ],
+          "time_s": 214.763
+        },
+        {
+          "root": 9,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 881,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  878
+                ],
+                [
+                  68,
+                  878
+                ]
+              ]
+            }
+          ],
+          "time_s": 205.512
+        },
+        {
+          "root": 37,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 914,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  911
+                ],
+                [
+                  68,
+                  911
+                ]
+              ]
+            }
+          ],
+          "time_s": 208.718
+        },
+        {
+          "root": 38,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 914,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  911
+                ],
+                [
+                  68,
+                  911
+                ]
+              ]
+            }
+          ],
+          "time_s": 211.347
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 158.887,
+      "closed_by_hist": {
+        "xl_quad_has_one_round_10": 2,
+        "cubic_drop_has_one_round_10": 9,
+        "cubic_drop_has_one_round_9": 1
+      },
+      "closed_unsat": false,
+      "wall_time_s": 260.38
+    },
+    "27": {
+      "z6": 27,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 12,
+      "survivors_count": 4,
+      "sample_survivors": [
+        {
+          "root": 0,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1054,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1052
+                ],
+                [
+                  69,
+                  1052
+                ]
+              ]
+            }
+          ],
+          "time_s": 240.231
+        },
+        {
+          "root": 10,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1054,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1052
+                ],
+                [
+                  69,
+                  1052
+                ]
+              ]
+            }
+          ],
+          "time_s": 245.754
+        },
+        {
+          "root": 32,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1085,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1083
+                ],
+                [
+                  69,
+                  1083
+                ]
+              ]
+            }
+          ],
+          "time_s": 238.13
+        },
+        {
+          "root": 35,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1086,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1084
+                ],
+                [
+                  69,
+                  1084
+                ]
+              ]
+            }
+          ],
+          "time_s": 249.857
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 192.846,
+      "closed_by_hist": {
+        "cubic_drop_has_one_round_12": 5,
+        "xl_quad_has_one_round_10": 1,
+        "cubic_drop_has_one_round_10": 2,
+        "cubic_drop_has_one_round_11": 4
+      },
+      "closed_unsat": false,
+      "wall_time_s": 332.78
+    },
+    "35": {
+      "z6": 35,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 8,
+      "survivors_count": 8,
+      "sample_survivors": [
+        {
+          "root": 13,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1077,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1075
+                ],
+                [
+                  69,
+                  1075
+                ]
+              ]
+            }
+          ],
+          "time_s": 250.41
+        },
+        {
+          "root": 14,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1079,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1077
+                ],
+                [
+                  69,
+                  1077
+                ]
+              ]
+            }
+          ],
+          "time_s": 218.473
+        },
+        {
+          "root": 23,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1053,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1051
+                ],
+                [
+                  69,
+                  1051
+                ]
+              ]
+            }
+          ],
+          "time_s": 241.097
+        },
+        {
+          "root": 27,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 72,
+                "quads": 819,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  70,
+                  817
+                ],
+                [
+                  70,
+                  817
+                ]
+              ]
+            }
+          ],
+          "time_s": 215.574
+        },
+        {
+          "root": 34,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1031,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1029
+                ],
+                [
+                  69,
+                  1029
+                ]
+              ]
+            }
+          ],
+          "time_s": 246.826
+        },
+        {
+          "root": 40,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1031,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1029
+                ],
+                [
+                  69,
+                  1029
+                ]
+              ]
+            }
+          ],
+          "time_s": 245.889
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 189.558,
+      "closed_by_hist": {
+        "cubic_drop_has_one_round_10": 2,
+        "xl_quad_has_one_round_10": 2,
+        "cubic_drop_has_one_round_11": 4
+      },
+      "closed_unsat": false,
+      "wall_time_s": 327.77
+    },
+    "42": {
+      "z6": 42,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 12,
+      "survivors_count": 4,
+      "sample_survivors": [
+        {
+          "root": 22,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1054,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1052
+                ],
+                [
+                  69,
+                  1052
+                ]
+              ]
+            }
+          ],
+          "time_s": 239.619
+        },
+        {
+          "root": 28,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 72,
+                "quads": 817,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  70,
+                  815
+                ],
+                [
+                  70,
+                  815
+                ]
+              ]
+            }
+          ],
+          "time_s": 203.515
+        },
+        {
+          "root": 60,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1087,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1085
+                ],
+                [
+                  69,
+                  1085
+                ]
+              ]
+            }
+          ],
+          "time_s": 148.675
+        },
+        {
+          "root": 63,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1085,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1083
+                ],
+                [
+                  69,
+                  1083
+                ]
+              ]
+            }
+          ],
+          "time_s": 134.386
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 190.646,
+      "closed_by_hist": {
+        "cubic_drop_has_one_round_12": 5,
+        "cubic_drop_has_one_round_10": 2,
+        "cubic_drop_has_one_round_11": 5
+      },
+      "closed_unsat": false,
+      "wall_time_s": 347.8
+    },
+    "45": {
+      "z6": 45,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 8,
+      "survivors_count": 8,
+      "sample_survivors": [
+        {
+          "root": 0,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 72,
+                "quads": 822,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  70,
+                  820
+                ],
+                [
+                  70,
+                  820
+                ]
+              ]
+            }
+          ],
+          "time_s": 213.853
+        },
+        {
+          "root": 12,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 72,
+                "quads": 818,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  70,
+                  816
+                ],
+                [
+                  70,
+                  816
+                ]
+              ]
+            }
+          ],
+          "time_s": 207.839
+        },
+        {
+          "root": 16,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1077,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1075
+                ],
+                [
+                  69,
+                  1075
+                ]
+              ]
+            }
+          ],
+          "time_s": 215.54
+        },
+        {
+          "root": 19,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 1079,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  69,
+                  1077
+                ],
+                [
+                  69,
+                  1077
+                ]
+              ]
+            }
+          ],
+          "time_s": 213.194
+        },
+        {
+          "root": 41,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 72,
+                "quads": 842,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  70,
+                  840
+                ],
+                [
+                  70,
+                  840
+                ]
+              ]
+            }
+          ],
+          "time_s": 214.229
+        },
+        {
+          "root": 44,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 72,
+                "quads": 840,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  70,
+                  838
+                ],
+                [
+                  70,
+                  838
+                ]
+              ]
+            }
+          ],
+          "time_s": 207.428
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 182.903,
+      "closed_by_hist": {
+        "cubic_drop_has_one_round_12": 1,
+        "xl_quad_has_one_round_10": 1,
+        "cubic_drop_has_one_round_10": 2,
+        "cubic_drop_has_one_round_11": 4
+      },
+      "closed_unsat": false,
+      "wall_time_s": 336.39
+    },
+    "53": {
+      "z6": 53,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 12,
+      "survivors_count": 4,
+      "sample_survivors": [
+        {
+          "root": 20,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 881,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  878
+                ],
+                [
+                  68,
+                  878
+                ]
+              ]
+            }
+          ],
+          "time_s": 202.177
+        },
+        {
+          "root": 24,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 881,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  878
+                ],
+                [
+                  68,
+                  878
+                ]
+              ]
+            }
+          ],
+          "time_s": 196.707
+        },
+        {
+          "root": 59,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 914,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  911
+                ],
+                [
+                  68,
+                  911
+                ]
+              ]
+            }
+          ],
+          "time_s": 138.416
+        },
+        {
+          "root": 62,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 914,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  911
+                ],
+                [
+                  68,
+                  911
+                ]
+              ]
+            }
+          ],
+          "time_s": 118.54
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 144.658,
+      "closed_by_hist": {
+        "cubic_drop_has_one_round_10": 9,
+        "cubic_drop_has_one_round_9": 1,
+        "xl_quad_has_one_round_10": 2
+      },
+      "closed_unsat": false,
+      "wall_time_s": 263.12
+    },
+    "59": {
+      "z6": 59,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 12,
+      "survivors_count": 4,
+      "sample_survivors": [
+        {
+          "root": 3,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 878,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  875
+                ],
+                [
+                  68,
+                  875
+                ]
+              ]
+            }
+          ],
+          "time_s": 198.229
+        },
+        {
+          "root": 15,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 878,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  875
+                ],
+                [
+                  68,
+                  875
+                ]
+              ]
+            }
+          ],
+          "time_s": 199.885
+        },
+        {
+          "root": 41,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 908,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  905
+                ],
+                [
+                  68,
+                  905
+                ]
+              ]
+            }
+          ],
+          "time_s": 207.454
+        },
+        {
+          "root": 44,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 904,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  901
+                ],
+                [
+                  68,
+                  901
+                ]
+              ]
+            }
+          ],
+          "time_s": 210.066
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 155.431,
+      "closed_by_hist": {
+        "xl_quad_has_one_round_10": 2,
+        "cubic_drop_has_one_round_10": 10
+      },
+      "closed_unsat": false,
+      "wall_time_s": 260.96
+    },
+    "60": {
+      "z6": 60,
+      "kind": "TINY",
+      "sig": {
+        "closed": false,
+        "dim": 91,
+        "quads": 36,
+        "cubs": 354
+      },
+      "leaf_z_dim": 6,
+      "leaf_q": 7,
+      "n_roots": 16,
+      "closed_roots": 12,
+      "survivors_count": 4,
+      "sample_survivors": [
+        {
+          "root": 21,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 878,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  875
+                ],
+                [
+                  68,
+                  875
+                ]
+              ]
+            }
+          ],
+          "time_s": 197.635
+        },
+        {
+          "root": 31,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 878,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  875
+                ],
+                [
+                  68,
+                  875
+                ]
+              ]
+            }
+          ],
+          "time_s": 195.12
+        },
+        {
+          "root": 57,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 908,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  905
+                ],
+                [
+                  68,
+                  905
+                ]
+              ]
+            }
+          ],
+          "time_s": 131.186
+        },
+        {
+          "root": 58,
+          "closed": false,
+          "closed_by": null,
+          "s9_calls": 1,
+          "survivors": [
+            {
+              "sig": {
+                "closed": false,
+                "dim": 71,
+                "quads": 904,
+                "cubs": 0
+              },
+              "depth": 0,
+              "tower": [
+                [
+                  68,
+                  901
+                ],
+                [
+                  68,
+                  901
+                ]
+              ]
+            }
+          ],
+          "time_s": 121.841
+        }
+      ],
+      "total_s9_calls": 16,
+      "avg_leaf_s": 146.284,
+      "closed_by_hist": {
+        "cubic_drop_has_one_round_10": 9,
+        "cubic_drop_has_one_round_9": 1,
+        "xl_quad_has_one_round_10": 2
+      },
+      "closed_unsat": false,
+      "wall_time_s": 271.26
+    },
+    "12": {
+      "z6": 12,
+      "kind": "MEDIUM",
+      "sig": {
+        "closed": false,
+        "dim": 92,
+        "quads": 47,
+        "cubs": 354
+      },
+      "leaf_z_dim": 13,
+      "leaf_q": 20,
+      "n_roots": 256,
+      "closed_roots": 256,
+      "survivors_count": 0,
+      "sample_survivors": [],
+      "total_s9_calls": 256,
+      "avg_leaf_s": 14.869,
+      "closed_by_hist": {
+        "xl_quad_has_one_round_7": 256
+      },
+      "closed_unsat": true,
+      "wall_time_s": 362.2
+    },
+    "24": {
+      "z6": 24,
+      "kind": "MEDIUM",
+      "sig": {
+        "closed": false,
+        "dim": 92,
+        "quads": 47,
+        "cubs": 354
+      },
+      "leaf_z_dim": 13,
+      "leaf_q": 20,
+      "n_roots": 256,
+      "closed_roots": 256,
+      "survivors_count": 0,
+      "sample_survivors": [],
+      "total_s9_calls": 256,
+      "avg_leaf_s": 14.762,
+      "closed_by_hist": {
+        "xl_quad_has_one_round_7": 256
+      },
+      "closed_unsat": true,
+      "wall_time_s": 359.65
+    }
+  },
+  "elapsed_s": 3452.44,
+  "branches_done": 10,
+  "branches_closed_unsat": 2,
+  "E54_BETA_100PCT_GEN15_FREE_PROVED_UNSAT": false,
+  "sha256": "26c0f33bb4cc4527beef5c6f56926544ef0eb674114216b2dab9166038825af3"
+}

@@ -1,0 +1,38 @@
+name: H16 Gen 41 B0_11 Class I Parallel Attack (8 Reps)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  b011-class1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        e: [1, 3, 11, 29, 33, 35, 43, 61]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++ >/dev/null
+          pip install -q numpy python-sat
+      - name: Run Gen 41 B0_11 Class I attack on e=${{ matrix.e }}
+        run: |
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen41_b011_class1_attack.py \
+            --e ${{ matrix.e }} \
+            --out-json cert_gen41_b011_e${{ matrix.e }}.json \
+            --workers 4 \
+            --deadline-s 2800 | tee gen41_b011_e${{ matrix.e }}.log
+      - name: Upload certificate and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen41-b011-e${{ matrix.e }}
+          path: |
+            cert_gen41_b011_e${{ matrix.e }}.json
+            gen41_b011_e${{ matrix.e }}.log
