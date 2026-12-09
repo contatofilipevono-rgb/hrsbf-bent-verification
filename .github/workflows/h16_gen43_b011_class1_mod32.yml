@@ -18,9 +18,11 @@ jobs:
           python3 --version
           gcc --version | head -n 1
           g++ --version | head -n 1
-          python3 -m pip install --quiet numpy
+          python3 -m pip install --quiet numpy python-sat
       - name: Run Gen 43 Mod-32 + L2 Tower Closure on e=${{ matrix.e }}
+        shell: bash
         run: |
+          set -o pipefail
           python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen43_b011_class1_mod32_close.py \
             --e ${{ matrix.e }} \
             --workers 4 \
