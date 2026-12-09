@@ -1,0 +1,26 @@
+name: H16 Gen 48 - Claude SAT/CEGAR & Block-Macaulay Diagnostic
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen48_cegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        run: python3 -m pip install --quiet numpy python-sat
+      - name: Run Gen 48 SAT/CEGAR Diagnostic
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen48_cegar_sat_and_macaulay.py 2>&1 | tee gen48_cegar.log
+      - name: Upload Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen48-cegar-sat
+          path: |
+            cert_gen48_cegar_sat.json
+            gen48_cegar.log
