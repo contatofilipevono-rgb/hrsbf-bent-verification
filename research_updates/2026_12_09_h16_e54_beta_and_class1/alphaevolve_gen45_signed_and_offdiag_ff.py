@@ -56,17 +56,18 @@ import alphaevolve_gen28_fast_close_e54 as engine
 import alphaevolve_gen40_b111_leaf_pilot as g40
 
 
-def extract_joint_fiber_signed_ideal(o_f, b_f, active, z_list, admiss_tuples, max_deg=2, max_proj_dim=14, seed=45001):
+def extract_joint_fiber_signed_ideal(o_f, b_f, active, z_list, admiss_tuples, max_deg=2, max_proj_dim=14, seed=45001, a_mask=0):
     """
     Zero-Trust exact vanishing ideal (up to max_deg) of the signed Walsh vector
-      (S_{z_0}, S_{z_1}, ...) in admiss_tuples
+      (W_{z_0}(a_mask), W_{z_1}(a_mask), ...) in admiss_tuples
     on the active subspace (o_f, b_f).
     Works for ANY tuple of fibers z_list whose joint projection has dim <= max_proj_dim!
     """
     D = len(active)
+    lin_a = np.array([((u & a_mask).bit_count() & 1) for u in range(256)], dtype=np.uint8)
     idx_list = [np.array([u | ((u ^ z) << 8) for u in range(256)], dtype=np.int32) for z in z_list]
     # Stack all fiber truth tables to find joint linear projection
-    o_cat = np.concatenate([o_f[idx] for idx in idx_list])
+    o_cat = np.concatenate([o_f[idx] ^ lin_a for idx in idx_list])
     b_cat = np.hstack([b_f[:, idx] for idx in idx_list])  # (D, 256 * len(z_list))
 
     # GF(2) RREF on b_cat to find basis of image (dim d_proj) and linear map M: F_2^D -> F_2^{d_proj}
@@ -376,7 +377,9 @@ def main():
     # ---------------- PART 1: B1_11 (e=1, Z3=1, Z6=4) SIGNED COUPLING (S_z, S_ff) & (S_z, S_55) ----------------
     print("\n================ PART 1: B1_11 (e=1, Z3=1, Z6=4) SIGNED COUPLINGS ================", flush=True)
     Path("gen35").mkdir(exist_ok=True)
-    patterns = bc.audited_profiles()  # shape (110, 36)
+    patterns = bc.audited_profiles()
+    b111_walsh_rows = [rec["walsh"] for rec in json.loads(Path("gen35/b111_profiles.json").read_text())["profiles"]]
+    assert len(b111_walsh_rows) == 110, f"Expected 110 B1_11 profiles, got {len(b111_walsh_rows)}"
     env1 = spois.build_cell_root_sound("B1_11", libs)
     root1, tbl = env1["root"], env1["tbl"]
     start1, direct1 = env1["origin111"], env1["cb111"]
@@ -414,7 +417,7 @@ def main():
     sr_cur = sr_leaf
     for za, zb in p1_pairs:
         ia, ib = h.reps.index(za), h.reps.index(zb)
-        admiss = {(int(r[ia]), int(r[ib])) for r in patterns}
+        admiss = {(int(r[ia]), int(r[ib])) for r in b111_walsh_rows}
         act_c = sorted(set(range(111)) - sr_cur["_lin_pivs"].keys())
         o_c, b_c, _, _ = s60.build_affine_tt_basis(env1["o_tt_111"], env1["b_tt_111"], sr_cur["_lin_pivs"], act_c)
         res_id = extract_joint_fiber_signed_ideal(o_c, b_c, act_c, [za, zb], admiss, max_deg=2, max_proj_dim=16, seed=45100 + za + zb)
@@ -433,14 +436,29 @@ def main():
         if sr_cur["closed_unsat"]:
             break
 
+    # Also test Primordial a=0xff exact identities W_z(0xff)==0 for z in {0x11, 0x77, 0x55, 0xff} and 32|W_0x33(0xff) on B1_11 leaf!
+    ff_report_b111 = {}
+    if not sr_cur["closed_unsat"]:
+        for z_ff, adm_ff in [(0x11, {(0,)}), (0x77, {(0,)}), (0x55, {(0,)}), (0xFF, {(0,)}), (0x33, {(v,) for v in range(-128, 129, 32)})]:
+            act_c = sorted(set(range(111)) - sr_cur["_lin_pivs"].keys())
+            o_c, b_c, _, _ = s60.build_affine_tt_basis(env1["o_tt_111"], env1["b_tt_111"], sr_cur["_lin_pivs"], act_c)
+            res_ff = extract_joint_fiber_signed_ideal(o_c, b_c, act_c, [z_ff], adm_ff, max_deg=2, max_proj_dim=16, seed=45700 + z_ff, a_mask=0xFF)
+            chg_ff = False
+            if not res_ff["skipped"] and res_ff["psets_le2"]:
+                sr_cur, chg_ff = s60.inject_psets_into_s9(sr_cur, res_ff["psets_le2"], lib9, tbl)
+            ff_report_b111[hex(z_ff)] = {"d_proj": res_ff["d_proj"], "n_le2": res_ff.get("n_le2", 0), "chg": chg_ff, "sig": ssig.state_sig(sr_cur)}
+            print(f"  [B1_11 PRIMORDIAL a=0xff z={hex(z_ff)}] d_proj={res_ff['d_proj']} n_le2={res_ff.get('n_le2',0)} chg={chg_ff} -> {ssig.state_sig(sr_cur)}", flush=True)
+            if sr_cur["closed_unsat"]:
+                break
+
     # Also inject l_ff * eps_05 + AC180 and check Tower!
     if not sr_cur["closed_unsat"]:
         _, _, cub_l = g40.extract_lff_and_eps05_cubic(sr_cur, env1)
         sr_cur, _ = s60.inject_psets_into_s9(sr_cur, [cub_l], lib9, tbl)
         sr_cur = engine.run_ac180("G45_B111_leaf_signed", sr_cur, env1, libs, seed=45200)
     p1_tower = g40.summarize_tower(sr_cur, tbl, lib_fast)
-    print(f"  [B1_11 AFTER ALL SIGNED COUPLINGS + AC180] {p1_tower}", flush=True)
-    out["part1_b111_leaf"] = {"pairs": p1_report, "final_tower": p1_tower}
+    print(f"  [B1_11 AFTER ALL SIGNED COUPLINGS + a=0xff + AC180] {p1_tower}", flush=True)
+    out["part1_b111_leaf"] = {"pairs": p1_report, "primordial_ff": ff_report_b111, "final_tower": p1_tower}
 
     # ---------------- PART 2: B0_11 CLASS I (e=1, 3, 29) SIGNED COUPLINGS ----------------
     print("\n================ PART 2: B0_11 CLASS I (e=1, 3, 29) SIGNED COUPLINGS ================", flush=True)
@@ -489,6 +507,17 @@ def main():
             rec_case["pairs"][f"({hex(za)},{hex(zb)})"] = {"d_proj": res_id["d_proj"], "n_le2": res_id.get("n_le2", 0), "chg": chg, "sig": ssig.state_sig(sr_c)}
             if sr_c["closed_unsat"]:
                 break
+        if not sr_c["closed_unsat"]:
+            for z_ff, adm_ff in [(0x11, {(0,)}), (0x77, {(0,)}), (0x55, {(0,)}), (0xFF, {(0,)}), (0x33, {(v,) for v in range(-128, 129, 32)})]:
+                act_c = sorted(set(range(111)) - sr_c["_lin_pivs"].keys())
+                o_c, b_c, _, _ = s60.build_affine_tt_basis(env_b011["o_tt_111"], env_b011["b_tt_111"], sr_c["_lin_pivs"], act_c)
+                res_ff = extract_joint_fiber_signed_ideal(o_c, b_c, act_c, [z_ff], adm_ff, max_deg=2, max_proj_dim=16, seed=45800 + e_val + z_ff, a_mask=0xFF)
+                chg_ff = False
+                if not res_ff["skipped"] and res_ff["psets_le2"]:
+                    sr_c, chg_ff = s60.inject_psets_into_s9(sr_c, res_ff["psets_le2"], lib9, tbl)
+                rec_case["pairs"][f"ff_{hex(z_ff)}"] = {"d_proj": res_ff["d_proj"], "n_le2": res_ff.get("n_le2", 0), "chg": chg_ff, "sig": ssig.state_sig(sr_c)}
+                if sr_c["closed_unsat"]:
+                    break
         if not sr_c["closed_unsat"]:
             sr_c = engine.run_ac180(f"G45_e{e_val}_{sname}", sr_c, env_b011, libs, seed=45400 + e_val)
         rec_case["final_tower"] = g40.summarize_tower(sr_c, tbl, lib_fast)
