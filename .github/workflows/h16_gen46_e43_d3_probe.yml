@@ -1,0 +1,26 @@
+name: H16 Gen 46 - D3/D4 Avalanche Probe on B0_11 e=43 (dim=79, quads=80)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen46_d3_probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        run: python3 -m pip install --quiet numpy python-sat
+      - name: Run Gen 46 D3/D4 Probe
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen46_e43_d3_probe.py 2>&1 | tee gen46_e43_d3_probe.log
+      - name: Upload Certificate & Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen46-e43-d3-probe
+          path: |
+            cert_gen46_e43_d3_probe.json
+            gen46_e43_d3_probe.log
