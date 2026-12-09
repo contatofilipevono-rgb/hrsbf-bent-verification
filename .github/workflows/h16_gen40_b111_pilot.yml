@@ -1,0 +1,31 @@
+name: H16 Gen 40 B1_11 Astra 5-Min Pilot
+
+on:
+  workflow_dispatch:
+
+jobs:
+  b111-astra-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++ >/dev/null
+          pip install -q numpy python-sat
+      - name: Run Gen 40 B1_11 Astra 5-Min Diagnostic Pilot
+        run: |
+          python3 -u research_updates/2026_12_09_h16_gen40_b111_pilot/alphaevolve_gen40_b111_leaf_pilot.py \
+            --out-json cert_gen40_b111_pilot.json | tee gen40_b111_pilot.log
+      - name: Upload certificate and log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen40-b111-pilot-cert
+          path: |
+            cert_gen40_b111_pilot.json
+            gen40_b111_pilot.log
