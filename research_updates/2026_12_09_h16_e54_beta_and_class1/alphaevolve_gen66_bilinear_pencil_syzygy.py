@@ -201,15 +201,15 @@ def analyze_pencil(tag, sr, tbl, cb_bin):
         L_terms = [[] for _ in range(n_aff_zy)]
         for kname in ("U", "UZ", "UY"):
             for mask, col_vec in blocks[kname]:
-                # Decode u_idx and zy_mask
-                bs = h.bits(mask)
+                # Decode u_idx and zy_mask (MUST materialize list(h.bits(mask)) because h.bits is a generator!)
+                bs = list(h.bits(mask))
                 u_idx = next(b - d_zy for b in bs if b >= d_zy)
                 zy_m = sum(1 << b for b in bs if b < d_zy)
                 for r_i, rm in enumerate(row_masks):
                     if ((col_vec & rm).bit_count() & 1):
                         L_terms[r_i].append((u_idx, zy_m))
 
-        # Test degree-0 syzygies (constant lambda) and degree-1 syzygies (lambda linear in Z, Y)
+        # Test degree-0 syzygies (constant lambda) and degree-1 syzygies (lambda linear in Z)
         col_id = {}
         def get_c(key):
             cid = col_id.get(key)
@@ -234,10 +234,10 @@ def analyze_pencil(tag, sr, tbl, cb_bin):
             else:
                 syz0 += 1
 
-        # Degree-1 multipliers (1 + d_zy multipliers -> n_aff_zy * (1 + d_zy) rows)
+        # Degree-1 multipliers over Z (z multipliers -> n_aff_zy * (1 + z) rows)
         syz1 = 0
         for r_i in range(n_aff_zy):
-            for mult in range(d_zy):
+            for mult in range(z):
                 mbit = 1 << mult
                 v = 0
                 for u_idx, zym in L_terms[r_i]:
@@ -251,9 +251,29 @@ def analyze_pencil(tag, sr, tbl, cb_bin):
                         break
                 else:
                     syz1 += 1
+        # Evaluate rank(L_aff(Z)) at 30 random Z points
+        rng = np.random.default_rng(6600)
+        rks_L = []
+        for _ in range(30):
+            zv = int(rng.integers(0, 1 << 30)) ^ (int(rng.integers(0, 1 << (z - 30))) << 30) if z > 30 else int(rng.integers(0, 1 << z))
+            piv_z = {}
+            for r_i in range(n_aff_zy):
+                row_u = 0
+                for u_idx, zym in L_terms[r_i]:
+                    if (zym & zv) == zym:
+                        row_u ^= (1 << u_idx)
+                while row_u:
+                    p = row_u.bit_length() - 1
+                    if p in piv_z:
+                        row_u ^= piv_z[p]
+                    else:
+                        piv_z[p] = row_u
+                        break
+            rks_L.append(len(piv_z))
         info["syz_deg0"] = syz0
         info["syz_deg1"] = syz1
-        print(f"    -> [SYZYGY {tag}] L_aff({n_aff_zy} x {u}) over ZY_{d_zy}: *** syz_deg0={syz0}, syz_deg1={syz1} ***", flush=True)
+        info["L_aff_eval_rk_min_max"] = [min(rks_L), max(rks_L)]
+        print(f"    -> [SYZYGY {tag}] L_aff({n_aff_zy} x {u}) over Z_{z}: *** syz_deg0={syz0}, syz_deg1={syz1} *** | eval rk(L_aff(Z)) in [{min(rks_L)}, {max(rks_L)}]/{u}", flush=True)
     return info
 
 
