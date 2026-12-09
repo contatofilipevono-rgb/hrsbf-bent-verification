@@ -1,0 +1,27 @@
+name: H16 Gen 77 Test Claude Global Rank-8 Quadratic Q6 in s9
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen77:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Run Gen 77 Q6 Test
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen77_test_q6.py 2>&1 | tee gen77_test_q6.log
+      - name: Upload Gen 77 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen77-test-q6
+          path: |
+            gen77_test_q6.log
+            cert_gen77_test_q6.json
