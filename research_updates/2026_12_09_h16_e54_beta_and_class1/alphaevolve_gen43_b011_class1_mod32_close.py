@@ -1,15 +1,7 @@
 #!/usr/bin/env python3
 """
-AlphaEvolve-H16 Generation 43 — B0_11 CLASS I MOD-32 CENTRAL WALSH + LEVEL-2 TOWER CLOSURE!
+AlphaEvolve-H16 Generation 43 — B0_11 CLASS I MOD-32 CENTRAL WALSH + L2 TOWER CLOSURE!
 (100% Gen-15-free, 100% C5-free, certified 2x M9 cut ell_0 = c1+c9+c15+c28 = 0)
-
-In Gen 41, alpha = {(-128,-128), (-128,128)} was PROVED UNSAT on ALL 8/8 Class I reps,
-and beta = {(128, 0)} was PROVED UNSAT on 4/8 reps {1, 11, 33, 43}!
-Gen 43 unlocks the remaining sub-profiles (gamma on {1,11,33,43}; beta & gamma on {3,29,35,61})
-by injecting ALL exact A13 mod-32 central Walsh quadratics across the 35 nonzero C_8-orbits
-(pm32.exact_polynomials, Zero-Trust verified directly on truth-table weights!), followed by
-exact Poisson (0xff, 0x55) + AC180 + D8-PQ72 + Recursive Radical Tower (Level 1 & Level 2) +
-4-core parallel closure (native s9.run_branch_cascade + xl3_proof.cpp + xl3_certificate.check())!
 """
 
 import argparse
@@ -48,7 +40,6 @@ import xl3_certificate as xl3c
 import SOLVE_B111_B011_POISSON_ALGEBRA as spois
 import SOLVE_B111_SIG_INJECT as ssig
 import alphaevolve_gen28_fast_close_e54 as engine
-import alphaevolve_gen37_e54_beta_global_proof as g37
 
 _G_SR = None
 _G_TBL = None
@@ -114,7 +105,7 @@ def inject_mod32_quads(state, env, targets, lib9):
     coeff_basis = [h.xor_selected(direct, v) for v in tangent]
     polys_dict = pm32.exact_polynomials(coeff_origin, coeff_basis, active, targets)
     psets = [p for p in polys_dict.values() if p]
-    sr_new = ssig.inject_psets_into_s9_state(state, psets, tbl, lib9, max_xl_rounds=50)
+    sr_new, _ = s60.inject_psets_into_s9(state, psets, lib9, tbl)
     return sr_new, len(psets)
 
 
@@ -146,7 +137,7 @@ def close_or_recurse(tag, sr, env, libs, lib_fast, workers, depth=0, max_depth=2
         return rec
 
     _G_SR, _G_TBL, _G_LIB9 = sr, tbl, lib9
-    _G_ZDIM, _G_PPROJ, _G_FACT = lf["z_dim"], lf["parent_proj"], lf["full_active"]
+    _G_ZDIM, _G_PPROJ, _G_FACT = lf["z_dim"], lf["P_proj"], tw["f_act"]
     tasks = [(f"{tag}_d{depth}", z_int) for z_int in roots_z]
     ctx = mp.get_context("fork")
     with ctx.Pool(processes=min(workers, cnt)) as pool:
@@ -164,13 +155,12 @@ def close_or_recurse(tag, sr, env, libs, lib_fast, workers, depth=0, max_depth=2
         rec["reason"] = f"D{depth}_Z{lf['z_dim']}_ALL_{cnt}_PROVED_UNSAT"
         return rec
 
-    # If small number of survivors (<= 16) and we still have recursion depth, recurse!
     if depth + 1 < max_depth and len(surv) <= 16:
         sub_closed = 0
         sub_results = []
         for s_item in surv:
             z_pt = s_item["root"]
-            eqs = engine.point_to_extra_lin_eqs(z_pt, lf["z_dim"], lf["parent_proj"], lf["full_active"])
+            eqs = engine.point_to_extra_lin_eqs(z_pt, lf["z_dim"], lf["P_proj"], tw["f_act"])
             sr_child = spois.s9.run_branch_cascade(
                 lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"],
                 sr["_lin_pivs"], eqs, tbl, max_xl_rounds=80, verify_subst=False,
@@ -199,10 +189,9 @@ def main():
     assert e in apo.CLASS_I, f"Expected Class I rep, got {e}"
     print(f"=== AlphaEvolve-H16 GEN 43: B0_11 CLASS I MOD-32 + L2 TOWER (e={e}, workers={args.workers}) ===", flush=True)
 
-    # Compile XL3 engine + positive control
     xl3_src = _HERE / "xl3_proof.cpp"
     subprocess.run(["g++", "-O3", "-march=native", str(xl3_src), "-o", str(_G_XL3_BIN)], check=True)
-    ctrl = xl3c.run([0, 1], [{3, 1}, {1, 0}, {2}], _G_XL3_BIN, Path("/tmp/xl3_ctrl_g43.log"))
+    ctrl = xl3c.run([0, 1], [{1}, {0, 3}], _G_XL3_BIN, Path("/tmp/xl3_ctrl_g43.log"))
     assert ctrl["status"] == "UNSAT" and ctrl["proof_verified"]
 
     beta_rows, gamma_rows, _ = apo.profiles()
@@ -210,22 +199,22 @@ def main():
     gamma_targets = common_mod32_targets(gamma_rows)
     print(f"  [A13 MOD-32 TARGETS] beta: {len(beta_targets)}/35 orbits | gamma: {len(gamma_targets)}/35 orbits", flush=True)
 
+    s60 = spois.s60c
     libs = spois.compile_c_libs()
     lib9 = libs[1]
     lib_fast = engine.compile_fast_c_lib()
-    env = spois.build_cell_root_sound("B0_11", libs)
-    root, tbl = env["root"], env["tbl"]
-    start, direct = env["origin111"], env["cb111"]
 
-    ell0_mask = h.bits_to_mask(h.HALF_FORMS[0])
-    val_e = h.xor_selected(h.A14_LMASK, e)
-    extra = [(h.mapv(direct, f), h.dot(f, val_e ^ start)) for f in env["a14_forms"]]
-    extra.append((h.mapv(direct, ell0_mask), h.dot(ell0_mask, start)))
-    sr_root = spois.s9.run_branch_cascade(
-        lib9, root["_buf"], root["_quad_ids"], root["_cub_ids"],
-        root["_lin_pivs"], extra, tbl, max_xl_rounds=40, verify_subst=False,
-    )
-    print(f"  [B0_11 e={e} ROOT + 2x M9 ell0] {ssig.state_sig(sr_root)}", flush=True)
+    env0 = spois.build_cell_root_sound("B0_11", libs)
+    tbl = env0["tbl"]
+    sr_L0, _ = s60.inject_psets_into_s9(env0["root"], [engine.L_B011_PSET], lib9, tbl)
+    env = {**env0, "root": sr_L0}
+    sr_root = spois.fix_a14_fiber(env, e, lib9)
+
+    ell0_mask = h.mask([1, 9, 15, 28])
+    cb0, orig0 = env0["cb111"], env0["origin111"]
+    ps_ell0 = {1 << i for i, v in enumerate(cb0) if (v & ell0_mask).bit_count() & 1} | ({0} if (orig0 & ell0_mask).bit_count() & 1 else set())
+    sr_root, _ = s60.inject_psets_into_s9(sr_root, [ps_ell0], lib9, tbl)
+    print(f"  [B0_11 e={e} ROOT + L0 + 2x M9 ell0] {ssig.state_sig(sr_root)}", flush=True)
 
     out = {
         "generation": "43_B011_CLASS1_MOD32_AND_L2_TOWER",
@@ -246,16 +235,15 @@ def main():
     for sname, admiss, m32_targets in sub_specs:
         ts = time.perf_counter()
         print(f"\n--- [B0_11 e={e}] Sub-profile {sname} (mod32_targets={len(m32_targets)}) ---", flush=True)
-        # 1. Exact Poisson (0xff, 0x55) first (fast!)
-        sr_p, _ = spois.run_poisson_and_ac180_on_state(
-            f"G43_e{e}_{sname}_p", sr_root, env, libs, admiss, run_ac180=False
-        )
+        f_e = sorted(i for i in range(111) if i not in sr_root["_lin_pivs"])
+        o_e, b_e, _, _ = s60.build_affine_tt_basis(env["o_tt_111"], env["b_tt_111"], sr_root["_lin_pivs"], f_e)
+        pois = spois.extract_poisson_joint_ideal(o_e, b_e, f_e, admiss, max_deg=3, seed=43000 + e * 10)
+        sr_p, _ = s60.inject_psets_into_s9(sr_root, pois["psets_le2"] + pois["psets_deg3"], lib9, tbl)
         if sr_p["closed_unsat"]:
             out["subprofiles"][sname] = {"closed_unsat": True, "reason": f"POISSON:{sr_p.get('closed_by')}", "wall_time_s": round(time.perf_counter() - ts, 2)}
             print(f"  *** [{sname}] CLOSED UNSAT AT POISSON! ***", flush=True)
             continue
 
-        # 2. Inject ALL exact A13 mod-32 central Walsh quadratics!
         sr_m, n_inj = inject_mod32_quads(sr_p, env, m32_targets, lib9)
         print(f"  [{sname}] After +{n_inj} exact A13 mod-32 quads: {ssig.state_sig(sr_m)}", flush=True)
         if sr_m["closed_unsat"]:
@@ -263,16 +251,12 @@ def main():
             print(f"  *** [{sname}] CLOSED UNSAT IMMEDIATELY BY A13 MOD-32 QUADS!! ***", flush=True)
             continue
 
-        # 3. Run AC180 + D8-PQ72 on the mod-32-strengthened state
-        sr_ac, _ = spois.run_poisson_and_ac180_on_state(
-            f"G43_e{e}_{sname}_ac", sr_m, env, libs, admiss, run_ac180=True
-        )
+        sr_ac = engine.run_ac180(f"G43_e{e}_{sname}_ac", sr_m, env, libs, seed=43500 + e)
         if sr_ac["closed_unsat"]:
             out["subprofiles"][sname] = {"closed_unsat": True, "reason": f"MOD32_AC180:{sr_ac.get('closed_by')}", "n_mod32_injected": n_inj, "wall_time_s": round(time.perf_counter() - ts, 2)}
             print(f"  *** [{sname}] CLOSED UNSAT AT MOD32+AC180!! ***", flush=True)
             continue
 
-        # 4. Recursive Radical Tower (up to 2 levels) + s9 + XL3!
         rec = close_or_recurse(f"e{e}_{sname}", sr_ac, env, libs, lib_fast, args.workers, depth=0, max_depth=2)
         rec["n_mod32_injected"] = n_inj
         rec["wall_time_s"] = round(time.perf_counter() - ts, 2)
