@@ -8,6 +8,7 @@
 // Runs all 2^30 Gray-code states across OpenMP threads, counts exact Rule-P survivors,
 // records W(0) distribution, and prints JSON summary!
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
