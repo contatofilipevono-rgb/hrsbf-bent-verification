@@ -50,23 +50,32 @@ CUT_MASKS = {
     (29, "beta"): 0x952000640462025410100094340,
     (61, "beta"): 0x952000640462025410100094340,
     (29, "gamma"): 0x42880410102045100000110440,
+    (35, "gamma"): 0x700082040590840582600000000,
+    (61, "gamma"): 0x31088205053024258000010c520,
+}
+
+EXTRA_CUT_MASKS = {
+    (61, "beta"): 0x700082040590840582600000000,  # CUT_A shatters D3 Z_14 on e=61 beta!
 }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--e", type=int, required=True, choices=[29, 61], help="Sector e=29 or e=61")
+    ap.add_argument("--e", type=int, required=True, choices=[29, 35, 61], help="Sector e=29, 35, or 61")
     ap.add_argument("--branch", type=str, default="beta", choices=["beta", "gamma"], help="beta or gamma")
-    ap.add_argument("--leaf-idx", type=int, required=True, help="Leaf index 0..7 (eps = idx//4, z3_idx = idx%4)")
+    ap.add_argument("--leaf-idx", type=int, required=True, help="Leaf index (0..7 for Z_3, 0..63 for Z_8)")
+    ap.add_argument("--no-extra-cut", action="store_true", help="Disable automatic second cut (e.g. CUT_A on e=61 beta)")
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
     cut_mask = CUT_MASKS[(args.e, args.branch)]
-    eps = args.leaf_idx // 4
-    z3_idx = args.leaf_idx % 4
+    extra_cut = None if args.no_extra_cut else EXTRA_CUT_MASKS.get((args.e, args.branch))
+    n_per_side = 4 if args.e == 29 or (args.e == 61 and args.branch == "beta") else 32
+    eps = args.leaf_idx // n_per_side
+    z_idx = args.leaf_idx % n_per_side
     t0 = time.perf_counter()
     deadline = t0 + args.deadline_s
-    print(f"=== AlphaEvolve-H16 GEN 87: CLOSE B0_11 e={args.e} {args.branch} (leaf={args.leaf_idx}/8 -> eps={eps}, z3_idx={z3_idx}/4) ===", flush=True)
+    print(f"=== AlphaEvolve-H16 GEN 90: CLOSE B0_11 e={args.e} {args.branch} (leaf={args.leaf_idx}/{2*n_per_side} -> eps={eps}, z_idx={z_idx}/{n_per_side}, extra_cut={hex(extra_cut) if extra_cut else None}) ===", flush=True)
 
     cpp_bin = Path(f"/tmp/amortized_macaulay_g87_{os.getpid()}")
     subprocess.run(
@@ -96,9 +105,9 @@ def main():
         [(cut_mask, eps)], tbl0, max_xl_rounds=80, verify_subst=False
     )
     _, bt_z3 = g44.pick_best_branching_subtower(sr_b, tbl0, lib_fast)
-    assert bt_z3 and bt_z3["n_roots"] == 4, f"Expected Z_3 with 4 roots, got {bt_z3}"
-    z3_r = int(bt_z3["roots"][z3_idx])
-    print(f"  [CUT eps={eps}] sig={ssig.state_sig(sr_b)} -> Z_{bt_z3['z_dim']}(r=4), target z3_r={z3_r}", flush=True)
+    assert bt_z3 and bt_z3["n_roots"] == n_per_side, f"Expected {n_per_side} roots, got {bt_z3}"
+    z3_r = int(bt_z3["roots"][z_idx])
+    print(f"  [CUT eps={eps}] sig={ssig.state_sig(sr_b)} -> Z_{bt_z3['z_dim']}(r={n_per_side}), target z_r={z3_r}", flush=True)
 
     eqs_z3 = engine.point_to_extra_lin_eqs(z3_r, bt_z3["z_dim"], bt_z3["P_proj"], bt_z3["f_act"])
     sr_z3 = s9.run_branch_cascade(
@@ -106,11 +115,33 @@ def main():
         eqs_z3, tbl0, max_xl_rounds=80, verify_subst=False
     )
     sig_z3 = ssig.state_sig(sr_z3)
-    print(f"  [e={args.e} {args.branch} eps={eps} z3_r={z3_r}] sig={sig_z3}", flush=True)
+    print(f"  [e={args.e} {args.branch} eps={eps} z_r={z3_r}] sig={sig_z3}", flush=True)
 
     tl = time.perf_counter()
     if sr_z3["closed_unsat"]:
-        r_close = {"closed_unsat": True, "reason": "Z3_DIRECT_UNSAT"}
+        r_close = {"closed_unsat": True, "reason": "Z_DIRECT_UNSAT"}
+    elif extra_cut is not None:
+        # Apply second 1-bit cut (e.g. CUT_A on e=61 beta) across both eps_a in (0, 1) to shatter D3 Z_14!
+        r_close = {"closed_unsat": True, "reason": "EXTRA_CUT_BOTH_CLOSED", "sides": []}
+        for eps_a in (0, 1):
+            sr_a = s9.run_branch_cascade(
+                lib9, sr_z3["_buf"], sr_z3["_quad_ids"], sr_z3["_cub_ids"], sr_z3["_lin_pivs"],
+                [(extra_cut, eps_a)], tbl0, max_xl_rounds=80, verify_subst=False
+            )
+            print(f"  [EXTRA_CUT eps_a={eps_a}] sig={ssig.state_sig(sr_a)}", flush=True)
+            if sr_a["closed_unsat"]:
+                ra = {"closed_unsat": True, "reason": f"EXTRA_CUT_e{eps_a}_DIRECT_UNSAT"}
+            else:
+                ra = g67.recurse_close_fast(
+                    f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}_a{eps_a}", sr_a, env_b011, libs, lib_fast, cpp_bin,
+                    workers=1, deadline=deadline, depth=3, max_depth=16
+                )
+            del sr_a
+            r_close["sides"].append({"eps_a": eps_a, "closed": bool(ra.get("closed_unsat")), "reason": ra.get("reason")})
+            if not ra.get("closed_unsat"):
+                r_close["closed_unsat"] = False
+                r_close["reason"] = f"EXTRA_CUT_OPEN_a{eps_a}:{ra.get('reason')}"
+                break
     else:
         r_close = g67.recurse_close_fast(
             f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
@@ -118,12 +149,13 @@ def main():
         )
     dtl = round(time.perf_counter() - tl, 2)
     is_c = bool(r_close.get("closed_unsat"))
-    print(f"  *** [e={args.e} {args.branch} leaf={args.leaf_idx} eps={eps} z3_r={z3_r} ({dtl}s)] CLOSED={is_c} ({r_close.get('reason')}) ***", flush=True)
+    print(f"  *** [e={args.e} {args.branch} leaf={args.leaf_idx} eps={eps} z_r={z3_r} ({dtl}s)] CLOSED={is_c} ({r_close.get('reason')}) ***", flush=True)
 
     out_path = Path(f"cert_gen87_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}.json")
     cert = {
         "e": args.e, "branch": args.branch, "cut_mask": hex(cut_mask),
-        "leaf_idx": args.leaf_idx, "eps": eps, "z3_idx": z3_idx, "z3_root": z3_r,
+        "extra_cut": hex(extra_cut) if extra_cut else None,
+        "leaf_idx": args.leaf_idx, "eps": eps, "z_idx": z_idx, "z_root": z3_r,
         "sig": sig_z3, "closed_unsat": is_c, "time_s": dtl, "result": r_close,
         "total_s": round(time.perf_counter() - t0, 2),
     }

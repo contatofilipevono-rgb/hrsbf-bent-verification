@@ -157,6 +157,18 @@ def cpp_amortized_filter(tag, sr_parent, bt, tbl, cpp_bin):
 
 
 _XL3_QUAD_BIN = None
+_CB_BIN = None
+
+
+def _ensure_cb_bin():
+    global _CB_BIN
+    if _CB_BIN is None:
+        _CB_BIN = Path(f"/tmp/change_basis_g67_{os.getpid()}")
+        subprocess.run(
+            ["g++", "-O3", "-march=native", str(_HERE / "change_basis.cpp"), "-o", str(_CB_BIN)],
+            check=True,
+        )
+    return _CB_BIN
 
 
 def xl3_quad_close_node(tag, sr, tbl):
@@ -245,8 +257,54 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if not bt:
         sig = ssig.state_sig(sr)
-        # Gen 84c: On ANY cubs > 0 plateau (dim >= 50, no_subtower), try polar-rank<=4 symplectic
-        # linearization FIRST — guaranteed to linearize a quad and reopen subtowers!
+        # Gen 89b: On ANY cubs > 0 plateau (dim >= 50, no_subtower), try Astra's 5-ms exact rank-1
+        # affine-pencil 1-bit cut FIRST (reopens Z_4 / Z_6 small subtowers directly!).
+        if depth + 2 < max_depth and sig["dim"] >= 50 and sig["quads"] >= 20 and sig["cubs"] > 0:
+            try:
+                import alphaevolve_gen66_bilinear_pencil_syzygy as g66
+                import one_bit_cuts as obc
+                t_pc = time.perf_counter()
+                mons, data, (z_d, y_d, u_d), nq_p, nc_p, zyu = g66.transform_state_to_zyu(
+                    sr, tbl, _ensure_cb_bin(), with_basis=True
+                )
+                if 1 <= u_d <= 10 and z_d > 0 and nc_p > 0:
+                    forbidden, _, cols = obc.pencil_columns(mons, data, (z_d, y_d, u_d), nq_p)
+                    row_masks = h.annihilator(forbidden, nc_p)
+                    if row_masks:
+                        p_mats = obc.pack_pencil_rows(cols, row_masks)
+                        ranked, _ = obc.small_u_pencil_cuts(p_mats, z_d, u_d, time.perf_counter() + 1.0)
+                        if ranked:
+                            active_p = sorted(i for i in range(tbl["n"]) if i not in sr["_lin_pivs"])
+                            amb_cands = list(obc.ambient_pencil_cuts(ranked[:4], zyu, active_p))
+                            def _spec_1bit(norm, val):
+                                return spois.s9.run_branch_cascade(
+                                    lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                                    [(norm, val)], tbl, max_xl_rounds=80, verify_subst=False
+                                )
+                            def _pick_tw(child):
+                                return g44.pick_best_branching_subtower(child, tbl, lib_fast)[1]
+                            hit = obc.probe_small_split(amb_cands, _spec_1bit, _pick_tw, min(deadline, time.perf_counter() + 45.0), max_candidates=4)
+                            if hit is not None:
+                                norm_cut, gain_cut, ch_list = hit
+                                dt_pc = round(time.perf_counter() - t_pc, 2)
+                                print(f"  [{tag} D{depth} PENCIL-CUT] no_subtower at {sig} (Z={z_d},Y={y_d},U={u_d}) -> "
+                                      f"1-bit rank-1 cut {hex(norm_cut)} (gain={gain_cut}) in {dt_pc}s", flush=True)
+                                for eps_p in (0, 1):
+                                    sr_p = ch_list[eps_p]
+                                    ch_list[eps_p] = None
+                                    if sr_p["closed_unsat"]:
+                                        del sr_p
+                                        continue
+                                    r_p = recurse_close_fast(f"{tag}_pc{eps_p}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+                                    del sr_p
+                                    if not r_p.get("closed_unsat"):
+                                        ch_list[0] = ch_list[1] = None
+                                        return {"closed_unsat": False, "reason": f"D{depth}_PENCIL_OPEN_e{eps_p}:{r_p.get('reason')}", "sig": r_p.get("sig")}
+                                return {"closed_unsat": True, "reason": f"D{depth}_PENCIL_BOTH_CLOSED"}
+            except Exception as exc:
+                print(f"  [{tag} D{depth} PENCIL-CUT] skipped ({exc})", flush=True)
+
+        # Gen 84c: Fallback to polar-rank<=4 symplectic linearization — guaranteed to linearize a quad!
         if depth + 2 < max_depth and sig["dim"] >= 50 and sig["quads"] >= 20 and sig["cubs"] > 0:
             import alphaevolve_gen59_claude_adr_leaf91_sieve as g59
             import alphaevolve_gen81_b111_root3_hyperbolic_attack as g81
