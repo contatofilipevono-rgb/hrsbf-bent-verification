@@ -171,8 +171,41 @@ def polar_linearize_and_close(tag, sr, env, libs, lib_fast, cpp_bin, workers, de
         if bt["n_roots"] == 0:
             return {"closed_unsat": True, "reason": f"P{polar_depth}:ZERO_ROOTS"}
         if bt["n_roots"] <= 512:
-            print(f"  [{tag} P{polar_depth}] Subtower OPEN: {bt['mode']}:Z_{bt['z_dim']}(q={bt['q']},r={bt['n_roots']}) at {sig}", flush=True)
-            return g67.recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth=3, max_depth=8)
+            D_free = len(bt["f_act"]) - bt["z_dim"]
+            print(f"  [{tag} P{polar_depth}] Subtower OPEN: {bt['mode']}:Z_{bt['z_dim']}(q={bt['q']},r={bt['n_roots']},D_free={D_free}) at {sig}", flush=True)
+            if D_free <= 63 and bt["n_roots"] >= 4:
+                unsat_cpp, surv_roots, cpp_res = g67.cpp_amortized_filter(tag, sr, bt, tbl, cpp_bin)
+                print(f"  [{tag} P{polar_depth} C++FAST] Z_{bt['z_dim']} ({bt['n_roots']} roots, D_free={D_free}) -> "
+                      f"UNSAT={unsat_cpp}/{bt['n_roots']}, surv={len(surv_roots)} in {cpp_res['cpp_total_s']}s", flush=True)
+                if len(surv_roots) == 0:
+                    return {"closed_unsat": True, "reason": f"P{polar_depth}_CPP_FAST_ALL_{bt['n_roots']}", "cpp_s": cpp_res["cpp_total_s"]}
+                rem_roots = surv_roots
+            else:
+                rem_roots = bt["roots"]
+
+            closed_r = 0
+            for z_pt in rem_roots:
+                if time.perf_counter() > deadline:
+                    return {"closed_unsat": False, "stopped_deadline": True, "reason": f"P{polar_depth}_ST_DEADLINE"}
+                eqs_r = engine.point_to_extra_lin_eqs(z_pt, bt["z_dim"], bt["P_proj"], bt["f_act"])
+                sr_r = spois.s9.run_branch_cascade(
+                    lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                    eqs_r, tbl, max_xl_rounds=80, verify_subst=False
+                )
+                if sr_r["closed_unsat"]:
+                    closed_r += 1
+                    del sr_r
+                    continue
+                res_r = polar_linearize_and_close(
+                    f"{tag}_z{z_pt}", sr_r, env, libs, lib_fast, cpp_bin, workers, deadline,
+                    polar_depth=polar_depth, max_polar_depth=max_polar_depth
+                )
+                del sr_r
+                if res_r.get("closed_unsat"):
+                    closed_r += 1
+                else:
+                    return {"closed_unsat": False, "reason": f"P{polar_depth}_ST_OPEN_r{z_pt}:{res_r.get('reason')}", "sig": res_r.get("sig")}
+            return {"closed_unsat": True, "reason": f"P{polar_depth}_ST_ALL_{bt['n_roots']}_CLOSED"}
 
     if polar_depth >= max_polar_depth:
         bt_s = f"{bt['mode']}:Z_{bt['z_dim']}(r={bt['n_roots']})" if bt else "NONE"
