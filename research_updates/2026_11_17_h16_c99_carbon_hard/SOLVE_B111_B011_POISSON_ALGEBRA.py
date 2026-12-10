@@ -18,6 +18,7 @@ Pure-Algebraic Generalized Poisson Law Injection for H(16,4) Open Cells B1_11 an
 import argparse
 import ctypes
 import json
+import os
 import random
 import subprocess
 import sys
@@ -82,7 +83,8 @@ def build_a14_layer_forms(orbits):
 
 
 def compile_c_libs():
-    c_diag, so_diag = WORK_DIR / "spois_diag.c", WORK_DIR / "libspois_diag.so"
+    pid = os.getpid()
+    c_diag, so_diag = WORK_DIR / f"spois_diag_{pid}.c", WORK_DIR / f"libspois_diag_{pid}.so"
     c_diag.write_text(diag_v2.C_DIAG_SRC, encoding="utf-8")
     subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", str(c_diag), "-o", str(so_diag)], check=True)
     lib_diag = ctypes.CDLL(str(so_diag))
@@ -107,12 +109,12 @@ def compile_c_libs():
     ]
     lib_diag.gf2_echelon_insert.restype = ctypes.c_int
 
-    c_s9, so_s9 = WORK_DIR / "spois_s9.c", WORK_DIR / "libspois_s9.so"
+    c_s9, so_s9 = WORK_DIR / f"spois_s9_{pid}.c", WORK_DIR / f"libspois_s9_{pid}.so"
     c_s9.write_text(s9.C_STEP9_SRC, encoding="utf-8")
     subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", str(c_s9), "-o", str(so_s9)], check=True)
     lib9 = s45a._setup_lib9(str(so_s9))
 
-    c_cg, so_cg = WORK_DIR / "spois_cg.c", WORK_DIR / "libspois_cg.so"
+    c_cg, so_cg = WORK_DIR / f"spois_cg_{pid}.c", WORK_DIR / f"libspois_cg_{pid}.so"
     c_cg.write_text(s10.C_CG_SRC, encoding="utf-8")
     subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", str(c_cg), "-o", str(so_cg)], check=True)
     lib_cg = ctypes.CDLL(str(so_cg))
@@ -124,7 +126,7 @@ def compile_c_libs():
             ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_int), ctypes.POINTER(ctypes.c_uint64),
         ]
 
-    c_sh, so_sh = WORK_DIR / "spois_sh.c", WORK_DIR / "libspois_sh.so"
+    c_sh, so_sh = WORK_DIR / f"spois_sh_{pid}.c", WORK_DIR / f"libspois_sh_{pid}.so"
     c_sh.write_text(s17.C_SHEAR_SRC, encoding="utf-8")
     subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", str(c_sh), "-o", str(so_sh)], check=True)
     lib_sh = ctypes.CDLL(str(so_sh))

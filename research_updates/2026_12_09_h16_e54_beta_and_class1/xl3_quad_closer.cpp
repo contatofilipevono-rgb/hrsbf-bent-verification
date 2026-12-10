@@ -1,10 +1,10 @@
-// Zero-Trust C++ OpenMP 1-Shot Degree-3 XL (q_i * x_j) UNSAT Closer for Quadratic-Collapsed Nodes (cubs == 0)!
+// Zero-Trust C++ OpenMP + 4-bit M4RI 1-Shot Degree-3 XL (q_i * x_j) UNSAT Closer for Quadratic-Collapsed Nodes (cubs == 0)!
 // Input binary file:
 //   int32 D (number of active vars, <= 64)
 //   int32 n_q (number of quadratics)
 //   for each q in 0..n_q-1:
 //     int32 len
-//     uint32[len] packed monomials (each byte = var idx 0..D-1, 0xFF = unused; 0xFFFFFFFF = const 1)
+//     uint32[len] packed monomials (1-based var indices in each byte, 0 = unused / const 1)
 // Output JSON line: {"unsat": true/false, "rank": ..., "n_cols": ..., "rows_used": ..., "time_s": ...}
 
 #include <algorithm>
@@ -14,6 +14,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 static inline void unpack_mon(uint32_t pm, int out[3], int &deg) {
     deg = 0;
@@ -63,12 +66,10 @@ int main(int argc, char **argv) {
     std::fclose(fp);
 
     // Column indexing:
-    //   0             : constant 1 (lowest bit! So if pivot == 0 => 1 == 0 => UNSAT!)
+    //   0             : constant 1 (lowest bit! Pivot at col 0 => 1 == 0 => CERTIFIED UNSAT!)
     //   1 .. D        : linear x_i
     //   1+D .. +C(D,2): quadratic x_a x_b (a < b)
     //   rest          : cubic x_a x_b x_c (a < b < c)
-    // Wait: to detect 1 == 0 via top-down pivot elimination, put const 1 at col 0 (LOWEST index)
-    // and eliminate from HIGHEST col down to 0! Then pivot at col 0 means row == [const 1] => 1 == 0!
     std::vector<int> pair_off(D + 1, 0);
     int n_pair = 0;
     for (int a = 0; a < D; ++a) {
@@ -81,7 +82,6 @@ int main(int argc, char **argv) {
         return 1 + D + pair_off[a] + (b - a - 1);
     };
 
-    // Build cubic index lookup table (fast O(1) via prefix sums)
     std::vector<int> tri_off_a(D + 1, 0);
     int n_tri = 0;
     for (int a = 0; a < D; ++a) {
@@ -93,7 +93,6 @@ int main(int argc, char **argv) {
         if (a > b) std::swap(a, b);
         if (b > c) std::swap(b, c);
         if (a > b) std::swap(a, b);
-        // offset of (b, c) inside {a+1 .. D-1}
         int rb = b - a - 1;
         int rem = D - 1 - a;
         int off_b = rb * (2 * rem - rb - 1) / 2;
@@ -102,49 +101,146 @@ int main(int argc, char **argv) {
 
     int n_cols = 1 + D + n_pair + n_tri;
     int nw = (n_cols + 63) / 64;
+    int n_nib = (n_cols + 3) / 4;
 
-    // Pivot table: piv_idx[col] = index in piv_rows (-1 if empty)
     std::vector<int> piv_idx(n_cols, -1);
     std::vector<std::vector<uint64_t>> piv_rows;
     piv_rows.reserve(std::min(n_cols + 16, 45000));
 
-    std::vector<uint64_t> row(nw, 0ULL);
-    auto set_bit = [&](int c) { row[c >> 6] ^= (1ULL << (c & 63)); };
-
-    auto insert_row = [&]() -> bool {
-        // Find highest set bit and reduce!
-        for (int w = nw - 1; w >= 0; --w) {
-            uint64_t x = row[w];
-            while (x) {
-                int bit = 63 - __builtin_clzll(x);
-                int col = (w << 6) + bit;
-                int pi = piv_idx[col];
-                if (pi >= 0) {
-                    const uint64_t *pr = piv_rows[pi].data();
-                    for (int k = 0; k <= w; ++k) row[k] ^= pr[k];
-                    x = row[w];
-                } else {
-                    if (col == 0) return true;  // 1 == 0 => CERTIFIED UNSAT!!
-                    piv_idx[col] = (int)piv_rows.size();
-                    piv_rows.emplace_back(row.begin(), row.begin() + w + 1);
-                    return false;
-                }
-            }
-        }
-        return false;
-    };
-
+    // 4-bit M4RI + OpenMP Batch Reduction
+    const int BATCH = 512;
+    std::vector<uint64_t> batch((size_t)BATCH * nw, 0ULL);
+    std::vector<uint64_t> T_buf(16ULL * nw, 0ULL);
+    std::vector<uint64_t> basis_buf(4ULL * nw, 0ULL);
+    int b_cnt = 0;
     bool unsat = false;
     int rows_used = 0;
 
+    auto flush_batch = [&]() {
+        if (b_cnt == 0 || unsat) {
+            b_cnt = 0;
+            return;
+        }
+        // Phase A: Reduce all b_cnt batch rows against all existing pivots via 4-bit M4RI + OpenMP
+        if (!piv_rows.empty()) {
+            for (int nib = n_nib - 1; nib >= 0; --nib) {
+                int c0 = nib << 2;
+                int c_end = std::min(c0 + 4, n_cols);
+                int b_pos[4];
+                int p_ids[4];
+                int p_cnt = 0;
+                unsigned active_mask = 0;
+                // Collect pivots in descending bit order
+                for (int c = c_end - 1; c >= c0; --c) {
+                    if (piv_idx[c] >= 0) {
+                        b_pos[p_cnt] = c - c0;
+                        p_ids[p_cnt] = piv_idx[c];
+                        active_mask |= (1u << (c - c0));
+                        p_cnt++;
+                    }
+                }
+                if (p_cnt == 0) continue;
+
+                int w_max = (c_end - 1) >> 6;
+                int w_len = w_max + 1;
+                int shift = c0 & 63;
+
+                // Copy pivots into basis_buf and locally echelonize within this nibble
+                for (int k = 0; k < p_cnt; ++k) {
+                    uint64_t *bk = basis_buf.data() + (size_t)k * w_len;
+                    const auto &pr = piv_rows[p_ids[k]];
+                    std::memcpy(bk, pr.data(), (size_t)w_len * sizeof(uint64_t));
+                }
+                for (int k = 0; k < p_cnt; ++k) {
+                    uint64_t *bk = basis_buf.data() + (size_t)k * w_len;
+                    for (int j = k + 1; j < p_cnt; ++j) {
+                        if ((bk[w_max] >> (shift + b_pos[j])) & 1ULL) {
+                            const uint64_t *bj = basis_buf.data() + (size_t)j * w_len;
+                            for (int w = 0; w < w_len; ++w) bk[w] ^= bj[w];
+                        }
+                    }
+                }
+
+                // Build 4-bit lookup table T_buf for all subsets of active_mask
+                std::memset(T_buf.data(), 0, (size_t)w_len * sizeof(uint64_t));
+                unsigned filled[16];
+                int n_filled = 1;
+                filled[0] = 0;
+                for (int k = 0; k < p_cnt; ++k) {
+                    unsigned bit_k = 1u << b_pos[k];
+                    const uint64_t *bk = basis_buf.data() + (size_t)k * w_len;
+                    int cur_n = n_filled;
+                    for (int i = 0; i < cur_n; ++i) {
+                        unsigned m_old = filled[i];
+                        unsigned m_new = m_old | bit_k;
+                        const uint64_t *src = T_buf.data() + (size_t)m_old * w_len;
+                        uint64_t *dst = T_buf.data() + (size_t)m_new * w_len;
+                        for (int w = 0; w < w_len; ++w) dst[w] = src[w] ^ bk[w];
+                        filled[n_filled++] = m_new;
+                    }
+                }
+
+                // Parallel XOR across all rows in the batch!
+                #pragma omp parallel for schedule(static) if (b_cnt >= 32)
+                for (int r = 0; r < b_cnt; ++r) {
+                    uint64_t *br = batch.data() + (size_t)r * nw;
+                    unsigned m = (unsigned)((br[w_max] >> shift) & 0xFu) & active_mask;
+                    if (m) {
+                        const uint64_t *tr = T_buf.data() + (size_t)m * w_len;
+                        for (int w = 0; w < w_len; ++w) br[w] ^= tr[w];
+                    }
+                }
+            }
+        }
+
+        // Phase B: Sequentially insert the reduced batch rows (reducing against same-batch pivots)
+        for (int r = 0; r < b_cnt && !unsat; ++r) {
+            uint64_t *br = batch.data() + (size_t)r * nw;
+            for (int w = nw - 1; w >= 0; --w) {
+                uint64_t x = br[w];
+                while (x) {
+                    int bit = 63 - __builtin_clzll(x);
+                    int col = (w << 6) + bit;
+                    int pi = piv_idx[col];
+                    if (pi >= 0) {
+                        const uint64_t *pr = piv_rows[pi].data();
+                        for (int k = 0; k <= w; ++k) br[k] ^= pr[k];
+                        x = br[w];
+                    } else {
+                        if (col == 0) {
+                            unsat = true;
+                            break;
+                        }
+                        piv_idx[col] = (int)piv_rows.size();
+                        piv_rows.emplace_back(br, br + w + 1);
+                        w = -1;
+                        break;
+                    }
+                }
+            }
+        }
+        b_cnt = 0;
+    };
+
+    auto push_row_start = [&]() -> uint64_t * {
+        uint64_t *br = batch.data() + (size_t)b_cnt * nw;
+        std::memset(br, 0, (size_t)nw * sizeof(uint64_t));
+        return br;
+    };
+    auto set_bit = [&](uint64_t *br, int c) { br[c >> 6] ^= (1ULL << (c & 63)); };
+    auto push_row_end = [&]() {
+        rows_used++;
+        b_cnt++;
+        if (b_cnt == BATCH) flush_batch();
+    };
+
     // 1. Insert original quadratics q_i
     for (int q = 0; q < n_q && !unsat; ++q) {
-        std::fill(row.begin(), row.end(), 0ULL);
-        if (qs[q].c0) set_bit(0);
-        for (int a : qs[q].lin) set_bit(col_lin(a));
-        for (auto &ab : qs[q].deg2) set_bit(col_deg2(ab.first, ab.second));
-        rows_used++;
-        if (insert_row()) unsat = true;
+        uint64_t *br = push_row_start();
+        if (qs[q].c0) set_bit(br, 0);
+        for (int a : qs[q].lin) set_bit(br, col_lin(a));
+        for (auto &ab : qs[q].deg2) set_bit(br, col_deg2(ab.first, ab.second));
+        push_row_end();
     }
 
     // 2. Insert q_i * x_j (Boolean ring: x_j^2 = x_j)
@@ -152,21 +248,21 @@ int main(int argc, char **argv) {
     for (int q = 0; q < n_q && !unsat && rows_used < max_rows; ++q) {
         const auto &Q = qs[q];
         for (int j = 0; j < D && !unsat && rows_used < max_rows; ++j) {
-            std::fill(row.begin(), row.end(), 0ULL);
-            if (Q.c0) set_bit(col_lin(j));
+            uint64_t *br = push_row_start();
+            if (Q.c0) set_bit(br, col_lin(j));
             for (int a : Q.lin) {
-                if (a == j) set_bit(col_lin(j));
-                else set_bit(col_deg2(a, j));
+                if (a == j) set_bit(br, col_lin(j));
+                else set_bit(br, col_deg2(a, j));
             }
             for (auto &ab : Q.deg2) {
                 int a = ab.first, b = ab.second;
-                if (j == a || j == b) set_bit(col_deg2(a, b));
-                else set_bit(col_deg3(a, b, j));
+                if (j == a || j == b) set_bit(br, col_deg2(a, b));
+                else set_bit(br, col_deg3(a, b, j));
             }
-            rows_used++;
-            if (insert_row()) unsat = true;
+            push_row_end();
         }
     }
+    flush_batch();
 
     double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::printf("{\"unsat\": %s, \"rank\": %zu, \"n_cols\": %d, \"rows_used\": %d, \"time_s\": %.4f}\n",

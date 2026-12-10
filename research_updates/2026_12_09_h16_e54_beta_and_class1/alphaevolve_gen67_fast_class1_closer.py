@@ -174,7 +174,7 @@ def xl3_quad_close_node(tag, sr, tbl):
     if _XL3_QUAD_BIN is None:
         _XL3_QUAD_BIN = Path(f"/tmp/xl3_quad_closer_{os.getpid()}")
         subprocess.run(
-            ["g++", "-O3", "-march=native", str(_HERE / "xl3_quad_closer.cpp"), "-o", str(_XL3_QUAD_BIN)],
+            ["g++", "-O3", "-march=native", "-fopenmp", str(_HERE / "xl3_quad_closer.cpp"), "-o", str(_XL3_QUAD_BIN)],
             check=True,
         )
     var_to_pos = {v: idx for idx, v in enumerate(f_act)}
