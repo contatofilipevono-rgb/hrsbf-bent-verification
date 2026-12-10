@@ -1,0 +1,33 @@
+name: H16 Gen 85 - Attack B1_11 leaf91 Z_2 root=0 (8-Way Parallel, 32 Z_6 Leaves)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  attack_root0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -q numpy scipy python-sat
+      - name: Attack B1_11 root=0 shard=${{ matrix.shard }}/8
+        env:
+          OMP_NUM_THREADS: "4"
+        run: |
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen85_b111_root0_attack.py \
+            --shard ${{ matrix.shard }} --num-shards 8 --deadline-s 2700
+      - name: Upload Certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen85-b111-root0-s${{ matrix.shard }}
+          path: cert_gen85_b111_root0_s${{ matrix.shard }}.json
+          if-no-files-found: ignore
