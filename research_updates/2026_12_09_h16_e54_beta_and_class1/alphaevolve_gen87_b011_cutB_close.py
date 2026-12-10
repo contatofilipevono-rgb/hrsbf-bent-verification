@@ -134,7 +134,7 @@ def main():
             else:
                 ra = g67.recurse_close_fast(
                     f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}_a{eps_a}", sr_a, env_b011, libs, lib_fast, cpp_bin,
-                    workers=1, deadline=deadline, depth=3, max_depth=16
+                    workers=1, deadline=deadline, depth=3, max_depth=24
                 )
             del sr_a
             r_close["sides"].append({"eps_a": eps_a, "closed": bool(ra.get("closed_unsat")), "reason": ra.get("reason")})
@@ -145,7 +145,7 @@ def main():
     else:
         r_close = g67.recurse_close_fast(
             f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
-            workers=1, deadline=deadline, depth=2, max_depth=16
+            workers=1, deadline=deadline, depth=2, max_depth=24
         )
     dtl = round(time.perf_counter() - tl, 2)
     is_c = bool(r_close.get("closed_unsat"))
