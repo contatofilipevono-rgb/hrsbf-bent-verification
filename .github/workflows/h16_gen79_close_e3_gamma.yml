@@ -2,6 +2,15 @@ name: H16 Gen 79 Close B0_11 e=3 gamma (8-Way Parallel Pilot, z8_idx 0..7)
 
 on:
   workflow_dispatch:
+    inputs:
+      eps:
+        description: "alpha_Z cut bit (0 or 1)"
+        required: false
+        default: "0"
+      z8_offset:
+        description: "Base offset into Z_8 roots (0, 8, 16, or 24)"
+        required: false
+        default: "0"
 
 jobs:
   close_e3_gamma:
@@ -10,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        z8_idx: [0, 1, 2, 3, 4, 5, 6, 7]
+        slot: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,15 +27,17 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install numpy python-sat
-      - name: Close e=3 gamma eps=0 z8_idx=${{ matrix.z8_idx }}
+      - name: Close e=3 gamma eps=${{ inputs.eps || '0' }} slot=${{ matrix.slot }}
         run: |
-          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
-            --eps 0 --z8-idx ${{ matrix.z8_idx }} --deadline-s 2400 2>&1 | tee gen79_e3g_eps0_z8i${{ matrix.z8_idx }}.log
+          Z8_IDX=$(( ${{ inputs.z8_offset || '0' }} + ${{ matrix.slot }} ))
+          echo "Running eps=${{ inputs.eps || '0' }} z8_idx=${Z8_IDX}"
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
+            --eps ${{ inputs.eps || '0' }} --z8-idx ${Z8_IDX} --deadline-s 2300 2>&1 | tee gen79_e3g_eps${{ inputs.eps || '0' }}_z8i${Z8_IDX}.log
       - name: Upload Certificate
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gen79-e3g-eps0-z8i-${{ matrix.z8_idx }}
+          name: gen79-e3g-eps${{ inputs.eps || '0' }}-off${{ inputs.z8_offset || '0' }}-s${{ matrix.slot }}
           path: |
-            gen79_e3g_eps0_z8i${{ matrix.z8_idx }}.log
-            cert_gen79_e3g_eps0_z8i${{ matrix.z8_idx }}.json
+            gen79_e3g_eps*.log
+            cert_gen79_e3g_eps*.json
