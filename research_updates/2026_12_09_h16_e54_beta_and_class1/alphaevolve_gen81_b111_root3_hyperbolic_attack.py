@@ -183,7 +183,7 @@ def polar_linearize_and_close(tag, sr, env, libs, lib_fast, cpp_bin, workers, de
     if n_q == 0:
         return {"closed_unsat": False, "reason": f"P{polar_depth}:NO_QUADS", "sig": sig}
 
-    hist, best_by_rank = g59.sift_polar_ranks(tag, D, n_q, B_list, n_rand=1000, seed=81000 + polar_depth)
+    _, hist, best_by_rank = g59.sift_polar_ranks(tag, D, n_q, B_list, n_rand=1000, seed=81000 + polar_depth)
     min_rk = min(rk for rk in best_by_rank if rk > 0)
     cm = best_by_rank[min_rk][0]
     B_cm, dr_cm = combo_polar_and_dr(cm, B_list, dr_forms, D)
