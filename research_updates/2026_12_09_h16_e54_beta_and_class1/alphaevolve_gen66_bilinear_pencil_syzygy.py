@@ -79,7 +79,7 @@ def shears(forms):
     return ops
 
 
-def transform_state_to_zyu(sr, tbl, cb_bin):
+def transform_state_to_zyu(sr, tbl, cb_bin, *, with_basis=False):
     """Export s9 state (quads + cubics) into exact Z (+) Y (+) U basis via Astra's C++ change_basis!"""
     active = sorted(i for i in range(111) if i not in sr["_lin_pivs"])
     n = len(active)
@@ -137,7 +137,8 @@ def transform_state_to_zyu(sr, tbl, cb_bin):
     data = subprocess.run([str(cb_bin)], input=header + padded.tobytes(), capture_output=True, check=True).stdout
     after = np.frombuffer(data, dtype=np.uint8).reshape(padded.shape)
     cols = [int.from_bytes(v, "little") for v in after]
-    return mons, cols, split, nq, nc
+    result = (mons, cols, split, nq, nc)
+    return (*result, new_basis) if with_basis else result
 
 
 def analyze_pencil(tag, sr, tbl, cb_bin):
