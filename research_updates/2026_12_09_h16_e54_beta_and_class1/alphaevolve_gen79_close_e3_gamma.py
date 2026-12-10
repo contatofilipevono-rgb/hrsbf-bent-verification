@@ -12,6 +12,7 @@ Gen 79 closes `--z8-idx` (0..31) under `--eps` (0 or 1) using s9 + C++ OpenMP Am
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -59,8 +60,8 @@ def main():
     deadline = t0 + args.deadline_s
     print(f"=== AlphaEvolve-H16 GEN 79: CLOSE B0_11 e=3 gamma (eps={args.eps}, z8_idx={args.z8_idx}/32) ===", flush=True)
 
-    cb_bin = Path("/tmp/change_basis_g79")
-    cpp_bin = Path("/tmp/amortized_macaulay_g79")
+    cb_bin = Path(f"/tmp/change_basis_g79_{os.getpid()}")
+    cpp_bin = Path(f"/tmp/amortized_macaulay_g79_{os.getpid()}")
     subprocess.run(["g++", "-O3", "-march=native", str(_HERE / "change_basis.cpp"), "-o", str(cb_bin)], check=True)
     subprocess.run(["g++", "-O3", "-march=native", "-fopenmp", str(_HERE / "amortized_macaulay_fast.cpp"), "-o", str(cpp_bin)], check=True)
 
@@ -121,7 +122,7 @@ def main():
         else:
             r_close = g67.recurse_close_fast(
                 f"e3g_e{args.eps}_z{args.z8_idx}_r{d2_r}", sr_d2, env_b011, libs, lib_fast, cpp_bin,
-                workers=1, deadline=deadline, depth=3, max_depth=12
+                workers=1, deadline=deadline, depth=3, max_depth=16
             )
         dtl = round(time.perf_counter() - tl, 2)
         is_c = bool(r_close.get("closed_unsat"))
