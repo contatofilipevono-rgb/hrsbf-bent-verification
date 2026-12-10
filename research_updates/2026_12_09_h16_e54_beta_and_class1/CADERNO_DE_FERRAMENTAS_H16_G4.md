@@ -100,3 +100,33 @@
   - $c_{99} = 1 \iff \operatorname{wt}(g_{33}) \in \{112, 144\}$;
   - $\operatorname{wt}(g_{11}) \in \{112, 144\} \iff \operatorname{wt}(g_{77}) \in \{112, 144\}$;
   - Em **`B0_00, e = 0`** ($g_0 = 0$, $\dim 104$): **todas as 255 fibras quadráticas $g_z$ ($z \ne 0$) devem ser estritamente balanceadas**.
+
+### 7. Teoria 2-Ádica Completa em $\mathbb{F}_2[C_{16}]$, Matriz de Zak e Fechamento de `e = 0` em `B0_11` / `B1_11` (Teoremas do Claude + Gens 75–80)
+- **Teorema do Perfil 2-Ádico `[PROVADO]`:** Para toda $f$ RotS homogênea de grau 4 em 16 variáveis, todo $z \ne 0$ e todo $b$, ou $M_f(z, b) = W_{g_z}(b) \equiv 0$ (caractere torcido) ou $v_2(M_f(z, b)) \ge 4 + \min(2, \delta)$ onde $2^\delta = |\operatorname{Stab}(z) \cap \operatorname{Stab}(b)|$ em $C_8$. Provado via códigos de órbita duplamente pares + Lema do Índice ($I_T/|G| \equiv 0 \pmod{2^r}$); generaliza para $n = 32$ ($v_2 \ge 4$).
+- **Teorema Z (Transposição de Zak) `[PROVADO]`:** Para toda bent RotS, $M_{\tilde{f}} = M_f^\top$ exatamente.
+- **Quadrática Global `Q6` e Fechamento Sem Busca de `e = 0` em `B0_11` e `B1_11` `[PROVADO]`:**
+  - Qualquer bent em $L$ (`e = 0`) satisfaz $f|_D \equiv 0$, fechando **`B0_11, e = 0`** e **`B1_11, e = 0`** sem busca; resta apenas **`L_0` (`B0_00, e = 0`, $\dim 103$)** em `e = 0` (com a nova linear `c23+c31+c39+c112 = 0` do radical de `Q6`).
+  - **Gen 77 (`48433627646`)**: `Q6` auditada Zero-Trust (`0 mismatches`), já contida no ideal raiz de `B1_11` e `B0_11`.
+- **Encerramento Exaustivo de Simetrias (`e <-> e ^ 32`) `[PROVADO]`:**
+  - Nenhuma das 32.768 unidades $p(\rho) \in \mathbb{F}_2[C_{16}]^\times$ (fora $\langle \rho \rangle$) preserva o espaço homogêneo de grau 4 RotS, nem módulo termos afins. Os **8 setores cúbicos abertos** (`{1, 3, 11, 29, 33, 35, 43, 61}`) são 8 casos genuínos; $\Delta = c_0 + c_{14}$ age como torção por paridade apenas nas 16 órbitas de $z$ de peso ímpar.
+- **Restrições Exatas nas Linhas `ff` e `55` nos 8 Setores Cúbicos `[PROVADO]`:**
+  - $v_2(M(\texttt{ff}, b)) \ge 5$ (`|W| ∈ {0, 32, 64, 128}`) e $v_2(M(\texttt{55}, b)) \ge 5$ + **teto $|M(\texttt{55}, b)| \le 64$** (`|W| ∈ {0, 32, 64}`) para todo $b$.
+- **Censos de Colunas de Zak (`Gens 75–76, 80`):**
+  - `b = 0xff` (`2^{15}`): `100%` satisfazem regra P; 11 quadráticas `A13_ff` já contidas em `CG12 + CG11 + A13_0`.
+  - `b = 0x55` (`2^{30}` em `7,635s` C++ OpenMP, **Gen 80 v3 `48454343447`**): `536.903.680` sobreviventes (`50,003%`).
+
+### 8. Shatter Rank-1 em `B0_11` Classe I e Exclusão de Posto $\le 4$ em `B1_11` (Gens 69–74, 78–79 + Astra Gen 80)
+- **Quebra de Platô em 1 Bit (`Gens 69–74`):**
+  - Em `B0_11 e=29 beta` e `e=3 / 35 gamma`, o lápis bilinear `L_aff(Z)` tem linhas de **posto 1** compartilhando **uma única forma linear $\alpha_Z$**.
+  - Cortar $\alpha_Z \in \{0, 1\}$ **elimina completamente `Z_14 (8.256)`** em `e=3 / 35 gamma`: salta `quads -> 33`, abre `2 × Z_8 (32)` e derruba todas as 64 folhas para `(dim=88, quads=39)` com subtorres de apenas 16 raízes!
+- **Exclusão Exaustiva de Posto $\le 4$ em `B1_11 leaf91` (Astra `H16_Pos_Gen80_B1_L0` `[PROVADO]`):**
+  - `6.291.425` verificações provaram ausência total de matriz não nula de posto $\le 4$ no lápis `54 × 30` de `B1_11` (nativo e nos 3 ramos assinados).
+  - Em `L_0` (`C5`-free): equilíbrio de $g_{ff}$ fornece quadrática fatorada exata em 3 ramos disjuntos `(100, 0, 371)` + `3.951` alternativas afins nas 35 órbitas (`l0_balance.json`).
+
+### 9. Primeiros Fechamentos Certificados em `B0_11 e=3 gamma` e `B1_11 leaf91` + Fix OOM `< 2 GB` (Gens 79 e 81)
+- **Fix Crítico de Engenharia (`689995b`):**
+  - **Bug 1 (Deadlock `libgomp + fork()`):** Nunca chamar `fork()` após inicialização OpenMP do `lib9`; rodar `s9` in-process com OpenMP nativo.
+  - **Bug 2 (OOM 15 GB em `recurse_close_fast`):** Guardar 32 buffers `sr_c["_buf"]` (456 MB cada) simultaneamente estourava 16 GB RAM. Streaming de 1 filho por vez reduz pico de RAM para **`< 2 GB`**.
+  - **Tuning `C++FAST (--no-qxl3)`:** Limiar ótimo **`D_free <= 63`** (fecha `512/512` em `119s` em `D_free=61` e `336/336` em `D_free=52`, evitando desperdício em `D_free >= 64`).
+- **Gen 79 (`48452750685`, `B0_11 e=3 gamma`):** 1º fechamento completo certificado de folha D2 (`z8_idx=7, d2_r=0`: **`512/512` UNSAT**) + `2.688` folhas D5 fechadas UNSAT em `z8_idx=4`.
+- **Gen 81 (`48457874155`, `B1_11 leaf91 Z_2 root=3`):** 128 fatias hiperbólicas `Z_14` (`dim=81`) + corte simplético de posto polar 4 (`dim=77`) reabrem `Z_3(q=3, r=4)` em 100% das fatias; no **shard 5 (`a_val=5`)**, a torre encadeou até `D_free = 51..56` e produziu a **1ª avalanche UNSAT massiva em `B1_11 leaf91` (`530+` folhas fechadas 100% UNSAT, 0 sobreviventes)**!
