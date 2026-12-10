@@ -1,0 +1,27 @@
+name: H16 Gen 80 Exhaustive 2^30 C++ Gray-Code Census of Zak Column b=0x55
+
+on:
+  workflow_dispatch:
+
+jobs:
+  gen80:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy
+      - name: Run Gen 80 A13_55 2^30 Census
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen80_a13_55_census.py 2>&1 | tee gen80_a13_55_census.log
+      - name: Upload Gen 80 results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen80-a13-55-census
+          path: |
+            gen80_a13_55_census.log
+            cert_gen80_a13_55_census.json
