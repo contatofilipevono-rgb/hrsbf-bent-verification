@@ -46,8 +46,8 @@ import alphaevolve_gen67_fast_class1_closer as g67
 CUT1_MASK = 0x4420c0400980041102200000000
 
 
-def load_psets(raw):
-    return [set(int(m, 16) for m in p) for p in raw]
+def load_psets(entries):
+    return [{int(hx, 16) for hx in item["terms_111"]} for item in entries if item.get("terms_111")]
 
 
 def main():

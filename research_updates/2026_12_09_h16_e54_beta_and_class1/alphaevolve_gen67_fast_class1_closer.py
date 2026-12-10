@@ -248,7 +248,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         # Gen 84: On high-dim plateaus (dim >= 64, cubs > 0, no_subtower), try polar-rank<=4 symplectic
         # linearization (from Gen 81) FIRST — guaranteed to linearize a quad and reopen subtowers!
         if depth + 2 < max_depth and sig["dim"] >= 64 and sig["quads"] >= 20 and sig["cubs"] > 0:
-            import alphaevolve_gen59_minrank_cut as g59
+            import alphaevolve_gen59_claude_adr_leaf91_sieve as g59
             import alphaevolve_gen81_b111_root3_hyperbolic_attack as g81
             f_act_p, D_p, n_q_p, B_list_p, _, dr_forms_p, _ = g59.extract_polar_and_dr(sr, tbl)
             if n_q_p > 0:
