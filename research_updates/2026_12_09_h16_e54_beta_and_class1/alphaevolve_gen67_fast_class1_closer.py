@@ -165,13 +165,18 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
 
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if not bt:
-        return {"closed_unsat": False, "reason": f"D{depth}:no_subtower", "sig": ssig.state_sig(sr)}
+        sig = ssig.state_sig(sr)
+        print(f"  [{tag} D{depth} STOP] no_subtower at {sig}", flush=True)
+        return {"closed_unsat": False, "reason": f"D{depth}:no_subtower", "sig": sig}
     if bt["n_roots"] == 0:
         return {"closed_unsat": True, "reason": f"D{depth}_ZERO_ROOTS"}
-    if bt["n_roots"] > 512:
-        return {"closed_unsat": False, "reason": f"D{depth}_TOO_MANY_ROOTS_{bt['n_roots']}", "sig": ssig.state_sig(sr)}
-
     D_free = len(bt["f_act"]) - bt["z_dim"]
+    max_roots = 2048 if D_free <= 58 else 512
+    if bt["n_roots"] > max_roots:
+        sig = ssig.state_sig(sr)
+        print(f"  [{tag} D{depth} STOP] TOO_MANY_ROOTS={bt['n_roots']} (max={max_roots}) Z_{bt['z_dim']} D_free={D_free} at {sig}", flush=True)
+        return {"closed_unsat": False, "reason": f"D{depth}_TOO_MANY_ROOTS_{bt['n_roots']}", "sig": sig}
+
     t_lvl = time.perf_counter()
 
     # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 63 and n_roots >= 4!
