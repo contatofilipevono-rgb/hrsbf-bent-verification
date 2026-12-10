@@ -59,6 +59,9 @@ def main():
     ap.add_argument("--z2-root", type=int, default=0, choices=[0, 1, 3], help="Z_2 root (0, 1, or 3)")
     ap.add_argument("--shard", type=int, default=0, help="Shard 0..7")
     ap.add_argument("--num-shards", type=int, default=8)
+    ap.add_argument("--child-shard", type=int, default=0, help="Gen 93b child shard index")
+    ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93b number of disjoint child shards")
+    ap.add_argument("--skip-roots", type=str, default="", help="Comma-separated already-certified child roots to skip")
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
@@ -136,7 +139,9 @@ def main():
     my_tasks = [t for idx, t in enumerate(tasks) if idx % args.num_shards == args.shard]
     print(f"  [SHARD {args.shard}/{args.num_shards}] total_leaves={len(tasks)}, assigned={len(my_tasks)}", flush=True)
 
-    out_path = Path(f"cert_gen85_b111_root{args.z2_root}_s{args.shard}.json")
+    cs_sfx = f"_cs{args.child_shard}of{args.num_child_shards}" if args.num_child_shards > 1 else ""
+    skip_roots = [int(x) for x in args.skip_roots.split(",") if x.strip()] if args.skip_roots.strip() else None
+    out_path = Path(f"cert_gen85_b111_root{args.z2_root}_s{args.shard}{cs_sfx}.json")
     leaves = []
     closed_cnt = 0
     for eps, r_idx, z_r in my_tasks:
@@ -152,9 +157,12 @@ def main():
         if sr_lf["closed_unsat"]:
             res = {"closed_unsat": True, "reason": "ZK_DIRECT_UNSAT"}
         else:
+            ckpt_name = f"ckpt_gen93_b1r{args.z2_root}_s{args.shard}_z{z_r}{cs_sfx}.json"
             res = g67.recurse_close_fast(
                 f"b1r{args.z2_root}_e{eps}_z{z_r}", sr_lf, env1, libs, lib_fast, cpp_bin,
-                workers=1, deadline=deadline, depth=3, max_depth=24
+                workers=1, deadline=deadline, depth=3, max_depth=24,
+                child_shard=args.child_shard, num_child_shards=args.num_child_shards,
+                ckpt_path=ckpt_name, skip_roots=skip_roots
             )
         dtl = round(time.perf_counter() - tl, 2)
         is_c = bool(res.get("closed_unsat"))

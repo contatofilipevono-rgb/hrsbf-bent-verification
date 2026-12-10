@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--d2-idx", type=int, default=-1, help="-1 for all 16 D2 roots, or 0..15 for a single D2 leaf")
     ap.add_argument("--child-shard", type=int, default=0, help="Gen 93 child shard index")
     ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93 number of disjoint child shards")
+    ap.add_argument("--skip-roots", type=str, default="", help="Comma-separated already-certified child roots to skip")
     ap.add_argument("--deadline-s", type=int, default=2400)
     args = ap.parse_args()
 
@@ -123,11 +124,13 @@ def main():
         if sr_d2["closed_unsat"]:
             r_close = {"closed_unsat": True, "reason": "D2_DIRECT_UNSAT"}
         else:
+            skip_roots = [int(x) for x in args.skip_roots.split(",") if x.strip()] if args.skip_roots.strip() else None
             ckpt_name = f"ckpt_gen93_e3g_e{args.eps}_z{args.z8_idx}_d2r{d2_r}{cs_sfx}.json"
             r_close = g67.recurse_close_fast(
                 f"e3g_e{args.eps}_z{args.z8_idx}_r{d2_r}", sr_d2, env_b011, libs, lib_fast, cpp_bin,
                 workers=1, deadline=deadline, depth=3, max_depth=24,
-                child_shard=args.child_shard, num_child_shards=args.num_child_shards, ckpt_path=ckpt_name
+                child_shard=args.child_shard, num_child_shards=args.num_child_shards,
+                ckpt_path=ckpt_name, skip_roots=skip_roots
             )
         dtl = round(time.perf_counter() - tl, 2)
         is_c = bool(r_close.get("closed_unsat"))

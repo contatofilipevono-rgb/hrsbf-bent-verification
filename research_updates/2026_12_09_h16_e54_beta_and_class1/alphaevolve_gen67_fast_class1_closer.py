@@ -239,7 +239,7 @@ def xl3_quad_close_node(tag, sr, tbl):
 
 
 def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth=3, max_depth=7,
-                       child_shard=0, num_child_shards=1, ckpt_path=None):
+                       child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
     tbl, lib9 = env["tbl"], libs[1]
     if sr["closed_unsat"]:
         return {"closed_unsat": True, "reason": f"D{depth}:s9_direct"}
@@ -306,7 +306,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                         del sr_p
                                         continue
                                     r_p = recurse_close_fast(f"{tag}_pc{eps_p}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
-                                                             child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path)
+                                                             child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots)
                                     del sr_p
                                     if not r_p.get("closed_unsat"):
                                         ch_list[0] = ch_list[1] = None
@@ -350,7 +350,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                 del sr_p
                                 continue
                             r_p = recurse_close_fast(f"{tag}_pl{eps_p}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
-                                                     child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path)
+                                                     child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots)
                             del sr_p
                             if not r_p.get("closed_unsat"):
                                 ch_list[0] = ch_list[1] = None
@@ -400,7 +400,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                 del sr_s
                                 continue
                             r_s = recurse_close_fast(f"{tag}_s{eps}", sr_s, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
-                                                     child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path)
+                                                     child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots)
                             del sr_s
                             if not r_s.get("closed_unsat"):
                                 return {"closed_unsat": False, "reason": f"D{depth}_SYMP_OPEN_e{eps}:{r_s.get('reason')}", "sig": r_s.get("sig"), "child_result": r_s}
@@ -466,10 +466,14 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         assigned_roots = all_rem_roots
 
     # Stream one child sr_c at a time (never keep >1 456MB _buf alive per depth level -> eliminates 16GB OOM!)
+    skip_set = set(skip_roots) if skip_roots else set()
     closed_s9 = 0
     n_surv_children = 0
     sub_res = []
     for z_pt in assigned_roots:
+        if z_pt in skip_set:
+            sub_res.append({"root": int(z_pt), "closed": True, "reason": "SKIPPED_ALREADY_CERTIFIED", "time_s": 0.0})
+            continue
         if time.perf_counter() > deadline:
             res_dl = {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_DEADLINE",
                       "z_dim": int(bt["z_dim"]), "total_roots": int(bt["n_roots"]), "assigned_roots": assigned_roots,

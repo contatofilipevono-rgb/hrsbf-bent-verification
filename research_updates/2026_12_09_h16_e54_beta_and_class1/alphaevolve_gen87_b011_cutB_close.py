@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--no-extra-cut", action="store_true", help="Disable automatic second cut")
     ap.add_argument("--child-shard", type=int, default=0, help="Gen 93 child shard index (0..num-child-shards-1)")
     ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93 number of disjoint child shards for this leaf")
+    ap.add_argument("--skip-roots", type=str, default="", help="Comma-separated already-certified child roots to skip")
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
@@ -145,11 +146,13 @@ def main():
                 r_close["reason"] = f"EXTRA_CUT_OPEN_a{eps_a}:{ra.get('reason')}"
                 break
     else:
+        skip_roots = [int(x) for x in args.skip_roots.split(",") if x.strip()] if args.skip_roots.strip() else None
         ckpt_name = f"ckpt_gen93_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}_cs{args.child_shard}of{args.num_child_shards}.json"
         r_close = g67.recurse_close_fast(
             f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
             workers=1, deadline=deadline, depth=2, max_depth=24,
-            child_shard=args.child_shard, num_child_shards=args.num_child_shards, ckpt_path=ckpt_name
+            child_shard=args.child_shard, num_child_shards=args.num_child_shards,
+            ckpt_path=ckpt_name, skip_roots=skip_roots
         )
     dtl = round(time.perf_counter() - tl, 2)
     is_c = bool(r_close.get("closed_unsat"))
