@@ -1,0 +1,54 @@
+name: H16 Gen 81 - B1_11 leaf91 Z_2 root=3 (8-Way Hyperbolic Z_14 + Polar Linearization + C++ Amortized)
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_slices:
+        description: "Max slices per shard (16 = all 128 slices across 8 shards)"
+        required: false
+        default: "16"
+      max_polar_depth:
+        description: "Max polar-rank linearization depth"
+        required: false
+        default: "2"
+
+jobs:
+  b1_root3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc g++
+          python -m pip install --upgrade pip -q
+          pip install -q numpy scipy python-sat
+      - name: Run Gen 81 B1_11 root=3 shard ${{ matrix.shard }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen81_b111_root3_hyperbolic_attack.py \
+            --shard ${{ matrix.shard }} --num-shards 8 \
+            --max-slices ${{ inputs.max_slices || '16' }} \
+            --max-polar-depth ${{ inputs.max_polar_depth || '2' }} \
+            --deadline-s 2000 \
+            --out cert_gen81_b111_root3_s${{ matrix.shard }}.json \
+            2>&1 | tee gen81_b111_root3_s${{ matrix.shard }}.log
+      - name: Upload Gen 81 Shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gen81-b111-root3-s${{ matrix.shard }}
+          path: |
+            gen81_b111_root3_s${{ matrix.shard }}.log
+            cert_gen81_b111_root3_s${{ matrix.shard }}.json
