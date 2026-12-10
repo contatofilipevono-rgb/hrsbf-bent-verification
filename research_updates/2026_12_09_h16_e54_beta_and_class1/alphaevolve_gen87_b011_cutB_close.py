@@ -47,6 +47,8 @@ import alphaevolve_gen67_fast_class1_closer as g67
 import alphaevolve_gen71_e29_rank1_close as g71
 
 CUT_MASKS = {
+    (3, "beta"): 0x42880410102045100000110440,
+    (35, "beta"): 0x42880410102045100000110440,
     (29, "beta"): 0x952000640462025410100094340,
     (61, "beta"): 0x952000640462025410100094340,
     (29, "gamma"): 0x42880410102045100000110440,
@@ -54,23 +56,21 @@ CUT_MASKS = {
     (61, "gamma"): 0x31088205053024258000010c520,
 }
 
-EXTRA_CUT_MASKS = {
-    (61, "beta"): 0x700082040590840582600000000,  # CUT_A shatters D3 Z_14 on e=61 beta!
-}
+EXTRA_CUT_MASKS = {}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--e", type=int, required=True, choices=[29, 35, 61], help="Sector e=29, 35, or 61")
+    ap.add_argument("--e", type=int, required=True, choices=[3, 29, 35, 61], help="Sector e=3, 29, 35, or 61")
     ap.add_argument("--branch", type=str, default="beta", choices=["beta", "gamma"], help="beta or gamma")
     ap.add_argument("--leaf-idx", type=int, required=True, help="Leaf index (0..7 for Z_3, 0..63 for Z_8)")
-    ap.add_argument("--no-extra-cut", action="store_true", help="Disable automatic second cut (e.g. CUT_A on e=61 beta)")
+    ap.add_argument("--no-extra-cut", action="store_true", help="Disable automatic second cut")
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
     cut_mask = CUT_MASKS[(args.e, args.branch)]
     extra_cut = None if args.no_extra_cut else EXTRA_CUT_MASKS.get((args.e, args.branch))
-    n_per_side = 4 if args.e == 29 or (args.e == 61 and args.branch == "beta") else 32
+    n_per_side = 4 if (args.branch == "beta" or args.e == 29) else 32
     eps = args.leaf_idx // n_per_side
     z_idx = args.leaf_idx % n_per_side
     t0 = time.perf_counter()

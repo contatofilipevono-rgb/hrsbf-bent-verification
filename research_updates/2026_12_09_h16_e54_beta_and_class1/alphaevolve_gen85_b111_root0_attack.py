@@ -43,7 +43,11 @@ import alphaevolve_gen28_fast_close_e54 as engine
 import alphaevolve_gen44_rk2_l3_close as g44
 import alphaevolve_gen67_fast_class1_closer as g67
 
-CUT1_MASK = 0x4420c0400980041102200000000
+CUT1_MASKS = {
+    0: 0x4420c0400980041102200000000,  # Z_6 (16 roots/side = 32 leaves)
+    1: 0x6976c1846a1e886190d900000000,  # Z_3 (4 roots/side = 8 leaves!)
+    3: 0x6976c1846a1e886190d900000000,  # Z_3 (4 roots/side = 8 leaves!)
+}
 
 
 def load_psets(entries):
@@ -52,14 +56,16 @@ def load_psets(entries):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--shard", type=int, default=0, help="Shard 0..7 (4 leaves per shard across 32 leaves)")
+    ap.add_argument("--z2-root", type=int, default=0, choices=[0, 1, 3], help="Z_2 root (0, 1, or 3)")
+    ap.add_argument("--shard", type=int, default=0, help="Shard 0..7")
     ap.add_argument("--num-shards", type=int, default=8)
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
+    cut1_mask = CUT1_MASKS[args.z2_root]
     t0 = time.perf_counter()
     deadline = t0 + args.deadline_s
-    print(f"=== AlphaEvolve-H16 GEN 85: B1_11 leaf91 Z_2 root=0 ATTACK (shard={args.shard}/{args.num_shards}) ===", flush=True)
+    print(f"=== AlphaEvolve-H16 GEN 91: B1_11 leaf91 Z_2 root={args.z2_root} ATTACK (cut={hex(cut1_mask)}, shard={args.shard}/{args.num_shards}) ===", flush=True)
 
     cpp_bin = Path(f"/tmp/amortized_macaulay_g85_{os.getpid()}")
     subprocess.run(
@@ -105,20 +111,20 @@ def main():
     ps_b1 = load_psets(inj_data["B1_e1_Z3_1_Z6_4"]["reference_plus_new"])
     sr_b1, chg_b1 = s60.inject_psets_into_s9(sr_leaf91, ps_b1, lib9, tbl1)
     _, bt_z2 = g44.pick_best_branching_subtower(sr_b1, tbl1, lib_fast)
-    assert bt_z2 and 0 in bt_z2["roots"], f"Expected Z_2 root=0, got {bt_z2}"
-    eqs0 = engine.point_to_extra_lin_eqs(0, bt_z2["z_dim"], bt_z2["P_proj"], bt_z2["f_act"])
+    assert bt_z2 and args.z2_root in bt_z2["roots"], f"Expected Z_2 root={args.z2_root}, got {bt_z2}"
+    eqs0 = engine.point_to_extra_lin_eqs(args.z2_root, bt_z2["z_dim"], bt_z2["P_proj"], bt_z2["f_act"])
     sr_r0 = s9.run_branch_cascade(lib9, sr_b1["_buf"], sr_b1["_quad_ids"], sr_b1["_cub_ids"], sr_b1["_lin_pivs"],
                                   eqs0, tbl1, max_xl_rounds=80, verify_subst=False)
-    print(f"  [B1_11 Z_2 root=0] sig={ssig.state_sig(sr_r0)}", flush=True)
+    print(f"  [B1_11 Z_2 root={args.z2_root}] sig={ssig.state_sig(sr_r0)}", flush=True)
 
-    # Enumerate all 32 leaves: eps in {0, 1} x 16 Z_6 roots
+    # Enumerate all leaves: eps in {0, 1} x Z_k roots (32 for root=0, 8 for root=1/3!)
     tasks = []
     sr_eps_map = {}
     bt_eps_map = {}
     for eps in (0, 1):
         sr_e = s9.run_branch_cascade(
             lib9, sr_r0["_buf"], sr_r0["_quad_ids"], sr_r0["_cub_ids"], sr_r0["_lin_pivs"],
-            [(CUT1_MASK, eps)], tbl1, max_xl_rounds=80, verify_subst=False
+            [(cut1_mask, eps)], tbl1, max_xl_rounds=80, verify_subst=False
         )
         _, bt_z6 = g44.pick_best_branching_subtower(sr_e, tbl1, lib_fast)
         print(f"  [CUT1 eps={eps}] sig={ssig.state_sig(sr_e)} -> Z_{bt_z6['z_dim']}(r={bt_z6['n_roots']})", flush=True)
@@ -130,7 +136,7 @@ def main():
     my_tasks = [t for idx, t in enumerate(tasks) if idx % args.num_shards == args.shard]
     print(f"  [SHARD {args.shard}/{args.num_shards}] total_leaves={len(tasks)}, assigned={len(my_tasks)}", flush=True)
 
-    out_path = Path(f"cert_gen85_b111_root0_s{args.shard}.json")
+    out_path = Path(f"cert_gen85_b111_root{args.z2_root}_s{args.shard}.json")
     leaves = []
     closed_cnt = 0
     for eps, r_idx, z_r in my_tasks:
@@ -144,20 +150,20 @@ def main():
         )
         sig_lf = ssig.state_sig(sr_lf)
         if sr_lf["closed_unsat"]:
-            res = {"closed_unsat": True, "reason": "Z6_DIRECT_UNSAT"}
+            res = {"closed_unsat": True, "reason": "ZK_DIRECT_UNSAT"}
         else:
             res = g67.recurse_close_fast(
-                f"b1r0_e{eps}_z{z_r}", sr_lf, env1, libs, lib_fast, cpp_bin,
+                f"b1r{args.z2_root}_e{eps}_z{z_r}", sr_lf, env1, libs, lib_fast, cpp_bin,
                 workers=1, deadline=deadline, depth=3, max_depth=16
             )
         dtl = round(time.perf_counter() - tl, 2)
         is_c = bool(res.get("closed_unsat"))
         if is_c:
             closed_cnt += 1
-        print(f"  *** [b1_r0 eps={eps} z6_r={z_r} ({dtl}s)] sig={sig_lf} -> CLOSED={is_c} ({res.get('reason')}) ***", flush=True)
-        leaves.append({"eps": eps, "r_idx": r_idx, "z6_root": z_r, "sig": sig_lf, "closed_unsat": is_c, "time_s": dtl, "result": res})
+        print(f"  *** [b1_r{args.z2_root} eps={eps} zk_r={z_r} ({dtl}s)] sig={sig_lf} -> CLOSED={is_c} ({res.get('reason')}) ***", flush=True)
+        leaves.append({"eps": eps, "r_idx": r_idx, "zk_root": z_r, "sig": sig_lf, "closed_unsat": is_c, "time_s": dtl, "result": res})
         cert = {
-            "cell": "B1_11", "leaf": "e1_Z3_1_Z6_4_Z2_0", "cut1_mask": hex(CUT1_MASK),
+            "cell": "B1_11", "leaf": f"e1_Z3_1_Z6_4_Z2_{args.z2_root}", "cut1_mask": hex(cut1_mask),
             "shard": args.shard, "num_shards": args.num_shards,
             "n_assigned": len(my_tasks), "closed_count": closed_cnt,
             "all_closed": (closed_cnt == len(my_tasks)),
@@ -168,7 +174,7 @@ def main():
             print(f"  [DEADLINE REACHED] closed={closed_cnt}/{len(my_tasks)}", flush=True)
             break
 
-    print(f"\n=== GEN 85 B1_11 root=0 (shard={args.shard}/{args.num_shards}) DONE ({round(time.perf_counter()-t0, 2)}s): CLOSED={closed_cnt}/{len(my_tasks)} ===", flush=True)
+    print(f"\n=== GEN 91 B1_11 root={args.z2_root} (shard={args.shard}/{args.num_shards}) DONE ({round(time.perf_counter()-t0, 2)}s): CLOSED={closed_cnt}/{len(my_tasks)} ===", flush=True)
 
 
 if __name__ == "__main__":
