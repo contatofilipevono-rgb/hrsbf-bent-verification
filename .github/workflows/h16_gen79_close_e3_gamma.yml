@@ -1,0 +1,32 @@
+name: H16 Gen 79 Close B0_11 e=3 gamma (8-Way Parallel Pilot, z8_idx 0..7)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  close_e3_gamma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        z8_idx: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install numpy python-sat
+      - name: Close e=3 gamma eps=0 z8_idx=${{ matrix.z8_idx }}
+        run: |
+          python3 research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
+            --eps 0 --z8-idx ${{ matrix.z8_idx }} --deadline-s 2400 2>&1 | tee gen79_e3g_eps0_z8i${{ matrix.z8_idx }}.log
+      - name: Upload Certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen79-e3g-eps0-z8i-${{ matrix.z8_idx }}
+          path: |
+            gen79_e3g_eps0_z8i${{ matrix.z8_idx }}.log
+            cert_gen79_e3g_eps0_z8i${{ matrix.z8_idx }}.json
