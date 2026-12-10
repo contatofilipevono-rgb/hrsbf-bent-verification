@@ -169,7 +169,7 @@ def xl3_quad_close_node(tag, sr, tbl):
     if D > 64 or n_q == 0 or len(sr["_cub_ids"]) > 0:
         return None
     n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6
-    if n_q * D < int(1.02 * n_cols_d3):
+    if n_q * D < int(0.98 * n_cols_d3):
         return None
     if _XL3_QUAD_BIN is None:
         _XL3_QUAD_BIN = Path(f"/tmp/xl3_quad_closer_{os.getpid()}")
@@ -178,13 +178,46 @@ def xl3_quad_close_node(tag, sr, tbl):
             check=True,
         )
     var_to_pos = {v: idx for idx, v in enumerate(f_act)}
+    n_cw = tbl["n_col_words"]
+    off2, off1, off0 = tbl["off2"], tbl["off1"], tbl["off0"]
+    pair2_list = tbl["pair2_list"]
+    w_start = off2 >> 6
+    # Precompute packed uint32 monomial for every deg<=2 column once (skips 97% of words & eliminates row_to_pset!)
+    col_packed = [0xFFFFFFFF] * (off0 - off2 + 1)
+    for c in range(off2, off1):
+        m = pair2_list[c - off2]
+        lb = m & -m
+        v1 = lb.bit_length() - 1
+        v2 = (m ^ lb).bit_length() - 1
+        p1, p2 = var_to_pos.get(v1), var_to_pos.get(v2)
+        if p1 is not None and p2 is not None:
+            a, b = (p1 + 1, p2 + 1) if p1 < p2 else (p2 + 1, p1 + 1)
+            col_packed[c - off2] = a | (b << 8)
+    for c in range(off1, off0):
+        p1 = var_to_pos.get(c - off1)
+        if p1 is not None:
+            col_packed[c - off2] = p1 + 1
+    col_packed[off0 - off2] = 0  # const 1 -> packed 0
+
     bin_path = Path(f"/tmp/xl3q_{os.getpid()}_{tag}.bin")
+    buf_np = np.ctypeslib.as_array(sr["_buf"])
     with bin_path.open("wb") as fp:
         fp.write(struct.pack("<2i", D, n_q))
-        buf = sr["_buf"]
         for pid in q_ids:
-            ps = spois.s9.row_to_pset(buf, pid, tbl)
-            arr = [g55.pack_mon(m, var_to_pos) for m in ps]
+            base = pid * n_cw
+            arr = []
+            for w in range(w_start, n_cw):
+                v = int(buf_np[base + w])
+                if not v:
+                    continue
+                while v:
+                    lb = v & -v
+                    c = (w << 6) + lb.bit_length() - 1
+                    v ^= lb
+                    if c >= off2:
+                        pk = col_packed[c - off2]
+                        if pk != 0xFFFFFFFF:
+                            arr.append(pk)
             fp.write(struct.pack("<i", len(arr)))
             if arr:
                 fp.write(struct.pack(f"<{len(arr)}I", *arr))
