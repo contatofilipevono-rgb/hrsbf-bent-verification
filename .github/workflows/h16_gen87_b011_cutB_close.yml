@@ -7,6 +7,10 @@ on:
         description: "Sector e (29 or 61)"
         required: true
         default: "29"
+      branch:
+        description: "Branch (beta or gamma)"
+        required: true
+        default: "beta"
 
 jobs:
   close_leaf:
@@ -23,16 +27,16 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: pip install -q numpy scipy python-sat
-      - name: Close B0_11 e=${{ inputs.sector_e }} beta leaf=${{ matrix.leaf_idx }}/8
+      - name: Close B0_11 e=${{ inputs.sector_e }} ${{ inputs.branch }} leaf=${{ matrix.leaf_idx }}/8
         env:
           OMP_NUM_THREADS: "4"
         run: |
           python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen87_b011_cutB_close.py \
-            --e ${{ inputs.sector_e }} --leaf-idx ${{ matrix.leaf_idx }} --deadline-s 2700
+            --e ${{ inputs.sector_e }} --branch ${{ inputs.branch }} --leaf-idx ${{ matrix.leaf_idx }} --deadline-s 2700
       - name: Upload Certificate
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gen87-e${{ inputs.sector_e }}b-leaf${{ matrix.leaf_idx }}
-          path: cert_gen87_e${{ inputs.sector_e }}b_leaf${{ matrix.leaf_idx }}.json
+          name: gen87-e${{ inputs.sector_e }}-${{ inputs.branch }}-leaf${{ matrix.leaf_idx }}
+          path: cert_gen87_e${{ inputs.sector_e }}*_leaf${{ matrix.leaf_idx }}.json
           if-no-files-found: ignore

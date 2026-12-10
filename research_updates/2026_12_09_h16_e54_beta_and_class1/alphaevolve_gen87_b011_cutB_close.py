@@ -46,21 +46,27 @@ import alphaevolve_gen44_rk2_l3_close as g44
 import alphaevolve_gen67_fast_class1_closer as g67
 import alphaevolve_gen71_e29_rank1_close as g71
 
-CUT_B_MASK = 0x952000640462025410100094340
+CUT_MASKS = {
+    (29, "beta"): 0x952000640462025410100094340,
+    (61, "beta"): 0x952000640462025410100094340,
+    (29, "gamma"): 0x42880410102045100000110440,
+}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--e", type=int, required=True, choices=[29, 61], help="Sector e=29 or e=61 (beta branch)")
+    ap.add_argument("--e", type=int, required=True, choices=[29, 61], help="Sector e=29 or e=61")
+    ap.add_argument("--branch", type=str, default="beta", choices=["beta", "gamma"], help="beta or gamma")
     ap.add_argument("--leaf-idx", type=int, required=True, help="Leaf index 0..7 (eps = idx//4, z3_idx = idx%4)")
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
+    cut_mask = CUT_MASKS[(args.e, args.branch)]
     eps = args.leaf_idx // 4
     z3_idx = args.leaf_idx % 4
     t0 = time.perf_counter()
     deadline = t0 + args.deadline_s
-    print(f"=== AlphaEvolve-H16 GEN 87: CLOSE B0_11 e={args.e} beta (leaf={args.leaf_idx}/8 -> eps={eps}, z3_idx={z3_idx}/4) ===", flush=True)
+    print(f"=== AlphaEvolve-H16 GEN 87: CLOSE B0_11 e={args.e} {args.branch} (leaf={args.leaf_idx}/8 -> eps={eps}, z3_idx={z3_idx}/4) ===", flush=True)
 
     cpp_bin = Path(f"/tmp/amortized_macaulay_g87_{os.getpid()}")
     subprocess.run(
@@ -82,17 +88,17 @@ def main():
     ell0_mask = h.mask([1, 9, 15, 28])
     ps_ell0 = {1 << i for i, v in enumerate(cb0) if (v & ell0_mask).bit_count() & 1} | ({0} if (orig0 & ell0_mask).bit_count() & 1 else set())
 
-    sr_leaf = g71.build_b011_leaf(args.e, "beta", env_b011, libs, ps_ell0, beta_rows, gamma_rows)
-    print(f"  [e={args.e} beta root] sig={ssig.state_sig(sr_leaf)}", flush=True)
+    sr_leaf = g71.build_b011_leaf(args.e, args.branch, env_b011, libs, ps_ell0, beta_rows, gamma_rows)
+    print(f"  [e={args.e} {args.branch} root] sig={ssig.state_sig(sr_leaf)}", flush=True)
 
     sr_b = s9.run_branch_cascade(
         lib9, sr_leaf["_buf"], sr_leaf["_quad_ids"], sr_leaf["_cub_ids"], sr_leaf["_lin_pivs"],
-        [(CUT_B_MASK, eps)], tbl0, max_xl_rounds=80, verify_subst=False
+        [(cut_mask, eps)], tbl0, max_xl_rounds=80, verify_subst=False
     )
     _, bt_z3 = g44.pick_best_branching_subtower(sr_b, tbl0, lib_fast)
     assert bt_z3 and bt_z3["n_roots"] == 4, f"Expected Z_3 with 4 roots, got {bt_z3}"
     z3_r = int(bt_z3["roots"][z3_idx])
-    print(f"  [CUT_B eps={eps}] sig={ssig.state_sig(sr_b)} -> Z_{bt_z3['z_dim']}(r=4), target z3_r={z3_r}", flush=True)
+    print(f"  [CUT eps={eps}] sig={ssig.state_sig(sr_b)} -> Z_{bt_z3['z_dim']}(r=4), target z3_r={z3_r}", flush=True)
 
     eqs_z3 = engine.point_to_extra_lin_eqs(z3_r, bt_z3["z_dim"], bt_z3["P_proj"], bt_z3["f_act"])
     sr_z3 = s9.run_branch_cascade(
@@ -100,29 +106,29 @@ def main():
         eqs_z3, tbl0, max_xl_rounds=80, verify_subst=False
     )
     sig_z3 = ssig.state_sig(sr_z3)
-    print(f"  [e={args.e} beta eps={eps} z3_r={z3_r}] sig={sig_z3}", flush=True)
+    print(f"  [e={args.e} {args.branch} eps={eps} z3_r={z3_r}] sig={sig_z3}", flush=True)
 
     tl = time.perf_counter()
     if sr_z3["closed_unsat"]:
         r_close = {"closed_unsat": True, "reason": "Z3_DIRECT_UNSAT"}
     else:
         r_close = g67.recurse_close_fast(
-            f"e{args.e}b_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
+            f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
             workers=1, deadline=deadline, depth=2, max_depth=16
         )
     dtl = round(time.perf_counter() - tl, 2)
     is_c = bool(r_close.get("closed_unsat"))
-    print(f"  *** [e={args.e} beta leaf={args.leaf_idx} eps={eps} z3_r={z3_r} ({dtl}s)] CLOSED={is_c} ({r_close.get('reason')}) ***", flush=True)
+    print(f"  *** [e={args.e} {args.branch} leaf={args.leaf_idx} eps={eps} z3_r={z3_r} ({dtl}s)] CLOSED={is_c} ({r_close.get('reason')}) ***", flush=True)
 
-    out_path = Path(f"cert_gen87_e{args.e}b_leaf{args.leaf_idx}.json")
+    out_path = Path(f"cert_gen87_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}.json")
     cert = {
-        "e": args.e, "branch": "beta", "cut_b_mask": hex(CUT_B_MASK),
+        "e": args.e, "branch": args.branch, "cut_mask": hex(cut_mask),
         "leaf_idx": args.leaf_idx, "eps": eps, "z3_idx": z3_idx, "z3_root": z3_r,
         "sig": sig_z3, "closed_unsat": is_c, "time_s": dtl, "result": r_close,
         "total_s": round(time.perf_counter() - t0, 2),
     }
     out_path.write_text(json.dumps(cert, indent=2), encoding="utf-8")
-    print(f"\n=== GEN 87 (e={args.e} beta, leaf={args.leaf_idx}/8) DONE ({cert['total_s']}s): CLOSED={is_c} ===", flush=True)
+    print(f"\n=== GEN 87 (e={args.e} {args.branch}, leaf={args.leaf_idx}/8) DONE ({cert['total_s']}s): CLOSED={is_c} ===", flush=True)
 
 
 if __name__ == "__main__":
