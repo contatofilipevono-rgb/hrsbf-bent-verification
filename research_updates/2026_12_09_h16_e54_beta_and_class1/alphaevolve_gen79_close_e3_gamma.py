@@ -51,6 +51,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--eps", type=int, default=0, help="0 or 1 for alpha_Z cut")
     ap.add_argument("--z8-idx", type=int, required=True, help="Index 0..31 into Z_8 roots")
+    ap.add_argument("--d2-idx", type=int, default=-1, help="-1 for all 16 D2 roots, or 0..15 for a single D2 leaf")
     ap.add_argument("--deadline-s", type=int, default=2400)
     args = ap.parse_args()
 
@@ -97,10 +98,14 @@ def main():
     print(f"  [eps={args.eps}, z8_idx={args.z8_idx}, z8_r={z8_r}] sig={sig_z8}", flush=True)
 
     _, bt_d2 = g44.pick_best_branching_subtower(sr_z8, tbl0, lib_fast)
-    d2_roots = bt_d2["roots"]
-    print(f"  [D2 SUBTOWER] z_dim={bt_d2['z_dim']}, n_roots={len(d2_roots)}, roots={d2_roots}", flush=True)
-
-    out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}.json")
+    d2_roots_all = bt_d2["roots"]
+    if args.d2_idx >= 0:
+        d2_roots = [d2_roots_all[args.d2_idx]]
+        out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}_d2i{args.d2_idx}.json")
+    else:
+        d2_roots = d2_roots_all
+        out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}.json")
+    print(f"  [D2 SUBTOWER] z_dim={bt_d2['z_dim']}, n_roots={len(d2_roots_all)}, target={d2_roots}", flush=True)
     leaves = []
     closed_cnt = 0
     for d2_r in d2_roots:

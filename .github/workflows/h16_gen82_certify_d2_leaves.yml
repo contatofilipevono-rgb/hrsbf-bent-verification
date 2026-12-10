@@ -1,0 +1,48 @@
+name: H16 Gen 82 - Certify Individual D2 Leaves of B0_11 e=3 gamma (8-Way Parallel, XL3-QUAD 1.02x)
+
+on:
+  workflow_dispatch:
+    inputs:
+      eps:
+        description: "alpha_Z cut bit (0 or 1)"
+        required: false
+        default: "0"
+      z8_idx:
+        description: "z8_idx (0..31)"
+        required: false
+        default: "0"
+      d2_offset:
+        description: "0 for d2_idx 0..7, 8 for d2_idx 8..15"
+        required: false
+        default: "0"
+
+jobs:
+  cert_d2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -q numpy python-sat
+      - name: Certify e=3 gamma eps=${{ inputs.eps || '0' }} z8_idx=${{ inputs.z8_idx || '0' }} d2_slot=${{ matrix.slot }}
+        run: |
+          D2_IDX=$(( ${{ inputs.d2_offset || '0' }} + ${{ matrix.slot }} ))
+          echo "Certifying eps=${{ inputs.eps || '0' }} z8_idx=${{ inputs.z8_idx || '0' }} d2_idx=${D2_IDX}"
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
+            --eps ${{ inputs.eps || '0' }} --z8-idx ${{ inputs.z8_idx || '0' }} --d2-idx ${D2_IDX} --deadline-s 2900 \
+            2>&1 | tee gen82_e3g_eps${{ inputs.eps || '0' }}_z8i${{ inputs.z8_idx || '0' }}_d2i${D2_IDX}.log
+      - name: Upload D2 Certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen82-e3g-eps${{ inputs.eps || '0' }}-z8i${{ inputs.z8_idx || '0' }}-d2off${{ inputs.d2_offset || '0' }}-s${{ matrix.slot }}
+          path: |
+            gen82_e3g_*.log
+            cert_gen79_e3g_*.json
