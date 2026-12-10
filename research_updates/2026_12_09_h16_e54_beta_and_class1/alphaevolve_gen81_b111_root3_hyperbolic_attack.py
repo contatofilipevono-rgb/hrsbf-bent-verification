@@ -164,6 +164,11 @@ def polar_linearize_and_close(tag, sr, env, libs, lib_fast, cpp_bin, workers, de
         return {"closed_unsat": True, "reason": f"P{polar_depth}:s9_direct"}
     if time.perf_counter() > deadline:
         return {"closed_unsat": False, "stopped_deadline": True, "sig": ssig.state_sig(sr)}
+    xl3_res = g67.xl3_quad_close_node(tag, sr, tbl)
+    if xl3_res is not None:
+        print(f"  [{tag} P{polar_depth} XL3-QUAD] q={len(sr['_quad_ids'])}, unsat={xl3_res['unsat']}, rk={xl3_res['rank']}/{xl3_res['n_cols']} in {xl3_res['time_s']}s", flush=True)
+        if xl3_res["unsat"]:
+            return {"closed_unsat": True, "reason": f"P{polar_depth}_XL3_QUAD_DIRECT", "xl3_s": xl3_res["time_s"]}
 
     sig = ssig.state_sig(sr)
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
@@ -312,7 +317,7 @@ def main():
     print(f"=== AlphaEvolve-H16 GEN 81: B1_11 leaf91 Z_2 root=3 ATTACK (shard={args.shard}/{args.num_shards}, "
           f"max_polar_depth={args.max_polar_depth}, workers={workers}) ===", flush=True)
 
-    cpp_bin = Path("/tmp/amortized_macaulay_g81")
+    cpp_bin = Path(f"/tmp/amortized_macaulay_g81_{os.getpid()}")
     subprocess.run(
         ["g++", "-O3", "-march=native", "-fopenmp", str(_HERE / "amortized_macaulay_fast.cpp"), "-o", str(cpp_bin)],
         check=True,
