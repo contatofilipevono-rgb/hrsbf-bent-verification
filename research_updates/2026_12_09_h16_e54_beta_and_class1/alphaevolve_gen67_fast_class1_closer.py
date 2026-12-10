@@ -245,8 +245,44 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if not bt:
         sig = ssig.state_sig(sr)
-        # Fallback: when no rank<=2 subtower exists (e.g. dim=79, quads=80), split on the single
-        # most-frequent variable in the quadratics (2 branches) to reopen the tower!
+        # Gen 84: On high-dim plateaus (dim >= 64, cubs > 0, no_subtower), try polar-rank<=4 symplectic
+        # linearization (from Gen 81) FIRST — guaranteed to linearize a quad and reopen subtowers!
+        if depth + 2 < max_depth and sig["dim"] >= 64 and sig["quads"] >= 20 and sig["cubs"] > 0:
+            import alphaevolve_gen59_minrank_cut as g59
+            import alphaevolve_gen81_b111_root3_hyperbolic_attack as g81
+            f_act_p, D_p, n_q_p, B_list_p, _, dr_forms_p, _ = g59.extract_polar_and_dr(sr, tbl)
+            if n_q_p > 0:
+                _, _, best_by_rk = g59.sift_polar_ranks(tag, D_p, n_q_p, B_list_p, n_rand=600, seed=84000 + depth)
+                pos_rks = [rk for rk in best_by_rk if rk > 0]
+                if pos_rks and min(pos_rks) <= 4:
+                    min_rk = min(pos_rks)
+                    cm = best_by_rk[min_rk][0]
+                    B_cm, dr_cm = g81.combo_polar_and_dr(cm, B_list_p, dr_forms_p, D_p)
+                    cut_d = ([dr_cm] if dr_cm else []) + g81.symplectic_a_forms_general(B_cm, D_p, min_rk // 2)
+                    cut_d = g81.lin_indep_subset(cut_d)
+                    k_cut = len(cut_d)
+                    if 1 <= k_cut <= 3:
+                        cut_111 = [g81.dmask_to_111mask(fm, f_act_p) for fm in cut_d]
+                        print(f"  [{tag} D{depth} SYMP-FB] no_subtower at {sig} -> polar_rk={min_rk} symplectic cut k={k_cut} ({1 << k_cut} branches)", flush=True)
+                        for eps in range(1 << k_cut):
+                            if time.perf_counter() > deadline:
+                                return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_SYMP_DEADLINE"}
+                            eqs_s = [(cut_111[i], (eps >> i) & 1) for i in range(k_cut)]
+                            sr_s = spois.s9.run_branch_cascade(
+                                lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                                eqs_s, tbl, max_xl_rounds=80, verify_subst=False
+                            )
+                            if sr_s["closed_unsat"]:
+                                del sr_s
+                                continue
+                            r_s = recurse_close_fast(f"{tag}_s{eps}", sr_s, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+                            del sr_s
+                            if not r_s.get("closed_unsat"):
+                                return {"closed_unsat": False, "reason": f"D{depth}_SYMP_OPEN_e{eps}:{r_s.get('reason')}", "sig": r_s.get("sig")}
+                        return {"closed_unsat": True, "reason": f"D{depth}_SYMP_ALL_{1 << k_cut}_CLOSED"}
+
+        # Fallback: when no rank<=2 subtower exists (e.g. dim=59, quads=585, cubs=0), split on the single
+        # most-frequent variable in the quadratics (2 branches) to reopen the tower or trigger XL3-QUAD!
         if depth + 1 < max_depth and sig["dim"] <= 80 and sig["quads"] >= 40:
             counts = {}
             for pid in sr["_quad_ids"]:
