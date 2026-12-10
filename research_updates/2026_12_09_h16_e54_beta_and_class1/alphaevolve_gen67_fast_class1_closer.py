@@ -166,6 +166,37 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if not bt:
         sig = ssig.state_sig(sr)
+        # Fallback: when no rank<=2 subtower exists (e.g. dim=79, quads=80), split on the single
+        # most-frequent variable in the quadratics (2 branches) to reopen the tower!
+        if depth + 1 < max_depth and sig["dim"] <= 80 and sig["quads"] >= 40:
+            counts = {}
+            for pid in sr["_quad_ids"]:
+                ps = spois.s9.row_to_pset(sr["_buf"], pid, tbl)
+                for m in ps:
+                    if m.bit_count() == 2:
+                        lb = m & -m
+                        v1 = lb.bit_length() - 1
+                        v2 = (m ^ lb).bit_length() - 1
+                        counts[v1] = counts.get(v1, 0) + 1
+                        counts[v2] = counts.get(v2, 0) + 1
+            if counts:
+                best_v = max(counts.items(), key=lambda kv: kv[1])[0]
+                print(f"  [{tag} D{depth} FALLBACK] no_subtower at {sig} -> 1-bit split v={best_v} (deg={counts[best_v]})", flush=True)
+                for bit_val in (0, 1):
+                    if time.perf_counter() > deadline:
+                        return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_FB_DEADLINE"}
+                    sr_fb = spois.s9.run_branch_cascade(
+                        lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                        [(1 << best_v, bit_val)], tbl, max_xl_rounds=80, verify_subst=False
+                    )
+                    if sr_fb["closed_unsat"]:
+                        del sr_fb
+                        continue
+                    r_fb = recurse_close_fast(f"{tag}_v{best_v}b{bit_val}", sr_fb, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+                    del sr_fb
+                    if not r_fb.get("closed_unsat"):
+                        return {"closed_unsat": False, "reason": f"D{depth}_FB_OPEN_v{best_v}b{bit_val}:{r_fb.get('reason')}", "sig": r_fb.get("sig")}
+                return {"closed_unsat": True, "reason": f"D{depth}_FB_BOTH_CLOSED_v{best_v}"}
         print(f"  [{tag} D{depth} STOP] no_subtower at {sig}", flush=True)
         return {"closed_unsat": False, "reason": f"D{depth}:no_subtower", "sig": sig}
     if bt["n_roots"] == 0:
