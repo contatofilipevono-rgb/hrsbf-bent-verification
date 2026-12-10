@@ -19,7 +19,7 @@ static inline void unpack_mon(uint32_t pm, int out[3], int &deg) {
     deg = 0;
     for (int k = 0; k < 3; ++k) {
         int b = (int)((pm >> (8 * k)) & 0xFFu);
-        if (b != 0xFF) out[deg++] = b;
+        if (b != 0) out[deg++] = b - 1;  // g55.pack_mon uses 1-based var indices, 0 = unused / const 1!
     }
 }
 
