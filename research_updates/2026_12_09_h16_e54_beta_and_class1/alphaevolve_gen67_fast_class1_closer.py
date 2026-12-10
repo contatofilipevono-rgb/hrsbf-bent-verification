@@ -310,6 +310,45 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             except Exception as exc:
                 print(f"  [{tag} D{depth} PENCIL-CUT] skipped ({exc})", flush=True)
 
+            # Gen 92: Deterministic weight<=2 polar-rank-4 1-bit cut (10 ms via one_bit_cuts.polar_cuts)
+            # Shatters high-dim Z_14 nodes (e.g. dim=88, q=26 where U > 10) into Z_3/Z_4/Z_6!
+            try:
+                import one_bit_cuts as obc
+                t_pol = time.perf_counter()
+                active_p, p_mats = obc.polar_matrices(sr, tbl)
+                pol_cands = []
+                for local_norm, combo in obc.polar_cuts(p_mats, time.perf_counter() + 1.0, max_weight=2):
+                    amb_norm = sum(1 << active_p[i] for i in obc.bits(local_norm))
+                    pol_cands.append((amb_norm, combo))
+                if pol_cands:
+                    def _spec_pol(norm, val):
+                        return spois.s9.run_branch_cascade(
+                            lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                            [(norm, val)], tbl, max_xl_rounds=80, verify_subst=False
+                        )
+                    def _pick_tw_pol(child):
+                        return g44.pick_best_branching_subtower(child, tbl, lib_fast)[1]
+                    hit_p = obc.probe_small_split(pol_cands, _spec_pol, _pick_tw_pol, min(deadline, time.perf_counter() + 45.0), max_candidates=12)
+                    if hit_p is not None:
+                        norm_cut, combo_cut, ch_list = hit_p
+                        dt_pol = round(time.perf_counter() - t_pol, 2)
+                        print(f"  [{tag} D{depth} POLAR-CUT] {stop_label} at {sig} -> "
+                              f"1-bit polar-rk4 cut {hex(norm_cut)} (combo={combo_cut}) in {dt_pol}s", flush=True)
+                        for eps_p in (0, 1):
+                            sr_p = ch_list[eps_p]
+                            ch_list[eps_p] = None
+                            if sr_p["closed_unsat"]:
+                                del sr_p
+                                continue
+                            r_p = recurse_close_fast(f"{tag}_pl{eps_p}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+                            del sr_p
+                            if not r_p.get("closed_unsat"):
+                                ch_list[0] = ch_list[1] = None
+                                return {"closed_unsat": False, "reason": f"D{depth}_POLAR_OPEN_e{eps_p}:{r_p.get('reason')}", "sig": r_p.get("sig")}
+                        return {"closed_unsat": True, "reason": f"D{depth}_POLAR_BOTH_CLOSED"}
+            except Exception as exc:
+                print(f"  [{tag} D{depth} POLAR-CUT] skipped ({exc})", flush=True)
+
         # Gen 84c+90b: Fallback to polar-rank<=4 symplectic linearization — guaranteed to linearize a quad!
         if depth + 2 < max_depth and sig["dim"] >= 50 and sig["quads"] >= 20 and sig["cubs"] > 0:
             import alphaevolve_gen59_claude_adr_leaf91_sieve as g59
