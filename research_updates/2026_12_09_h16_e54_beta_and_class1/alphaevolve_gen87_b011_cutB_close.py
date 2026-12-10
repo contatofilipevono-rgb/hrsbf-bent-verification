@@ -48,6 +48,7 @@ import alphaevolve_gen71_e29_rank1_close as g71
 
 CUT_MASKS = {
     (3, "beta"): 0x42880410102045100000110440,
+    (3, "gamma"): 0x9119c0a50d648e07345443a4700,
     (35, "beta"): 0x42880410102045100000110440,
     (29, "beta"): 0x952000640462025410100094340,
     (61, "beta"): 0x952000640462025410100094340,
@@ -73,7 +74,7 @@ def main():
 
     cut_mask = CUT_MASKS[(args.e, args.branch)]
     extra_cut = None if args.no_extra_cut else EXTRA_CUT_MASKS.get((args.e, args.branch))
-    n_per_side = 4 if (args.branch == "beta" or args.e == 29) else 32
+    n_per_side = 4 if (args.branch == "beta" or args.e in (3, 29)) else 32
     eps = args.leaf_idx // n_per_side
     z_idx = args.leaf_idx % n_per_side
     t0 = time.perf_counter()
