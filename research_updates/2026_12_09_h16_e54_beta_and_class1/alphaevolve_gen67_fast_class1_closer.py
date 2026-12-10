@@ -180,9 +180,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     t_lvl = time.perf_counter()
 
     # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 63 and n_roots >= 4!
-    # (Gen 79 showed D_free=61 closes 512/512 in 119s and D_free=52 closes 336/336, while D_free>=64
-    # rarely closes under --no-qxl3 alone.)
-    if D_free <= 63 and bt["n_roots"] >= 4:
+    # Skip C++FAST when cubs == 0 or quads >= 300 (already quadratic-collapsed -> s9 closes in 0.1s vs 150s!).
+    if D_free <= 63 and bt["n_roots"] >= 4 and len(sr["_cub_ids"]) > 0 and len(sr["_quad_ids"]) < 300:
         unsat_cpp, surv_roots, cpp_res = cpp_amortized_filter(tag, sr, bt, tbl, cpp_bin)
         print(f"  [{tag} D{depth} C++FAST] Z_{bt['z_dim']} ({bt['n_roots']} roots, D_free={D_free}) -> "
               f"UNSAT={unsat_cpp}/{bt['n_roots']}, surv={len(surv_roots)} in {cpp_res['cpp_total_s']}s", flush=True)

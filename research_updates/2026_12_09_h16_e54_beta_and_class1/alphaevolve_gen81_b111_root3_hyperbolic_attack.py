@@ -173,7 +173,7 @@ def polar_linearize_and_close(tag, sr, env, libs, lib_fast, cpp_bin, workers, de
         if bt["n_roots"] <= 512:
             D_free = len(bt["f_act"]) - bt["z_dim"]
             print(f"  [{tag} P{polar_depth}] Subtower OPEN: {bt['mode']}:Z_{bt['z_dim']}(q={bt['q']},r={bt['n_roots']},D_free={D_free}) at {sig}", flush=True)
-            if D_free <= 63 and bt["n_roots"] >= 4:
+            if D_free <= 63 and bt["n_roots"] >= 4 and len(sr["_cub_ids"]) > 0 and len(sr["_quad_ids"]) < 300:
                 unsat_cpp, surv_roots, cpp_res = g67.cpp_amortized_filter(tag, sr, bt, tbl, cpp_bin)
                 print(f"  [{tag} P{polar_depth} C++FAST] Z_{bt['z_dim']} ({bt['n_roots']} roots, D_free={D_free}) -> "
                       f"UNSAT={unsat_cpp}/{bt['n_roots']}, surv={len(surv_roots)} in {cpp_res['cpp_total_s']}s", flush=True)
