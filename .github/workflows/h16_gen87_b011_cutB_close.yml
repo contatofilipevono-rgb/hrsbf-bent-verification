@@ -1,0 +1,38 @@
+name: H16 Gen 87 - Close B0_11 e=29 beta or e=61 beta (8-Way Parallel, ALL 8 Leaves via Cut B!)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sector_e:
+        description: "Sector e (29 or 61)"
+        required: true
+        default: "29"
+
+jobs:
+  close_leaf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        leaf_idx: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -q numpy scipy python-sat
+      - name: Close B0_11 e=${{ inputs.sector_e }} beta leaf=${{ matrix.leaf_idx }}/8
+        env:
+          OMP_NUM_THREADS: "4"
+        run: |
+          python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen87_b011_cutB_close.py \
+            --e ${{ inputs.sector_e }} --leaf-idx ${{ matrix.leaf_idx }} --deadline-s 2700
+      - name: Upload Certificate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen87-e${{ inputs.sector_e }}b-leaf${{ matrix.leaf_idx }}
+          path: cert_gen87_e${{ inputs.sector_e }}b_leaf${{ matrix.leaf_idx }}.json
+          if-no-files-found: ignore
