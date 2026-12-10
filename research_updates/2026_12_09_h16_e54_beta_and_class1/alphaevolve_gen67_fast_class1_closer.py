@@ -174,8 +174,10 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     D_free = len(bt["f_act"]) - bt["z_dim"]
     t_lvl = time.perf_counter()
 
-    # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 72 and n_roots >= 4!
-    if D_free <= 72 and bt["n_roots"] >= 4:
+    # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 63 and n_roots >= 4!
+    # (Gen 79 showed D_free=61 closes 512/512 in 119s and D_free=52 closes 336/336, while D_free>=64
+    # rarely closes under --no-qxl3 alone.)
+    if D_free <= 63 and bt["n_roots"] >= 4:
         unsat_cpp, surv_roots, cpp_res = cpp_amortized_filter(tag, sr, bt, tbl, cpp_bin)
         print(f"  [{tag} D{depth} C++FAST] Z_{bt['z_dim']} ({bt['n_roots']} roots, D_free={D_free}) -> "
               f"UNSAT={unsat_cpp}/{bt['n_roots']}, surv={len(surv_roots)} in {cpp_res['cpp_total_s']}s", flush=True)
@@ -185,23 +187,37 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     else:
         rem_roots = bt["roots"]
 
-    # Parallel s9 across all workers on rem_roots!
-    closed_s9, children_surv = run_s9_batch_parallel(sr, bt, lib9, tbl, rem_roots, workers)
-    dt_lvl = round(time.perf_counter() - t_lvl, 2)
-    print(f"  [{tag} D{depth}] total={bt['n_roots']}, s9_par_closed={closed_s9}/{len(rem_roots)}, surv={len(children_surv)} ({dt_lvl}s)", flush=True)
-    if len(children_surv) == 0:
-        return {"closed_unsat": True, "reason": f"D{depth}_ALL_{bt['n_roots']}_CLOSED"}
-
-    if depth + 1 >= max_depth:
-        return {"closed_unsat": False, "reason": f"D{depth}_MAX_DEPTH", "surv": len(children_surv)}
-
+    # Stream one child sr_c at a time (never keep >1 456MB _buf alive per depth level -> eliminates 16GB OOM!)
+    closed_s9 = 0
+    n_surv_children = 0
     sub_res = []
-    for z_pt, sr_c in children_surv:
+    for z_pt in rem_roots:
+        if time.perf_counter() > deadline:
+            return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_DEADLINE", "closed_s9": closed_s9}
+        eqs = engine.point_to_extra_lin_eqs(z_pt, bt["z_dim"], bt["P_proj"], bt["f_act"])
+        sr_c = spois.s9.run_branch_cascade(
+            lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+            eqs, tbl, max_xl_rounds=80, verify_subst=False
+        )
+        if sr_c["closed_unsat"]:
+            closed_s9 += 1
+            del sr_c
+            continue
+        n_surv_children += 1
+        if depth + 1 >= max_depth:
+            del sr_c
+            return {"closed_unsat": False, "reason": f"D{depth}_MAX_DEPTH", "surv_at_least": n_surv_children}
         r = recurse_close_fast(f"{tag}_r{z_pt}", sr_c, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+        del sr_c
         sub_res.append({"root": int(z_pt), "closed": bool(r.get("closed_unsat")), "reason": r.get("reason")})
         if not r.get("closed_unsat"):
             return {"closed_unsat": False, "reason": f"D{depth}_CHILD_OPEN_r{z_pt}", "children": sub_res}
-    return {"closed_unsat": True, "reason": f"D{depth}_ALL_{bt['n_roots']}_RECURSIVE_UNSAT", "n_children": len(children_surv)}
+
+    dt_lvl = round(time.perf_counter() - t_lvl, 2)
+    print(f"  [{tag} D{depth}] total={bt['n_roots']}, s9_direct={closed_s9}/{len(rem_roots)}, rec_closed={n_surv_children} ({dt_lvl}s)", flush=True)
+    if n_surv_children == 0:
+        return {"closed_unsat": True, "reason": f"D{depth}_ALL_{bt['n_roots']}_CLOSED"}
+    return {"closed_unsat": True, "reason": f"D{depth}_ALL_{bt['n_roots']}_RECURSIVE_UNSAT", "n_children": n_surv_children}
 
 
 def main():
