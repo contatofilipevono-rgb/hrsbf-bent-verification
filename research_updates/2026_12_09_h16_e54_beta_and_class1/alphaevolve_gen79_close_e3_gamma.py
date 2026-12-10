@@ -116,7 +116,7 @@ def main():
         else:
             r_close = g67.recurse_close_fast(
                 f"e3g_e{args.eps}_z{args.z8_idx}_r{d2_r}", sr_d2, env_b011, libs, lib_fast, cpp_bin,
-                workers=1, deadline=deadline, depth=3, max_depth=8
+                workers=1, deadline=deadline, depth=3, max_depth=12
             )
         dtl = round(time.perf_counter() - tl, 2)
         is_c = bool(r_close.get("closed_unsat"))
