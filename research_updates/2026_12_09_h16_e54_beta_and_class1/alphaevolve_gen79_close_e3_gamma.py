@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--eps", type=int, default=0, help="0 or 1 for alpha_Z cut")
     ap.add_argument("--z8-idx", type=int, required=True, help="Index 0..31 into Z_8 roots")
     ap.add_argument("--d2-idx", type=int, default=-1, help="-1 for all 16 D2 roots, or 0..15 for a single D2 leaf")
+    ap.add_argument("--child-shard", type=int, default=0, help="Gen 93 child shard index")
+    ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93 number of disjoint child shards")
     ap.add_argument("--deadline-s", type=int, default=2400)
     args = ap.parse_args()
 
@@ -100,12 +102,13 @@ def main():
 
     _, bt_d2 = g44.pick_best_branching_subtower(sr_z8, tbl0, lib_fast)
     d2_roots_all = bt_d2["roots"]
+    cs_sfx = f"_cs{args.child_shard}of{args.num_child_shards}" if args.num_child_shards > 1 else ""
     if args.d2_idx >= 0:
         d2_roots = [d2_roots_all[args.d2_idx]]
-        out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}_d2i{args.d2_idx}.json")
+        out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}_d2i{args.d2_idx}{cs_sfx}.json")
     else:
         d2_roots = d2_roots_all
-        out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}.json")
+        out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}{cs_sfx}.json")
     print(f"  [D2 SUBTOWER] z_dim={bt_d2['z_dim']}, n_roots={len(d2_roots_all)}, target={d2_roots}", flush=True)
     leaves = []
     closed_cnt = 0
@@ -120,9 +123,11 @@ def main():
         if sr_d2["closed_unsat"]:
             r_close = {"closed_unsat": True, "reason": "D2_DIRECT_UNSAT"}
         else:
+            ckpt_name = f"ckpt_gen93_e3g_e{args.eps}_z{args.z8_idx}_d2r{d2_r}{cs_sfx}.json"
             r_close = g67.recurse_close_fast(
                 f"e3g_e{args.eps}_z{args.z8_idx}_r{d2_r}", sr_d2, env_b011, libs, lib_fast, cpp_bin,
-                workers=1, deadline=deadline, depth=3, max_depth=24
+                workers=1, deadline=deadline, depth=3, max_depth=24,
+                child_shard=args.child_shard, num_child_shards=args.num_child_shards, ckpt_path=ckpt_name
             )
         dtl = round(time.perf_counter() - tl, 2)
         is_c = bool(r_close.get("closed_unsat"))

@@ -65,6 +65,8 @@ def main():
     ap.add_argument("--branch", type=str, default="beta", choices=["beta", "gamma"], help="beta or gamma")
     ap.add_argument("--leaf-idx", type=int, required=True, help="Leaf index (0..7 for Z_3, 0..63 for Z_8)")
     ap.add_argument("--no-extra-cut", action="store_true", help="Disable automatic second cut")
+    ap.add_argument("--child-shard", type=int, default=0, help="Gen 93 child shard index (0..num-child-shards-1)")
+    ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93 number of disjoint child shards for this leaf")
     ap.add_argument("--deadline-s", type=int, default=2700)
     args = ap.parse_args()
 
@@ -143,19 +145,23 @@ def main():
                 r_close["reason"] = f"EXTRA_CUT_OPEN_a{eps_a}:{ra.get('reason')}"
                 break
     else:
+        ckpt_name = f"ckpt_gen93_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}_cs{args.child_shard}of{args.num_child_shards}.json"
         r_close = g67.recurse_close_fast(
             f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
-            workers=1, deadline=deadline, depth=2, max_depth=24
+            workers=1, deadline=deadline, depth=2, max_depth=24,
+            child_shard=args.child_shard, num_child_shards=args.num_child_shards, ckpt_path=ckpt_name
         )
     dtl = round(time.perf_counter() - tl, 2)
     is_c = bool(r_close.get("closed_unsat"))
-    print(f"  *** [e={args.e} {args.branch} leaf={args.leaf_idx} eps={eps} z_r={z3_r} ({dtl}s)] CLOSED={is_c} ({r_close.get('reason')}) ***", flush=True)
+    print(f"  *** [e={args.e} {args.branch} leaf={args.leaf_idx} cs={args.child_shard}/{args.num_child_shards} eps={eps} z_r={z3_r} ({dtl}s)] CLOSED={is_c} ({r_close.get('reason')}) ***", flush=True)
 
-    out_path = Path(f"cert_gen87_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}.json")
+    cs_sfx = f"_cs{args.child_shard}of{args.num_child_shards}" if args.num_child_shards > 1 else ""
+    out_path = Path(f"cert_gen87_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}{cs_sfx}.json")
     cert = {
         "e": args.e, "branch": args.branch, "cut_mask": hex(cut_mask),
         "extra_cut": hex(extra_cut) if extra_cut else None,
         "leaf_idx": args.leaf_idx, "eps": eps, "z_idx": z_idx, "z_root": z3_r,
+        "child_shard": args.child_shard, "num_child_shards": args.num_child_shards,
         "sig": sig_z3, "closed_unsat": is_c, "time_s": dtl, "result": r_close,
         "total_s": round(time.perf_counter() - t0, 2),
     }
