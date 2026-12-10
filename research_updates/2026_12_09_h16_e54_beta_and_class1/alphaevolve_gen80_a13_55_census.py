@@ -16,6 +16,8 @@ from itertools import combinations
 from pathlib import Path
 import numpy as np
 
+_HERE = Path(__file__).resolve().parent
+
 
 def rot8_right(u, k=1):
     for _ in range(k):
