@@ -255,9 +255,15 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_DIRECT", "xl3_s": xl3_res["time_s"]}
 
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
-    if not bt:
+    if bt and bt["n_roots"] == 0:
+        return {"closed_unsat": True, "reason": f"D{depth}_ZERO_ROOTS"}
+    D_free = (len(bt["f_act"]) - bt["z_dim"]) if bt else 999
+    max_roots = 2048 if D_free <= 58 else 512
+    too_many = bool(bt and bt["n_roots"] > max_roots)
+    if not bt or too_many:
         sig = ssig.state_sig(sr)
-        # Gen 89b: On ANY cubs > 0 plateau (dim >= 50, no_subtower), try Astra's 5-ms exact rank-1
+        stop_label = f"TOO_MANY_ROOTS={bt['n_roots']} Z_{bt['z_dim']}" if too_many else "no_subtower"
+        # Gen 89b+90b: On ANY cubs > 0 plateau OR TOO_MANY_ROOTS (Z_14!), try Astra's 5-ms exact rank-1
         # affine-pencil 1-bit cut FIRST (reopens Z_4 / Z_6 small subtowers directly!).
         if depth + 2 < max_depth and sig["dim"] >= 50 and sig["quads"] >= 20 and sig["cubs"] > 0:
             try:
@@ -287,7 +293,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                             if hit is not None:
                                 norm_cut, gain_cut, ch_list = hit
                                 dt_pc = round(time.perf_counter() - t_pc, 2)
-                                print(f"  [{tag} D{depth} PENCIL-CUT] no_subtower at {sig} (Z={z_d},Y={y_d},U={u_d}) -> "
+                                print(f"  [{tag} D{depth} PENCIL-CUT] {stop_label} at {sig} (Z={z_d},Y={y_d},U={u_d}) -> "
                                       f"1-bit rank-1 cut {hex(norm_cut)} (gain={gain_cut}) in {dt_pc}s", flush=True)
                                 for eps_p in (0, 1):
                                     sr_p = ch_list[eps_p]
@@ -304,7 +310,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             except Exception as exc:
                 print(f"  [{tag} D{depth} PENCIL-CUT] skipped ({exc})", flush=True)
 
-        # Gen 84c: Fallback to polar-rank<=4 symplectic linearization — guaranteed to linearize a quad!
+        # Gen 84c+90b: Fallback to polar-rank<=4 symplectic linearization — guaranteed to linearize a quad!
         if depth + 2 < max_depth and sig["dim"] >= 50 and sig["quads"] >= 20 and sig["cubs"] > 0:
             import alphaevolve_gen59_claude_adr_leaf91_sieve as g59
             import alphaevolve_gen81_b111_root3_hyperbolic_attack as g81
@@ -321,7 +327,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     k_cut = len(cut_d)
                     if 1 <= k_cut <= 3:
                         cut_111 = [g81.dmask_to_111mask(fm, f_act_p) for fm in cut_d]
-                        print(f"  [{tag} D{depth} SYMP-FB] no_subtower at {sig} -> polar_rk={min_rk} symplectic cut k={k_cut} ({1 << k_cut} branches)", flush=True)
+                        print(f"  [{tag} D{depth} SYMP-FB] {stop_label} at {sig} -> polar_rk={min_rk} symplectic cut k={k_cut} ({1 << k_cut} branches)", flush=True)
                         for eps in range(1 << k_cut):
                             if time.perf_counter() > deadline:
                                 return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_SYMP_DEADLINE"}
@@ -341,7 +347,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
 
         # Fallback: when no rank<=2 subtower exists (e.g. dim=59, quads=585, cubs=0), split on the single
         # most-frequent variable in the quadratics (2 branches) to reopen the tower or trigger XL3-QUAD!
-        if depth + 1 < max_depth and sig["dim"] <= 80 and sig["quads"] >= 40:
+        if not too_many and depth + 1 < max_depth and sig["dim"] <= 80 and sig["quads"] >= 40:
             counts = {}
             for pid in sr["_quad_ids"]:
                 ps = spois.s9.row_to_pset(sr["_buf"], pid, tbl)
@@ -370,16 +376,11 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     if not r_fb.get("closed_unsat"):
                         return {"closed_unsat": False, "reason": f"D{depth}_FB_OPEN_v{best_v}b{bit_val}:{r_fb.get('reason')}", "sig": r_fb.get("sig")}
                 return {"closed_unsat": True, "reason": f"D{depth}_FB_BOTH_CLOSED_v{best_v}"}
+        if too_many:
+            print(f"  [{tag} D{depth} STOP] TOO_MANY_ROOTS={bt['n_roots']} (max={max_roots}) Z_{bt['z_dim']} D_free={D_free} at {sig}", flush=True)
+            return {"closed_unsat": False, "reason": f"D{depth}_TOO_MANY_ROOTS_{bt['n_roots']}", "sig": sig}
         print(f"  [{tag} D{depth} STOP] no_subtower at {sig}", flush=True)
         return {"closed_unsat": False, "reason": f"D{depth}:no_subtower", "sig": sig}
-    if bt["n_roots"] == 0:
-        return {"closed_unsat": True, "reason": f"D{depth}_ZERO_ROOTS"}
-    D_free = len(bt["f_act"]) - bt["z_dim"]
-    max_roots = 2048 if D_free <= 58 else 512
-    if bt["n_roots"] > max_roots:
-        sig = ssig.state_sig(sr)
-        print(f"  [{tag} D{depth} STOP] TOO_MANY_ROOTS={bt['n_roots']} (max={max_roots}) Z_{bt['z_dim']} D_free={D_free} at {sig}", flush=True)
-        return {"closed_unsat": False, "reason": f"D{depth}_TOO_MANY_ROOTS_{bt['n_roots']}", "sig": sig}
 
     t_lvl = time.perf_counter()
 
