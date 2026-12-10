@@ -156,12 +156,58 @@ def cpp_amortized_filter(tag, sr_parent, bt, tbl, cpp_bin):
     return int(cpp_res["unsat_total"]), [int(r) for r in cpp_res["surv_roots"]], cpp_res
 
 
+_XL3_QUAD_BIN = None
+
+
+def xl3_quad_close_node(tag, sr, tbl):
+    """1-shot C++ degree-3 XL (q_i * x_j) UNSAT closer for overdetermined quadratic-collapsed nodes (cubs == 0)."""
+    global _XL3_QUAD_BIN
+    f_act = sorted(i for i in range(111) if i not in sr["_lin_pivs"])
+    D = len(f_act)
+    q_ids = sr["_quad_ids"]
+    n_q = len(q_ids)
+    if D > 64 or n_q == 0 or len(sr["_cub_ids"]) > 0:
+        return None
+    n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6
+    if n_q * D < int(0.85 * n_cols_d3):
+        return None
+    if _XL3_QUAD_BIN is None:
+        _XL3_QUAD_BIN = Path(f"/tmp/xl3_quad_closer_{os.getpid()}")
+        subprocess.run(
+            ["g++", "-O3", "-march=native", str(_HERE / "xl3_quad_closer.cpp"), "-o", str(_XL3_QUAD_BIN)],
+            check=True,
+        )
+    var_to_pos = {v: idx for idx, v in enumerate(f_act)}
+    bin_path = Path(f"/tmp/xl3q_{os.getpid()}_{tag}.bin")
+    with bin_path.open("wb") as fp:
+        fp.write(struct.pack("<2i", D, n_q))
+        buf = sr["_buf"]
+        for pid in q_ids:
+            ps = spois.s9.row_to_pset(buf, pid, tbl)
+            arr = [g55.pack_mon(m, var_to_pos) for m in ps]
+            fp.write(struct.pack("<i", len(arr)))
+            if arr:
+                fp.write(struct.pack(f"<{len(arr)}I", *arr))
+    proc = subprocess.run([str(_XL3_QUAD_BIN), str(bin_path)], capture_output=True, text=True, check=True)
+    bin_path.unlink(missing_ok=True)
+    return json.loads(proc.stdout.strip().splitlines()[-1])
+
+
 def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth=3, max_depth=7):
     tbl, lib9 = env["tbl"], libs[1]
     if sr["closed_unsat"]:
         return {"closed_unsat": True, "reason": f"D{depth}:s9_direct"}
     if time.perf_counter() > deadline:
         return {"closed_unsat": False, "stopped_deadline": True, "sig": ssig.state_sig(sr)}
+
+    # 1-shot C++ degree-3 XL closer for overdetermined quadratic-collapsed nodes (cubs == 0)!
+    xl3_res = xl3_quad_close_node(tag, sr, tbl)
+    if xl3_res is not None:
+        print(f"  [{tag} D{depth} XL3-QUAD] dim={len(sorted(i for i in range(111) if i not in sr['_lin_pivs']))}, "
+              f"q={len(sr['_quad_ids'])}, unsat={xl3_res['unsat']}, rk={xl3_res['rank']}/{xl3_res['n_cols']}, "
+              f"rows={xl3_res['rows_used']} in {xl3_res['time_s']}s", flush=True)
+        if xl3_res["unsat"]:
+            return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_DIRECT", "xl3_s": xl3_res["time_s"]}
 
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if not bt:
