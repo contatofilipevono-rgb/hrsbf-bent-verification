@@ -181,7 +181,7 @@ def xl3_quad_close_node(tag, sr, tbl):
     if D > 64 or n_q == 0 or len(sr["_cub_ids"]) > 0:
         return None
     n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6
-    if n_q * D < int(0.74 * n_cols_d3):
+    if n_q * D < int(0.54 * n_cols_d3):
         return None
     if _XL3_QUAD_BIN is None:
         _XL3_QUAD_BIN = Path(f"/tmp/xl3_quad_closer_{os.getpid()}")
@@ -250,8 +250,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     xl3_res = xl3_quad_close_node(tag, sr, tbl)
     if xl3_res is not None:
         print(f"  [{tag} D{depth} XL3-QUAD] dim={len(sorted(i for i in range(111) if i not in sr['_lin_pivs']))}, "
-              f"q={len(sr['_quad_ids'])}, unsat={xl3_res['unsat']}, rk={xl3_res['rank']}/{xl3_res['n_cols']}, "
-              f"rows={xl3_res['rows_used']} in {xl3_res['time_s']}s", flush=True)
+              f"q={len(sr['_quad_ids'])}, unsat={xl3_res['unsat']}, passes={xl3_res.get('passes', 1)}, "
+              f"rk={xl3_res['rank']}/{xl3_res['n_cols']}, rows={xl3_res['rows_used']} in {xl3_res['time_s']}s", flush=True)
         if xl3_res["unsat"]:
             return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_DIRECT", "xl3_s": xl3_res["time_s"]}
 

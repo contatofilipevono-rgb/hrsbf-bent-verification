@@ -76,6 +76,13 @@ int main(int argc, char **argv) {
         pair_off[a] = n_pair;
         n_pair += (D - 1 - a);
     }
+    int deg2_end = 1 + D + n_pair;
+    std::vector<std::pair<int, int>> col_to_pair(n_pair);
+    for (int a = 0; a < D; ++a) {
+        for (int b = a + 1; b < D; ++b) {
+            col_to_pair[pair_off[a] + (b - a - 1)] = {a, b};
+        }
+    }
     auto col_lin = [&](int a) -> int { return 1 + a; };
     auto col_deg2 = [&](int a, int b) -> int {
         if (a > b) std::swap(a, b);
@@ -242,30 +249,73 @@ int main(int argc, char **argv) {
         for (auto &ab : qs[q].deg2) set_bit(br, col_deg2(ab.first, ab.second));
         push_row_end();
     }
-
-    // 2. Insert q_i * x_j (Boolean ring: x_j^2 = x_j)
-    int max_rows = (int)(1.35 * n_cols) + 500;
-    for (int q = 0; q < n_q && !unsat && rows_used < max_rows; ++q) {
-        const auto &Q = qs[q];
-        for (int j = 0; j < D && !unsat && rows_used < max_rows; ++j) {
-            uint64_t *br = push_row_start();
-            if (Q.c0) set_bit(br, col_lin(j));
-            for (int a : Q.lin) {
-                if (a == j) set_bit(br, col_lin(j));
-                else set_bit(br, col_deg2(a, j));
-            }
-            for (auto &ab : Q.deg2) {
-                int a = ab.first, b = ab.second;
-                if (j == a || j == b) set_bit(br, col_deg2(a, b));
-                else set_bit(br, col_deg3(a, b, j));
-            }
-            push_row_end();
-        }
-    }
     flush_batch();
 
+    // Helper: unpack a degree<=2 pivot row back into a Quad for incremental XL3-ITER passes
+    auto unpack_piv_quad = [&](int pi) -> Quad {
+        Quad Q;
+        const auto &pr = piv_rows[pi];
+        for (size_t w = 0; w < pr.size(); ++w) {
+            uint64_t x = pr[w];
+            while (x) {
+                int bit = __builtin_ctzll(x);
+                int col = ((int)w << 6) + bit;
+                x &= x - 1;
+                if (col == 0) Q.c0 ^= true;
+                else if (col <= D) Q.lin.push_back(col - 1);
+                else if (col < deg2_end) Q.deg2.push_back(col_to_pair[col - 1 - D]);
+            }
+        }
+        return Q;
+    };
+
+    // 2. Gen 100 (XL3-ITER): Incremental multi-pass q_i * x_j (up to 3 passes).
+    // Pass 1 multiplies original quadratics; Pass 2 & 3 multiply ONLY newly-discovered degree<=2 drops!
+    // Closes D=64, n_q=378 (ratio 0.553) in 1 shot without branching!
+    std::vector<uint8_t> deg2_mult(deg2_end, 0);
+    for (int c = 1; c < deg2_end; ++c) {
+        if (piv_idx[c] >= 0) deg2_mult[c] = 1;
+    }
+
+    int passes_done = 0;
+    std::vector<Quad> cur_qs = qs;
+    const int MAX_PASSES = 3;
+    for (int pass = 1; pass <= MAX_PASSES && !unsat && !cur_qs.empty(); ++pass) {
+        passes_done = pass;
+        for (size_t q = 0; q < cur_qs.size() && !unsat; ++q) {
+            const auto &Q = cur_qs[q];
+            for (int j = 0; j < D && !unsat; ++j) {
+                uint64_t *br = push_row_start();
+                if (Q.c0) set_bit(br, col_lin(j));
+                for (int a : Q.lin) {
+                    if (a == j) set_bit(br, col_lin(j));
+                    else set_bit(br, col_deg2(a, j));
+                }
+                for (auto &ab : Q.deg2) {
+                    int a = ab.first, b = ab.second;
+                    if (j == a || j == b) set_bit(br, col_deg2(a, b));
+                    else set_bit(br, col_deg3(a, b, j));
+                }
+                push_row_end();
+            }
+        }
+        flush_batch();
+        if (unsat || pass == MAX_PASSES) break;
+
+        // Collect strictly NEW degree<=2 drops discovered in this pass
+        std::vector<Quad> next_qs;
+        for (int c = 1; c < deg2_end; ++c) {
+            if (piv_idx[c] >= 0 && !deg2_mult[c]) {
+                deg2_mult[c] = 1;
+                next_qs.push_back(unpack_piv_quad(piv_idx[c]));
+            }
+        }
+        if (next_qs.empty()) break;
+        cur_qs.swap(next_qs);
+    }
+
     double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("{\"unsat\": %s, \"rank\": %zu, \"n_cols\": %d, \"rows_used\": %d, \"time_s\": %.4f}\n",
-                unsat ? "true" : "false", piv_rows.size(), n_cols, rows_used, dt);
+    std::printf("{\"unsat\": %s, \"rank\": %zu, \"n_cols\": %d, \"rows_used\": %d, \"passes\": %d, \"time_s\": %.4f}\n",
+                unsat ? "true" : "false", piv_rows.size(), n_cols, rows_used, passes_done, dt);
     return 0;
 }
