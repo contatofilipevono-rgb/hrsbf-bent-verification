@@ -266,6 +266,9 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         "e3g_e0_z13_r42_r4": 0xc4cfee4a4186ab5c0100000000,
         "e29b_e0_r2_r0": 0x662d87b9f39d98486f9c40080200,
         "e61b_e0_r8_r0": 0x662d87b9f39d98486f9c40080200,
+        "e3b_e0_r0_r8": 0x35a0035044318010c0488000000,
+        "e35g_e0_r0_r0": 0xb5244e1489f71248804001c0000,
+        "e61g_e0_r2_r0": 0xb5244e1489f71248804001c0000,
     }
     if tag in _ASTRA_GEN97_CUTS and depth + 2 < max_depth:
         norm_cut = _ASTRA_GEN97_CUTS[tag]
