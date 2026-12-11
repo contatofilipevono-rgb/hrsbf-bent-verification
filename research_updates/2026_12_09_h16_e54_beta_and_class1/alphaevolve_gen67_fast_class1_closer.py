@@ -256,6 +256,15 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_DIRECT", "xl3_s": xl3_res["time_s"]}
 
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
+    if bt and bt["n_roots"] > 0 and os.environ.get("H16_GEN101_FILTER", "0") == "1":
+        try:
+            import gen101_filter as g101
+            n_before = bt["n_roots"]
+            bt, n_proj_eq = g101.filter_bt(sr, bt, tbl, spois.s9, engine)
+            if bt["n_roots"] < n_before:
+                print(f"  [{tag} D{depth} GEN101-FILTER] Z_{bt['z_dim']}: {n_before} -> {bt['n_roots']} roots (proj_eqs={n_proj_eq})", flush=True)
+        except Exception as exc:
+            print(f"  [{tag} D{depth} GEN101-FILTER] skipped ({exc})", flush=True)
     if bt and bt["n_roots"] == 0:
         return {"closed_unsat": True, "reason": f"D{depth}_ZERO_ROOTS"}
 

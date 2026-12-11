@@ -39,6 +39,10 @@ on:
         description: "Optional comma-separated already-certified child roots to skip"
         required: false
         default: ""
+      gen101_filter:
+        description: "Enable Gen 101 full quadratic projection filter (0=OFF for legacy e3g shards, 1=ON for fresh branches)"
+        required: false
+        default: "0"
 
 jobs:
   close_subshard:
@@ -58,6 +62,7 @@ jobs:
       - name: Run Gen 96 sub-shard ${{ matrix.sub }}/8 of base ${{ inputs.base_shard }}
         env:
           OMP_NUM_THREADS: "4"
+          H16_GEN101_FILTER: ${{ inputs.gen101_filter }}
         run: |
           STRIDE=$(( ${{ inputs.total_shards }} / 8 ))
           CS=$(( ${{ inputs.base_shard }} + $STRIDE * ${{ matrix.sub }} ))
