@@ -181,7 +181,7 @@ def xl3_quad_close_node(tag, sr, tbl):
     if D > 64 or n_q == 0 or len(sr["_cub_ids"]) > 0:
         return None
     n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6
-    if n_q * D < int(0.78 * n_cols_d3):
+    if n_q * D < int(0.74 * n_cols_d3):
         return None
     if _XL3_QUAD_BIN is None:
         _XL3_QUAD_BIN = Path(f"/tmp/xl3_quad_closer_{os.getpid()}")
