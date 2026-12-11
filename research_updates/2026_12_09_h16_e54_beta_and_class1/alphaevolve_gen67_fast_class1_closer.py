@@ -258,6 +258,36 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if bt and bt["n_roots"] == 0:
         return {"closed_unsat": True, "reason": f"D{depth}_ZERO_ROOTS"}
+
+    # Gen 97: Deterministic Astra 1-bit cuts for known bottleneck nodes (avoids Z_14/Z_11/no_subtower)
+    _ASTRA_GEN97_CUTS = {
+        "e3g_e0_z13_r30_r7": 0x5e9660a08b12a105b12020200000,
+        "e3g_e0_z13_r35_r15": 0x2058d41a5168669e8020000000,
+        "e3g_e0_z13_r42_r4": 0xc4cfee4a4186ab5c0100000000,
+        "e29b_e0_r2_r0": 0x662d87b9f39d98486f9c40080200,
+        "e61b_e0_r8_r0": 0x662d87b9f39d98486f9c40080200,
+    }
+    if tag in _ASTRA_GEN97_CUTS and depth + 2 < max_depth:
+        norm_cut = _ASTRA_GEN97_CUTS[tag]
+        print(f"  [{tag} D{depth} GEN97-CUT] applying Astra 1-bit cut {hex(norm_cut)}", flush=True)
+        eps_list = [child_shard % 2] if num_child_shards >= 2 else [0, 1]
+        sub_cs = child_shard // 2 if num_child_shards >= 2 else 0
+        sub_ncs = max(1, num_child_shards // 2) if num_child_shards >= 2 else 1
+        for eps_p in eps_list:
+            sr_p = spois.s9.run_branch_cascade(
+                lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                [(norm_cut, eps_p)], tbl, max_xl_rounds=80, verify_subst=False
+            )
+            if sr_p["closed_unsat"]:
+                del sr_p
+                continue
+            r_p = recurse_close_fast(f"{tag}_g97_{eps_p}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                                     child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots)
+            del sr_p
+            if not r_p.get("closed_unsat"):
+                return {"closed_unsat": False, "reason": f"D{depth}_GEN97_OPEN_e{eps_p}:{r_p.get('reason')}", "sig": r_p.get("sig"), "child_result": r_p}
+        return {"closed_unsat": True, "reason": f"D{depth}_GEN97_SHARD_{child_shard}_{num_child_shards}_CLOSED" if num_child_shards > 1 else f"D{depth}_GEN97_BOTH_CLOSED", "cut_mask": hex(norm_cut), "eps_list": eps_list}
+
     D_free = (len(bt["f_act"]) - bt["z_dim"]) if bt else 999
     max_roots = 2048 if D_free <= 58 else 512
     too_many = bool(bt and bt["n_roots"] > max_roots)
