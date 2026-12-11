@@ -1,0 +1,84 @@
+name: H16 Gen 96 - 8-Way Sub-Shard Closure of a Single Open Shard
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode: e3g_d2, b011_z3, or b111_z3"
+        required: true
+        default: "e3g_d2"
+      sector_e:
+        description: "Sector e (3, 29, 35, 61 for b011_z3) OR z2_root (0, 1, 3 for b111_z3)"
+        required: true
+        default: "29"
+      branch:
+        description: "Branch (beta or gamma — used for b011_z3)"
+        required: true
+        default: "beta"
+      leaf_idx:
+        description: "Leaf index (0..7 for b011_z3/b111_z3, OR d2_idx 0..15 for e3g_d2)"
+        required: true
+        default: "0"
+      eps:
+        description: "eps (0 or 1 — used for e3g_d2)"
+        required: true
+        default: "0"
+      z8_idx:
+        description: "z8_idx (0..31 — used for e3g_d2)"
+        required: true
+        default: "9"
+      base_shard:
+        description: "Open base shard index (0..7) from 8-way run"
+        required: true
+        default: "0"
+      skip_roots:
+        description: "Optional comma-separated already-certified child roots to skip"
+        required: false
+        default: ""
+
+jobs:
+  close_subshard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        sub: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -q numpy scipy python-sat
+      - name: Run Gen 96 sub-shard ${{ matrix.sub }}/8 of base ${{ inputs.base_shard }}
+        env:
+          OMP_NUM_THREADS: "4"
+        run: |
+          CS=$(( ${{ inputs.base_shard }} + 8 * ${{ matrix.sub }} ))
+          echo "Running child_shard=$CS of 64 (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
+          if [ "${{ inputs.mode }}" = "e3g_d2" ]; then
+            python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
+              --eps ${{ inputs.eps }} --z8-idx ${{ inputs.z8_idx }} --d2-idx ${{ inputs.leaf_idx }} \
+              --child-shard $CS --num-child-shards 64 \
+              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
+          elif [ "${{ inputs.mode }}" = "b111_z3" ]; then
+            python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen85_b111_root0_attack.py \
+              --z2-root ${{ inputs.sector_e }} --shard ${{ inputs.leaf_idx }} --num-shards 8 \
+              --child-shard $CS --num-child-shards 64 \
+              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
+          else
+            python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen87_b011_cutB_close.py \
+              --e ${{ inputs.sector_e }} --branch ${{ inputs.branch }} --leaf-idx ${{ inputs.leaf_idx }} \
+              --child-shard $CS --num-child-shards 64 \
+              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
+          fi
+      - name: Upload Sub-Shard Certificate & Checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gen96-sub-${{ inputs.mode }}-e${{ inputs.sector_e }}-${{ inputs.branch }}-z${{ inputs.z8_idx }}-l${{ inputs.leaf_idx }}-b${{ inputs.base_shard }}-s${{ matrix.sub }}of8
+          path: |
+            cert_*.json
+            ckpt_*.json
+          if-no-files-found: ignore
