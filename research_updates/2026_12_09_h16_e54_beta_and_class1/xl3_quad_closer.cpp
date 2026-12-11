@@ -304,13 +304,16 @@ int main(int argc, char **argv) {
 
         // Collect strictly NEW degree<=2 drops discovered in this pass
         std::vector<Quad> next_qs;
+        bool found_new_lin = false;
         for (int c = 1; c < deg2_end; ++c) {
             if (piv_idx[c] >= 0 && !deg2_mult[c]) {
                 deg2_mult[c] = 1;
+                if (c <= D) found_new_lin = true;
                 next_qs.push_back(unpack_piv_quad(piv_idx[c]));
             }
         }
-        if (next_qs.empty()) break;
+        // Early-abort guard (Gen 100b): if no new linear eq AND < 20 quadratic drops, node isn't collapsing yet
+        if (next_qs.empty() || (!found_new_lin && next_qs.size() < 20)) break;
         cur_qs.swap(next_qs);
     }
 
