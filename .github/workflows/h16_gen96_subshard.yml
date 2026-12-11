@@ -28,9 +28,13 @@ on:
         required: true
         default: "9"
       base_shard:
-        description: "Open base shard index (0..7) from 8-way run"
+        description: "Open base shard index (0..7 for 64, or 0..63 for 512)"
         required: true
         default: "0"
+      total_shards:
+        description: "Total shards for e3g_d2/b011_z3 (64 or 512)"
+        required: true
+        default: "64"
       skip_roots:
         description: "Optional comma-separated already-certified child roots to skip"
         required: false
@@ -55,12 +59,13 @@ jobs:
         env:
           OMP_NUM_THREADS: "4"
         run: |
-          CS=$(( ${{ inputs.base_shard }} + 8 * ${{ matrix.sub }} ))
-          echo "Running child_shard=$CS of 64 (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
+          STRIDE=$(( ${{ inputs.total_shards }} / 8 ))
+          CS=$(( ${{ inputs.base_shard }} + $STRIDE * ${{ matrix.sub }} ))
+          echo "Running child_shard=$CS of ${{ inputs.total_shards }} (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
           if [ "${{ inputs.mode }}" = "e3g_d2" ]; then
             python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
               --eps ${{ inputs.eps }} --z8-idx ${{ inputs.z8_idx }} --d2-idx ${{ inputs.leaf_idx }} \
-              --child-shard $CS --num-child-shards 64 \
+              --child-shard $CS --num-child-shards ${{ inputs.total_shards }} \
               --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
           elif [ "${{ inputs.mode }}" = "b111_z3" ]; then
             CS=$(( ${{ inputs.base_shard }} + 4 * ${{ matrix.sub }} ))
