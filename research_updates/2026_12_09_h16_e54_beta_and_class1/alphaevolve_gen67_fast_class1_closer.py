@@ -490,11 +490,20 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     else:
         rem_roots = bt["roots"]
 
-    # Gen 93: Optional disjoint child-sharding + persistent per-child checkpointing!
+    # Gen 93+98: Disjoint child-sharding with exact propagation into D4/D5 when n_rem < num_child_shards!
     all_rem_roots = [int(r) for r in rem_roots]
+    sub_cs, sub_ncs = 0, 1
     if num_child_shards > 1:
-        assigned_roots = [r for idx, r in enumerate(all_rem_roots) if idx % num_child_shards == child_shard]
-        print(f"  [{tag} D{depth} SHARD {child_shard}/{num_child_shards}] Z_{bt['z_dim']} assigned {len(assigned_roots)}/{len(all_rem_roots)} roots: {assigned_roots}", flush=True)
+        n_rem = len(all_rem_roots)
+        if n_rem == 0:
+            assigned_roots = []
+        elif num_child_shards > n_rem and num_child_shards % n_rem == 0:
+            assigned_roots = [all_rem_roots[child_shard % n_rem]]
+            sub_cs = child_shard // n_rem
+            sub_ncs = num_child_shards // n_rem
+        else:
+            assigned_roots = [r for idx, r in enumerate(all_rem_roots) if idx % num_child_shards == child_shard]
+        print(f"  [{tag} D{depth} SHARD {child_shard}/{num_child_shards}] Z_{bt['z_dim']} assigned {len(assigned_roots)}/{n_rem} roots (sub={sub_cs}/{sub_ncs}): {assigned_roots}", flush=True)
     else:
         assigned_roots = all_rem_roots
 
@@ -529,7 +538,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         if depth + 1 >= max_depth:
             del sr_c
             return {"closed_unsat": False, "reason": f"D{depth}_MAX_DEPTH", "surv_at_least": n_surv_children, "children": sub_res}
-        r = recurse_close_fast(f"{tag}_r{z_pt}", sr_c, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+        r = recurse_close_fast(f"{tag}_r{z_pt}", sr_c, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                               child_shard=sub_cs, num_child_shards=sub_ncs)
         del sr_c
         sub_res.append({"root": int(z_pt), "closed": bool(r.get("closed_unsat")), "reason": r.get("reason"), "time_s": round(time.perf_counter() - t_ch, 2)})
         if ckpt_path:

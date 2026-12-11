@@ -63,9 +63,11 @@ jobs:
               --child-shard $CS --num-child-shards 64 \
               --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
           elif [ "${{ inputs.mode }}" = "b111_z3" ]; then
+            CS=$(( ${{ inputs.base_shard }} + 4 * ${{ matrix.sub }} ))
+            echo "Running b111_z3 child_shard=$CS of 32 (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
             python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen85_b111_root0_attack.py \
               --z2-root ${{ inputs.sector_e }} --shard ${{ inputs.leaf_idx }} --num-shards 8 \
-              --child-shard $CS --num-child-shards 64 \
+              --child-shard $CS --num-child-shards 32 \
               --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
           else
             python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen87_b011_cutB_close.py \
