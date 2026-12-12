@@ -159,6 +159,34 @@ def cpp_amortized_filter(tag, sr_parent, bt, tbl, cpp_bin):
 _XL3_QUAD_BIN = None
 _CB_BIN = None
 
+# ---- Zero-trust proof emission (--emit-proof).  While _PROOF is None every code path below is the
+# original one (a single `is None` test per call site); see h16_proof_recorder.py / verify_h16_proof_tree.py.
+_PROOF = None
+
+
+def enable_proof(path, lib9, tbl, state_hashes=True):
+    """Turn on proof recording into `path` (+ `path`.blobs/).  Returns the recorder."""
+    global _PROOF
+    import h16_proof_recorder as _pr
+    _PROOF = _pr.ProofRecorder(path, spois.s9, lib9, tbl, state_hashes=state_hashes)
+    return _PROOF
+
+
+def _cascade(lib9, base_buf, qids, cids, lin_pivs, eqs, tbl, max_xl_rounds=80, verify_subst=False):
+    """s9 cascade; with --emit-proof the certifying replica (bit-identical state + derivation record)."""
+    if _PROOF is None:
+        return spois.s9.run_branch_cascade(lib9, base_buf, qids, cids, lin_pivs, eqs, tbl,
+                                           max_xl_rounds=max_xl_rounds, verify_subst=verify_subst)
+    return _PROOF.cascade(lib9, base_buf, qids, cids, lin_pivs, eqs, tbl, max_xl_rounds=max_xl_rounds)
+
+
+def _proof_z_forms(bt):
+    return [int(vm) for vm, _ in engine.point_to_extra_lin_eqs(0, bt["z_dim"], bt["P_proj"], bt["f_act"])]
+
+
+def _proof_oos(eps_list, n_branches, child_shard, num_child_shards):
+    return {e: f"child_shard {child_shard}/{num_child_shards}" for e in range(n_branches) if e not in eps_list}
+
 
 def _ensure_cb_bin():
     global _CB_BIN
@@ -233,6 +261,17 @@ def xl3_quad_close_node(tag, sr, tbl):
             fp.write(struct.pack("<i", len(arr)))
             if arr:
                 fp.write(struct.pack(f"<{len(arr)}I", *arr))
+    if _PROOF is not None:
+        wit_path = Path(str(bin_path) + ".wit.json")
+        proc = subprocess.run([str(_XL3_QUAD_BIN), str(bin_path), "--emit-witness", str(wit_path)],
+                              capture_output=True, text=True, check=True)
+        res = json.loads(proc.stdout.strip().splitlines()[-1])
+        if res.get("unsat"):
+            import verify_xl3_witness as _vx
+            _PROOF.leaf_xl3(sr, bin_path.read_bytes(), wit_path.read_bytes(), _vx)
+        bin_path.unlink(missing_ok=True)
+        wit_path.unlink(missing_ok=True)
+        return res
     proc = subprocess.run([str(_XL3_QUAD_BIN), str(bin_path)], capture_output=True, text=True, check=True)
     bin_path.unlink(missing_ok=True)
     return json.loads(proc.stdout.strip().splitlines()[-1])
@@ -244,6 +283,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     if sr["closed_unsat"]:
         return {"closed_unsat": True, "reason": f"D{depth}:s9_direct"}
     if time.perf_counter() > deadline:
+        if _PROOF is not None:
+            _PROOF.mark_open(sr, "deadline")
         return {"closed_unsat": False, "stopped_deadline": True, "sig": ssig.state_sig(sr)}
 
     # 1-shot C++ degree-3 XL closer for overdetermined quadratic-collapsed nodes (cubs == 0)!
@@ -266,6 +307,9 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         except Exception as exc:
             print(f"  [{tag} D{depth} GEN101-FILTER] skipped ({exc})", flush=True)
     if bt and bt["n_roots"] == 0:
+        if _PROOF is not None:
+            _PROOF.begin_split(sr, "Z_k", _proof_z_forms(bt), {"z_dim": int(bt["z_dim"]), "mode": bt.get("mode"), "n_roots": 0})
+            _PROOF.complete_split(sr, lib9, tbl, skip=_PROOF.tower_cert(sr, _proof_z_forms(bt)), reason_missing="ZERO_ROOTS")
         return {"closed_unsat": True, "reason": f"D{depth}_ZERO_ROOTS"}
 
     # Gen 97: Deterministic Astra 1-bit cuts for known bottleneck nodes (avoids Z_14/Z_11/no_subtower)
@@ -285,11 +329,15 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         eps_list = [child_shard % 2] if num_child_shards >= 2 else [0, 1]
         sub_cs = child_shard // 2 if num_child_shards >= 2 else 0
         sub_ncs = max(1, num_child_shards // 2) if num_child_shards >= 2 else 1
+        if _PROOF is not None:
+            _PROOF.begin_split(sr, "GEN97-CUT", [norm_cut])
         for eps_p in eps_list:
-            sr_p = spois.s9.run_branch_cascade(
+            sr_p = _cascade(
                 lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
                 [(norm_cut, eps_p)], tbl, max_xl_rounds=80, verify_subst=False
             )
+            if _PROOF is not None:
+                _PROOF.attach(sr, eps_p, sr_p)
             if sr_p["closed_unsat"]:
                 del sr_p
                 continue
@@ -298,6 +346,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             del sr_p
             if not r_p.get("closed_unsat"):
                 return {"closed_unsat": False, "reason": f"D{depth}_GEN97_OPEN_e{eps_p}:{r_p.get('reason')}", "sig": r_p.get("sig"), "child_result": r_p}
+        if _PROOF is not None:
+            _PROOF.complete_split(sr, lib9, tbl, out_of_scope=_proof_oos(eps_list, 2, child_shard, num_child_shards))
         return {"closed_unsat": True, "reason": f"D{depth}_GEN97_SHARD_{child_shard}_{num_child_shards}_CLOSED" if num_child_shards > 1 else f"D{depth}_GEN97_BOTH_CLOSED", "cut_mask": hex(norm_cut), "eps_list": eps_list}
 
     D_free = (len(bt["f_act"]) - bt["z_dim"]) if bt else 999
@@ -326,7 +376,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                             active_p = sorted(i for i in range(tbl["n"]) if i not in sr["_lin_pivs"])
                             amb_cands = list(obc.ambient_pencil_cuts(ranked[:4], zyu, active_p))
                             def _spec_1bit(norm, val):
-                                return spois.s9.run_branch_cascade(
+                                return _cascade(
                                     lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
                                     [(norm, val)], tbl, max_xl_rounds=80, verify_subst=False
                                 )
@@ -341,9 +391,13 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                 eps_list = [child_shard % 2] if num_child_shards >= 2 else [0, 1]
                                 sub_cs = child_shard // 2 if num_child_shards >= 2 else 0
                                 sub_ncs = max(1, num_child_shards // 2) if num_child_shards >= 2 else 1
+                                if _PROOF is not None:
+                                    _PROOF.begin_split(sr, "PENCIL-CUT", [norm_cut])
                                 for eps_p in eps_list:
                                     sr_p = ch_list[eps_p]
                                     ch_list[eps_p] = None
+                                    if _PROOF is not None:
+                                        _PROOF.attach(sr, eps_p, sr_p)
                                     if sr_p["closed_unsat"]:
                                         del sr_p
                                         continue
@@ -354,6 +408,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                         ch_list[0] = ch_list[1] = None
                                         return {"closed_unsat": False, "reason": f"D{depth}_PENCIL_OPEN_e{eps_p}:{r_p.get('reason')}", "sig": r_p.get("sig"), "child_result": r_p}
                                 ch_list[0] = ch_list[1] = None
+                                if _PROOF is not None:
+                                    _PROOF.complete_split(sr, lib9, tbl, out_of_scope=_proof_oos(eps_list, 2, child_shard, num_child_shards))
                                 return {"closed_unsat": True, "reason": f"D{depth}_PENCIL_SHARD_{child_shard}_{num_child_shards}_CLOSED" if num_child_shards > 1 else f"D{depth}_PENCIL_BOTH_CLOSED", "cut_mask": hex(norm_cut), "eps_list": eps_list}
             except Exception as exc:
                 print(f"  [{tag} D{depth} PENCIL-CUT] skipped ({exc})", flush=True)
@@ -370,7 +426,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     pol_cands.append((amb_norm, combo))
                 if pol_cands:
                     def _spec_pol(norm, val):
-                        return spois.s9.run_branch_cascade(
+                        return _cascade(
                             lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
                             [(norm, val)], tbl, max_xl_rounds=80, verify_subst=False
                         )
@@ -385,9 +441,13 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                         eps_list = [child_shard % 2] if num_child_shards >= 2 else [0, 1]
                         sub_cs = child_shard // 2 if num_child_shards >= 2 else 0
                         sub_ncs = max(1, num_child_shards // 2) if num_child_shards >= 2 else 1
+                        if _PROOF is not None:
+                            _PROOF.begin_split(sr, "POLAR-CUT", [norm_cut])
                         for eps_p in eps_list:
                             sr_p = ch_list[eps_p]
                             ch_list[eps_p] = None
+                            if _PROOF is not None:
+                                _PROOF.attach(sr, eps_p, sr_p)
                             if sr_p["closed_unsat"]:
                                 del sr_p
                                 continue
@@ -398,6 +458,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                 ch_list[0] = ch_list[1] = None
                                 return {"closed_unsat": False, "reason": f"D{depth}_POLAR_OPEN_e{eps_p}:{r_p.get('reason')}", "sig": r_p.get("sig"), "child_result": r_p}
                         ch_list[0] = ch_list[1] = None
+                        if _PROOF is not None:
+                            _PROOF.complete_split(sr, lib9, tbl, out_of_scope=_proof_oos(eps_list, 2, child_shard, num_child_shards))
                         return {"closed_unsat": True, "reason": f"D{depth}_POLAR_SHARD_{child_shard}_{num_child_shards}_CLOSED" if num_child_shards > 1 else f"D{depth}_POLAR_BOTH_CLOSED", "cut_mask": hex(norm_cut), "eps_list": eps_list}
             except Exception as exc:
                 print(f"  [{tag} D{depth} POLAR-CUT] skipped ({exc})", flush=True)
@@ -430,14 +492,18 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                         else:
                             eps_list = list(range(n_symp))
                             sub_cs, sub_ncs = 0, 1
+                        if _PROOF is not None:
+                            _PROOF.begin_split(sr, "SYMP-FB", cut_111)
                         for eps in eps_list:
                             if time.perf_counter() > deadline:
                                 return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_SYMP_DEADLINE"}
                             eqs_s = [(cut_111[i], (eps >> i) & 1) for i in range(k_cut)]
-                            sr_s = spois.s9.run_branch_cascade(
+                            sr_s = _cascade(
                                 lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
                                 eqs_s, tbl, max_xl_rounds=80, verify_subst=False
                             )
+                            if _PROOF is not None:
+                                _PROOF.attach(sr, eps, sr_s)
                             if sr_s["closed_unsat"]:
                                 del sr_s
                                 continue
@@ -446,6 +512,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                             del sr_s
                             if not r_s.get("closed_unsat"):
                                 return {"closed_unsat": False, "reason": f"D{depth}_SYMP_OPEN_e{eps}:{r_s.get('reason')}", "sig": r_s.get("sig"), "child_result": r_s}
+                        if _PROOF is not None:
+                            _PROOF.complete_split(sr, lib9, tbl, out_of_scope=_proof_oos(eps_list, n_symp, child_shard, num_child_shards))
                         return {"closed_unsat": True, "reason": f"D{depth}_SYMP_SHARD_{child_shard}_{num_child_shards}_CLOSED" if num_child_shards > 1 else f"D{depth}_SYMP_ALL_{n_symp}_CLOSED", "cut_masks": [hex(m) for m in cut_111], "eps_list": eps_list}
 
         # Gen 99 (RANK2-FB): when no rank<=2 subtower exists (e.g. dim=61, quads=345, cubs=0), first look for
@@ -492,13 +560,17 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     best_mask = 1 << best_v
                     lbl = f"v{best_v}"
                     print(f"  [{tag} D{depth} FALLBACK] no_subtower at {sig} -> 1-bit split v={best_v} (deg={counts[best_v]})", flush=True)
+                if _PROOF is not None:
+                    _PROOF.begin_split(sr, "RANK2-FB" if h1_counts else "FALLBACK", [best_mask])
                 for bit_val in (0, 1):
                     if time.perf_counter() > deadline:
                         return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_FB_DEADLINE"}
-                    sr_fb = spois.s9.run_branch_cascade(
+                    sr_fb = _cascade(
                         lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
                         [(best_mask, bit_val)], tbl, max_xl_rounds=80, verify_subst=False
                     )
+                    if _PROOF is not None:
+                        _PROOF.attach(sr, bit_val, sr_fb)
                     if sr_fb["closed_unsat"]:
                         del sr_fb
                         continue
@@ -509,11 +581,20 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                 return {"closed_unsat": True, "reason": f"D{depth}_FB_BOTH_CLOSED_{lbl}"}
         if too_many:
             print(f"  [{tag} D{depth} STOP] TOO_MANY_ROOTS={bt['n_roots']} (max={max_roots}) Z_{bt['z_dim']} D_free={D_free} at {sig}", flush=True)
+            if _PROOF is not None:
+                _PROOF.mark_open(sr, "TOO_MANY_ROOTS")
             return {"closed_unsat": False, "reason": f"D{depth}_TOO_MANY_ROOTS_{bt['n_roots']}", "sig": sig}
         print(f"  [{tag} D{depth} STOP] no_subtower at {sig}", flush=True)
+        if _PROOF is not None:
+            _PROOF.mark_open(sr, "no_subtower")
         return {"closed_unsat": False, "reason": f"D{depth}:no_subtower", "sig": sig}
 
     t_lvl = time.perf_counter()
+    if _PROOF is not None:
+        _proof_forms = _proof_z_forms(bt)
+        _PROOF.begin_split(sr, "Z_k", _proof_forms, {"z_dim": int(bt["z_dim"]), "mode": bt.get("mode"),
+                                                     "n_roots": int(bt["n_roots"])})
+        _proof_killed = _PROOF.tower_cert(sr, _proof_forms)
 
     # C++ OpenMP Amortized Round 1 + linear cascade (--no-qxl3) whenever D_free <= 63 and n_roots >= 4!
     # Skip C++FAST when cubs == 0 or quads >= 300 (already quadratic-collapsed -> s9 closes in 0.1s vs 150s!).
@@ -522,6 +603,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
         print(f"  [{tag} D{depth} C++FAST] Z_{bt['z_dim']} ({bt['n_roots']} roots, D_free={D_free}) -> "
               f"UNSAT={unsat_cpp}/{bt['n_roots']}, surv={len(surv_roots)} in {cpp_res['cpp_total_s']}s", flush=True)
         if len(surv_roots) == 0:
+            if _PROOF is not None:
+                _PROOF.complete_split(sr, lib9, tbl, skip=_proof_killed, reason_missing="CPP_FAST_ELIMINATED")
             return {"closed_unsat": True, "reason": f"D{depth}_CPP_FAST_ALL_{bt['n_roots']}", "cpp_s": cpp_res["cpp_total_s"]}
         rem_roots = surv_roots
     else:
@@ -552,6 +635,8 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     for z_pt in assigned_roots:
         if z_pt in skip_set:
             sub_res.append({"root": int(z_pt), "closed": True, "reason": "SKIPPED_ALREADY_CERTIFIED", "time_s": 0.0})
+            if _PROOF is not None:
+                _PROOF.mark_branch(sr, z_pt, "OUT_OF_SCOPE", "SKIPPED_ALREADY_CERTIFIED")
             continue
         if time.perf_counter() > deadline:
             res_dl = {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_DEADLINE",
@@ -562,10 +647,12 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             return res_dl
         t_ch = time.perf_counter()
         eqs = engine.point_to_extra_lin_eqs(z_pt, bt["z_dim"], bt["P_proj"], bt["f_act"])
-        sr_c = spois.s9.run_branch_cascade(
+        sr_c = _cascade(
             lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
             eqs, tbl, max_xl_rounds=80, verify_subst=False
         )
+        if _PROOF is not None:
+            _PROOF.attach(sr, z_pt, sr_c)
         if sr_c["closed_unsat"]:
             closed_s9 += 1
             sub_res.append({"root": int(z_pt), "closed": True, "reason": f"D{depth}_s9_direct", "time_s": round(time.perf_counter() - t_ch, 2)})
@@ -591,6 +678,10 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     "z_dim": int(bt["z_dim"]), "total_roots": int(bt["n_roots"]), "assigned_roots": assigned_roots,
                     "closed_count": sum(1 for x in sub_res if x["closed"]), "children": sub_res}
 
+    if _PROOF is not None:
+        _PROOF.complete_split(sr, lib9, tbl, skip=_proof_killed, reason_missing="NOT_VISITED_ROOT",
+                              out_of_scope={int(r): f"child_shard {child_shard}/{num_child_shards}"
+                                            for r in all_rem_roots if int(r) not in set(assigned_roots)})
     dt_lvl = round(time.perf_counter() - t_lvl, 2)
     print(f"  [{tag} D{depth}] total={bt['n_roots']}, assigned={len(assigned_roots)}, s9_direct={closed_s9}, rec_closed={n_surv_children} ({dt_lvl}s)", flush=True)
     if num_child_shards > 1:
@@ -602,6 +693,20 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
     return {"closed_unsat": True, "reason": f"D{depth}_ALL_{bt['n_roots']}_RECURSIVE_UNSAT", "n_children": n_surv_children}
 
 
+def proof_driver_split(sr, bt, label):
+    """Driver-level Z_k split (D0/D1/D2 descent): non-roots refuted by the tower certificate; the
+    caller attaches the followed roots and closes the split with proof_driver_close."""
+    forms = _proof_z_forms(bt)
+    _PROOF.begin_split(sr, "Z_k", forms, {"z_dim": int(bt["z_dim"]), "mode": bt.get("mode"),
+                                          "n_roots": int(bt["n_roots"]), "driver": label})
+    return _PROOF.tower_cert(sr, forms)
+
+
+def proof_driver_close(sr, bt, killed, followed, label, lib9, tbl):
+    oos = {int(r): f"driver {label}: root not selected in this run" for r in bt["roots"] if int(r) not in set(followed)}
+    _PROOF.complete_split(sr, lib9, tbl, out_of_scope=oos, skip=killed, reason_missing=f"driver {label}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--e", type=int, default=43)
@@ -611,6 +716,7 @@ def main():
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--deadline-s", type=int, default=1800)
     ap.add_argument("--out", type=str, default="cert_gen67_fast_class1.json")
+    ap.add_argument("--emit-proof", type=str, default="", help="write a zero-trust proof tree (h16-proof-tree/1) to this JSON path")
     args = ap.parse_args()
 
     t0 = time.perf_counter()
@@ -643,24 +749,38 @@ def main():
     pois = spois.extract_poisson_joint_ideal(o_e, b_e, f_e, {(0, 64)}, max_deg=3, seed=44000 + args.e)
     sr, _ = s60.inject_psets_into_s9(sr, pois["psets_le2"] + pois["psets_deg3"], lib9, tbl)
     sr = engine.run_ac180(f"G67_e{args.e}", sr, env, libs, seed=44500 + args.e)
+    if args.emit_proof:
+        enable_proof(args.emit_proof, lib9, tbl)
+        _PROOF.set_axioms(sr, f"B0_11 class-1 e={args.e} after L_B011, a14 fiber, ell0, mod32 gamma, Poisson(0,64), ac180")
+        _PROOF.meta.update({"driver": "gen67", "e": args.e, "d0": args.d0, "d1": args.d1, "d2": args.d2})
 
     for lvl, tr in [("D0", args.d0), ("D1", args.d1)]:
         _, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
         use_r = tr if tr in bt["roots"] else bt["roots"][0]
         eqs = engine.point_to_extra_lin_eqs(use_r, bt["z_dim"], bt["P_proj"], bt["f_act"])
-        sr = s9.run_branch_cascade(lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"], eqs, tbl, max_xl_rounds=80, verify_subst=False)
+        if _PROOF is not None:
+            killed = proof_driver_split(sr, bt, lvl)
+        sr_next = _cascade(lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"], eqs, tbl, max_xl_rounds=80, verify_subst=False)
+        if _PROOF is not None:
+            _PROOF.attach(sr, use_r, sr_next)
+            proof_driver_close(sr, bt, killed, [use_r], lvl, lib9, tbl)
+        sr = sr_next
         print(f"  [after {lvl}={use_r}] sig={ssig.state_sig(sr)}", flush=True)
 
     _, bt_d2 = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     target_d2s = bt_d2["roots"] if args.d2 < 0 else ([args.d2] if args.d2 in bt_d2["roots"] else [bt_d2["roots"][0]])
     print(f"  [D2 TARGETS] {len(target_d2s)}/{bt_d2['n_roots']} leaves: {target_d2s}", flush=True)
+    if _PROOF is not None:
+        killed_d2 = proof_driver_split(sr, bt_d2, "D2")
 
     results = []
     all_closed = True
     for d2_r in target_d2s:
         t_leaf = time.perf_counter()
         eqs = engine.point_to_extra_lin_eqs(d2_r, bt_d2["z_dim"], bt_d2["P_proj"], bt_d2["f_act"])
-        sr_d2 = s9.run_branch_cascade(lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"], eqs, tbl, max_xl_rounds=80, verify_subst=False)
+        sr_d2 = _cascade(lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"], eqs, tbl, max_xl_rounds=80, verify_subst=False)
+        if _PROOF is not None:
+            _PROOF.attach(sr, d2_r, sr_d2)
         print(f"\n--- [D2={d2_r}] sig={ssig.state_sig(sr_d2)} ---", flush=True)
         res = recurse_close_fast(f"e{args.e}_d{args.d0}_{args.d1}_{d2_r}", sr_d2, env, libs, lib_fast, cpp_bin, args.workers, deadline, depth=3, max_depth=7)
         dt_leaf = round(time.perf_counter() - t_leaf, 2)
@@ -681,6 +801,10 @@ def main():
         if time.perf_counter() > deadline:
             break
 
+    if _PROOF is not None:
+        proof_driver_close(sr, bt_d2, killed_d2, target_d2s, "D2", lib9, tbl)
+        _PROOF.write({"total_s": round(time.perf_counter() - t0, 2)})
+        print(f"  [EMIT-PROOF] wrote {args.emit_proof} (+ {_PROOF.blob_dir.name}/, {_PROOF.n_blob_bytes} blob bytes)", flush=True)
     print(f"\n=== GEN 67 SUMMARY: closed={sum(1 for r in results if r['closed_unsat'])}/{len(target_d2s)}, total_s={round(time.perf_counter()-t0,2)}s ===", flush=True)
 
 

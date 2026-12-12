@@ -43,6 +43,10 @@ on:
         description: "Enable Gen 101 full quadratic projection filter (0=OFF for legacy e3g shards, 1=ON for fresh branches)"
         required: false
         default: "0"
+      emit_proof:
+        description: "Emit zero-trust h16-proof-tree/1 proof + blobs (0=OFF default, 1=ON for single-pass formal certification)"
+        required: false
+        default: "0"
 
 jobs:
   close_subshard:
@@ -68,10 +72,18 @@ jobs:
           CS=$(( ${{ inputs.base_shard }} + $STRIDE * ${{ matrix.sub }} ))
           echo "Running child_shard=$CS of ${{ inputs.total_shards }} (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
           if [ "${{ inputs.mode }}" = "e3g_d2" ]; then
+            PROOF_ARGS=""
+            if [ "${{ inputs.emit_proof }}" = "1" ]; then
+              PROOF_FILE="proof_e3g_e${{ inputs.eps }}_z${{ inputs.z8_idx }}_d${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.json"
+              PROOF_ARGS="--emit-proof $PROOF_FILE"
+            fi
             python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen79_close_e3_gamma.py \
               --eps ${{ inputs.eps }} --z8-idx ${{ inputs.z8_idx }} --d2-idx ${{ inputs.leaf_idx }} \
               --child-shard $CS --num-child-shards ${{ inputs.total_shards }} \
-              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
+              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700 $PROOF_ARGS
+            if [ "${{ inputs.emit_proof }}" = "1" ] && [ -f "$PROOF_FILE" ]; then
+              tar -czf "proof_bundle_e${{ inputs.eps }}_z${{ inputs.z8_idx }}_d${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE" "${PROOF_FILE}.blobs" 2>/dev/null || tar -czf "proof_bundle_e${{ inputs.eps }}_z${{ inputs.z8_idx }}_d${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE"
+            fi
           elif [ "${{ inputs.mode }}" = "b111_z3" ]; then
             CS=$(( ${{ inputs.base_shard }} + 4 * ${{ matrix.sub }} ))
             echo "Running b111_z3 child_shard=$CS of 32 (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
@@ -93,4 +105,5 @@ jobs:
           path: |
             cert_*.json
             ckpt_*.json
+            proof_bundle_*.tar.gz
           if-no-files-found: ignore

@@ -57,6 +57,7 @@ def main():
     ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93 number of disjoint child shards")
     ap.add_argument("--skip-roots", type=str, default="", help="Comma-separated already-certified child roots to skip")
     ap.add_argument("--deadline-s", type=int, default=2400)
+    ap.add_argument("--emit-proof", type=str, default="", help="write a zero-trust proof tree (h16-proof-tree/1) to this JSON path")
     args = ap.parse_args()
 
     t0 = time.perf_counter()
@@ -85,19 +86,34 @@ def main():
     sr_3g = g71.build_b011_leaf(3, "gamma", env_b011, libs, ps_ell0, beta_rows, gamma_rows)
     alpha_3g = g73.extract_first_rk1_alpha_s9(sr_3g, tbl0, cb_bin)
     assert alpha_3g is not None, "Expected rank-1 form on e=3 gamma!"
+    PR = None
+    if args.emit_proof:
+        PR = g67.enable_proof(args.emit_proof, lib9, tbl0)
+        PR.set_axioms(sr_3g, "B0_11 e=3 gamma leaf (L_B011, a14 fiber e=3, ell0, mod32 gamma, Poisson (0,64))")
+        PR.meta.update({"driver": "gen79", "eps": args.eps, "z8_idx": args.z8_idx, "d2_idx": args.d2_idx,
+                        "child_shard": args.child_shard, "num_child_shards": args.num_child_shards})
+        PR.begin_split(sr_3g, "ALPHA-CUT", [alpha_3g])
 
-    sr_a = s9.run_branch_cascade(
+    sr_a = g67._cascade(
         lib9, sr_3g["_buf"], sr_3g["_quad_ids"], sr_3g["_cub_ids"], sr_3g["_lin_pivs"],
         [(alpha_3g, args.eps)], tbl0, max_xl_rounds=80, verify_subst=False
     )
+    if PR is not None:
+        PR.attach(sr_3g, args.eps, sr_a)
+        PR.complete_split(sr_3g, lib9, tbl0, out_of_scope={1 - args.eps: f"driver: eps={1 - args.eps} run separately"})
     _, bt_z8 = g44.pick_best_branching_subtower(sr_a, tbl0, lib_fast)
     assert bt_z8["n_roots"] == 32, f"Expected 32 Z_8 roots, got {bt_z8['n_roots']}"
     z8_r = bt_z8["roots"][args.z8_idx]
     eqs_z8 = engine.point_to_extra_lin_eqs(z8_r, bt_z8["z_dim"], bt_z8["P_proj"], bt_z8["f_act"])
-    sr_z8 = s9.run_branch_cascade(
+    if PR is not None:
+        killed_z8 = g67.proof_driver_split(sr_a, bt_z8, "Z8")
+    sr_z8 = g67._cascade(
         lib9, sr_a["_buf"], sr_a["_quad_ids"], sr_a["_cub_ids"], sr_a["_lin_pivs"],
         eqs_z8, tbl0, max_xl_rounds=80, verify_subst=False
     )
+    if PR is not None:
+        PR.attach(sr_a, z8_r, sr_z8)
+        g67.proof_driver_close(sr_a, bt_z8, killed_z8, [z8_r], "Z8", lib9, tbl0)
     sig_z8 = ssig.state_sig(sr_z8)
     print(f"  [eps={args.eps}, z8_idx={args.z8_idx}, z8_r={z8_r}] sig={sig_z8}", flush=True)
 
@@ -111,15 +127,19 @@ def main():
         d2_roots = d2_roots_all
         out_path = Path(f"cert_gen79_e3g_eps{args.eps}_z8i{args.z8_idx}{cs_sfx}.json")
     print(f"  [D2 SUBTOWER] z_dim={bt_d2['z_dim']}, n_roots={len(d2_roots_all)}, target={d2_roots}", flush=True)
+    if PR is not None:
+        killed_d2 = g67.proof_driver_split(sr_z8, bt_d2, "D2")
     leaves = []
     closed_cnt = 0
     for d2_r in d2_roots:
         tl = time.perf_counter()
         eqs_d2 = engine.point_to_extra_lin_eqs(d2_r, bt_d2["z_dim"], bt_d2["P_proj"], bt_d2["f_act"])
-        sr_d2 = s9.run_branch_cascade(
+        sr_d2 = g67._cascade(
             lib9, sr_z8["_buf"], sr_z8["_quad_ids"], sr_z8["_cub_ids"], sr_z8["_lin_pivs"],
             eqs_d2, tbl0, max_xl_rounds=80, verify_subst=False
         )
+        if PR is not None:
+            PR.attach(sr_z8, d2_r, sr_d2)
         sig_d2 = ssig.state_sig(sr_d2)
         if sr_d2["closed_unsat"]:
             r_close = {"closed_unsat": True, "reason": "D2_DIRECT_UNSAT"}
@@ -149,6 +169,10 @@ def main():
             print(f"  [DEADLINE REACHED] closed={closed_cnt}/{len(d2_roots)}", flush=True)
             break
 
+    if PR is not None:
+        g67.proof_driver_close(sr_z8, bt_d2, killed_d2, d2_roots, "D2", lib9, tbl0)
+        PR.write({"total_s": round(time.perf_counter() - t0, 2)})
+        print(f"  [EMIT-PROOF] wrote {args.emit_proof} (+ {PR.blob_dir.name}/, {PR.n_blob_bytes} blob bytes)", flush=True)
     print(f"\n=== GEN 79 (eps={args.eps}, z8_idx={args.z8_idx}) DONE ({round(time.perf_counter()-t0, 2)}s): CLOSED={closed_cnt}/{len(d2_roots)} ===", flush=True)
 
 
