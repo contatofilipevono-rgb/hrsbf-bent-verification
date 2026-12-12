@@ -321,7 +321,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     row_masks = h.annihilator(forbidden, nc_p)
                     if row_masks:
                         p_mats = obc.pack_pencil_rows(cols, row_masks)
-                        ranked, _ = obc.small_u_pencil_cuts(p_mats, z_d, u_d, time.perf_counter() + 1.0)
+                        ranked, _ = obc.small_u_pencil_cuts(p_mats, z_d, u_d, float("inf"))
                         if ranked:
                             active_p = sorted(i for i in range(tbl["n"]) if i not in sr["_lin_pivs"])
                             amb_cands = list(obc.ambient_pencil_cuts(ranked[:4], zyu, active_p))
@@ -332,7 +332,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                                 )
                             def _pick_tw(child):
                                 return g44.pick_best_branching_subtower(child, tbl, lib_fast)[1]
-                            hit = obc.probe_small_split(amb_cands, _spec_1bit, _pick_tw, min(deadline, time.perf_counter() + 180.0), max_candidates=4)
+                            hit = obc.probe_small_split(amb_cands, _spec_1bit, _pick_tw, float("inf"), max_candidates=4)
                             if hit is not None:
                                 norm_cut, gain_cut, ch_list = hit
                                 dt_pc = round(time.perf_counter() - t_pc, 2)
@@ -365,7 +365,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                 t_pol = time.perf_counter()
                 active_p, p_mats = obc.polar_matrices(sr, tbl)
                 pol_cands = []
-                for local_norm, combo in obc.polar_cuts(p_mats, time.perf_counter() + 1.0, max_weight=2):
+                for local_norm, combo in obc.polar_cuts(p_mats, float("inf"), max_weight=2):
                     amb_norm = sum(1 << active_p[i] for i in obc.bits(local_norm))
                     pol_cands.append((amb_norm, combo))
                 if pol_cands:
@@ -376,7 +376,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                         )
                     def _pick_tw_pol(child):
                         return g44.pick_best_branching_subtower(child, tbl, lib_fast)[1]
-                    hit_p = obc.probe_small_split(pol_cands, _spec_pol, _pick_tw_pol, min(deadline, time.perf_counter() + 180.0), max_candidates=12)
+                    hit_p = obc.probe_small_split(pol_cands, _spec_pol, _pick_tw_pol, float("inf"), max_candidates=12)
                     if hit_p is not None:
                         norm_cut, combo_cut, ch_list = hit_p
                         dt_pol = round(time.perf_counter() - t_pol, 2)
