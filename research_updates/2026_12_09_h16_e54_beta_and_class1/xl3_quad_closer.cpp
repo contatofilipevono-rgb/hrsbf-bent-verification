@@ -6,6 +6,21 @@
 //     int32 len
 //     uint32[len] packed monomials (1-based var indices in each byte, 0 = unused / const 1)
 // Output JSON line: {"unsat": true/false, "rank": ..., "n_cols": ..., "rows_used": ..., "time_s": ...}
+//
+// Usage: xl3_quad_closer <input.bin> [--emit-witness <out.json>]
+//
+// --emit-witness (optional; without it the compiled hot loops are the same as before, via if constexpr):
+//   every pushed row is a "source", numbered in push order and identified by a pair [s, j]:
+//     s <  n_q : original quadratic q_s ; j = -1 for q_s itself, j >= 0 for x_j * q_s
+//     s >= n_q : drop number (s - n_q) ; the row is x_j * drop (j >= 0)
+//   Each row carries a bit-tag of the sources it is the XOR of; tags follow every XOR of the
+//   M4RI phase A tables and of phase B. If the constant 1 is reached, <out.json> receives
+//     {"format": "xl3-iter-witness/1", "input_fnv1a64": ..., "D": ..., "n_q": ..., "pass": ...,
+//      "drops": [{"id": k, "pass": p, "support": [[s, j], ...]}, ...],
+//      "final": [[s, j], ...]}
+//   where each listed drop (only those needed) is the XOR of its support (degree <= 2) and the
+//   XOR of "final" is exactly the constant 1, all in F2[x]/(x_i^2 + x_i).
+//   Check it with verify_xl3_witness.py <input.bin> <out.json>.
 
 #include <algorithm>
 #include <chrono>
@@ -13,6 +28,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <type_traits>
 #include <vector>
 #ifdef _OPENMP
 #include <omp.h>
@@ -26,13 +42,32 @@ static inline void unpack_mon(uint32_t pm, int out[3], int &deg) {
     }
 }
 
+static uint64_t fnv1a64_file(const char *path) {
+    uint64_t h = 0xcbf29ce484222325ULL;  // FNV-1a 64 offset basis
+    FILE *f = std::fopen(path, "rb");
+    if (!f) return 0;
+    unsigned char buf[1 << 16];
+    size_t n;
+    while ((n = std::fread(buf, 1, sizeof buf, f)) > 0)
+        for (size_t i = 0; i < n; ++i) { h ^= buf[i]; h *= 0x100000001b3ULL; }
+    std::fclose(f);
+    return h;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2) {
-        std::fprintf(stderr, "Usage: %s <input.bin>\n", argv[0]);
+    const char *in_path = nullptr, *wit_path = nullptr;
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--emit-witness") == 0 && i + 1 < argc) wit_path = argv[++i];
+        else if (!in_path) in_path = argv[i];
+        else { in_path = nullptr; break; }
+    }
+    if (!in_path) {
+        std::fprintf(stderr, "Usage: %s <input.bin> [--emit-witness <out.json>]\n", argv[0]);
         return 2;
     }
+    const bool TRACK = (wit_path != nullptr);
     auto t0 = std::chrono::steady_clock::now();
-    FILE *fp = std::fopen(argv[1], "rb");
+    FILE *fp = std::fopen(in_path, "rb");
     if (!fp) {
         std::perror("fopen");
         return 2;
@@ -123,7 +158,24 @@ int main(int argc, char **argv) {
     bool unsat = false;
     int rows_used = 0;
 
-    auto flush_batch = [&]() {
+    // ---- witness tracking state (allocated only with --emit-witness) ----
+    int nwt = 0;                                  // words per source tag
+    std::vector<std::vector<uint64_t>> piv_tags;  // tag of every pivot row (immutable once inserted)
+    std::vector<uint64_t> batch_tag, T_tag, basis_tag, final_tag;
+    std::vector<int32_t> src_parent, src_j;       // source t -> [s, j]
+    std::vector<int> drop_piv, drop_pass;         // drop k -> pivot index, pass that produced it
+    auto ensure_tag_width = [&](long long n_sources) {
+        int need = (int)((n_sources + 63) / 64);
+        if (need <= nwt) return;                  // called only when the batch is empty
+        nwt = need;
+        batch_tag.assign((size_t)BATCH * nwt, 0ULL);
+        T_tag.assign(16ULL * nwt, 0ULL);
+        basis_tag.assign(4ULL * nwt, 0ULL);
+    };
+    if (TRACK) piv_tags.reserve(std::min(n_cols + 16, 45000));
+
+    auto flush_impl = [&](auto track_tag) {
+        constexpr bool TR = decltype(track_tag)::value;
         if (b_cnt == 0 || unsat) {
             b_cnt = 0;
             return;
@@ -157,6 +209,12 @@ int main(int argc, char **argv) {
                     uint64_t *bk = basis_buf.data() + (size_t)k * w_len;
                     const auto &pr = piv_rows[p_ids[k]];
                     std::memcpy(bk, pr.data(), (size_t)w_len * sizeof(uint64_t));
+                    if constexpr (TR) {
+                        uint64_t *tk = basis_tag.data() + (size_t)k * nwt;
+                        const auto &pt = piv_tags[p_ids[k]];
+                        std::memset(tk, 0, (size_t)nwt * sizeof(uint64_t));
+                        std::memcpy(tk, pt.data(), pt.size() * sizeof(uint64_t));
+                    }
                 }
                 for (int k = 0; k < p_cnt; ++k) {
                     uint64_t *bk = basis_buf.data() + (size_t)k * w_len;
@@ -164,12 +222,18 @@ int main(int argc, char **argv) {
                         if ((bk[w_max] >> (shift + b_pos[j])) & 1ULL) {
                             const uint64_t *bj = basis_buf.data() + (size_t)j * w_len;
                             for (int w = 0; w < w_len; ++w) bk[w] ^= bj[w];
+                            if constexpr (TR) {
+                                uint64_t *tk = basis_tag.data() + (size_t)k * nwt;
+                                const uint64_t *tj = basis_tag.data() + (size_t)j * nwt;
+                                for (int w = 0; w < nwt; ++w) tk[w] ^= tj[w];
+                            }
                         }
                     }
                 }
 
                 // Build 4-bit lookup table T_buf for all subsets of active_mask
                 std::memset(T_buf.data(), 0, (size_t)w_len * sizeof(uint64_t));
+                if constexpr (TR) std::memset(T_tag.data(), 0, (size_t)nwt * sizeof(uint64_t));
                 unsigned filled[16];
                 int n_filled = 1;
                 filled[0] = 0;
@@ -183,6 +247,12 @@ int main(int argc, char **argv) {
                         const uint64_t *src = T_buf.data() + (size_t)m_old * w_len;
                         uint64_t *dst = T_buf.data() + (size_t)m_new * w_len;
                         for (int w = 0; w < w_len; ++w) dst[w] = src[w] ^ bk[w];
+                        if constexpr (TR) {
+                            const uint64_t *ts = T_tag.data() + (size_t)m_old * nwt;
+                            uint64_t *td = T_tag.data() + (size_t)m_new * nwt;
+                            const uint64_t *tk = basis_tag.data() + (size_t)k * nwt;
+                            for (int w = 0; w < nwt; ++w) td[w] = ts[w] ^ tk[w];
+                        }
                         filled[n_filled++] = m_new;
                     }
                 }
@@ -195,6 +265,11 @@ int main(int argc, char **argv) {
                     if (m) {
                         const uint64_t *tr = T_buf.data() + (size_t)m * w_len;
                         for (int w = 0; w < w_len; ++w) br[w] ^= tr[w];
+                        if constexpr (TR) {
+                            uint64_t *bt = batch_tag.data() + (size_t)r * nwt;
+                            const uint64_t *tt = T_tag.data() + (size_t)m * nwt;
+                            for (int w = 0; w < nwt; ++w) bt[w] ^= tt[w];
+                        }
                     }
                 }
             }
@@ -212,14 +287,27 @@ int main(int argc, char **argv) {
                     if (pi >= 0) {
                         const uint64_t *pr = piv_rows[pi].data();
                         for (int k = 0; k <= w; ++k) br[k] ^= pr[k];
+                        if constexpr (TR) {
+                            uint64_t *bt = batch_tag.data() + (size_t)r * nwt;
+                            const auto &pt = piv_tags[pi];
+                            for (size_t k = 0; k < pt.size(); ++k) bt[k] ^= pt[k];
+                        }
                         x = br[w];
                     } else {
                         if (col == 0) {
                             unsat = true;
+                            if constexpr (TR) {
+                                const uint64_t *bt = batch_tag.data() + (size_t)r * nwt;
+                                final_tag.assign(bt, bt + nwt);
+                            }
                             break;
                         }
                         piv_idx[col] = (int)piv_rows.size();
                         piv_rows.emplace_back(br, br + w + 1);
+                        if constexpr (TR) {
+                            const uint64_t *bt = batch_tag.data() + (size_t)r * nwt;
+                            piv_tags.emplace_back(bt, bt + nwt);
+                        }
                         w = -1;
                         break;
                     }
@@ -228,10 +316,21 @@ int main(int argc, char **argv) {
         }
         b_cnt = 0;
     };
+    auto flush_batch = [&]() {
+        if (TRACK) flush_impl(std::true_type{});
+        else flush_impl(std::false_type{});
+    };
 
-    auto push_row_start = [&]() -> uint64_t * {
+    auto push_row_start = [&](int parent, int j) -> uint64_t * {
         uint64_t *br = batch.data() + (size_t)b_cnt * nw;
         std::memset(br, 0, (size_t)nw * sizeof(uint64_t));
+        if (TRACK) {
+            uint64_t *bt = batch_tag.data() + (size_t)b_cnt * nwt;
+            std::memset(bt, 0, (size_t)nwt * sizeof(uint64_t));
+            bt[rows_used >> 6] ^= (1ULL << (rows_used & 63));   // source id = push order
+            src_parent.push_back(parent);
+            src_j.push_back(j);
+        }
         return br;
     };
     auto set_bit = [&](uint64_t *br, int c) { br[c >> 6] ^= (1ULL << (c & 63)); };
@@ -242,8 +341,9 @@ int main(int argc, char **argv) {
     };
 
     // 1. Insert original quadratics q_i
+    if (TRACK) ensure_tag_width((long long)n_q * (1 + D));
     for (int q = 0; q < n_q && !unsat; ++q) {
-        uint64_t *br = push_row_start();
+        uint64_t *br = push_row_start(q, -1);
         if (qs[q].c0) set_bit(br, 0);
         for (int a : qs[q].lin) set_bit(br, col_lin(a));
         for (auto &ab : qs[q].deg2) set_bit(br, col_deg2(ab.first, ab.second));
@@ -279,13 +379,16 @@ int main(int argc, char **argv) {
 
     int passes_done = 0;
     std::vector<Quad> cur_qs = qs;
+    std::vector<int> cur_ids(n_q);                // parent id [s] of each multiplied polynomial
+    for (int q = 0; q < n_q; ++q) cur_ids[q] = q;
     const int MAX_PASSES = 3;
     for (int pass = 1; pass <= MAX_PASSES && !unsat && !cur_qs.empty(); ++pass) {
         passes_done = pass;
+        if (TRACK) ensure_tag_width((long long)rows_used + (long long)cur_qs.size() * D);
         for (size_t q = 0; q < cur_qs.size() && !unsat; ++q) {
             const auto &Q = cur_qs[q];
             for (int j = 0; j < D && !unsat; ++j) {
-                uint64_t *br = push_row_start();
+                uint64_t *br = push_row_start(cur_ids[q], j);
                 if (Q.c0) set_bit(br, col_lin(j));
                 for (int a : Q.lin) {
                     if (a == j) set_bit(br, col_lin(j));
@@ -304,21 +407,79 @@ int main(int argc, char **argv) {
 
         // Collect strictly NEW degree<=2 drops discovered in this pass
         std::vector<Quad> next_qs;
+        std::vector<int> next_ids;
         bool found_new_lin = false;
         for (int c = 1; c < deg2_end; ++c) {
             if (piv_idx[c] >= 0 && !deg2_mult[c]) {
                 deg2_mult[c] = 1;
                 if (c <= D) found_new_lin = true;
                 next_qs.push_back(unpack_piv_quad(piv_idx[c]));
+                next_ids.push_back(n_q + (int)drop_piv.size());
+                drop_piv.push_back(piv_idx[c]);
+                drop_pass.push_back(pass);
             }
         }
         // Early-abort guard (Gen 100b): if no new linear eq AND < 20 quadratic drops, node isn't collapsing yet
         if (next_qs.empty() || (!found_new_lin && next_qs.size() < 20)) break;
         cur_qs.swap(next_qs);
+        cur_ids.swap(next_ids);
     }
 
     double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     std::printf("{\"unsat\": %s, \"rank\": %zu, \"n_cols\": %d, \"rows_used\": %d, \"passes\": %d, \"time_s\": %.4f}\n",
                 unsat ? "true" : "false", piv_rows.size(), n_cols, rows_used, passes_done, dt);
+
+    // 3. Witness: final support and the drops it needs (recursively), in source / drop-id order
+    if (TRACK) {
+        if (!unsat) {
+            std::fprintf(stderr, "[witness] not unsat: no witness written\n");
+            return 0;
+        }
+        auto bits_of = [](const std::vector<uint64_t> &t) {
+            std::vector<int> out;
+            for (size_t w = 0; w < t.size(); ++w)
+                for (uint64_t x = t[w]; x; x &= x - 1) out.push_back((int)(w * 64) + __builtin_ctzll(x));
+            return out;
+        };
+        std::vector<int> fin = bits_of(final_tag);
+        std::vector<char> need(drop_piv.size(), 0);
+        std::vector<int> stack;
+        auto mark = [&](const std::vector<int> &sup) {
+            for (int t : sup)
+                if (src_parent[t] >= n_q && !need[src_parent[t] - n_q]) {
+                    need[src_parent[t] - n_q] = 1;
+                    stack.push_back(src_parent[t] - n_q);
+                }
+        };
+        mark(fin);
+        while (!stack.empty()) {
+            int k = stack.back();
+            stack.pop_back();
+            mark(bits_of(piv_tags[drop_piv[k]]));
+        }
+        FILE *wf = std::fopen(wit_path, "w");
+        if (!wf) { std::perror("fopen witness"); return 3; }
+        auto put_sup = [&](const std::vector<int> &sup) {
+            std::fputc('[', wf);
+            for (size_t i = 0; i < sup.size(); ++i)
+                std::fprintf(wf, "%s[%d,%d]", i ? "," : "", src_parent[sup[i]], src_j[sup[i]]);
+            std::fputc(']', wf);
+        };
+        std::fprintf(wf, "{\"format\":\"xl3-iter-witness/1\",\"input_fnv1a64\":\"%016llx\",\"D\":%d,\"n_q\":%d,"
+                         "\"pass\":%d,\n\"drops\":[",
+                     (unsigned long long)fnv1a64_file(in_path), D, n_q, passes_done);
+        bool first = true;
+        for (size_t k = 0; k < drop_piv.size(); ++k) {
+            if (!need[k]) continue;
+            std::fprintf(wf, "%s\n{\"id\":%zu,\"pass\":%d,\"support\":", first ? "" : ",", k, drop_pass[k]);
+            put_sup(bits_of(piv_tags[drop_piv[k]]));
+            std::fputc('}', wf);
+            first = false;
+        }
+        std::fprintf(wf, "],\n\"final\":");
+        put_sup(fin);
+        std::fprintf(wf, "}\n");
+        std::fclose(wf);
+    }
     return 0;
 }
