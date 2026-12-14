@@ -1,0 +1,72 @@
+name: H16 Cloud Auto-Dispatcher (PC-Free 24/7)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: h16-cloud-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check queue and dispatch next H16 leaves
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          CUR_IDX: ${{ vars.CLOUD_QUEUE_IDX || '0' }}
+          MAX_ACTIVE: '5'
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          repo = os.environ["REPO"]
+          idx = int(os.environ.get("CUR_IDX") or "0")
+          max_active = int(os.environ.get("MAX_ACTIVE") or "5")
+
+          qpath = "cloud_queue.json"
+          if not os.path.exists(qpath):
+              print("No cloud_queue.json found; nothing to do.")
+              sys.exit(0)
+          queue = json.load(open(qpath))
+          if idx >= len(queue):
+              print(f"Queue complete! idx={idx} >= len={len(queue)}")
+              sys.exit(0)
+
+          out = subprocess.check_output([
+              "gh", "run", "list", "-R", repo,
+              "--workflow", "h16_gen96_subshard.yml",
+              "-L", "20", "--json", "status"
+          ], text=True)
+          runs = json.loads(out)
+          active = sum(1 for r in runs if r["status"] in ("queued", "in_progress"))
+          slots = max(0, max_active - active)
+          print(f"repo={repo} active={active} slots={slots} idx={idx}/{len(queue)}")
+
+          dispatched = 0
+          while dispatched < slots and idx < len(queue):
+              eps, z8, d2, ep, base, total = queue[idx]
+              cmd = [
+                  "gh", "workflow", "run", "h16_gen96_subshard.yml", "-R", repo,
+                  "-f", "mode=e3g_d2", "-f", f"eps={eps}", "-f", f"z8_idx={z8}",
+                  "-f", f"leaf_idx={d2}", "-f", f"base_shard={base}",
+                  "-f", f"total_shards={total}", "-f", "gen101_filter=1",
+                  "-f", f"emit_proof={ep}",
+              ]
+              rc = subprocess.run(cmd).returncode
+              if rc != 0:
+                  print(f"Dispatch failed at idx={idx}, stopping tick.")
+                  break
+              print(f"Dispatched idx={idx}: eps={eps} z8={z8} d2={d2} base={base}/{total} emit_proof={ep}")
+              idx += 1
+              dispatched += 1
+
+          if dispatched > 0:
+              subprocess.check_call(["gh", "variable", "set", "CLOUD_QUEUE_IDX", "-R", repo, "--body", str(idx)])
+              print(f"Updated CLOUD_QUEUE_IDX -> {idx}")
+          PY
