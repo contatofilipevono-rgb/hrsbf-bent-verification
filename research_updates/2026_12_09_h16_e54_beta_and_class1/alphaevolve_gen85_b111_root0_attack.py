@@ -49,6 +49,19 @@ CUT1_MASKS = {
     3: 0x6976c1846a1e886190d900000000,  # Z_3 (4 roots/side = 8 leaves!)
 }
 
+# Gen 104 (Astra H16_Transfer): 111-var cut M (valid on 32/32 C1p/C3p) + selective L on the 10 seletivo.csv tuples
+GEN104_B1_M = 0x515492af3164a4aaa0000000000
+GEN104_B1_L = 0x900382d65628647d60000000000
+GEN104_SELECTIVE_10 = frozenset({
+    (1, 1, 0), (1, 1, 1), (1, 2, 0), (1, 3, 1), (1, 5, 0),
+    (1, 5, 1), (1, 6, 1), (3, 0, 0), (3, 1, 0), (3, 2, 0),
+})
+
+
+def gen104_b1_selective_cut(z2_root, strict_idx, bit_m):
+    """Return Gen 104 L cut mask iff (z2_root, strict_idx, bit_m) is in Astra's 10-case seletivo table."""
+    return GEN104_B1_L if (int(z2_root), int(strict_idx), int(bit_m)) in GEN104_SELECTIVE_10 else None
+
 
 def load_psets(entries):
     return [{int(hx, 16) for hx in item["terms_111"]} for item in entries if item.get("terms_111")]
@@ -63,6 +76,7 @@ def main():
     ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93b number of disjoint child shards")
     ap.add_argument("--skip-roots", type=str, default="", help="Comma-separated already-certified child roots to skip")
     ap.add_argument("--deadline-s", type=int, default=2700)
+    ap.add_argument("--emit-proof", type=str, default="", help="Emit zero-trust h16-proof-tree/1 JSON (+ .blobs/)")
     args = ap.parse_args()
 
     cut1_mask = CUT1_MASKS[args.z2_root]
@@ -83,11 +97,14 @@ def main():
     libs = spois.compile_c_libs()
     lib9 = libs[1]
     lib_fast = engine.compile_fast_c_lib()
+    PR = g67.enable_proof(args.emit_proof, lib9, None) if args.emit_proof else None
 
     Path("gen35").mkdir(exist_ok=True)
     patterns = bc.audited_profiles()
     env1 = spois.build_cell_root_sound("B1_11", libs)
     root1, tbl1 = env1["root"], env1["tbl"]
+    if PR is not None:
+        PR.tbl = tbl1
     start1, direct1 = env1["origin111"], env1["cb111"]
     value, form = bc.symmetry(1, "label")
     extra = [(h.mapv(direct1, f), h.dot(f, value ^ start1)) for f in env1["a14_forms"]]
@@ -156,6 +173,35 @@ def main():
         sig_lf = ssig.state_sig(sr_lf)
         if sr_lf["closed_unsat"]:
             res = {"closed_unsat": True, "reason": "ZK_DIRECT_UNSAT"}
+        elif os.environ.get("H16_GEN104", "0") == "1" and args.z2_root in (1, 3):
+            if PR is not None:
+                PR.begin_split(sr_lf, "GEN104-M", [GEN104_B1_M])
+            res = {"closed_unsat": True, "reason": "GEN104_M_BOTH_CLOSED", "sides": []}
+            for bit_m in (0, 1):
+                sr_m = g67._cascade(
+                    lib9, sr_lf["_buf"], sr_lf["_quad_ids"], sr_lf["_cub_ids"], sr_lf["_lin_pivs"],
+                    [(GEN104_B1_M, bit_m)], tbl1, max_xl_rounds=80, verify_subst=False
+                )
+                if PR is not None:
+                    PR.attach(sr_lf, bit_m, sr_m)
+                if sr_m["closed_unsat"]:
+                    rm = {"closed_unsat": True, "reason": f"GEN104_M{bit_m}_DIRECT_UNSAT"}
+                else:
+                    ckpt_name = f"ckpt_gen104_b1r{args.z2_root}_s{args.shard}_z{z_r}_m{bit_m}{cs_sfx}.json"
+                    rm = g67.recurse_close_fast(
+                        f"b1r{args.z2_root}_e{eps}_z{z_r}_m{bit_m}", sr_m, env1, libs, lib_fast, cpp_bin,
+                        workers=1, deadline=deadline, depth=4, max_depth=24,
+                        child_shard=args.child_shard, num_child_shards=args.num_child_shards,
+                        ckpt_path=ckpt_name, skip_roots=skip_roots
+                    )
+                del sr_m
+                res["sides"].append({"bit_m": bit_m, "closed": bool(rm.get("closed_unsat")), "reason": rm.get("reason")})
+                if not rm.get("closed_unsat"):
+                    res["closed_unsat"] = False
+                    res["reason"] = f"GEN104_M{bit_m}_OPEN:{rm.get('reason')}"
+                    break
+            if PR is not None and res["closed_unsat"]:
+                PR.complete_split(sr_lf, lib9, tbl1)
         else:
             ckpt_name = f"ckpt_gen93_b1r{args.z2_root}_s{args.shard}_z{z_r}{cs_sfx}.json"
             res = g67.recurse_close_fast(
@@ -183,6 +229,9 @@ def main():
             break
 
     print(f"\n=== GEN 91 B1_11 root={args.z2_root} (shard={args.shard}/{args.num_shards}) DONE ({round(time.perf_counter()-t0, 2)}s): CLOSED={closed_cnt}/{len(my_tasks)} ===", flush=True)
+    if PR is not None:
+        PR.write(sr_r0)
+        print(f"  [EMIT-PROOF] wrote {args.emit_proof} (+ {PR.blob_dir.name}/, {PR.n_blob_bytes} blob bytes)", flush=True)
 
 
 if __name__ == "__main__":

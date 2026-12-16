@@ -59,6 +59,13 @@ CUT_MASKS = {
 
 EXTRA_CUT_MASKS = {}
 
+# Gen 104 (Astra H16_macro / H16_B0_Gen104_Replay): Aut(C16)-invariant weight-2 cut 0x40000800000000000000000
+GEN104_B0_EXTRA_CUTS = {
+    (35, "beta"): 0x40000800000000000000000,
+    (35, "gamma"): 0x40000800000000000000000,
+    (61, "gamma"): 0x40000800000000000000000,
+}
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -70,10 +77,13 @@ def main():
     ap.add_argument("--num-child-shards", type=int, default=1, help="Gen 93 number of disjoint child shards for this leaf")
     ap.add_argument("--skip-roots", type=str, default="", help="Comma-separated already-certified child roots to skip")
     ap.add_argument("--deadline-s", type=int, default=2700)
+    ap.add_argument("--emit-proof", type=str, default="", help="Emit zero-trust h16-proof-tree/1 JSON (+ .blobs/)")
     args = ap.parse_args()
 
     cut_mask = CUT_MASKS[(args.e, args.branch)]
     extra_cut = None if args.no_extra_cut else EXTRA_CUT_MASKS.get((args.e, args.branch))
+    if extra_cut is None and not args.no_extra_cut and os.environ.get("H16_GEN104", "0") == "1":
+        extra_cut = GEN104_B0_EXTRA_CUTS.get((args.e, args.branch))
     n_per_side = 4  # ALL 8 B0_11 Class II branches now open Z_3 (4 roots/side = 8 leaves)!
     eps = args.leaf_idx // n_per_side
     z_idx = args.leaf_idx % n_per_side
@@ -95,6 +105,7 @@ def main():
 
     env0 = spois.build_cell_root_sound("B0_11", libs)
     tbl0 = env0["tbl"]
+    PR = g67.enable_proof(args.emit_proof, lib9, tbl0) if args.emit_proof else None
     sr_L0, _ = s60.inject_psets_into_s9(env0["root"], [engine.L_B011_PSET], lib9, tbl0)
     env_b011 = {**env0, "root": sr_L0}
     cb0, orig0 = env0["cb111"], env0["origin111"]
@@ -122,23 +133,32 @@ def main():
     print(f"  [e={args.e} {args.branch} eps={eps} z_r={z3_r}] sig={sig_z3}", flush=True)
 
     tl = time.perf_counter()
+    skip_roots = [int(x) for x in args.skip_roots.split(",") if x.strip()] if args.skip_roots.strip() else None
+    cs_sfx = f"_cs{args.child_shard}of{args.num_child_shards}" if args.num_child_shards > 1 else ""
     if sr_z3["closed_unsat"]:
         r_close = {"closed_unsat": True, "reason": "Z_DIRECT_UNSAT"}
     elif extra_cut is not None:
-        # Apply second 1-bit cut (e.g. CUT_A on e=61 beta) across both eps_a in (0, 1) to shatter D3 Z_14!
+        # Apply second 1-bit cut across both eps_a in (0, 1)
+        if PR is not None:
+            PR.begin_split(sr_z3, "EXTRA-CUT", [extra_cut])
         r_close = {"closed_unsat": True, "reason": "EXTRA_CUT_BOTH_CLOSED", "sides": []}
         for eps_a in (0, 1):
-            sr_a = s9.run_branch_cascade(
+            sr_a = g67._cascade(
                 lib9, sr_z3["_buf"], sr_z3["_quad_ids"], sr_z3["_cub_ids"], sr_z3["_lin_pivs"],
                 [(extra_cut, eps_a)], tbl0, max_xl_rounds=80, verify_subst=False
             )
+            if PR is not None:
+                PR.attach(sr_z3, eps_a, sr_a)
             print(f"  [EXTRA_CUT eps_a={eps_a}] sig={ssig.state_sig(sr_a)}", flush=True)
             if sr_a["closed_unsat"]:
                 ra = {"closed_unsat": True, "reason": f"EXTRA_CUT_e{eps_a}_DIRECT_UNSAT"}
             else:
+                ckpt_name = f"ckpt_gen104_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}_a{eps_a}{cs_sfx}.json"
                 ra = g67.recurse_close_fast(
                     f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}_a{eps_a}", sr_a, env_b011, libs, lib_fast, cpp_bin,
-                    workers=1, deadline=deadline, depth=3, max_depth=24
+                    workers=1, deadline=deadline, depth=3, max_depth=24,
+                    child_shard=args.child_shard, num_child_shards=args.num_child_shards,
+                    ckpt_path=ckpt_name, skip_roots=skip_roots
                 )
             del sr_a
             r_close["sides"].append({"eps_a": eps_a, "closed": bool(ra.get("closed_unsat")), "reason": ra.get("reason")})
@@ -146,8 +166,9 @@ def main():
                 r_close["closed_unsat"] = False
                 r_close["reason"] = f"EXTRA_CUT_OPEN_a{eps_a}:{ra.get('reason')}"
                 break
+        if PR is not None and r_close["closed_unsat"]:
+            PR.complete_split(sr_z3, lib9, tbl0)
     else:
-        skip_roots = [int(x) for x in args.skip_roots.split(",") if x.strip()] if args.skip_roots.strip() else None
         ckpt_name = f"ckpt_gen93_e{args.e}{args.branch[0]}_leaf{args.leaf_idx}_cs{args.child_shard}of{args.num_child_shards}.json"
         r_close = g67.recurse_close_fast(
             f"e{args.e}{args.branch[0]}_e{eps}_r{z3_r}", sr_z3, env_b011, libs, lib_fast, cpp_bin,
@@ -171,6 +192,9 @@ def main():
     }
     out_path.write_text(json.dumps(cert, indent=2), encoding="utf-8")
     print(f"\n=== GEN 87 (e={args.e} {args.branch}, leaf={args.leaf_idx}/8) DONE ({cert['total_s']}s): CLOSED={is_c} ===", flush=True)
+    if PR is not None:
+        PR.write(sr_z3)
+        print(f"  [EMIT-PROOF] wrote {args.emit_proof} (+ {PR.blob_dir.name}/, {PR.n_blob_bytes} blob bytes)", flush=True)
 
 
 if __name__ == "__main__":

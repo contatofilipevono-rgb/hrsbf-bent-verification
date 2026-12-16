@@ -200,13 +200,20 @@ def _ensure_cb_bin():
 
 
 def xl3_quad_close_node(tag, sr, tbl):
-    """1-shot C++ degree-3 XL (q_i * x_j) UNSAT closer for overdetermined quadratic-collapsed nodes (cubs == 0)."""
+    """1-shot C++ degree-3 XL (q_i * x_j) UNSAT closer for overdetermined nodes (and Gen 104 early U_13)."""
     global _XL3_QUAD_BIN
     f_act = sorted(i for i in range(111) if i not in sr["_lin_pivs"])
     D = len(f_act)
     q_ids = sr["_quad_ids"]
     n_q = len(q_ids)
-    if D > 64 or n_q == 0 or len(sr["_cub_ids"]) > 0:
+    n_cubs = len(sr["_cub_ids"])
+    gen104_early = (
+        os.environ.get("H16_GEN104", "0") == "1"
+        and n_cubs > 0
+        and D <= 48
+        and not tag.startswith("e29b_")
+    )
+    if D > 64 or n_q == 0 or (n_cubs > 0 and not gen104_early):
         return None
     n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6
     if n_q * D < int(0.54 * n_cols_d3):
@@ -287,14 +294,15 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
             _PROOF.mark_open(sr, "deadline")
         return {"closed_unsat": False, "stopped_deadline": True, "sig": ssig.state_sig(sr)}
 
-    # 1-shot C++ degree-3 XL closer for overdetermined quadratic-collapsed nodes (cubs == 0)!
+    # 1-shot C++ degree-3 XL closer for overdetermined quadratic-collapsed nodes (or Gen 104 early XL3)
     xl3_res = xl3_quad_close_node(tag, sr, tbl)
     if xl3_res is not None:
-        print(f"  [{tag} D{depth} XL3-QUAD] dim={len(sorted(i for i in range(111) if i not in sr['_lin_pivs']))}, "
-              f"q={len(sr['_quad_ids'])}, unsat={xl3_res['unsat']}, passes={xl3_res.get('passes', 1)}, "
+        xl3_lbl = "XL3-QUAD-EARLY" if sr["_cub_ids"] else "XL3-QUAD"
+        print(f"  [{tag} D{depth} {xl3_lbl}] dim={len(sorted(i for i in range(111) if i not in sr['_lin_pivs']))}, "
+              f"q={len(sr['_quad_ids'])}, c={len(sr['_cub_ids'])}, unsat={xl3_res['unsat']}, passes={xl3_res.get('passes', 1)}, "
               f"rk={xl3_res['rank']}/{xl3_res['n_cols']}, rows={xl3_res['rows_used']} in {xl3_res['time_s']}s", flush=True)
         if xl3_res["unsat"]:
-            return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_DIRECT", "xl3_s": xl3_res["time_s"]}
+            return {"closed_unsat": True, "reason": f"D{depth}_{xl3_lbl.replace('-', '_')}_DIRECT", "xl3_s": xl3_res["time_s"]}
 
     tw, bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)
     if bt and bt["n_roots"] > 0 and os.environ.get("H16_GEN101_FILTER", "0") == "1":

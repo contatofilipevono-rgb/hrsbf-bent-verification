@@ -47,6 +47,10 @@ on:
         description: "Emit zero-trust h16-proof-tree/1 proof + blobs (0=OFF default, 1=ON for single-pass formal certification)"
         required: false
         default: "0"
+      gen104:
+        description: "Enable Gen 104 selective early XL3 + B0/B1 cuts (0=OFF default, 1=ON)"
+        required: false
+        default: "0"
 
 jobs:
   close_subshard:
@@ -67,6 +71,7 @@ jobs:
         env:
           OMP_NUM_THREADS: "4"
           H16_GEN101_FILTER: ${{ inputs.gen101_filter }}
+          H16_GEN104: ${{ inputs.gen104 }}
         run: |
           STRIDE=$(( ${{ inputs.total_shards }} / 8 ))
           CS=$(( ${{ inputs.base_shard }} + $STRIDE * ${{ matrix.sub }} ))
@@ -85,17 +90,31 @@ jobs:
               tar -czf "proof_bundle_e${{ inputs.eps }}_z${{ inputs.z8_idx }}_d${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE" "${PROOF_FILE}.blobs" 2>/dev/null || tar -czf "proof_bundle_e${{ inputs.eps }}_z${{ inputs.z8_idx }}_d${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE"
             fi
           elif [ "${{ inputs.mode }}" = "b111_z3" ]; then
-            CS=$(( ${{ inputs.base_shard }} + 4 * ${{ matrix.sub }} ))
-            echo "Running b111_z3 child_shard=$CS of 32 (base=${{ inputs.base_shard }}, sub=${{ matrix.sub }})"
+            PROOF_ARGS=""
+            if [ "${{ inputs.emit_proof }}" = "1" ]; then
+              PROOF_FILE="proof_b111_r${{ inputs.sector_e }}_l${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.json"
+              PROOF_ARGS="--emit-proof $PROOF_FILE"
+            fi
             python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen85_b111_root0_attack.py \
               --z2-root ${{ inputs.sector_e }} --shard ${{ inputs.leaf_idx }} --num-shards 8 \
-              --child-shard $CS --num-child-shards 32 \
-              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
+              --child-shard $CS --num-child-shards ${{ inputs.total_shards }} \
+              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700 $PROOF_ARGS
+            if [ "${{ inputs.emit_proof }}" = "1" ] && [ -f "$PROOF_FILE" ]; then
+              tar -czf "proof_bundle_b111_r${{ inputs.sector_e }}_l${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE" "${PROOF_FILE}.blobs" 2>/dev/null || tar -czf "proof_bundle_b111_r${{ inputs.sector_e }}_l${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE"
+            fi
           else
+            PROOF_ARGS=""
+            if [ "${{ inputs.emit_proof }}" = "1" ]; then
+              PROOF_FILE="proof_b011_e${{ inputs.sector_e }}_${{ inputs.branch }}_l${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.json"
+              PROOF_ARGS="--emit-proof $PROOF_FILE"
+            fi
             python3 -u research_updates/2026_12_09_h16_e54_beta_and_class1/alphaevolve_gen87_b011_cutB_close.py \
               --e ${{ inputs.sector_e }} --branch ${{ inputs.branch }} --leaf-idx ${{ inputs.leaf_idx }} \
-              --child-shard $CS --num-child-shards 64 \
-              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700
+              --child-shard $CS --num-child-shards ${{ inputs.total_shards }} \
+              --skip-roots "${{ inputs.skip_roots }}" --deadline-s 2700 $PROOF_ARGS
+            if [ "${{ inputs.emit_proof }}" = "1" ] && [ -f "$PROOF_FILE" ]; then
+              tar -czf "proof_bundle_b011_e${{ inputs.sector_e }}_${{ inputs.branch }}_l${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE" "${PROOF_FILE}.blobs" 2>/dev/null || tar -czf "proof_bundle_b011_e${{ inputs.sector_e }}_${{ inputs.branch }}_l${{ inputs.leaf_idx }}_cs${CS}of${{ inputs.total_shards }}.tar.gz" "$PROOF_FILE"
+            fi
           fi
       - name: Upload Sub-Shard Certificate & Checkpoint
         if: always()
