@@ -671,6 +671,25 @@ jobs:
                           return {"closed_unsat": False, "stopped_deadline": bool(r_b.get("stopped_deadline", False)), "reason": f"D{depth}_POIS_OPEN_b{idx_b}:{r_b.get('reason')}", "sig": r_b.get("sig")}
                   return {"closed_unsat": True, "reason": f"D{depth}_POIS_SPLIT_ALL_{len(assigned)}_CLOSED"}
 
+          # Fix parallel worker race inside g44.build_b000_d8_psets (all workers compile /tmp/libg44_d8.so concurrently!):
+          # pre-compile /tmp/libg44_d8.so once in parent and skip re-compiling inside workers if it already exists.
+          _orig_build_d8 = g44.build_b000_d8_psets
+          def _safe_build_b000_d8_psets(env, tbl):
+              so_d8 = Path("/tmp/libg44_d8.so")
+              if so_d8.exists() and so_d8.stat().st_size > 1024:
+                  orig_sub_run = g44.subprocess.run
+                  def _skip_d8_gcc(cmd, *a, **kw):
+                      if isinstance(cmd, (list, tuple)) and any(str(tok) == "/tmp/libg44_d8.so" for tok in cmd):
+                          return subprocess.CompletedProcess(cmd, 0)
+                      return orig_sub_run(cmd, *a, **kw)
+                  g44.subprocess.run = _skip_d8_gcc
+                  try:
+                      return _orig_build_d8(env, tbl)
+                  finally:
+                      g44.subprocess.run = orig_sub_run
+              return _orig_build_d8(env, tbl)
+          g44.build_b000_d8_psets = _safe_build_b000_d8_psets
+
           orig_pick = g44.pick_best_branching_subtower
           def safe_pick(s, t, f):
               tw, b = orig_pick(s, t, f)
@@ -855,10 +874,13 @@ jobs:
               cpp_bin = Path("/tmp/amortized_macaulay_ga")
               subprocess.run(["g++", "-O3", "-march=native", str(_HERE / "change_basis.cpp"), "-o", str(cb_bin)], check=True)
               subprocess.run(["g++", "-O3", "-march=native", "-fopenmp", str(_HERE / "amortized_macaulay_fast.cpp"), "-o", str(cpp_bin)], check=True)
-              # Pre-compile shared C libs once before spawning workers
+              # Pre-compile shared C libs once before spawning workers (prevents parallel /tmp/*.so overwrite races!)
               spois.compile_c_libs()
               engine.compile_fast_c_lib()
               compile_d1_pencil_lib()
+              c_d8, so_d8 = Path("/tmp/g44_d8.c"), Path("/tmp/libg44_d8.so")
+              c_d8.write_text(g44.s12a.C_D8CUB_SRC, encoding="utf-8")
+              subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", str(c_d8), "-o", str(so_d8)], check=True)
 
               total_fine = num_shards * local_w
               # fine_idx = k * num_shards + shard_idx guarantees fine_idx % num_shards == shard_idx
