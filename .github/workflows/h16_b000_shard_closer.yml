@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       sector:
-        description: "Label (k0, k0_cut, k1_a, k1_b)"
+        description: "Label (k0, k0_cut, k0_mcut, k0_stab, k1_a, k1_b)"
         required: true
         default: "k0"
       fiber_e:
@@ -18,8 +18,12 @@ on:
         description: "Cut bit RHS (0 or 1; -1 for no cut)"
         required: true
         default: "-1"
+      extra_lin_eqs:
+        description: "Optional JSON list of extra verified 111-var linear equations: [[mask_hex, rhs], ...] or [{mask_hex, rhs}, ...]"
+        required: false
+        default: "[]"
       use_poisson:
-        description: "1 to pre-inject Poisson (0xff,0x55) on parent (K=0); 0 to skip (K=1)"
+        description: "1 to pre-inject Poisson (0xff,0x55) & enable self-verified K=0 Poisson leaf closer; 0 to skip (K=1)"
         required: true
         default: "1"
       num_shards:
@@ -27,9 +31,9 @@ on:
         required: true
         default: "14"
       local_workers:
-        description: "Parallel processes per 4-vCPU runner (default 4 = 100% CPU!)"
+        description: "Parallel processes per 4-vCPU runner (default 3 = safe RAM & high CPU)"
         required: false
-        default: "4"
+        default: "3"
       shard_offset:
         description: "First coarse shard index to run in this batch (0-based)"
         required: false
@@ -90,6 +94,7 @@ jobs:
           IN_E: ${{ inputs.fiber_e }}
           IN_CUT: ${{ inputs.cut_mask_hex }}
           IN_RHS: ${{ inputs.cut_rhs }}
+          IN_EXTRA_LIN_EQS: ${{ inputs.extra_lin_eqs }}
           IN_POIS: ${{ inputs.use_poisson }}
           IN_SHARD: ${{ matrix.shard }}
           IN_NSHARDS: ${{ inputs.num_shards }}
@@ -97,9 +102,11 @@ jobs:
           IN_BUDGET_MIN: ${{ inputs.budget_min }}
         run: |
           python3 -u - <<'PY'
-          import os, sys, time, json, subprocess
+          import os, sys, time, json, ctypes, subprocess
           from pathlib import Path
+          from collections import defaultdict
           from concurrent.futures import ProcessPoolExecutor
+          import numpy as np
 
           sys.path[:0] = [
               "research_updates/2026_12_09_h16_e54_beta_and_class1",
@@ -114,27 +121,670 @@ jobs:
           import alphaevolve_gen28_fast_close_e54 as engine
           import alphaevolve_gen44_rk2_l3_close as g44
           import alphaevolve_gen67_fast_class1_closer as g67
+          import one_bit_cuts as obc
+
+          C_D1_PENCIL_SRC = r"""
+          #include <stdint.h>
+          #include <string.h>
+          static inline int rk_le4_10(const uint16_t *cur) {
+              uint16_t w[10]; memcpy(w, cur, 20);
+              for (int s = 0; s < 2; s++) {
+                  int i = -1; for (int r = 0; r < 10; r++) if (w[r]) { i = r; break; }
+                  if (i < 0) return 1;
+                  int j = __builtin_ctz((unsigned)w[i]);
+                  uint16_t a = w[i], b = w[j];
+                  for (int k = 0; k < 10; k++) {
+                      uint16_t mb = -(uint16_t)((b >> k) & 1u), ma = -(uint16_t)((a >> k) & 1u);
+                      w[k] ^= (mb & a) ^ (ma & b);
+                  }
+              }
+              uint16_t rem = 0; for (int r = 0; r < 10; r++) rem |= w[r];
+              return rem == 0;
+          }
+          static int exact_rk_le4(int D, const uint64_t *fl, const uint64_t *fh, uint32_t mask) {
+              uint64_t lo[112], hi[112];
+              memset(lo, 0, (size_t)D * 8); memset(hi, 0, (size_t)D * 8);
+              for (uint32_t m = mask; m; m &= m - 1) {
+                  int q = __builtin_ctz(m);
+                  const uint64_t *ql = fl + (size_t)q * D, *qh = fh + (size_t)q * D;
+                  for (int r = 0; r < D; r++) { lo[r] ^= ql[r]; hi[r] ^= qh[r]; }
+              }
+              for (int s = 0; s < 2; s++) {
+                  int i = -1; for (int r = 0; r < D; r++) if (lo[r] | hi[r]) { i = r; break; }
+                  if (i < 0) return s * 2;
+                  int j = lo[i] ? __builtin_ctzll(lo[i]) : (64 + __builtin_ctzll(hi[i]));
+                  uint64_t al = lo[i], ah = hi[i], bl = lo[j], bh = hi[j];
+                  for (int k = 0; k < D; k++) {
+                      uint64_t bk = (k < 64) ? ((bl >> k) & 1ULL) : ((bh >> (k - 64)) & 1ULL);
+                      uint64_t ak = (k < 64) ? ((al >> k) & 1ULL) : ((ah >> (k - 64)) & 1ULL);
+                      uint64_t mb = -bk, ma = -ak;
+                      lo[k] ^= (mb & al) ^ (ma & bl); hi[k] ^= (mb & ah) ^ (ma & bh);
+                  }
+              }
+              for (int r = 0; r < D; r++) if (lo[r] | hi[r]) return 6;
+              return 4;
+          }
+          int scan_le4_full(int Q, int D, const uint16_t *proj10, const uint64_t *fl, const uint64_t *fh,
+                            uint32_t *out_m, uint8_t *out_r, int max_out) {
+              uint16_t cur[10] = {0}; int n = 0; uint32_t g = 0, lim = 1u << Q;
+              for (uint32_t step = 1; step < lim; step++) {
+                  int bit = __builtin_ctz(step); g ^= (1u << bit);
+                  const uint16_t *p = proj10 + (size_t)bit * 10;
+                  for (int r = 0; r < 10; r++) cur[r] ^= p[r];
+                  if (rk_le4_10(cur)) {
+                      int rk = exact_rk_le4(D, fl, fh, g);
+                      if (rk <= 4 && n < max_out) { out_m[n] = g; out_r[n] = (uint8_t)rk; n++; }
+                  }
+              }
+              return n;
+          }
+          """
+
+          D1_SO_PATH = Path("/tmp/lib_d1_pencil.so")
+          MASK64 = (1 << 64) - 1
+          C8_Z_REPS = [z for z in range(1, 256) if min(((z << j) | (z >> (8 - j))) & 255 for j in range(8)) == z]
+          IDX_DIAG = np.array([u | (u << 8) for u in range(256)], dtype=np.int32)
+          IDX_Z_MAP = {z: np.array([u | ((u ^ z) << 8) for u in range(256)], dtype=np.int32) for z in C8_Z_REPS}
+
+          def compile_d1_pencil_lib():
+              if not D1_SO_PATH.exists():
+                  c_path = Path("/tmp/lib_d1_pencil.c")
+                  c_path.write_text(C_D1_PENCIL_SRC, encoding="utf-8")
+                  subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", str(c_path), "-o", str(D1_SO_PATH)], check=True)
+              lib = ctypes.CDLL(str(D1_SO_PATH))
+              lib.scan_le4_full.argtypes = [
+                  ctypes.c_int, ctypes.c_int,
+                  ctypes.POINTER(ctypes.c_uint16),
+                  ctypes.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_uint64),
+                  ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint8), ctypes.c_int,
+              ]
+              lib.scan_le4_full.restype = ctypes.c_int
+              return lib
+
+          def parse_extra_lin_eqs(raw_str):
+              raw_str = (raw_str or "").strip()
+              if not raw_str:
+                  return []
+              items = json.loads(raw_str)
+              if not isinstance(items, list):
+                  raise ValueError("extra_lin_eqs must be a JSON list")
+              parsed = []
+              for item in items:
+                  if isinstance(item, (list, tuple)) and len(item) == 2:
+                      m_raw, rhs = item[0], int(item[1])
+                  elif isinstance(item, dict):
+                      m_raw = item.get("mask_hex", item.get("mask_111", item.get("mask")))
+                      rhs = int(item["rhs"])
+                  else:
+                      raise ValueError(f"Invalid extra_lin_eqs entry: {item!r}")
+                  m_int = int(m_raw, 16) if isinstance(m_raw, str) else int(m_raw)
+                  if not (0 < m_int < (1 << 111)):
+                      raise ValueError(f"mask out of 111-var range: {hex(m_int)}")
+                  if rhs not in (0, 1):
+                      raise ValueError(f"rhs must be 0 or 1, got {rhs}")
+                  parsed.append((hex(m_int), m_int, rhs))
+              return parsed
+
+          def _shard_partition(M, child_shard, num_child_shards):
+              if num_child_shards <= 1:
+                  return list(range(M)), 0, 1
+              if num_child_shards >= M and num_child_shards % M == 0:
+                  return [child_shard % M], child_shard // M, num_child_shards // M
+              return [b for b in range(M) if b % num_child_shards == child_shard], 0, 1
+
+          def _rank_rows_int(rows):
+              piv = {}
+              for v in rows:
+                  while v:
+                      h = v.bit_length() - 1
+                      if h not in piv:
+                          piv[h] = v
+                          break
+                      v ^= piv[h]
+              return len(piv)
+
+          def _reduce_polar_indep(Bs, D):
+              piv = {}
+              piv_idx = []
+              for i, B in enumerate(Bs):
+                  vec = 0
+                  for r in range(D):
+                      if B[r]:
+                          vec |= B[r] << (r * D)
+                  v = vec
+                  while v:
+                      h = v.bit_length() - 1
+                      if h not in piv:
+                          piv[h] = v
+                          piv_idx.append(i)
+                          break
+                      v ^= piv[h]
+              return piv_idx
+
+          def _symp_decomp(M):
+              P = list(M)
+              D = len(P)
+              pairs = []
+              while True:
+                  i = -1
+                  for r in range(D):
+                      if P[r]:
+                          i = r
+                          break
+                  if i < 0:
+                      break
+                  a = P[i]
+                  j = (a & -a).bit_length() - 1
+                  b = P[j]
+                  pairs.append((a, b))
+                  for k in range(D):
+                      if (b >> k) & 1:
+                          P[k] ^= a
+                      if (a >> k) & 1:
+                          P[k] ^= b
+              return pairs
+
+          def _combine_B(Bs, mask_q, D):
+              M = [0] * D
+              m = mask_q
+              while m:
+                  lb = m & -m
+                  Bq = Bs[lb.bit_length() - 1]
+                  for r in range(D):
+                      M[r] ^= Bq[r]
+                  m ^= lb
+              return M
+
+          def _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed):
+              active, Bs = obc.polar_matrices(sr, tbl)
+              D = len(active)
+              if D == 0 or not Bs:
+                  return None
+              piv_idx = _reduce_polar_indep(Bs, D)
+              Bs_ind = [Bs[i] for i in piv_idx]
+              Q = len(Bs_ind)
+              if not (1 <= Q <= 22):
+                  return None
+              fl = np.zeros((Q, D), dtype=np.uint64)
+              fh = np.zeros((Q, D), dtype=np.uint64)
+              for q in range(Q):
+                  Bq = Bs_ind[q]
+                  for r in range(D):
+                      v = Bq[r]
+                      fl[q, r] = v & MASK64
+                      fh[q, r] = v >> 64
+              rng = np.random.default_rng(seed)
+              G = rng.integers(0, 2, size=(10, D), dtype=np.uint8)
+              G_masks = [sum(int(G[r, c]) << c for c in range(D)) for r in range(10)]
+              proj10 = np.zeros((Q, 10), dtype=np.uint16)
+              for q in range(Q):
+                  Bq = Bs_ind[q]
+                  Bg = [sum((((Bq[rr] & gm).bit_count() & 1) << rr) for rr in range(D)) for gm in G_masks]
+                  for r in range(10):
+                      gm = G_masks[r]
+                      proj10[q, r] = sum((((gm & Bg[c]).bit_count() & 1) << c) for c in range(10))
+              max_out = 65536
+              out_m = np.zeros(max_out, dtype=np.uint32)
+              out_r = np.zeros(max_out, dtype=np.uint8)
+              n_found = lib_d1.scan_le4_full(
+                  Q, D,
+                  proj10.ctypes.data_as(ctypes.POINTER(ctypes.c_uint16)),
+                  fl.ctypes.data_as(ctypes.POINTER(ctypes.c_uint64)),
+                  fh.ctypes.data_as(ctypes.POINTER(ctypes.c_uint64)),
+                  out_m.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)),
+                  out_r.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+                  max_out,
+              )
+              if n_found <= 0:
+                  return None
+              hits2 = defaultdict(list)
+              hits4 = defaultdict(list)
+              for idx in range(n_found):
+                  lam = int(out_m[idx])
+                  rk = int(out_r[idx])
+                  pairs = _symp_decomp(_combine_B(Bs_ind, lam, D))
+                  if rk == 2 and len(pairs) == 1:
+                      a, b = pairs[0]
+                      for X in (a, b, a ^ b):
+                          if X:
+                              hits2[X].append(lam)
+                  elif rk == 4 and len(pairs) == 2:
+                      (a1, b1), (a2, b2) = pairs
+                      v = [0] * 16
+                      v[1], v[2], v[4], v[8] = a1, b1, a2, b2
+                      for m in range(1, 16):
+                          lb = m & -m
+                          if m != lb:
+                              v[m] = v[m ^ lb] ^ v[lb]
+                          if v[m]:
+                              hits4[v[m]].append(lam)
+              all_cands = set(hits2.keys()) | set(hits4.keys())
+              if not all_cands:
+                  return None
+              scored = []
+              for X in all_cands:
+                  h2 = hits2.get(X, [])
+                  h4 = hits4.get(X, [])
+                  t2 = _rank_rows_int(h2) if h2 else 0
+                  s4 = (_rank_rows_int(h2 + h4) - t2) if h4 else 0
+                  scored.append((t2 + s4, t2, s4, -X.bit_count(), X))
+              scored.sort(reverse=True)
+
+              best_choice = None
+              best_key = None
+              for _, t2, s4, _, X in scored[:12]:
+                  m111 = sum(1 << active[i] for i in range(D) if (X >> i) & 1)
+                  ch_list = [None, None]
+                  both_good = True
+                  n_closed = 0
+                  max_roots = 0
+                  sum_roots = 0
+                  sum_dim = 0
+                  for eps in (0, 1):
+                      sc = spois.s9.run_branch_cascade(
+                          lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                          [(m111, eps)], tbl, max_xl_rounds=80, verify_subst=False
+                      )
+                      ch_list[eps] = sc
+                      if sc["closed_unsat"]:
+                          n_closed += 1
+                      else:
+                          csig = ssig.state_sig(sc)
+                          sum_dim += csig["dim"]
+                          _, bt_c = g44.pick_best_branching_subtower(sc, tbl, lib_fast)
+                          if bt_c is None and csig["cubs"] > 0:
+                              both_good = False
+                              max_roots = 999999
+                              sum_roots += 999999
+                          elif bt_c is not None:
+                              nr = int(bt_c["n_roots"])
+                              max_roots = max(max_roots, nr)
+                              sum_roots += nr
+                  key = (1 if both_good else 0, n_closed, -max_roots, -sum_roots, -sum_dim, t2 + s4, t2, s4)
+                  if best_key is None or key > best_key:
+                      best_key = key
+                      best_choice = (m111, t2, s4, ch_list)
+                  else:
+                      ch_list[0] = ch_list[1] = None
+              return best_choice
+
+          def _find_uncapped_rank2_mask(sr, tbl):
+              counts = {}
+              h1_counts = {}
+              for pid in sr["_quad_ids"]:
+                  ps = spois.s9.row_to_pset(sr["_buf"], pid, tbl)
+                  adj = {}
+                  for m in ps:
+                      if m.bit_count() == 2:
+                          lb = m & -m
+                          v1 = lb.bit_length() - 1
+                          v2 = (m ^ lb).bit_length() - 1
+                          counts[v1] = counts.get(v1, 0) + 1
+                          counts[v2] = counts.get(v2, 0) + 1
+                          adj[v1] = adj.get(v1, 0) | (1 << v2)
+                          adj[v2] = adj.get(v2, 0) | (1 << v1)
+                  if adj:
+                      nz = set(adj.values())
+                      if len(nz) == 2:
+                          a0, a1 = nz
+                          for fm in (a0, a1, a0 ^ a1):
+                              h1_counts[fm] = h1_counts.get(fm, 0) + 1
+                      elif len(nz) == 3:
+                          a0, a1, a2 = nz
+                          if (a0 ^ a1 ^ a2) == 0:
+                              for fm in (a0, a1, a2):
+                                  h1_counts[fm] = h1_counts.get(fm, 0) + 1
+              if h1_counts:
+                  best_mask, best_hits = max(h1_counts.items(), key=lambda kv: (kv[1], -kv[0].bit_count(), -kv[0]))
+                  return best_mask, f"h1_hits={best_hits}"
+              if counts:
+                  best_v = max(counts.items(), key=lambda kv: (kv[1], -kv[0]))[0]
+                  return (1 << best_v), f"vdeg={counts[best_v]}"
+              return None, ""
+
+          def _pack_z_word(tt, z):
+              return int.from_bytes(np.packbits(tt[IDX_Z_MAP[z]], bitorder="little").tobytes(), "little")
+
+          def _project_z_list(o_tt, b_tt, act, z_list):
+              N = len(act)
+              o_w = 0
+              b_w = [0] * N
+              for j, z in enumerate(z_list):
+                  shift = 256 * j
+                  o_w |= _pack_z_word(o_tt, z) << shift
+                  for i in range(N):
+                      b_w[i] |= _pack_z_word(b_tt[i], z) << shift
+              piv = {}
+              B = []
+              coords = []
+              for w in b_w:
+                  v = w
+                  tag = 0
+                  while v:
+                      p = v.bit_length() - 1
+                      if p not in piv:
+                          idx = len(B)
+                          B.append(v)
+                          piv[p] = (v, 1 << idx)
+                          tag ^= 1 << idx
+                          break
+                      r, t = piv[p]
+                      v ^= r
+                      tag ^= t
+                  coords.append(tag)
+              d = len(B)
+              F_111 = [sum((((coords[i] >> r) & 1) << act[i]) for i in range(N)) for r in range(d)]
+              return o_w, B, F_111
+
+          def _enum_admiss_gray(o_w, B, n_z):
+              d = len(B)
+              mask256 = (1 << 256) - 1
+              x = o_w
+              S = []
+              for step in range(1 << d):
+                  if step:
+                      x ^= B[(step & -step).bit_length() - 1]
+                  ok = True
+                  for j in range(n_z):
+                      if ((x >> (256 * j)) & mask256).bit_count() != 128:
+                          ok = False
+                          break
+                  if ok:
+                      S.append(step ^ (step >> 1))
+              return S
+
+          def _affine_hull_eqs(S, d, F_111):
+              """Exact linear equations in F_2^d vanishing on all y in S, pulled back to 111-var masks."""
+              if not S:
+                  return None
+              y0 = S[0]
+              piv = {}
+              for y in S[1:]:
+                  v = y ^ y0
+                  while v:
+                      h = v.bit_length() - 1
+                      if h not in piv:
+                          piv[h] = v
+                          break
+                      v ^= piv[h]
+              # Reduce pivot basis to RREF
+              rref = {}
+              for h in sorted(piv):
+                  v = piv[h]
+                  for h2, v2 in rref.items():
+                      if (v >> h2) & 1:
+                          v ^= v2
+                  rref[h] = v
+              free_cols = [c for c in range(d) if c not in rref]
+              eqs = []
+              for c in free_cols:
+                  # Linear functional: bit c ^ sum_{h in rref : (rref[h]>>c)&1} bit h == const
+                  m_d = (1 << c)
+                  for h, v in rref.items():
+                      if (v >> c) & 1:
+                          m_d |= (1 << h)
+                  rhs = (y0 & m_d).bit_count() & 1
+                  m111 = 0
+                  for r in range(d):
+                      if (m_d >> r) & 1:
+                          m111 ^= F_111[r]
+                  if m111 or rhs:
+                      eqs.append((m111, rhs))
+              return eqs
+
+          def _poisson_close_zero_eq_leaf(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth, child_shard, num_child_shards, ckpt_path, skip_roots):
+              """Self-verified exact K=0 Poisson derivative-balance closer for q=0, c=0, dim<=40 leaves."""
+              lib9 = libs[1]
+              tbl = env["tbl"]
+              s60 = spois.s60c
+              cur_sr = sr
+              while True:
+                  if time.perf_counter() > deadline:
+                      return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_POIS_DEADLINE"}
+                  act = sorted(i for i in range(111) if i not in cur_sr["_lin_pivs"])
+                  dim = len(act)
+                  o_tt, b_tt, _, _ = s60.build_affine_tt_basis(env["o_tt_111"], env["b_tt_111"], cur_sr["_lin_pivs"], act)
+                  # SELF-VERIFICATION GUARD: mathematically require f(u,u) == 0 identically for ALL u in F_2^8
+                  # on EVERY point in this affine subspace before enforcing W_z(f) == 0 for z != 0!
+                  if np.any(o_tt[IDX_DIAG]) or (dim > 0 and np.any(b_tt[:, IDX_DIAG])):
+                      print(f"  [{tag} D{depth} POIS-LEAF] skipped: diagonal f(u,u) not identically 0", flush=True)
+                      return None
+                  # Direct exact exhaustion for tiny dim <= 12
+                  if dim <= 12:
+                      z_check = C8_Z_REPS
+                      o_words = [_pack_z_word(o_tt, z) for z in z_check]
+                      b_words = [[_pack_z_word(b_tt[i], z) for z in z_check] for i in range(dim)]
+                      cur_w = list(o_words)
+                      surv = []
+                      for step in range(1 << dim):
+                          if step:
+                              bit = (step & -step).bit_length() - 1
+                              bw = b_words[bit]
+                              for j in range(len(z_check)):
+                                  cur_w[j] ^= bw[j]
+                          if all(w.bit_count() == 128 for w in cur_w):
+                              surv.append(step ^ (step >> 1))
+                      if not surv:
+                          print(f"  [{tag} D{depth} POIS-EXACT] dim={dim} -> 0/{1<<dim} bent-admissible -> UNSAT!", flush=True)
+                          return {"closed_unsat": True, "reason": f"D{depth}_POIS_EXACT_DIM{dim}_UNSAT"}
+                      print(f"  [{tag} D{depth} POIS-EXACT] dim={dim} -> {len(surv)} surviving points!", flush=True)
+                      return {"closed_unsat": False, "reason": f"D{depth}_POIS_EXACT_SURV_{len(surv)}", "sig": ssig.state_sig(cur_sr)}
+
+                  # Single-z exact balance & linear hull extraction across all 35 C8 reps
+                  new_lin = []
+                  z_dims = []
+                  for z in C8_Z_REPS:
+                      o_w, B, F_111 = _project_z_list(o_tt, b_tt, act, [z])
+                      pdim = len(B)
+                      z_dims.append((pdim, z))
+                      if pdim <= 16:
+                          S = _enum_admiss_gray(o_w, B, 1)
+                          if len(S) == 0:
+                              print(f"  [{tag} D{depth} POIS-LEAF] dim={dim} z=0x{z:02x} pdim={pdim} -> 0/{1<<pdim} admissible -> UNSAT!", flush=True)
+                              return {"closed_unsat": True, "reason": f"D{depth}_POIS_Z{z:02x}_UNSAT"}
+                          eqs = _affine_hull_eqs(S, pdim, F_111)
+                          if eqs:
+                              new_lin.extend(eqs)
+                  if new_lin:
+                      next_sr = spois.s9.run_branch_cascade(
+                          lib9, cur_sr["_buf"], cur_sr["_quad_ids"], cur_sr["_cub_ids"], cur_sr["_lin_pivs"],
+                          new_lin, tbl, max_xl_rounds=80, verify_subst=False
+                      )
+                      if next_sr["closed_unsat"]:
+                          print(f"  [{tag} D{depth} POIS-HULL] dim={dim} +{len(new_lin)} lin eqs -> UNSAT!", flush=True)
+                          return {"closed_unsat": True, "reason": f"D{depth}_POIS_HULL_UNSAT"}
+                      nsig = ssig.state_sig(next_sr)
+                      if nsig["dim"] < dim:
+                          print(f"  [{tag} D{depth} POIS-HULL] dim {dim} -> {nsig['dim']} (q={nsig['quads']}, c={nsig['cubs']})", flush=True)
+                          cur_sr = next_sr
+                          if nsig["quads"] > 0 or nsig["cubs"] > 0:
+                              return g67.recurse_close_fast(
+                                  f"{tag}_ph", cur_sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                                  child_shard=child_shard, num_child_shards=num_child_shards, ckpt_path=ckpt_path, skip_roots=skip_roots
+                              )
+                          continue
+
+                  # Hull saturated at dim > 12: greedily build joint Z with proj_dim <= 14 (high pruning ratio!)
+                  z_dims.sort()
+                  best_branch = None
+                  cand_z_sets = []
+                  # Greedy growth from smallest single-z dims
+                  for start_idx in range(min(6, len(z_dims))):
+                      Z_cur = [z_dims[start_idx][1]]
+                      _, B_cur, _ = _project_z_list(o_tt, b_tt, act, Z_cur)
+                      if len(B_cur) > 14:
+                          continue
+                      for _, z_add in z_dims:
+                          if z_add in Z_cur:
+                              continue
+                          _, B_try, _ = _project_z_list(o_tt, b_tt, act, Z_cur + [z_add])
+                          if len(B_try) <= 14 and len(B_try) >= len(B_cur):
+                              Z_cur.append(z_add)
+                              B_cur = B_try
+                              if len(Z_cur) >= 6 or len(B_cur) >= 12:
+                                  break
+                      if len(Z_cur) >= 2:
+                          cand_z_sets.append(Z_cur)
+                  # Also explicitly include known strong small-dim set
+                  cand_z_sets.append([0x07, 0x57, 0x25, 0x13, 0x19])
+                  seen_z = set()
+                  for Z_try in cand_z_sets:
+                      zk = tuple(sorted(Z_try))
+                      if zk in seen_z:
+                          continue
+                      seen_z.add(zk)
+                      o_w, B, F_111 = _project_z_list(o_tt, b_tt, act, Z_try)
+                      pdim = len(B)
+                      if pdim == 0 or pdim > 14:
+                          continue
+                      S = _enum_admiss_gray(o_w, B, len(Z_try))
+                      if len(S) == 0:
+                          print(f"  [{tag} D{depth} POIS-JOINT] dim={dim} Z={[hex(z) for z in Z_try]} pdim={pdim} -> 0/{1<<pdim} UNSAT!", flush=True)
+                          return {"closed_unsat": True, "reason": f"D{depth}_POIS_JOINT_UNSAT"}
+                      if len(S) <= 64:
+                          score = (len(S), -pdim)
+                          if best_branch is None or score < best_branch[0]:
+                              best_branch = (score, Z_try, pdim, F_111, S)
+                  if best_branch is None:
+                      return None
+                  _, Z_best, pdim, F_111, S_best = best_branch
+                  print(f"  [{tag} D{depth} POIS-SPLIT] dim={dim} Z={[hex(z) for z in Z_best]} pdim={pdim} -> {len(S_best)}/{1<<pdim} admissible branches (child dim={dim-pdim})", flush=True)
+                  assigned, sub_cs, sub_ncs = _shard_partition(len(S_best), child_shard, num_child_shards)
+                  for idx_b in assigned:
+                      if time.perf_counter() > deadline:
+                          return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_POIS_SPLIT_DEADLINE"}
+                      y_val = S_best[idx_b]
+                      eqs_b = [(F_111[r], (y_val >> r) & 1) for r in range(pdim)]
+                      sr_b = spois.s9.run_branch_cascade(
+                          lib9, cur_sr["_buf"], cur_sr["_quad_ids"], cur_sr["_cub_ids"], cur_sr["_lin_pivs"],
+                          eqs_b, tbl, max_xl_rounds=80, verify_subst=False
+                      )
+                      if sr_b["closed_unsat"]:
+                          del sr_b
+                          continue
+                      r_b = g67.recurse_close_fast(
+                          f"{tag}_pz{idx_b}", sr_b, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                          child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots
+                      )
+                      del sr_b
+                      if not r_b.get("closed_unsat"):
+                          return {"closed_unsat": False, "stopped_deadline": bool(r_b.get("stopped_deadline", False)), "reason": f"D{depth}_POIS_OPEN_b{idx_b}:{r_b.get('reason')}", "sig": r_b.get("sig")}
+                  return {"closed_unsat": True, "reason": f"D{depth}_POIS_SPLIT_ALL_{len(assigned)}_CLOSED"}
 
           orig_pick = g44.pick_best_branching_subtower
           def safe_pick(s, t, f):
               tw, b = orig_pick(s, t, f)
               if b and len(b["roots"]) != b["n_roots"]:
                   l = next(x for x in reversed(tw["levels"]) if x["q_mons"] and x["z_dim"])
-                  if b["mode"] == "full_large" and l["z_dim"] == b["z_dim"] and l["z_dim"] <= 14:
-                      n, z, _ = engine.solve_quad_system_exact(l["z_dim"], l["q_mons"], f, max_sols=1 << l["z_dim"])
-                      if n == b["n_roots"] and len(z) == n:
-                          b = dict(b, roots=z)
+                  if b["mode"] == "full_large" and l["z_dim"] == b["z_dim"]:
+                      if b["n_roots"] <= 4096 and l["z_dim"] <= 20:
+                          n, z, _ = engine.solve_quad_system_exact(
+                              l["z_dim"], l["q_mons"], f, max_sols=max(4096, int(b["n_roots"]))
+                          )
+                          if n == b["n_roots"] and len(z) == n:
+                              b = dict(b, roots=z)
+                      else:
+                          b = dict(b, roots=[])
+                  assert len(b["roots"]) == b["n_roots"] or b["n_roots"] > 2048, (
+                      f"UNSOUND truncated roots: mode={b.get('mode')} z_dim={b.get('z_dim')} "
+                      f"len={len(b['roots'])} != n_roots={b['n_roots']}"
+                  )
               return tw, b
           g44.pick_best_branching_subtower = safe_pick
 
+          orig_recurse = g67.recurse_close_fast
+          def install_enhanced_recurse(lib_d1, use_pois):
+              def enhanced_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers=1, deadline=1e18, depth=0, max_depth=24,
+                                   child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
+                  res = orig_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
+                                     child_shard=child_shard, num_child_shards=num_child_shards, ckpt_path=ckpt_path, skip_roots=skip_roots)
+                  if res.get("closed_unsat") or res.get("stopped_deadline") or time.perf_counter() > deadline:
+                      return res
+                  reason = res.get("reason", "")
+                  is_local_stop = (reason == f"D{depth}:no_subtower") or reason.startswith(f"D{depth}_TOO_MANY_ROOTS_")
+                  if not is_local_stop or depth + 1 >= max_depth:
+                      return res
+
+                  lib9 = libs[1]
+                  tbl = env["tbl"]
+                  sig = ssig.state_sig(sr)
+
+                  # Fallback (A): Exhaustive C symplectic rk<=4 1-bit pencil cut (fixes BUG 1 quads<20 & BUG 2 max_weight=2)
+                  if 1 <= sig["quads"] <= 22 and sig["cubs"] > 0:
+                      t_a = time.perf_counter()
+                      choice = _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed=71000 + depth * 131 + sig["dim"])
+                      if choice is not None:
+                          m111, t2, s4, ch_list = choice
+                          print(f"  [{tag} D{depth} AUTO-D1-PENCIL] {reason} at {sig} -> 1-bit cut {hex(m111)} (t2={t2}, s4={s4}) in {time.perf_counter()-t_a:.2f}s", flush=True)
+                          assigned, sub_cs, sub_ncs = _shard_partition(2, child_shard, num_child_shards)
+                          for eps in assigned:
+                              if time.perf_counter() > deadline:
+                                  ch_list[0] = ch_list[1] = None
+                                  return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_D1PENCIL_DEADLINE"}
+                              sr_p = ch_list[eps]
+                              ch_list[eps] = None
+                              if sr_p["closed_unsat"]:
+                                  del sr_p
+                                  continue
+                              r_p = g67.recurse_close_fast(
+                                  f"{tag}_dp{eps}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                                  child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots
+                              )
+                              del sr_p
+                              if not r_p.get("closed_unsat"):
+                                  ch_list[0] = ch_list[1] = None
+                                  return {"closed_unsat": False, "stopped_deadline": bool(r_p.get("stopped_deadline", False)), "reason": f"D{depth}_D1PENCIL_OPEN_e{eps}:{r_p.get('reason')}", "sig": r_p.get("sig")}
+                          ch_list[0] = ch_list[1] = None
+                          return {"closed_unsat": True, "reason": f"D{depth}_D1PENCIL_CLOSED", "cut_mask": hex(m111)}
+
+                  # Fallback (B): Uncapped RANK2-FB when cubs == 0 and quads >= 10 (fixes BUG 3 dim > 80 cap)
+                  if sig["cubs"] == 0 and sig["quads"] >= 10:
+                      best_mask, desc = _find_uncapped_rank2_mask(sr, tbl)
+                      if best_mask is not None:
+                          print(f"  [{tag} D{depth} AUTO-RANK2-FB] {reason} at {sig} -> 1-bit cut {hex(best_mask)} ({desc})", flush=True)
+                          assigned, sub_cs, sub_ncs = _shard_partition(2, child_shard, num_child_shards)
+                          for eps in assigned:
+                              if time.perf_counter() > deadline:
+                                  return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_UR2_DEADLINE"}
+                              sr_b = spois.s9.run_branch_cascade(
+                                  lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                                  [(best_mask, eps)], tbl, max_xl_rounds=80, verify_subst=False
+                              )
+                              if sr_b["closed_unsat"]:
+                                  del sr_b
+                                  continue
+                              r_b = g67.recurse_close_fast(
+                                  f"{tag}_ur{eps}", sr_b, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                                  child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots
+                              )
+                              del sr_b
+                              if not r_b.get("closed_unsat"):
+                                  return {"closed_unsat": False, "stopped_deadline": bool(r_b.get("stopped_deadline", False)), "reason": f"D{depth}_UR2_OPEN_e{eps}:{r_b.get('reason')}", "sig": r_b.get("sig")}
+                          return {"closed_unsat": True, "reason": f"D{depth}_UR2_CLOSED", "cut_mask": hex(best_mask)}
+
+                  # Fallback (C): Self-verified K=0 non-D8 Poisson closer for q=0, c=0, dim<=40 leaves (fixes BUG 4)
+                  if use_pois and sig["quads"] == 0 and sig["cubs"] == 0 and sig["dim"] <= 40:
+                      r_pois = _poisson_close_zero_eq_leaf(
+                          tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
+                          child_shard, num_child_shards, ckpt_path, skip_roots
+                      )
+                      if r_pois is not None:
+                          return r_pois
+
+                  return res
+              g67.recurse_close_fast = enhanced_recurse
+
           def run_subshard(args):
-              sector, e, cut_hex, rhs, use_pois, fine_idx, total_fine, deadline, cpp_bin_str = args
+              sector, e, cut_hex, rhs, extra_eqs, use_pois, fine_idx, total_fine, deadline, cpp_bin_str = args
               os.environ["OMP_NUM_THREADS"] = "1"
               os.environ["H16_GEN101_FILTER"] = "0"
               t_s = time.perf_counter()
               libs = spois.compile_c_libs()
               lib9 = libs[1]
               lib_fast = engine.compile_fast_c_lib()
+              lib_d1 = compile_d1_pencil_lib()
+              install_enhanced_recurse(lib_d1, use_pois)
+
               env0 = spois.build_cell_root_sound("B0_00", libs)
               assert env0["force_k"] == -1
               tbl, s60 = env0["tbl"], spois.s60c
@@ -143,10 +793,19 @@ jobs:
               env = {**env0, "root": root_b}
 
               sr = spois.fix_a14_fiber(env, e, lib9)
-              if use_pois:
+              if extra_eqs and not sr["closed_unsat"]:
+                  extra_psets = []
+                  for _, mask_int, eq_rhs in extra_eqs:
+                      mons = [1 << i for i in range(111) if (mask_int >> i) & 1]
+                      if eq_rhs:
+                          mons.append(0)
+                      extra_psets.append(frozenset(mons))
+                  sr, _ = s60.inject_psets_into_s9(sr, extra_psets, lib9, tbl)
+
+              if use_pois and not sr["closed_unsat"]:
                   act = sorted(i for i in range(111) if i not in sr["_lin_pivs"])
                   o, b, _, _ = s60.build_affine_tt_basis(env["o_tt_111"], env["b_tt_111"], sr["_lin_pivs"], act)
-                  pois = spois.extract_poisson_joint_ideal(o, b, act, {(0,0),(0,1),(1,0),(1,1)}, max_deg=3, seed=44000 + e)
+                  pois = spois.extract_poisson_joint_ideal(o, b, act, {(0, 0)}, max_deg=3, seed=44000 + e)
                   if pois["psets_le2"] or pois["psets_deg3"]:
                       sr, _ = s60.inject_psets_into_s9(sr, pois["psets_le2"] + pois["psets_deg3"], lib9, tbl)
 
@@ -183,6 +842,7 @@ jobs:
               e = int(os.environ["IN_E"])
               cut_hex = os.environ["IN_CUT"].strip()
               rhs = int(os.environ["IN_RHS"])
+              extra_eqs = parse_extra_lin_eqs(os.environ.get("IN_EXTRA_LIN_EQS", "[]"))
               use_pois = int(os.environ["IN_POIS"]) == 1
               shard_idx = int(os.environ["IN_SHARD"])
               num_shards = int(os.environ["IN_NSHARDS"])
@@ -198,15 +858,15 @@ jobs:
               # Pre-compile shared C libs once before spawning workers
               spois.compile_c_libs()
               engine.compile_fast_c_lib()
+              compile_d1_pencil_lib()
 
               total_fine = num_shards * local_w
-              # Important: fine_idx = k * num_shards + shard_idx so that fine_idx % num_shards == shard_idx!
-              # That guarantees all local_w workers in this runner split the SAME coarse depth-0 root across depth-1!
+              # fine_idx = k * num_shards + shard_idx guarantees fine_idx % num_shards == shard_idx
               tasks = [
-                  (sector, e, cut_hex, rhs, use_pois, k * num_shards + shard_idx, total_fine, deadline, str(cpp_bin))
+                  (sector, e, cut_hex, rhs, extra_eqs, use_pois, k * num_shards + shard_idx, total_fine, deadline, str(cpp_bin))
                   for k in range(local_w)
               ]
-              print(f"[READY in {time.perf_counter()-t0:.1f}s] e={e} rhs={rhs} coarse={shard_idx}/{num_shards} x{local_w} workers -> fine={[t[5] for t in tasks]}/{total_fine}", flush=True)
+              print(f"[READY in {time.perf_counter()-t0:.1f}s] e={e} rhs={rhs} extra_eqs={len(extra_eqs)} coarse={shard_idx}/{num_shards} x{local_w} workers -> fine={[t[6] for t in tasks]}/{total_fine}", flush=True)
 
               if local_w == 1:
                   sub_results = [run_subshard(tasks[0])]
@@ -219,9 +879,11 @@ jobs:
               dt = round(time.perf_counter() - t0, 2)
               cert = {
                   "sector": sector, "e": e, "cut_mask_hex": cut_hex, "cut_rhs": rhs,
+                  "extra_lin_eqs": [[m_hex, r_val] for m_hex, _, r_val in extra_eqs],
                   "use_poisson": use_pois, "shard": shard_idx, "num_shards": num_shards,
                   "local_workers": local_w, "total_fine": total_fine,
                   "gen101_filter": 0, "c5_free": True,
+                  "auto_d1_fallback": True,
                   "closed_unsat": all_ok,
                   "sub_closed": n_ok, "sub_total": len(sub_results),
                   "reason": "ALL_SUBSHARDS_CLOSED" if all_ok else "; ".join(f"f{r['fine_shard']}:{r['reason']}" for r in sub_results if not r["closed_unsat"]),
@@ -265,6 +927,7 @@ jobs:
               "e": int("${{ inputs.fiber_e }}"),
               "cut_mask_hex": "${{ inputs.cut_mask_hex }}",
               "cut_rhs": int("${{ inputs.cut_rhs }}"),
+              "extra_lin_eqs": rows[0].get("extra_lin_eqs", []) if rows else [],
               "num_shards": n,
               "local_workers": int("${{ inputs.local_workers }}"),
               "received": len(rows),
