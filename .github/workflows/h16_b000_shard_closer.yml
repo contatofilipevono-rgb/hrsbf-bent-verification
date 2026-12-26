@@ -102,7 +102,7 @@ jobs:
           IN_BUDGET_MIN: ${{ inputs.budget_min }}
         run: |
           python3 -u - <<'PY'
-          import os, sys, time, json, ctypes, subprocess
+          import os, sys, time, json, ctypes, subprocess, random
           from pathlib import Path
           from collections import defaultdict
           from concurrent.futures import ProcessPoolExecutor
@@ -671,6 +671,256 @@ jobs:
                           return {"closed_unsat": False, "stopped_deadline": bool(r_b.get("stopped_deadline", False)), "reason": f"D{depth}_POIS_OPEN_b{idx_b}:{r_b.get('reason')}", "sig": r_b.get("sig")}
                   return {"closed_unsat": True, "reason": f"D{depth}_POIS_SPLIT_ALL_{len(assigned)}_CLOSED"}
 
+          def _aff_rank_capped(roots, cap):
+              """Exact GF(2) affine dimension of nonempty `roots`, early-exiting once > cap."""
+              r0 = roots[0]
+              piv = {}
+              for r in roots[1:]:
+                  v = r ^ r0
+                  while v:
+                      h = v.bit_length() - 1
+                      if h not in piv:
+                          piv[h] = v
+                          if len(piv) > cap:
+                              return cap + 1
+                          break
+                      v ^= piv[h]
+              return len(piv)
+
+
+          def _aff_hull_z(roots, z_dim):
+              """Exact affine hull of nonempty `roots` in F_2^{z_dim}: list of (mask_z, rhs_z)."""
+              r0 = int(roots[0])
+              piv = {}
+              for r in roots[1:]:
+                  v = int(r) ^ r0
+                  while v:
+                      h = v.bit_length() - 1
+                      if h not in piv:
+                          piv[h] = v
+                          break
+                      v ^= piv[h]
+              red = {}
+              for h in sorted(piv):
+                  v = piv[h]
+                  for h2, v2 in red.items():
+                      if (v >> h2) & 1:
+                          v ^= v2
+                  red[h] = v
+              eqs = []
+              for fc in range(z_dim):
+                  if fc in red:
+                      continue
+                  m = 1 << fc
+                  for h, v in red.items():
+                      if (v >> fc) & 1:
+                          m |= (1 << h)
+                  eqs.append((m, (m & r0).bit_count() & 1))
+              return eqs
+
+
+          def find_tower_affine_hull_1bit_split(bt, min_roots=24, min_both_codim=2, max_exhaustive_z=12):
+              """
+              Universal 100%-sound 1-bit affine-hull split for ANY exact non-truncated tower `bt`.
+              Partitions `R = bt['roots']` by parity of `sel` in F_2^{z_dim} into `R = R0 ⊔ R1`,
+              computes the exact affine hull `aff_hull(R0)` and `aff_hull(R1)`, and maximizes
+              `(min(codim0, codim1), codim0 + codim1, -max(|R0|, |R1|))`.
+              Soundness invariant asserted at runtime:
+                - `len(R0) + len(R1) == len(R)` and `R0 ∩ R1 == ∅`
+                - Every `r in R_b` satisfies every lifted equation in `eqs_111[b]`.
+              Returns dict with `cut_111`, `eqs_111` (pair of lists of `(mask_111, rhs)`),
+              `roots_split` (`(R0, R1)`), `codims` (`(c0, c1)`), `forced_before`, or `None` if no
+              split reaches `min_both_codim`.
+              """
+              if not bt:
+                  return None
+              z_dim = int(bt["z_dim"])
+              roots = [int(r) for r in bt["roots"]]
+              n_roots = int(bt["n_roots"])
+              if len(roots) != n_roots or n_roots < min_roots or z_dim < 2:
+                  return None
+
+              P_proj = bt["P_proj"]
+              f_act = [int(v) for v in bt["f_act"]]
+              row_111 = [sum(1 << f_act[j] for j in range(len(f_act)) if P_proj[i, j]) for i in range(z_dim)]
+
+              def lift_z_mask(mz):
+                  m111 = 0
+                  mm = mz
+                  while mm:
+                      lb = mm & -mm
+                      m111 ^= row_111[lb.bit_length() - 1]
+                      mm ^= lb
+                  return m111
+
+              forced_z = _aff_hull_z(roots, z_dim)
+              base_codim = len(forced_z)
+
+              # Build candidate selector masks in F_2^{z_dim}
+              if z_dim <= max_exhaustive_z:
+                  cands = range(1, 1 << z_dim)
+              else:
+                  cset = set()
+                  for i in range(z_dim):
+                      cset.add(1 << i)
+                      for j in range(i + 1, z_dim):
+                          cset.add((1 << i) | (1 << j))
+                  # Also include up to 2048 deterministic pseudo-random masks
+                  rng = random.Random(202612 + z_dim * 997 + n_roots)
+                  full_mask = (1 << z_dim) - 1
+                  for _ in range(2048):
+                      m = rng.randint(1, full_mask)
+                      cset.add(m)
+                  cands = sorted(cset)
+
+              best_key = None
+              best_sel = None
+              best_split = None
+              best_min_c = min_both_codim - 1
+
+              for sel in cands:
+                  r0_list = []
+                  r1_list = []
+                  for r in roots:
+                      if (r & sel).bit_count() & 1:
+                          r1_list.append(r)
+                      else:
+                          r0_list.append(r)
+                  if not r0_list or not r1_list:
+                      continue
+                  cap = z_dim - max(min_both_codim, best_min_c)
+                  rk0 = _aff_rank_capped(r0_list, cap)
+                  if rk0 > cap:
+                      continue
+                  rk1 = _aff_rank_capped(r1_list, cap)
+                  if rk1 > cap:
+                      continue
+                  c0 = z_dim - rk0
+                  c1 = z_dim - rk1
+                  mc = c0 if c0 < c1 else c1
+                  if mc < min_both_codim:
+                      continue
+                  key = (mc, c0 + c1, -max(len(r0_list), len(r1_list)), -sel.bit_count(), -sel)
+                  if best_key is None or key > best_key:
+                      best_key = key
+                      best_sel = sel
+                      best_split = (r0_list, r1_list)
+                      best_min_c = mc
+
+              if best_sel is None:
+                  # Even if no 1-bit split improves codim, return forced_z if base_codim >= 1
+                  if base_codim >= 1:
+                      eqs_forced = [(lift_z_mask(mz), bz) for mz, bz in forced_z]
+                      return {
+                          "mode": "forced_hull_only",
+                          "z_dim": z_dim, "n_roots": n_roots, "base_codim": base_codim,
+                          "forced_111": eqs_forced,
+                      }
+                  return None
+
+              R0, R1 = best_split
+              eqs0_z = _aff_hull_z(R0, z_dim)
+              eqs1_z = _aff_hull_z(R1, z_dim)
+
+              # Hard runtime soundness proof (0 roots dropped, 100% exact hull membership!)
+              assert len(R0) > 0 and len(R1) > 0 and len(R0) + len(R1) == len(roots)
+              assert set(R0).isdisjoint(R1) and sorted(R0 + R1) == sorted(roots)
+              for R_s, eqs_s in ((R0, eqs0_z), (R1, eqs1_z)):
+                  for r in R_s:
+                      for mz, bz in eqs_s:
+                          assert ((r & mz).bit_count() & 1) == bz
+
+              cut_111 = lift_z_mask(best_sel)
+              eqs0_111 = [(lift_z_mask(mz), bz) for mz, bz in eqs0_z]
+              eqs1_111 = [(lift_z_mask(mz), bz) for mz, bz in eqs1_z]
+              assert all(m > 0 for m, _ in eqs0_111) and all(m > 0 for m, _ in eqs1_111)
+
+              return {
+                  "mode": "1bit_affine_hull",
+                  "z_dim": z_dim,
+                  "n_roots": n_roots,
+                  "base_codim": base_codim,
+                  "selector_z": int(best_sel),
+                  "cut_111": cut_111,
+                  "codims": (len(eqs0_z), len(eqs1_z)),
+                  "net_free_lin": (len(eqs0_z) - 1 - base_codim, len(eqs1_z) - 1 - base_codim),
+                  "root_counts": (len(R0), len(R1)),
+                  "roots_split": (R0, R1),
+                  "eqs_111": (eqs0_111, eqs1_111),
+              }
+
+          def _tower_affhull_split(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
+                                   child_shard, num_child_shards, ckpt_path, skip_roots, sig):
+              """Sound TOWER-AFFHULL-SPLIT (pencil-miner #363, verifier #364) with mandatory anti-inflation gate.
+              Returns a result dict if the split was applied, else None (caller falls through to normal recursion)."""
+              lib9 = libs[1]
+              tbl = env["tbl"]
+              bt = g44.pick_best_branching_subtower(sr, tbl, lib_fast)[1]
+              if not bt or len(bt["roots"]) != int(bt["n_roots"]):
+                  return None
+              n_roots = int(bt["n_roots"])
+              if n_roots < 24 or n_roots > 4096:
+                  return None
+              sp = find_tower_affine_hull_1bit_split(bt, min_roots=24, min_both_codim=2)
+              if not sp or sp.get("mode") != "1bit_affine_hull":
+                  return None
+              c0, c1 = sp["codims"]
+              mc = min(c0, c1)
+              gate = (n_roots >= 40 and sig["quads"] >= 90 and mc >= 2) or (n_roots >= 24 and mc >= 4)
+              if not gate:
+                  return None
+              print(f"  [{tag} D{depth} TOWER-AFFHULL-SPLIT] Z_{bt['z_dim']} ({n_roots} roots) at {sig} -> codims={sp['codims']} roots={sp['root_counts']}", flush=True)
+              z_dim, P_proj, f_act = int(bt["z_dim"]), bt["P_proj"], bt["f_act"]
+              R_split = sp["roots_split"]
+              assigned, sub_cs, sub_ncs = _shard_partition(2, child_shard, num_child_shards)
+              for b in assigned:
+                  if time.perf_counter() > deadline:
+                      return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_AFFHULL_DEADLINE"}
+                  R_b = [int(r) for r in R_split[b]]
+                  eqs_b = [(sp["cut_111"], b)] + [(m, rr) for m, rr in sp["eqs_111"][b]]
+                  sr_b = spois.s9.run_branch_cascade(
+                      lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                      eqs_b, tbl, max_xl_rounds=80, verify_subst=False
+                  )
+                  if sr_b["closed_unsat"]:
+                      del sr_b
+                      continue
+                  new_bt = g44.pick_best_branching_subtower(sr_b, tbl, lib_fast)[1]
+                  if new_bt and len(new_bt["roots"]) == int(new_bt["n_roots"]) and int(new_bt["n_roots"]) < len(R_b):
+                      r_b = g67.recurse_close_fast(
+                          f"{tag}_ah{b}", sr_b, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                          child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots
+                      )
+                      del sr_b
+                      if not r_b.get("closed_unsat"):
+                          return {"closed_unsat": False, "stopped_deadline": bool(r_b.get("stopped_deadline", False)), "reason": f"D{depth}_AFFHULL_OPEN_b{b}:{r_b.get('reason')}", "sig": r_b.get("sig")}
+                      continue
+                  # Anti-inflation: iterate the EXACT pre-cut roots R_b directly on sr_b (zero root inflation, 100% sound).
+                  mine = [r for idx, r in enumerate(R_b) if idx % sub_ncs == sub_cs] if sub_ncs > 1 else R_b
+                  for z_pt in mine:
+                      if time.perf_counter() > deadline:
+                          del sr_b
+                          return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_AFFHULL_DEADLINE"}
+                      eqs_z = engine.point_to_extra_lin_eqs(z_pt, z_dim, P_proj, f_act)
+                      sr_c = spois.s9.run_branch_cascade(
+                          lib9, sr_b["_buf"], sr_b["_quad_ids"], sr_b["_cub_ids"], sr_b["_lin_pivs"],
+                          eqs_z, tbl, max_xl_rounds=80, verify_subst=False
+                      )
+                      if sr_c["closed_unsat"]:
+                          del sr_c
+                          continue
+                      r_c = g67.recurse_close_fast(
+                          f"{tag}_ah{b}_r{z_pt}", sr_c, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 2, max_depth,
+                          child_shard=0, num_child_shards=1, ckpt_path=ckpt_path, skip_roots=skip_roots
+                      )
+                      del sr_c
+                      if not r_c.get("closed_unsat"):
+                          del sr_b
+                          return {"closed_unsat": False, "stopped_deadline": bool(r_c.get("stopped_deadline", False)), "reason": f"D{depth}_AFFHULL_OPEN_b{b}_r{z_pt}:{r_c.get('reason')}", "sig": r_c.get("sig")}
+                  del sr_b
+              return {"closed_unsat": True, "reason": f"D{depth}_AFFHULL_SPLIT_CLOSED", "codims": [int(c0), int(c1)]}
+
+
           # Fix parallel worker race inside g44.build_b000_d8_psets (all workers compile /tmp/libg44_d8.so concurrently!):
           # pre-compile /tmp/libg44_d8.so once in parent and skip re-compiling inside workers if it already exists.
           _orig_build_d8 = g44.build_b000_d8_psets
@@ -715,6 +965,19 @@ jobs:
           def install_enhanced_recurse(lib_d1, use_pois):
               def enhanced_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers=1, deadline=1e18, depth=0, max_depth=24,
                                    child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
+                  if depth >= 1 and depth + 2 < max_depth and not sr["closed_unsat"]:
+                      sig_pre = ssig.state_sig(sr)
+                      if sig_pre["quads"] >= 60 and time.perf_counter() < deadline:
+                          try:
+                              res_ah = _tower_affhull_split(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
+                                                            child_shard, num_child_shards, ckpt_path, skip_roots, sig_pre)
+                          except AssertionError:
+                              raise
+                          except Exception as exc:
+                              print(f"  [{tag} D{depth} TOWER-AFFHULL-SPLIT] skipped ({exc!r})", flush=True)
+                              res_ah = None
+                          if res_ah is not None:
+                              return res_ah
                   res = orig_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
                                      child_shard=child_shard, num_child_shards=num_child_shards, ckpt_path=ckpt_path, skip_roots=skip_roots)
                   if res.get("closed_unsat") or res.get("stopped_deadline") or time.perf_counter() > deadline:
