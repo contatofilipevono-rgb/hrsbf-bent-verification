@@ -23,15 +23,19 @@ on:
         required: true
         default: "1"
       num_shards:
-        description: "Total disjoint child shards (e.g. 6, 8, 12, 14, 16, 20)"
+        description: "Total runners/coarse shards (each runner runs local_workers sub-shards)"
         required: true
-        default: "12"
+        default: "14"
+      local_workers:
+        description: "Parallel processes per 4-vCPU runner (default 4 = 100% CPU!)"
+        required: false
+        default: "4"
       shard_offset:
-        description: "First shard index to run in this batch (0-based)"
+        description: "First coarse shard index to run in this batch (0-based)"
         required: false
         default: "0"
       shard_count:
-        description: "How many shards to run in this batch (0 = all num_shards)"
+        description: "How many coarse shards to run in this batch (0 = all num_shards)"
         required: false
         default: "0"
       budget_min:
@@ -57,7 +61,7 @@ jobs:
           arr = list(range(off, min(n, off + cnt)))
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write(f"shards={json.dumps(arr)}\n")
-          print("Prepared shards:", arr, "of", n)
+          print("Prepared coarse shards:", arr, "of", n)
           PY
 
   solve_shard:
@@ -78,9 +82,9 @@ jobs:
       - name: Install deps
         run: pip install --quiet numpy scipy python-sat
 
-      - name: Run B0_00 shard ${{ matrix.shard }}/${{ inputs.num_shards }} (e=${{ inputs.fiber_e }}, rhs=${{ inputs.cut_rhs }})
+      - name: Run B0_00 coarse shard ${{ matrix.shard }}/${{ inputs.num_shards }} x${{ inputs.local_workers }} workers (e=${{ inputs.fiber_e }}, rhs=${{ inputs.cut_rhs }})
         env:
-          OMP_NUM_THREADS: "4"
+          OMP_NUM_THREADS: "1"
           H16_GEN101_FILTER: "0"
           IN_SECTOR: ${{ inputs.sector }}
           IN_E: ${{ inputs.fiber_e }}
@@ -89,11 +93,13 @@ jobs:
           IN_POIS: ${{ inputs.use_poisson }}
           IN_SHARD: ${{ matrix.shard }}
           IN_NSHARDS: ${{ inputs.num_shards }}
+          IN_LOCAL_W: ${{ inputs.local_workers }}
           IN_BUDGET_MIN: ${{ inputs.budget_min }}
         run: |
           python3 -u - <<'PY'
           import os, sys, time, json, subprocess
           from pathlib import Path
+          from concurrent.futures import ProcessPoolExecutor
 
           sys.path[:0] = [
               "research_updates/2026_12_09_h16_e54_beta_and_class1",
@@ -109,7 +115,6 @@ jobs:
           import alphaevolve_gen44_rk2_l3_close as g44
           import alphaevolve_gen67_fast_class1_closer as g67
 
-          # Exact full-root patch: zero full_large truncation!
           orig_pick = g44.pick_best_branching_subtower
           def safe_pick(s, t, f):
               tw, b = orig_pick(s, t, f)
@@ -122,72 +127,109 @@ jobs:
               return tw, b
           g44.pick_best_branching_subtower = safe_pick
 
-          t0 = time.perf_counter()
-          sector = os.environ["IN_SECTOR"]
-          e = int(os.environ["IN_E"])
-          cut_hex = os.environ["IN_CUT"].strip()
-          rhs = int(os.environ["IN_RHS"])
-          use_pois = int(os.environ["IN_POIS"]) == 1
-          shard_idx = int(os.environ["IN_SHARD"])
-          num_shards = int(os.environ["IN_NSHARDS"])
-          budget_s = min(52, int(os.environ["IN_BUDGET_MIN"])) * 60
+          def run_subshard(args):
+              sector, e, cut_hex, rhs, use_pois, fine_idx, total_fine, deadline, cpp_bin_str = args
+              os.environ["OMP_NUM_THREADS"] = "1"
+              os.environ["H16_GEN101_FILTER"] = "0"
+              t_s = time.perf_counter()
+              libs = spois.compile_c_libs()
+              lib9 = libs[1]
+              lib_fast = engine.compile_fast_c_lib()
+              env0 = spois.build_cell_root_sound("B0_00", libs)
+              assert env0["force_k"] == -1
+              tbl, s60 = env0["tbl"], spois.s60c
+              d8_psets = g44.build_b000_d8_psets(env0, tbl)
+              root_b, _ = s60.inject_psets_into_s9(env0["root"], d8_psets, lib9, tbl)
+              env = {**env0, "root": root_b}
 
-          _HERE = Path("research_updates/2026_12_09_h16_e54_beta_and_class1")
-          cb_bin = Path("/tmp/change_basis_ga")
-          cpp_bin = Path("/tmp/amortized_macaulay_ga")
-          subprocess.run(["g++", "-O3", "-march=native", str(_HERE / "change_basis.cpp"), "-o", str(cb_bin)], check=True)
-          subprocess.run(["g++", "-O3", "-march=native", "-fopenmp", str(_HERE / "amortized_macaulay_fast.cpp"), "-o", str(cpp_bin)], check=True)
+              sr = spois.fix_a14_fiber(env, e, lib9)
+              if use_pois:
+                  act = sorted(i for i in range(111) if i not in sr["_lin_pivs"])
+                  o, b, _, _ = s60.build_affine_tt_basis(env["o_tt_111"], env["b_tt_111"], sr["_lin_pivs"], act)
+                  pois = spois.extract_poisson_joint_ideal(o, b, act, {(0,0),(0,1),(1,0),(1,1)}, max_deg=3, seed=44000 + e)
+                  if pois["psets_le2"] or pois["psets_deg3"]:
+                      sr, _ = s60.inject_psets_into_s9(sr, pois["psets_le2"] + pois["psets_deg3"], lib9, tbl)
 
-          libs = spois.compile_c_libs()
-          lib9 = libs[1]
-          lib_fast = engine.compile_fast_c_lib()
-          env0 = spois.build_cell_root_sound("B0_00", libs)
-          assert env0["force_k"] == -1
-          tbl, s60 = env0["tbl"], spois.s60c
-          d8_psets = g44.build_b000_d8_psets(env0, tbl)
-          root_b, _ = s60.inject_psets_into_s9(env0["root"], d8_psets, lib9, tbl)
-          env = {**env0, "root": root_b}
+              if cut_hex and rhs in (0, 1) and not sr["closed_unsat"]:
+                  mask_int = int(cut_hex, 16)
+                  mons = [1 << i for i in range(111) if (mask_int >> i) & 1]
+                  if rhs:
+                      mons.append(0)
+                  sr, _ = s60.inject_psets_into_s9(sr, [frozenset(mons)], lib9, tbl)
 
-          sr = spois.fix_a14_fiber(env, e, lib9)
-          if use_pois:
-              act = sorted(i for i in range(111) if i not in sr["_lin_pivs"])
-              o, b, _, _ = s60.build_affine_tt_basis(env["o_tt_111"], env["b_tt_111"], sr["_lin_pivs"], act)
-              pois = spois.extract_poisson_joint_ideal(o, b, act, {(0,0),(0,1),(1,0),(1,1)}, max_deg=3, seed=44000 + e)
-              if pois["psets_le2"] or pois["psets_deg3"]:
-                  sr, _ = s60.inject_psets_into_s9(sr, pois["psets_le2"] + pois["psets_deg3"], lib9, tbl)
+              sig0 = ssig.state_sig(sr)
+              if sr["closed_unsat"]:
+                  res = {"closed_unsat": True, "reason": "DIRECT_UNSAT"}
+              else:
+                  res = g67.recurse_close_fast(
+                      f"{sector}_e{e}_c{rhs}_f{fine_idx}", sr, env, libs, lib_fast, Path(cpp_bin_str),
+                      workers=1, deadline=deadline, depth=0, max_depth=24,
+                      child_shard=fine_idx, num_child_shards=total_fine,
+                      ckpt_path=f"/tmp/ckpt_ga_f{fine_idx}.json"
+                  )
+              return {
+                  "fine_shard": fine_idx,
+                  "total_fine": total_fine,
+                  "closed_unsat": bool(res.get("closed_unsat")),
+                  "reason": res.get("reason", ""),
+                  "stopped_deadline": bool(res.get("stopped_deadline", False)),
+                  "sig0": sig0,
+                  "wall_s": round(time.perf_counter() - t_s, 2),
+              }
 
-          if cut_hex and rhs in (0, 1) and not sr["closed_unsat"]:
-              mask_int = int(cut_hex, 16)
-              mons = [1 << i for i in range(111) if (mask_int >> i) & 1]
-              if rhs:
-                  mons.append(0)
-              sr, _ = s60.inject_psets_into_s9(sr, [frozenset(mons)], lib9, tbl)
+          if __name__ == "__main__":
+              t0 = time.perf_counter()
+              sector = os.environ["IN_SECTOR"]
+              e = int(os.environ["IN_E"])
+              cut_hex = os.environ["IN_CUT"].strip()
+              rhs = int(os.environ["IN_RHS"])
+              use_pois = int(os.environ["IN_POIS"]) == 1
+              shard_idx = int(os.environ["IN_SHARD"])
+              num_shards = int(os.environ["IN_NSHARDS"])
+              local_w = max(1, min(4, int(os.environ["IN_LOCAL_W"])))
+              budget_s = min(52, int(os.environ["IN_BUDGET_MIN"])) * 60
+              deadline = t0 + budget_s
 
-          sig0 = ssig.state_sig(sr)
-          print(f"[READY in {time.perf_counter()-t0:.1f}s] sector={sector} e={e} cut={cut_hex or 'none'} rhs={rhs} shard={shard_idx}/{num_shards} sig={sig0}", flush=True)
+              _HERE = Path("research_updates/2026_12_09_h16_e54_beta_and_class1")
+              cb_bin = Path("/tmp/change_basis_ga")
+              cpp_bin = Path("/tmp/amortized_macaulay_ga")
+              subprocess.run(["g++", "-O3", "-march=native", str(_HERE / "change_basis.cpp"), "-o", str(cb_bin)], check=True)
+              subprocess.run(["g++", "-O3", "-march=native", "-fopenmp", str(_HERE / "amortized_macaulay_fast.cpp"), "-o", str(cpp_bin)], check=True)
+              # Pre-compile shared C libs once before spawning workers
+              spois.compile_c_libs()
+              engine.compile_fast_c_lib()
 
-          if sr["closed_unsat"]:
-              res = {"closed_unsat": True, "reason": "DIRECT_UNSAT"}
-          else:
-              res = g67.recurse_close_fast(
-                  f"{sector}_e{e}_c{rhs}_s{shard_idx}", sr, env, libs, lib_fast, cpp_bin,
-                  workers=1, deadline=t0 + budget_s, depth=0, max_depth=24,
-                  child_shard=shard_idx, num_child_shards=num_shards,
-                  ckpt_path=f"/tmp/ckpt_ga_{shard_idx}.json"
-              )
+              total_fine = num_shards * local_w
+              # Important: fine_idx = k * num_shards + shard_idx so that fine_idx % num_shards == shard_idx!
+              # That guarantees all local_w workers in this runner split the SAME coarse depth-0 root across depth-1!
+              tasks = [
+                  (sector, e, cut_hex, rhs, use_pois, k * num_shards + shard_idx, total_fine, deadline, str(cpp_bin))
+                  for k in range(local_w)
+              ]
+              print(f"[READY in {time.perf_counter()-t0:.1f}s] e={e} rhs={rhs} coarse={shard_idx}/{num_shards} x{local_w} workers -> fine={[t[5] for t in tasks]}/{total_fine}", flush=True)
 
-          dt = round(time.perf_counter() - t0, 2)
-          cert = {
-              "sector": sector, "e": e, "cut_mask_hex": cut_hex, "cut_rhs": rhs,
-              "use_poisson": use_pois, "shard": shard_idx, "num_shards": num_shards,
-              "gen101_filter": 0, "c5_free": True, "sig0": sig0,
-              "closed_unsat": bool(res.get("closed_unsat")),
-              "reason": res.get("reason", ""),
-              "stopped_deadline": bool(res.get("stopped_deadline", False)),
-              "wall_s": dt,
-          }
-          Path(f"shard_{shard_idx}.json").write_text(json.dumps(cert, indent=2))
-          print("SHARD_RESULT:", json.dumps(cert), flush=True)
+              if local_w == 1:
+                  sub_results = [run_subshard(tasks[0])]
+              else:
+                  with ProcessPoolExecutor(max_workers=local_w) as ex:
+                      sub_results = list(ex.map(run_subshard, tasks))
+
+              n_ok = sum(1 for r in sub_results if r["closed_unsat"])
+              all_ok = (n_ok == len(sub_results))
+              dt = round(time.perf_counter() - t0, 2)
+              cert = {
+                  "sector": sector, "e": e, "cut_mask_hex": cut_hex, "cut_rhs": rhs,
+                  "use_poisson": use_pois, "shard": shard_idx, "num_shards": num_shards,
+                  "local_workers": local_w, "total_fine": total_fine,
+                  "gen101_filter": 0, "c5_free": True,
+                  "closed_unsat": all_ok,
+                  "sub_closed": n_ok, "sub_total": len(sub_results),
+                  "reason": "ALL_SUBSHARDS_CLOSED" if all_ok else "; ".join(f"f{r['fine_shard']}:{r['reason']}" for r in sub_results if not r["closed_unsat"]),
+                  "sub_results": sub_results,
+                  "wall_s": dt,
+              }
+              Path(f"shard_{shard_idx}.json").write_text(json.dumps(cert, indent=2))
+              print("SHARD_RESULT:", json.dumps({k: v for k, v in cert.items() if k != "sub_results"}), flush=True)
           PY
 
       - uses: actions/upload-artifact@v4
@@ -216,7 +258,7 @@ jobs:
           rows = [json.loads(Path(f).read_text()) for f in files]
           rows.sort(key=lambda x: x["shard"])
           closed = [r["shard"] for r in rows if r.get("closed_unsat")]
-          opened = [(r["shard"], r.get("reason")) for r in rows if not r.get("closed_unsat")]
+          opened = [(r["shard"], r.get("sub_closed"), r.get("sub_total"), r.get("reason")) for r in rows if not r.get("closed_unsat")]
           n = int("${{ inputs.num_shards }}")
           summary = {
               "sector": "${{ inputs.sector }}",
@@ -224,6 +266,7 @@ jobs:
               "cut_mask_hex": "${{ inputs.cut_mask_hex }}",
               "cut_rhs": int("${{ inputs.cut_rhs }}"),
               "num_shards": n,
+              "local_workers": int("${{ inputs.local_workers }}"),
               "received": len(rows),
               "closed_count": len(closed),
               "all_closed": (len(rows) == n and len(closed) == n),
