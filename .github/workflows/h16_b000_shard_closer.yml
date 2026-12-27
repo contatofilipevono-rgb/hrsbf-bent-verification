@@ -226,10 +226,19 @@ jobs:
               return parsed
 
           def _shard_partition(M, child_shard, num_child_shards):
-              if num_child_shards <= 1:
+              """Exact proportional partition: zero empty siblings even when num_child_shards % M != 0 (#442)."""
+              if num_child_shards <= 1 or M <= 0:
                   return list(range(M)), 0, 1
-              if num_child_shards >= M and num_child_shards % M == 0:
-                  return [child_shard % M], child_shard // M, num_child_shards // M
+              if num_child_shards >= M:
+                  base, rem = divmod(num_child_shards, M)
+                  # First `rem` items get `base + 1` workers, rest get `base` workers.
+                  pos = 0
+                  for i in range(M):
+                      k = base + (1 if i < rem else 0)
+                      if child_shard < pos + k:
+                          return [i], child_shard - pos, k
+                      pos += k
+                  return [], 0, 1
               return [b for b in range(M) if b % num_child_shards == child_shard], 0, 1
 
           def _rank_rows_int(rows):
@@ -1064,10 +1073,15 @@ jobs:
               return _orig_build_d8(env, tbl)
           g44.build_b000_d8_psets = _safe_build_b000_d8_psets
 
-          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.45 (prevents e=53 D17-D19 OOM, pencil-miner #410)
+          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.45 (prevents e=53 D17-D19 OOM, #410)
+          # AND lift artificial D > 64 -> D > 76 (500x speedup on e=22, 17_mc1, 28, 54, pencil-miner #442!)
           import inspect as _insp
-          _xl3_src = _insp.getsource(g67.xl3_quad_close_node).replace("0.54 * n_cols_d3", "0.45 * n_cols_d3", 1)
-          assert "0.45 * n_cols_d3" in _xl3_src
+          _xl3_src = (
+              _insp.getsource(g67.xl3_quad_close_node)
+              .replace("0.54 * n_cols_d3", "0.45 * n_cols_d3", 1)
+              .replace("if D > 64 or", "if D > 76 or", 1)
+          )
+          assert "0.45 * n_cols_d3" in _xl3_src and "if D > 76 or" in _xl3_src
           _xl3_ns = dict(g67.__dict__)
           exec(_xl3_src, _xl3_ns)
           g67.xl3_quad_close_node = _xl3_ns["xl3_quad_close_node"]
