@@ -295,15 +295,25 @@ jobs:
                   m ^= lb
               return M
 
-          def _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed):
+          def _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed, max_q=26, prefer_residual=False):
               active, Bs = obc.polar_matrices(sr, tbl)
               D = len(active)
               if D == 0 or not Bs:
                   return None
+              pos = {v: i for i, v in enumerate(active)}
+              Ls = []
+              for pid in sr["_quad_ids"]:
+                  ps = spois.s9.row_to_pset(sr["_buf"], pid, tbl)
+                  L = 0
+                  for m in ps:
+                      if m.bit_count() == 1:
+                          L |= (1 << pos[m.bit_length() - 1])
+                  Ls.append(L)
               piv_idx = _reduce_polar_indep(Bs, D)
               Bs_ind = [Bs[i] for i in piv_idx]
+              Ls_ind = [Ls[i] for i in piv_idx]
               Q = len(Bs_ind)
-              if not (1 <= Q <= 22):
+              if not (1 <= Q <= max_q):
                   return None
               fl = np.zeros((Q, D), dtype=np.uint64)
               fh = np.zeros((Q, D), dtype=np.uint64)
@@ -339,17 +349,34 @@ jobs:
                   return None
               hits2 = defaultdict(list)
               hits4 = defaultdict(list)
+              resid_cands = []
+              seen_resid = set()
               for idx in range(n_found):
                   lam = int(out_m[idx])
                   rk = int(out_r[idx])
                   pairs = _symp_decomp(_combine_B(Bs_ind, lam, D))
+                  # Compute exact residual linear part L_res = L_lam ^ (a&b) [^ (c&d)]
+                  L_lam = 0
+                  mm = lam
+                  while mm:
+                      lb = mm & -mm
+                      L_lam ^= Ls_ind[lb.bit_length() - 1]
+                      mm ^= lb
                   if rk == 2 and len(pairs) == 1:
                       a, b = pairs[0]
+                      L_res = L_lam ^ (a & b)
+                      if L_res and L_res not in seen_resid:
+                          seen_resid.add(L_res)
+                          resid_cands.append((2, L_res))
                       for X in (a, b, a ^ b):
                           if X:
                               hits2[X].append(lam)
                   elif rk == 4 and len(pairs) == 2:
                       (a1, b1), (a2, b2) = pairs
+                      L_res = L_lam ^ (a1 & b1) ^ (a2 & b2)
+                      if L_res and L_res not in seen_resid:
+                          seen_resid.add(L_res)
+                          resid_cands.append((4, L_res))
                       v = [0] * 16
                       v[1], v[2], v[4], v[8] = a1, b1, a2, b2
                       for m in range(1, 16):
@@ -359,8 +386,6 @@ jobs:
                           if v[m]:
                               hits4[v[m]].append(lam)
               all_cands = set(hits2.keys()) | set(hits4.keys())
-              if not all_cands:
-                  return None
               scored = []
               for X in all_cands:
                   h2 = hits2.get(X, [])
@@ -370,9 +395,33 @@ jobs:
                   scored.append((t2 + s4, t2, s4, -X.bit_count(), X))
               scored.sort(reverse=True)
 
+              # Build candidate probe pool: rk4/rk2 residual linear forms L_res (shatters 8256->6+10!) + top support forms
+              probe_list = []
+              seen_probe = set()
+              if prefer_residual:
+                  for rk_v, L_res in resid_cands[:8]:
+                      if L_res not in seen_probe:
+                          seen_probe.add(L_res)
+                          probe_list.append((L_res, 0, rk_v))
+                  for _, t2, s4, _, X in scored[:6]:
+                      if X not in seen_probe:
+                          seen_probe.add(X)
+                          probe_list.append((X, t2, s4))
+              else:
+                  for _, t2, s4, _, X in scored[:8]:
+                      if X not in seen_probe:
+                          seen_probe.add(X)
+                          probe_list.append((X, t2, s4))
+                  for rk_v, L_res in resid_cands[:6]:
+                      if L_res not in seen_probe:
+                          seen_probe.add(L_res)
+                          probe_list.append((L_res, 0, rk_v))
+              if not probe_list:
+                  return None
+
               best_choice = None
               best_key = None
-              for _, t2, s4, _, X in scored[:12]:
+              for X, t2, s4 in probe_list:
                   m111 = sum(1 << active[i] for i in range(D) if (X >> i) & 1)
                   ch_list = [None, None]
                   both_good = True
@@ -406,6 +455,9 @@ jobs:
                       best_choice = (m111, t2, s4, ch_list)
                   else:
                       ch_list[0] = ch_list[1] = None
+                  # Fast-path exit when residual-L shatters huge tower straight into tiny <=16 total roots (e.g. 6+10)!
+                  if prefer_residual and both_good and sum_roots <= 20:
+                      break
               return best_choice
 
           def _find_uncapped_rank2_mask(sr, tbl):
@@ -978,6 +1030,39 @@ jobs:
                               res_ah = None
                           if res_ah is not None:
                               return res_ah
+                      # Pre-g67 RK4 residual-L shatter for huge/unenumerated low-quad towers (fixes K=1 Tipo B 8256->6+10 & e=5/37!)
+                      if 1 <= sig_pre["quads"] <= 26 and sig_pre["cubs"] > 0 and time.perf_counter() < deadline:
+                          _, bt_pre = g44.pick_best_branching_subtower(sr, env["tbl"], lib_fast)
+                          n_pre = int(bt_pre["n_roots"]) if (bt_pre and bt_pre.get("n_roots") is not None) else None
+                          if bt_pre is None or n_pre is None or n_pre > 400:
+                              t_rk = time.perf_counter()
+                              ch_rk = _find_best_d1_pencil_cut(
+                                  sr, lib_d1, libs[1], lib_fast, env["tbl"],
+                                  seed=73000 + depth * 131 + sig_pre["dim"], max_q=26, prefer_residual=True
+                              )
+                              if ch_rk is not None:
+                                  m111, t2, s4, ch_list = ch_rk
+                                  print(f"  [{tag} D{depth} RK4-RESID-SPLIT] n_pre={n_pre} at {sig_pre} -> 1-bit cut {hex(m111)} (t2={t2}, s4={s4}) in {time.perf_counter()-t_rk:.2f}s", flush=True)
+                                  assigned, sub_cs, sub_ncs = _shard_partition(2, child_shard, num_child_shards)
+                                  for eps in assigned:
+                                      if time.perf_counter() > deadline:
+                                          ch_list[0] = ch_list[1] = None
+                                          return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_RK4RES_DEADLINE"}
+                                      sr_p = ch_list[eps]
+                                      ch_list[eps] = None
+                                      if sr_p["closed_unsat"]:
+                                          del sr_p
+                                          continue
+                                      r_p = g67.recurse_close_fast(
+                                          f"{tag}_rk{eps}", sr_p, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                                          child_shard=sub_cs, num_child_shards=sub_ncs, ckpt_path=ckpt_path, skip_roots=skip_roots
+                                      )
+                                      del sr_p
+                                      if not r_p.get("closed_unsat"):
+                                          ch_list[0] = ch_list[1] = None
+                                          return {"closed_unsat": False, "stopped_deadline": bool(r_p.get("stopped_deadline", False)), "reason": f"D{depth}_RK4RES_OPEN_e{eps}:{r_p.get('reason')}", "sig": r_p.get("sig")}
+                                  ch_list[0] = ch_list[1] = None
+                                  return {"closed_unsat": True, "reason": f"D{depth}_RK4RES_CLOSED", "cut_mask": hex(m111)}
                   res = orig_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
                                      child_shard=child_shard, num_child_shards=num_child_shards, ckpt_path=ckpt_path, skip_roots=skip_roots)
                   if res.get("closed_unsat") or res.get("stopped_deadline") or time.perf_counter() > deadline:
@@ -992,9 +1077,9 @@ jobs:
                   sig = ssig.state_sig(sr)
 
                   # Fallback (A): Exhaustive C symplectic rk<=4 1-bit pencil cut (fixes BUG 1 quads<20 & BUG 2 max_weight=2)
-                  if 1 <= sig["quads"] <= 22 and sig["cubs"] > 0:
+                  if 1 <= sig["quads"] <= 26 and sig["cubs"] > 0:
                       t_a = time.perf_counter()
-                      choice = _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed=71000 + depth * 131 + sig["dim"])
+                      choice = _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed=71000 + depth * 131 + sig["dim"], max_q=26)
                       if choice is not None:
                           m111, t2, s4, ch_list = choice
                           print(f"  [{tag} D{depth} AUTO-D1-PENCIL] {reason} at {sig} -> 1-bit cut {hex(m111)} (t2={t2}, s4={s4}) in {time.perf_counter()-t_a:.2f}s", flush=True)
