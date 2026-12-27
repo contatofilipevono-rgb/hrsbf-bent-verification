@@ -295,6 +295,78 @@ jobs:
                   m ^= lb
               return M
 
+          def _try_weight1_rk4_resid_fast(sr, lib9, lib_fast, tbl):
+              """<1 ms weight-1 rk4 residual-L fast-path (pencil-miner #408/#410).
+              Shatters all 8/8 K=1 Tipo B + 12/12 e=5,37 6-plane leaves to 6+10 without 2^Q scan."""
+              active, Bs = obc.polar_matrices(sr, tbl)
+              D = len(active)
+              if D == 0 or not Bs:
+                  return None
+              pos = {v: i for i, v in enumerate(active)}
+              q_ids = sr["_quad_ids"]
+              seen = set()
+              cands = []
+              for qi, B in enumerate(Bs):
+                  pairs = _symp_decomp(B)
+                  if len(pairs) != 2:
+                      continue
+                  ps = spois.s9.row_to_pset(sr["_buf"], q_ids[qi], tbl)
+                  L_lin = 0
+                  for m in ps:
+                      if m.bit_count() == 1:
+                          L_lin |= (1 << pos[m.bit_length() - 1])
+                  (a1, b1), (a2, b2) = pairs
+                  L_res = L_lin ^ (a1 & b1) ^ (a2 & b2)
+                  if L_res and L_res not in seen:
+                      seen.add(L_res)
+                      cands.append(L_res)
+              if not cands:
+                  return None
+              best = None
+              best_key = None
+              for X in cands[:8]:
+                  m111 = sum(1 << active[i] for i in range(D) if (X >> i) & 1)
+                  ch_list = [None, None]
+                  both_good = True
+                  n_closed = 0
+                  max_r = 0
+                  sum_r = 0
+                  for eps in (0, 1):
+                      sc = spois.s9.run_branch_cascade(
+                          lib9, sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                          [(m111, eps)], tbl, max_xl_rounds=80, verify_subst=False
+                      )
+                      ch_list[eps] = sc
+                      if sc["closed_unsat"]:
+                          n_closed += 1
+                      else:
+                          csig = ssig.state_sig(sc)
+                          _, bt_c = g44.pick_best_branching_subtower(sc, tbl, lib_fast)
+                          if bt_c is None and csig["cubs"] > 0:
+                              both_good = False
+                              max_r = 999999
+                              sum_r += 999999
+                          elif bt_c is not None and bt_c.get("n_roots") is not None:
+                              nr = int(bt_c["n_roots"])
+                              max_r = max(max_r, nr)
+                              sum_r += nr
+                          else:
+                              both_good = False
+                              max_r = 999999
+                              sum_r += 999999
+                  if both_good and sum_r <= 20:
+                      key = (n_closed, -max_r, -sum_r)
+                      if best_key is None or key > best_key:
+                          best_key = key
+                          best = (m111, 0, 4, ch_list)
+                          if sum_r <= 16:
+                              break
+                      else:
+                          ch_list[0] = ch_list[1] = None
+                  else:
+                      ch_list[0] = ch_list[1] = None
+              return best
+
           def _find_best_d1_pencil_cut(sr, lib_d1, lib9, lib_fast, tbl, seed, max_q=26, prefer_residual=False):
               active, Bs = obc.polar_matrices(sr, tbl)
               D = len(active)
@@ -992,6 +1064,14 @@ jobs:
               return _orig_build_d8(env, tbl)
           g44.build_b000_d8_psets = _safe_build_b000_d8_psets
 
+          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.45 (prevents e=53 D17-D19 OOM, pencil-miner #410)
+          import inspect as _insp
+          _xl3_src = _insp.getsource(g67.xl3_quad_close_node).replace("0.54 * n_cols_d3", "0.45 * n_cols_d3", 1)
+          assert "0.45 * n_cols_d3" in _xl3_src
+          _xl3_ns = dict(g67.__dict__)
+          exec(_xl3_src, _xl3_ns)
+          g67.xl3_quad_close_node = _xl3_ns["xl3_quad_close_node"]
+
           orig_pick = g44.pick_best_branching_subtower
           def safe_pick(s, t, f):
               tw, b = orig_pick(s, t, f)
@@ -1030,19 +1110,23 @@ jobs:
                               res_ah = None
                           if res_ah is not None:
                               return res_ah
-                      # Pre-g67 RK4 residual-L shatter for huge/unenumerated low-quad towers (fixes K=1 Tipo B 8256->6+10 & e=5/37!)
-                      if 1 <= sig_pre["quads"] <= 26 and sig_pre["cubs"] > 0 and time.perf_counter() < deadline:
+                      # Pre-g67 RK4 residual-L shatter: <1 ms weight-1 fast-path first (no Q<=26 cap!), then scan_le4_full
+                      if sig_pre["quads"] >= 1 and sig_pre["cubs"] > 0 and time.perf_counter() < deadline:
                           _, bt_pre = g44.pick_best_branching_subtower(sr, env["tbl"], lib_fast)
                           n_pre = int(bt_pre["n_roots"]) if (bt_pre and bt_pre.get("n_roots") is not None) else None
                           if bt_pre is None or n_pre is None or n_pre > 400:
                               t_rk = time.perf_counter()
-                              ch_rk = _find_best_d1_pencil_cut(
-                                  sr, lib_d1, libs[1], lib_fast, env["tbl"],
-                                  seed=73000 + depth * 131 + sig_pre["dim"], max_q=26, prefer_residual=True
-                              )
+                              ch_rk = _try_weight1_rk4_resid_fast(sr, libs[1], lib_fast, env["tbl"])
+                              rk_lbl = "RK4-W1-RESID"
+                              if ch_rk is None and sig_pre["quads"] <= 26:
+                                  ch_rk = _find_best_d1_pencil_cut(
+                                      sr, lib_d1, libs[1], lib_fast, env["tbl"],
+                                      seed=73000 + depth * 131 + sig_pre["dim"], max_q=26, prefer_residual=True
+                                  )
+                                  rk_lbl = "RK4-RESID-SPLIT"
                               if ch_rk is not None:
                                   m111, t2, s4, ch_list = ch_rk
-                                  print(f"  [{tag} D{depth} RK4-RESID-SPLIT] n_pre={n_pre} at {sig_pre} -> 1-bit cut {hex(m111)} (t2={t2}, s4={s4}) in {time.perf_counter()-t_rk:.2f}s", flush=True)
+                                  print(f"  [{tag} D{depth} {rk_lbl}] n_pre={n_pre} at {sig_pre} -> 1-bit cut {hex(m111)} (t2={t2}, s4={s4}) in {time.perf_counter()-t_rk:.2f}s", flush=True)
                                   assigned, sub_cs, sub_ncs = _shard_partition(2, child_shard, num_child_shards)
                                   for eps in assigned:
                                       if time.perf_counter() > deadline:
