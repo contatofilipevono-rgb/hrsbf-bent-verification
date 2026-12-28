@@ -999,7 +999,7 @@ jobs:
                   return None
               c0, c1 = sp["codims"]
               mc = min(c0, c1)
-              gate = (n_roots >= 40 and sig["quads"] >= 90 and mc >= 2) or (n_roots >= 24 and mc >= 4)
+              gate = (n_roots >= 80 and mc >= 2) or (n_roots >= 40 and sig["quads"] >= 90 and mc >= 2) or (n_roots >= 24 and mc >= 4)
               if not gate:
                   return None
               print(f"  [{tag} D{depth} TOWER-AFFHULL-SPLIT] Z_{bt['z_dim']} ({n_roots} roots) at {sig} -> codims={sp['codims']} roots={sp['root_counts']}", flush=True)
@@ -1344,7 +1344,7 @@ jobs:
                                    child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
                   if depth >= 1 and depth + 2 < max_depth and not sr["closed_unsat"]:
                       sig_pre = ssig.state_sig(sr)
-                      if sig_pre["quads"] >= 60 and time.perf_counter() < deadline:
+                      if sig_pre["quads"] >= 20 and time.perf_counter() < deadline:
                           try:
                               res_ah = _tower_affhull_split(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
                                                             child_shard, num_child_shards, ckpt_path, skip_roots, sig_pre)
