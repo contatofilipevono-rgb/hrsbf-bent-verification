@@ -1086,6 +1086,30 @@ jobs:
           exec(_xl3_src, _xl3_ns)
           g67.xl3_quad_close_node = _xl3_ns["xl3_quad_close_node"]
 
+          # Fix empty-sibling trap in g67.recurse_close_fast (num_child_shards % n_rem != 0, #508)
+          _rcf_old = """        elif num_child_shards > n_rem and num_child_shards % n_rem == 0:
+            assigned_roots = [all_rem_roots[child_shard % n_rem]]
+            sub_cs = child_shard // n_rem
+            sub_ncs = num_child_shards // n_rem"""
+          _rcf_new = """        elif num_child_shards > n_rem:
+            _base, _rem = divmod(num_child_shards, n_rem)
+            _pos = 0
+            assigned_roots = []
+            for _ri in range(n_rem):
+                _k = _base + (1 if _ri < _rem else 0)
+                if child_shard < _pos + _k:
+                    assigned_roots = [all_rem_roots[_ri]]
+                    sub_cs = child_shard - _pos
+                    sub_ncs = _k
+                    break
+                _pos += _k"""
+          _rcf_src = _insp.getsource(g67.recurse_close_fast)
+          assert _rcf_old in _rcf_src, "Expected exact shard block in g67.recurse_close_fast"
+          _rcf_src = _rcf_src.replace(_rcf_old, _rcf_new, 1)
+          _rcf_ns = dict(g67.__dict__)
+          exec(_rcf_src, _rcf_ns)
+          g67.recurse_close_fast = _rcf_ns["recurse_close_fast"]
+
           orig_pick = g44.pick_best_branching_subtower
           def safe_pick(s, t, f):
               tw, b = orig_pick(s, t, f)
