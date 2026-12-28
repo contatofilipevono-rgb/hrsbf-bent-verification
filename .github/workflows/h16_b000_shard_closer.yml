@@ -1135,6 +1135,209 @@ jobs:
               return tw, b
           g44.pick_best_branching_subtower = safe_pick
 
+          def _find_pfaffian_rk2_cover(sr, tbl, max_span=10, seed=101):
+              """S9-native Pfaffian order-4 global rk2 finder & 4-anchor plane cover (#530)."""
+              from collections import Counter as _Counter
+              from itertools import combinations as _comb
+              import numpy as _np
+              active, Bs = obc.polar_matrices(sr, tbl)
+              D, d = len(active), len(Bs)
+              if d < 2 or D < 4:
+                  return None
+              B = _np.zeros((D, D, d), dtype=_np.uint8)
+              for qi, rows in enumerate(Bs):
+                  for r, m in enumerate(rows):
+                      mm = m
+                      while mm:
+                          lb = mm & -mm
+                          B[r, lb.bit_length() - 1, qi] = 1
+                          mm ^= lb
+              q_lin, q_c = [0] * d, [0] * d
+              for qi, pid in enumerate(sr["_quad_ids"]):
+                  lm = cb = 0
+                  for m in spois.s9.row_to_pset(sr["_buf"], pid, tbl):
+                      if m == 0:
+                          cb ^= 1
+                      elif m.bit_count() == 1:
+                          lm ^= m
+                  q_lin[qi], q_c[qi] = lm, cb
+              def _bits(x):
+                  while x:
+                      yield (x & -x).bit_length() - 1
+                      x &= x - 1
+              def _xor(it):
+                  a = 0
+                  for x in it:
+                      a ^= x
+                  return a
+              V = [1 << i for i in range(d)]
+              rng = _np.random.default_rng(seed)
+              for _ in range(4):
+                  r = len(V)
+                  if r <= 20:
+                      break
+                  g = _np.array([[(x >> i) & 1 for x in V] for i in range(d)], dtype=_np.uint8)
+                  R = (B @ g) & 1
+                  I = _np.flatnonzero(R.any(axis=(1, 2)))
+                  if len(I) < 4:
+                      break
+                  N = ((r * (r + 1) // 2 + 192 + 63) // 64) * 64
+                  a, b, e, h = I[_np.argpartition(rng.random((N, len(I))), 3, axis=1)[:, :4]].T
+                  def _cols(ii, jj):
+                      return [int.from_bytes(t, "little") for t in _np.packbits(R[ii, jj].T, axis=1, bitorder="little")]
+                  pairs = [(_cols(a, b), _cols(e, h)), (_cols(a, e), _cols(b, h)), (_cols(a, h), _cols(b, e))]
+                  piv = {}
+                  for i, j in _comb(range(r), 2):
+                      v = _xor((X[i] & Y[j]) ^ (X[j] & Y[i]) for X, Y in pairs)
+                      while v:
+                          k = v.bit_length()
+                          if k not in piv:
+                              piv[k] = v
+                              break
+                          v ^= piv[k]
+                  piv_keys = sorted(piv, reverse=True)
+                  piv2, W = {}, []
+                  for i in range(r):
+                      v = _xor(X[i] & Y[i] for X, Y in pairs)
+                      for k in piv_keys:
+                          if (v >> (k - 1)) & 1:
+                              v ^= piv[k]
+                      u = 1 << i
+                      while v:
+                          k = v.bit_length()
+                          if k not in piv2:
+                              piv2[k] = (v, u)
+                              break
+                          pv, pu = piv2[k]
+                          v ^= pv
+                          u ^= pu
+                      if not v:
+                          W.append(_xor(V[j] for j in _bits(u)))
+                  if len(W) == r:
+                      break
+                  V = W
+              if not V or len(V) > 21:
+                  return None
+              F_v = _np.array([[(x >> i) & 1 for i in range(d)] for x in V], dtype=_np.uint8)
+              R = (B @ F_v.T) & 1
+              X_rand = rng.integers(0, 2, (20, 4, D), dtype=_np.uint8)
+              masks = []
+              for z in X_rand:
+                  g = (z @ R.transpose(2, 0, 1) @ z.T) & 1
+                  masks.extend(_xor(int(v) << i for i, v in enumerate(g[:, ii, jj])) for ii, jj in _comb(range(4), 2))
+              S = _np.arange(1, 1 << len(V), dtype=_np.uint32)
+              def _par(m):
+                  x = S & m
+                  for sh in (16, 8, 4, 2, 1):
+                      x ^= x >> sh
+                  return x & 1
+              for ma, mb, me, mh, mj, mk in _np.array(masks, dtype=_np.uint32).reshape(-1, 6):
+                  S = S[((_par(ma) & _par(mk)) ^ (_par(mb) & _par(mj)) ^ (_par(me) & _par(mh))) == 0]
+                  if len(S) < 1000:
+                      break
+              V_B = [[sum(int(R[row, col, vi]) << col for col in range(D)) for row in range(D)] for vi in range(len(V))]
+              V_L = [_xor(q_lin[q] for q in _bits(v)) for v in V]
+              V_C = [_xor(q_c[q] for q in _bits(v)) for v in V]
+              rk2 = []
+              for u in map(int, S):
+                  mat = [0] * D
+                  for vi in _bits(u):
+                      vb = V_B[vi]
+                      for r in range(D):
+                          mat[r] ^= vb[r]
+                  r0 = next((r for r in range(D) if mat[r]), -1)
+                  if r0 < 0:
+                      continue
+                  af = mat[r0]
+                  bf = mat[(af & -af).bit_length() - 1]
+                  if any(row not in (0, af, bf, af ^ bf) for row in mat):
+                      continue
+                  A111 = sum(1 << active[i] for i in _bits(af))
+                  B111 = sum(1 << active[i] for i in _bits(bf))
+                  L111 = _xor(V_L[vi] for vi in _bits(u)) ^ (A111 & B111)
+                  c_bit = _xor(V_C[vi] for vi in _bits(u))
+                  rk2.append((A111, B111, L111, c_bit))
+              if not rk2:
+                  return None
+              F, enc_piv = [], {}
+              def _enc_add(vec):
+                  if not vec:
+                      return True
+                  v = vec
+                  while v:
+                      h = v.bit_length() - 1
+                      if h not in enc_piv:
+                          if len(F) >= max_span:
+                              return False
+                          F.append(vec)
+                          enc_piv[h] = (v, 1 << (len(F) - 1))
+                          return True
+                      v ^= enc_piv[h][0]
+                  return True
+              def _enc(vec):
+                  v, m = vec, 0
+                  while v:
+                      pv, pm = enc_piv[v.bit_length() - 1]
+                      v ^= pv
+                      m ^= pm
+                  return m
+              used = []
+              for a1, b1, l1, c1 in rk2:
+                  snap_F, snap_p = list(F), dict(enc_piv)
+                  if _enc_add(a1) and _enc_add(b1) and _enc_add(l1):
+                      used.append((a1, b1, l1, c1))
+                  else:
+                      F, enc_piv = snap_F, snap_p
+              k = len(F)
+              enc_eqs = [(_enc(a1), _enc(b1), _enc(l1), c1) for a1, b1, l1, c1 in used]
+              Z = [w for w in range(1 << k) if all((((w & ea).bit_count() & 1) & ((w & eb).bit_count() & 1)) ^ ((w & el).bit_count() & 1) ^ c == 0 for ea, eb, el, c in enc_eqs)]
+              if not Z:
+                  return {"mode": "unsat", "planes": []}
+              def _hull_eqs(words):
+                  a0 = words[0]
+                  piv = {}
+                  for w in words[1:]:
+                      v = w ^ a0
+                      while v:
+                          h = v.bit_length() - 1
+                          if h not in piv:
+                              piv[h] = v
+                              break
+                          v ^= piv[h]
+                  red = {}
+                  for h in sorted(piv):
+                      v = piv[h]
+                      for h2, v2 in red.items():
+                          if (v >> h2) & 1:
+                              v ^= v2
+                      red[h] = v
+                  eqs = []
+                  for fc in range(k):
+                      if fc in red:
+                          continue
+                      mk = (1 << fc) | sum((1 << h) for h, v in red.items() if (v >> fc) & 1)
+                      eqs.append((_xor(F[i] for i in _bits(mk)), (mk & a0).bit_count() & 1, mk))
+                  return eqs
+              inc = _Counter(x for ea, eb, _, _ in enc_eqs for x in (ea, eb, ea ^ eb))
+              top_cnt = max(inc.values())
+              anchors = [x for x, cnt in inc.items() if cnt == top_cnt]
+              if len(anchors) == 4 and top_cnt >= 7:
+                  buckets = {}
+                  for w in Z:
+                      key = tuple((w & u).bit_count() & 1 for u in anchors)
+                      buckets.setdefault(key, []).append(w)
+                  if 2 <= len(buckets) <= 4:
+                      cand_planes = [(ws, _hull_eqs(ws)) for ws in buckets.values()]
+                      if min(len(h) for _, h in cand_planes) >= 4:
+                          all_w = [w for ws, _ in cand_planes for w in ws]
+                          assert len(all_w) == len(Z) and sorted(all_w) == sorted(Z)
+                          for ws, hs in cand_planes:
+                              for w in ws:
+                                  for _, rhs, mk in hs:
+                                      assert ((w & mk).bit_count() & 1) == rhs
+                          return {"mode": f"{len(cand_planes)}plane_anchor", "planes": [[(m, r) for m, r, _ in hs] for _, hs in cand_planes]}
+              return None
+
           orig_recurse = g67.recurse_close_fast
           def install_enhanced_recurse(lib_d1, use_pois):
               def enhanced_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers=1, deadline=1e18, depth=0, max_depth=24,
@@ -1156,6 +1359,37 @@ jobs:
                       if sig_pre["quads"] >= 1 and sig_pre["cubs"] > 0 and time.perf_counter() < deadline:
                           _, bt_pre = g44.pick_best_branching_subtower(sr, env["tbl"], lib_fast)
                           n_pre = int(bt_pre["n_roots"]) if (bt_pre and bt_pre.get("n_roots") is not None) else None
+                          if (sig_pre["cubs"] > 0 and 40 <= sig_pre["quads"] <= 100 and sig_pre["dim"] <= 86
+                                  and (bt_pre is None or n_pre is None or n_pre > 40 or depth >= 3)):
+                              try:
+                                  _pf = _find_pfaffian_rk2_cover(sr, env["tbl"], max_span=10)
+                              except AssertionError:
+                                  raise
+                              except Exception as _pf_exc:
+                                  print(f"  [{tag} D{depth} PFAFF-4PLANE] skipped ({_pf_exc!r})", flush=True)
+                                  _pf = None
+                              if _pf is not None:
+                                  if _pf["mode"] == "unsat":
+                                      print(f"  [{tag} D{depth} PFAFF-4PLANE] UNSAT at {sig_pre}", flush=True)
+                                      return {"closed_unsat": True, "reason": f"D{depth}_PFAFF_UNSAT"}
+                                  _planes = _pf["planes"]
+                                  print(f"  [{tag} D{depth} PFAFF-4PLANE] {_pf['mode']} ({len(_planes)} planes) at {sig_pre}", flush=True)
+                                  _pa, _pscs, _psncs = _shard_partition(len(_planes), child_shard, num_child_shards)
+                                  for _pi in _pa:
+                                      _peqs = _planes[_pi]
+                                      _psr = spois.s9.run_branch_cascade(
+                                          libs[1], sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                                          _peqs, env["tbl"], max_xl_rounds=80, verify_subst=False
+                                      )
+                                      if not _psr["closed_unsat"]:
+                                          _pr = g67.recurse_close_fast(
+                                              f"{tag}_pf{_pi}", _psr, env, libs, lib_fast, cpp_bin,
+                                              workers=workers, deadline=deadline, depth=depth + 1, max_depth=max_depth,
+                                              child_shard=_pscs, num_child_shards=_psncs, ckpt_path=None, skip_roots=None
+                                          )
+                                          if not _pr["closed_unsat"]:
+                                              return {"closed_unsat": False, "reason": f"D{depth}_PFAFF_OPEN_p{_pi}:{_pr['reason']}"}
+                                  return {"closed_unsat": True, "reason": f"D{depth}_PFAFF_ALL_{len(_pa)}_CLOSED"}
                           if bt_pre is None or n_pre is None or n_pre > 400:
                               t_rk = time.perf_counter()
                               ch_rk = _try_weight1_rk4_resid_fast(sr, libs[1], lib_fast, env["tbl"])
