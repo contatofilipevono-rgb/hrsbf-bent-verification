@@ -1087,22 +1087,26 @@ jobs:
           g67.xl3_quad_close_node = _xl3_ns["xl3_quad_close_node"]
 
           # Fix empty-sibling trap in g67.recurse_close_fast (num_child_shards % n_rem != 0, #508)
-          _rcf_old = """        elif num_child_shards > n_rem and num_child_shards % n_rem == 0:
-            assigned_roots = [all_rem_roots[child_shard % n_rem]]
-            sub_cs = child_shard // n_rem
-            sub_ncs = num_child_shards // n_rem"""
-          _rcf_new = """        elif num_child_shards > n_rem:
-            _base, _rem = divmod(num_child_shards, n_rem)
-            _pos = 0
-            assigned_roots = []
-            for _ri in range(n_rem):
-                _k = _base + (1 if _ri < _rem else 0)
-                if child_shard < _pos + _k:
-                    assigned_roots = [all_rem_roots[_ri]]
-                    sub_cs = child_shard - _pos
-                    sub_ncs = _k
-                    break
-                _pos += _k"""
+          _rcf_old = (
+              "        elif num_child_shards > n_rem and num_child_shards % n_rem == 0:\n"
+              "            assigned_roots = [all_rem_roots[child_shard % n_rem]]\n"
+              "            sub_cs = child_shard // n_rem\n"
+              "            sub_ncs = num_child_shards // n_rem"
+          )
+          _rcf_new = (
+              "        elif num_child_shards > n_rem:\n"
+              "            _base, _rem = divmod(num_child_shards, n_rem)\n"
+              "            _pos = 0\n"
+              "            assigned_roots = []\n"
+              "            for _ri in range(n_rem):\n"
+              "                _k = _base + (1 if _ri < _rem else 0)\n"
+              "                if child_shard < _pos + _k:\n"
+              "                    assigned_roots = [all_rem_roots[_ri]]\n"
+              "                    sub_cs = child_shard - _pos\n"
+              "                    sub_ncs = _k\n"
+              "                    break\n"
+              "                _pos += _k"
+          )
           _rcf_src = _insp.getsource(g67.recurse_close_fast)
           assert _rcf_old in _rcf_src, "Expected exact shard block in g67.recurse_close_fast"
           _rcf_src = _rcf_src.replace(_rcf_old, _rcf_new, 1)
