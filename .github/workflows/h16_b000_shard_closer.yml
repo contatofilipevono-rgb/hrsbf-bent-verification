@@ -1082,9 +1082,7 @@ jobs:
               .replace("if D > 64 or", "if D > 76 or", 1)
           )
           assert "0.45 * n_cols_d3" in _xl3_src and "if D > 76 or" in _xl3_src
-          _xl3_ns = dict(g67.__dict__)
-          exec(_xl3_src, _xl3_ns)
-          g67.xl3_quad_close_node = _xl3_ns["xl3_quad_close_node"]
+          exec(_xl3_src, g67.__dict__)
 
           # Fix empty-sibling trap in g67.recurse_close_fast (num_child_shards % n_rem != 0, #508)
           _rcf_old = (
@@ -1110,9 +1108,8 @@ jobs:
           _rcf_src = _insp.getsource(g67.recurse_close_fast)
           assert _rcf_old in _rcf_src, "Expected exact shard block in g67.recurse_close_fast"
           _rcf_src = _rcf_src.replace(_rcf_old, _rcf_new, 1)
-          _rcf_ns = dict(g67.__dict__)
-          exec(_rcf_src, _rcf_ns)
-          g67.recurse_close_fast = _rcf_ns["recurse_close_fast"]
+          exec(_rcf_src, g67.__dict__)
+          assert g67.recurse_close_fast.__globals__ is g67.__dict__
 
           orig_pick = g44.pick_best_branching_subtower
           def safe_pick(s, t, f):
