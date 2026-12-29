@@ -1373,6 +1373,8 @@ jobs:
                                   print(f"  [{tag} D{depth} PFAFF-4PLANE] {_pf['mode']} ({len(_planes)} planes) at {sig_pre}", flush=True)
                                   _pa, _pscs, _psncs = _shard_partition(len(_planes), child_shard, num_child_shards)
                                   for _pi in _pa:
+                                      if time.perf_counter() > deadline:
+                                          return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_PFAFF_DEADLINE_p{_pi}"}
                                       _peqs = _planes[_pi]
                                       _psr = spois.s9.run_branch_cascade(
                                           libs[1], sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
@@ -1384,8 +1386,8 @@ jobs:
                                               workers=workers, deadline=deadline, depth=depth + 1, max_depth=max_depth,
                                               child_shard=_pscs, num_child_shards=_psncs, ckpt_path=None, skip_roots=None
                                           )
-                                          if not _pr["closed_unsat"]:
-                                              return {"closed_unsat": False, "reason": f"D{depth}_PFAFF_OPEN_p{_pi}:{_pr['reason']}"}
+                                          if not _pr.get("closed_unsat"):
+                                              return {"closed_unsat": False, "stopped_deadline": bool(_pr.get("stopped_deadline", False)), "reason": f"D{depth}_PFAFF_OPEN_p{_pi}:{_pr.get('reason', 'OPEN')}"}
                                   return {"closed_unsat": True, "reason": f"D{depth}_PFAFF_ALL_{len(_pa)}_CLOSED"}
                           if bt_pre is None or n_pre is None or n_pre > 400:
                               t_rk = time.perf_counter()
