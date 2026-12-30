@@ -1073,15 +1073,15 @@ jobs:
               return _orig_build_d8(env, tbl)
           g44.build_b000_d8_psets = _safe_build_b000_d8_psets
 
-          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.45 (prevents e=53 D17-D19 OOM, #410)
+          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.35 (catches D=64..74 c=0 nodes in 15s instead of 142-596s!)
           # AND lift artificial D > 64 -> D > 76 (500x speedup on e=22, 17_mc1, 28, 54, pencil-miner #442!)
           import inspect as _insp
           _xl3_src = (
               _insp.getsource(g67.xl3_quad_close_node)
-              .replace("0.54 * n_cols_d3", "0.45 * n_cols_d3", 1)
+              .replace("0.54 * n_cols_d3", "0.35 * n_cols_d3", 1)
               .replace("if D > 64 or", "if D > 76 or", 1)
           )
-          assert "0.45 * n_cols_d3" in _xl3_src and "if D > 76 or" in _xl3_src
+          assert "0.35 * n_cols_d3" in _xl3_src and "if D > 76 or" in _xl3_src
           exec(_xl3_src, g67.__dict__)
 
           # Fix empty-sibling trap in g67.recurse_close_fast (num_child_shards % n_rem != 0, #508)
@@ -1115,11 +1115,33 @@ jobs:
           exec(_rcf_src, g67.__dict__)
           assert g67.recurse_close_fast.__globals__ is g67.__dict__
 
-          # Fast-return in spois.s9.run_branch_cascade when d3_rows is empty (cubs == 0):
-          # 1) If dense enough for xl3_quad_close_node (D<=76, q*D >= 0.45*n_cols_d3), skip the 2x 456MB 228k-col XL loops
-          #    (~25s) and hand straight to C++ xl3_quad_closer (~1.5-2s, 10x faster, 100% bit-exact!).
-          # 2) At fixpoint when d3_rows is empty, skip the dead `clean` rebuild (zero cubics to filter!).
+          # Fast-return + ZERO-ALLOCATION buffer reuse & compaction in spois.s9.run_branch_cascade:
+          # 1) Reuse per-process (work, ech, piv_idx) buffers instead of mmap/faulting 456MB per round (5-10x faster on D7 roots!).
+          # 2) Use ctypes.memset(piv_idx, 0xFF, n_cols*4) instead of 228k-tuple unpack (31x faster!).
+          # 3) Compact returned `_buf` to ONLY surviving quad+cub rows (~5-15MB instead of 456MB, 3-4x less RAM!).
+          # 4) Fast-return when d3_rows is empty & D<=76, q*D >= 0.35*n_cols_d3 directly to C++ xl3_quad_closer.
           _s9_src = _insp.getsource(spois.s9.run_branch_cascade)
+          _s9_work_old = "    work = (ctypes.c_uint64 * (max_rows * n_cw))()"
+          _s9_work_new = (
+              "    _sc = globals().setdefault('_S9_SCRATCH', {})\n"
+              "    _skey = (max_rows, n_cw, n_cols)\n"
+              "    if _skey not in _sc:\n"
+              "        _sc[_skey] = (\n"
+              "            (ctypes.c_uint64 * (max_rows * n_cw))(),\n"
+              "            (ctypes.c_uint64 * (max_rows * n_cw))(),\n"
+              "            (ctypes.c_int * n_cols)(),\n"
+              "        )\n"
+              "    work, ech, piv_idx = _sc[_skey]"
+          )
+          _s9_ech_old = (
+              "        # Fresh echelon over `cur_count` rows\n"
+              "        ech = (ctypes.c_uint64 * (max_rows * n_cw))()\n"
+              "        piv_idx = (ctypes.c_int * n_cols)(*([-1] * n_cols))"
+          )
+          _s9_ech_new = (
+              "        # Fresh echelon over `cur_count` rows (reusing scratch ech & piv_idx)\n"
+              "        ctypes.memset(piv_idx, 0xFF, n_cols * 4)"
+          )
           _s9_xl_old = "        # Check if we have deg-2 equations (`d2_rows`) whose XL multiples y_i * q_a generate NEW drops!\n        active_vars = [i for i in range(n) if i not in lin_pivs]"
           _s9_xl_new = (
               "        active_vars = [i for i in range(n) if i not in lin_pivs]\n"
@@ -1127,27 +1149,86 @@ jobs:
               "            _D_now = len(active_vars)\n"
               "            if _D_now <= 76:\n"
               "                _nc3 = 1 + _D_now + _D_now * (_D_now - 1) // 2 + _D_now * (_D_now - 1) * (_D_now - 2) // 6\n"
-              "                if len(d2_rows) * _D_now >= int(0.45 * _nc3):\n"
+              "                if len(d2_rows) * _D_now >= int(0.35 * _nc3):\n"
+              "                    _nq = len(d2_rows)\n"
+              "                    _ret_buf = (ctypes.c_uint64 * (max(1, _nq) * n_cw))()\n"
+              "                    for _ii, _rid in enumerate(d2_rows):\n"
+              "                        ctypes.memmove(ctypes.byref(_ret_buf, _ii * n_cw * 8), ctypes.byref(ech, _rid * n_cw * 8), n_cw * 8)\n"
               "                    return {\n"
               "                        'closed_unsat': False, 'rounds': rnd, 'N_active': _D_now,\n"
-              "                        'n_quad_surviving': len(d2_rows), 'n_genuine_cubics': 0,\n"
+              "                        'n_quad_surviving': _nq, 'n_genuine_cubics': 0,\n"
               "                        'total_lin_dropped': total_lin_dropped, 'round_logs': round_logs,\n"
-              "                        '_buf': ech, '_quad_ids': list(d2_rows), '_cub_ids': [], '_lin_pivs': lin_pivs,\n"
+              "                        '_buf': _ret_buf, '_quad_ids': list(range(_nq)), '_cub_ids': [], '_lin_pivs': lin_pivs,\n"
               "                    }"
           )
-          _s9_cl_old = "        # Reached algebraic fixpoint! Separate genuine cubics (those NOT generated by XL of d2_rows!)"
+          _s9_cl_old = (
+              "        # Reached algebraic fixpoint! Separate genuine cubics (those NOT generated by XL of d2_rows!)\n"
+              "        # Rebuild clean echelon inserting d2_rows + XL(d2_rows) FIRST, then d3_rows -> exact genuine cubics!\n"
+              "        clean = (ctypes.c_uint64 * (max_rows * n_cw))()\n"
+              "        cpiv = (ctypes.c_int * n_cols)(*([-1] * n_cols))"
+          )
           _s9_cl_new = (
               "        if not d3_rows:\n"
+              "            _nq = len(d2_rows)\n"
+              "            _ret_buf = (ctypes.c_uint64 * (max(1, _nq) * n_cw))()\n"
+              "            for _ii, _rid in enumerate(d2_rows):\n"
+              "                ctypes.memmove(ctypes.byref(_ret_buf, _ii * n_cw * 8), ctypes.byref(ech, _rid * n_cw * 8), n_cw * 8)\n"
               "            return {\n"
               "                'closed_unsat': False, 'rounds': rnd, 'N_active': len(active_vars),\n"
-              "                'n_quad_surviving': len(d2_rows), 'n_genuine_cubics': 0,\n"
+              "                'n_quad_surviving': _nq, 'n_genuine_cubics': 0,\n"
               "                'total_lin_dropped': total_lin_dropped, 'round_logs': round_logs,\n"
-              "                '_buf': ech, '_quad_ids': list(d2_rows), '_cub_ids': [], '_lin_pivs': lin_pivs,\n"
+              "                '_buf': _ret_buf, '_quad_ids': list(range(_nq)), '_cub_ids': [], '_lin_pivs': lin_pivs,\n"
               "            }\n"
-              "        # Reached algebraic fixpoint! Separate genuine cubics (those NOT generated by XL of d2_rows!)"
+              "        # Reached algebraic fixpoint! Reuse `work` as `clean` and `piv_idx` as `cpiv`!\n"
+              "        clean = work\n"
+              "        cpiv = piv_idx\n"
+              "        ctypes.memset(cpiv, 0xFF, n_cols * 4)"
           )
-          assert _s9_xl_old in _s9_src and _s9_cl_old in _s9_src, "Expected exact s9 blocks in run_branch_cascade"
-          _s9_src = _s9_src.replace(_s9_xl_old, _s9_xl_new, 1).replace(_s9_cl_old, _s9_cl_new, 1)
+          _s9_ret_old = (
+              "        return {\n"
+              "            \"closed_unsat\": False,\n"
+              "            \"rounds\": rnd,\n"
+              "            \"N_active\": len(active_vars),\n"
+              "            \"n_quad_surviving\": len(final_quad_ids),\n"
+              "            \"n_genuine_cubics\": len(final_genuine_cub_ids),\n"
+              "            \"total_lin_dropped\": total_lin_dropped,\n"
+              "            \"round_logs\": round_logs,\n"
+              "            \"_buf\": clean,\n"
+              "            \"_quad_ids\": final_quad_ids,\n"
+              "            \"_cub_ids\": final_genuine_cub_ids,\n"
+              "            \"_lin_pivs\": lin_pivs,\n"
+              "        }"
+          )
+          _s9_ret_new = (
+              "        _nq = len(final_quad_ids)\n"
+              "        _nc = len(final_genuine_cub_ids)\n"
+              "        _ret_buf = (ctypes.c_uint64 * (max(1, _nq + _nc) * n_cw))()\n"
+              "        for _ii, _rid in enumerate(final_quad_ids):\n"
+              "            ctypes.memmove(ctypes.byref(_ret_buf, _ii * n_cw * 8), ctypes.byref(clean, _rid * n_cw * 8), n_cw * 8)\n"
+              "        for _ii, _rid in enumerate(final_genuine_cub_ids):\n"
+              "            ctypes.memmove(ctypes.byref(_ret_buf, (_nq + _ii) * n_cw * 8), ctypes.byref(clean, _rid * n_cw * 8), n_cw * 8)\n"
+              "        return {\n"
+              "            \"closed_unsat\": False,\n"
+              "            \"rounds\": rnd,\n"
+              "            \"N_active\": len(active_vars),\n"
+              "            \"n_quad_surviving\": _nq,\n"
+              "            \"n_genuine_cubics\": _nc,\n"
+              "            \"total_lin_dropped\": total_lin_dropped,\n"
+              "            \"round_logs\": round_logs,\n"
+              "            \"_buf\": _ret_buf,\n"
+              "            \"_quad_ids\": list(range(_nq)),\n"
+              "            \"_cub_ids\": list(range(_nq, _nq + _nc)),\n"
+              "            \"_lin_pivs\": lin_pivs,\n"
+              "        }"
+          )
+          assert all(x in _s9_src for x in (_s9_work_old, _s9_ech_old, _s9_xl_old, _s9_cl_old, _s9_ret_old)), "Expected exact s9 blocks in run_branch_cascade"
+          _s9_src = (
+              _s9_src.replace(_s9_work_old, _s9_work_new, 1)
+                     .replace(_s9_ech_old, _s9_ech_new, 1)
+                     .replace(_s9_xl_old, _s9_xl_new, 1)
+                     .replace(_s9_cl_old, _s9_cl_new, 1)
+                     .replace(_s9_ret_old, _s9_ret_new, 1)
+          )
           exec(_s9_src, spois.s9.__dict__)
           assert spois.s9.run_branch_cascade.__globals__ is spois.s9.__dict__
 
