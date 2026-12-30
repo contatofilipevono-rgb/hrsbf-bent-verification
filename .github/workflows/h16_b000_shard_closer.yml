@@ -1381,6 +1381,14 @@ jobs:
                                    child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
                   if depth >= 0 and depth + 2 < max_depth and not sr["closed_unsat"]:
                       sig_pre = ssig.state_sig(sr)
+                      # Run 1-shot C++ XL3-QUAD BEFORE TOWER-AFFHULL-SPLIT on c=0 nodes (fixes 410/429 hijacked nodes in Wave 16!)
+                      if sig_pre["cubs"] == 0 and sig_pre["quads"] > 0 and sig_pre["dim"] <= 76 and time.perf_counter() < deadline:
+                          _xl3_pre = g67.xl3_quad_close_node(tag, sr, env["tbl"])
+                          if _xl3_pre is not None:
+                              print(f"  [{tag} D{depth} XL3-QUAD-PRE] dim={sig_pre['dim']}, q={sig_pre['quads']}, c=0, unsat={_xl3_pre['unsat']}, "
+                                    f"passes={_xl3_pre.get('passes', 1)}, rk={_xl3_pre['rank']}/{_xl3_pre['n_cols']}, rows={_xl3_pre['rows_used']} in {_xl3_pre['time_s']}s", flush=True)
+                              if _xl3_pre["unsat"]:
+                                  return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_PRE_DIRECT", "xl3_s": _xl3_pre["time_s"]}
                       if depth >= 1 and sig_pre["quads"] >= 20 and time.perf_counter() < deadline:
                           try:
                               res_ah = _tower_affhull_split(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
