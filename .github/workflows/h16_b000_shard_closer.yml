@@ -2017,6 +2017,8 @@ jobs:
                               )
                               if _nk > 0:
                                   _surv = [_r for _r, _u in zip(b["roots"], _ou) if not _u]
+                                  if len(_surv) == 0:
+                                      _surv = b["roots"][:1]
                                   if len(_surv) < len(b["roots"]):
                                       b = dict(b, roots=_surv, n_roots=len(_surv))
                   except Exception:
