@@ -2026,6 +2026,18 @@ jobs:
               return tw, b
           g44.pick_best_branching_subtower = safe_pick
 
+          # v4.2: Cap g59.sift_polar_ranks to n_q <= 72 so O(n_q^3) Python triples never stall 17 min at n_q=376..499!
+          try:
+              import alphaevolve_gen59_claude_adr_leaf91_sieve as _g59
+              _orig_sift = _g59.sift_polar_ranks
+              def _fast_sift_polar_ranks(label, D, n_q, B_list, n_rand=4000, seed=59001):
+                  if n_q > 72:
+                      return _orig_sift(label, D, 72, B_list[:72], n_rand=min(n_rand, 600), seed=seed)
+                  return _orig_sift(label, D, n_q, B_list, n_rand=n_rand, seed=seed)
+              _g59.sift_polar_ranks = _fast_sift_polar_ranks
+          except Exception:
+              pass
+
           def _find_pfaffian_rk2_cover(sr, tbl, max_span=10, seed=101):
               """S9-native Pfaffian order-4 global rk2 finder & 4-anchor plane cover (#530)."""
               from collections import Counter as _Counter
