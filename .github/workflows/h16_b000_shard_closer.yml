@@ -71,7 +71,7 @@ jobs:
   solve_shard:
     needs: prep
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -333,7 +333,7 @@ jobs:
                   return None
               best = None
               best_key = None
-              for X in cands[:8]:
+              for X in cands[:(8 if D >= 78 else 2)]:
                   m111 = sum(1 << active[i] for i in range(D) if (X >> i) & 1)
                   ch_list = [None, None]
                   both_good = True
@@ -1111,7 +1111,7 @@ jobs:
           assert _rcf_old in _rcf_src, "Expected exact shard block in g67.recurse_close_fast"
           _rcf_src = _rcf_src.replace(_rcf_old, _rcf_new, 1)
           assert "if D_free <= 63 and bt[\"n_roots\"] >= 4" in _rcf_src, "Expected D_free <= 63 gate in g67.recurse_close_fast"
-          _rcf_src = _rcf_src.replace("if D_free <= 63 and bt[\"n_roots\"] >= 4", "if D_free <= 76 and bt[\"n_roots\"] >= 4", 1)
+          _rcf_src = _rcf_src.replace("if D_free <= 63 and bt[\"n_roots\"] >= 4", "if D_free <= 60 and bt[\"n_roots\"] >= 4", 1)
           exec(_rcf_src, g67.__dict__)
           assert g67.recurse_close_fast.__globals__ is g67.__dict__
 
@@ -2046,8 +2046,8 @@ jobs:
               import alphaevolve_gen59_claude_adr_leaf91_sieve as _g59
               _orig_sift = _g59.sift_polar_ranks
               def _fast_sift_polar_ranks(label, D, n_q, B_list, n_rand=4000, seed=59001):
-                  if n_q > 72:
-                      return _orig_sift(label, D, 72, B_list[:72], n_rand=min(n_rand, 600), seed=seed)
+                  if n_q > 48:
+                      return _orig_sift(label, D, 48, B_list[:48], n_rand=min(n_rand, 400), seed=seed)
                   return _orig_sift(label, D, n_q, B_list, n_rand=n_rand, seed=seed)
               _g59.sift_polar_ranks = _fast_sift_polar_ranks
           except Exception:
@@ -2263,7 +2263,8 @@ jobs:
                   if depth >= 0 and depth + 2 < max_depth and not sr["closed_unsat"]:
                       sig_pre = ssig.state_sig(sr)
                       # Run 1-shot C++ XL3-QUAD BEFORE TOWER-AFFHULL-SPLIT on c=0 nodes (fixes 410/429 hijacked nodes in Wave 16!)
-                      if sig_pre["cubs"] == 0 and sig_pre["quads"] > 0 and sig_pre["dim"] <= 76 and time.perf_counter() < deadline:
+                      _d_p = sig_pre["dim"]; _nc3_p = 1 + _d_p + _d_p*(_d_p-1)//2 + _d_p*(_d_p-1)*(_d_p-2)//6
+                      if ((sig_pre["cubs"] == 0 and sig_pre["quads"] > 0 and _d_p <= 76) or (sig_pre["cubs"] > 0 and _d_p <= 54 and sig_pre["quads"] * _d_p >= int(0.45 * _nc3_p))) and time.perf_counter() < deadline:
                           _xl3_pre = g67.xl3_quad_close_node(tag, sr, env["tbl"])
                           if _xl3_pre is not None:
                               print(f"  [{tag} D{depth} XL3-QUAD-PRE] dim={sig_pre['dim']}, q={sig_pre['quads']}, c=0, unsat={_xl3_pre['unsat']}, "
