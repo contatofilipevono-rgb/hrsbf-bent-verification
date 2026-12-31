@@ -1,6 +1,9 @@
 name: H16 K=1 v4.4 Bulletproof Auto-Dispatcher & Hard-Core Tracker (24/7)
 
 on:
+  workflow_run:
+    workflows: ["H16 B0_00 C5-Free Sharded Closer (K=0 & K=1, Gen101=0, Exact Roots)"]
+    types: [completed]
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
