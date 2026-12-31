@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "description": "Verified immutable manifest for H(16,4) B0_00 K=1 closure on v4.4+ with exact 2x sigma_9 + Z_0x33_b4 symmetry cut",
+  "workflow_file": "h16_b000_shard_closer.yml",
+  "soundness_contract": {
+    "cut_mask_hex": "4022290055e4975c114151c0550",
+    "cut_rhs": 0,
+    "extra_lin_eqs": [],
+    "use_poisson": 0,
+    "gen101_filter": 0,
+    "c5_free": true,
+    "pass1_num_shards": 160,
+    "pass1_local_workers": 3,
+    "total_fine": 480,
+    "pass1_batch_size": 20,
+    "pass1_budget_min": 90,
+    "pass2_num_shards": 480,
+    "pass2_local_workers": 1,
+    "pass2_batch_size": 20,
+    "pass2_budget_min": 280,
+    "max_infra_retries": 2,
+    "poisson_noop_whitelisted_runs": [
+      52979042378,
+      52986147808,
+      53007669600,
+      53013943188
+    ]
+  },
+  "reps": [
+    {"e": 41, "sector": "k1_a", "tipo": "A", "prior_tier": "HARD",   "priority": 1},
+    {"e": 61, "sector": "k1_b", "tipo": "B", "prior_tier": "HARD",   "priority": 2},
+    {"e": 9,  "sector": "k1_a", "tipo": "A", "prior_tier": "HARD",   "priority": 3},
+    {"e": 35, "sector": "k1_b", "tipo": "B", "prior_tier": "HARD",   "priority": 4},
+    {"e": 63, "sector": "k1_b", "tipo": "B", "prior_tier": "HARD",   "priority": 5},
+    {"e": 33, "sector": "k1_a", "tipo": "A", "prior_tier": "MEDIUM", "priority": 6},
+    {"e": 21, "sector": "k1_b", "tipo": "B", "prior_tier": "MEDIUM", "priority": 7},
+    {"e": 1,  "sector": "k1_a", "tipo": "A", "prior_tier": "FAST",   "priority": 8},
+    {"e": 11, "sector": "k1_a", "tipo": "A", "prior_tier": "FAST",   "priority": 9},
+    {"e": 23, "sector": "k1_a", "tipo": "A", "prior_tier": "FAST",   "priority": 10},
+    {"e": 43, "sector": "k1_a", "tipo": "A", "prior_tier": "FAST",   "priority": 11},
+    {"e": 55, "sector": "k1_a", "tipo": "A", "prior_tier": "FAST",   "priority": 12},
+    {"e": 3,  "sector": "k1_b", "tipo": "B", "prior_tier": "FAST",   "priority": 13},
+    {"e": 29, "sector": "k1_b", "tipo": "B", "prior_tier": "FAST",   "priority": 14},
+    {"e": 31, "sector": "k1_b", "tipo": "B", "prior_tier": "FAST",   "priority": 15},
+    {"e": 53, "sector": "k1_b", "tipo": "B", "prior_tier": "FAST",   "priority": 16}
+  ]
+}

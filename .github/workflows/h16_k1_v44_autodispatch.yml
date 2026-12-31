@@ -1,0 +1,62 @@
+name: H16 K=1 v4.4 Bulletproof Auto-Dispatcher & Hard-Core Tracker (24/7)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Action mode: tick (harvest+dispatch), audit_only (harvest only), pause, resume"
+        required: true
+        default: "tick"
+        type: choice
+        options:
+          - tick
+          - audit_only
+          - pause
+          - resume
+      reason:
+        description: "Optional pause reason"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: h16-k1-v44-autodispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Run self-test guard before any tick
+        run: python3 h16_k1_dispatcher/dispatcher.py --mode self_test
+
+      - name: Harvest completed waves, profile hard cores, and dispatch next verified wave
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_PAT }}
+          REPO: ${{ github.repository }}
+          IN_MODE: ${{ inputs.mode || 'tick' }}
+          IN_REASON: ${{ inputs.reason || '' }}
+        run: |
+          python3 h16_k1_dispatcher/dispatcher.py --repo "$REPO" --mode "$IN_MODE" --reason "$IN_REASON"
+
+      - name: Commit updated ledger and hard-core report if changed
+        run: |
+          git config user.name "h16-k1-autodispatch[bot]"
+          git config user.email "h16-k1-autodispatch@users.noreply.github.com"
+          git add h16_k1_dispatcher/ledger.json h16_k1_dispatcher/HARD_CORES.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(h16-k1): update closure ledger and hard-core report [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo "No ledger changes to commit."
+          fi

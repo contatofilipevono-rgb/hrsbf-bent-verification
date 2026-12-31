@@ -42,8 +42,12 @@ on:
         description: "How many coarse shards to run in this batch (0 = all num_shards)"
         required: false
         default: "0"
+      shard_list:
+        description: "Optional JSON list of explicit shard indices (0..num_shards-1, max 20) overriding offset/count"
+        required: false
+        default: ""
       budget_min:
-        description: "Solver deadline in minutes (max 52)"
+        description: "Solver deadline in minutes (Pass 1: 90, Pass 2 hard-core: up to 280)"
         required: true
         default: "50"
 
@@ -54,15 +58,29 @@ jobs:
       shards: ${{ steps.mk.outputs.shards }}
     steps:
       - id: mk
+        env:
+          IN_NSHARDS: ${{ inputs.num_shards }}
+          IN_OFF: ${{ inputs.shard_offset }}
+          IN_CNT: ${{ inputs.shard_count }}
+          IN_LIST: ${{ inputs.shard_list }}
         run: |
           python3 - <<'PY'
           import json, os
-          n = int("${{ inputs.num_shards }}")
-          off = int("${{ inputs.shard_offset }}")
-          cnt = int("${{ inputs.shard_count }}")
-          if cnt <= 0:
-              cnt = n - off
-          arr = list(range(off, min(n, off + cnt)))
+          n = int(os.environ["IN_NSHARDS"])
+          raw_list = os.environ.get("IN_LIST", "").strip()
+          if raw_list:
+              arr = json.loads(raw_list)
+              if not isinstance(arr, list) or not arr or len(arr) > 20:
+                  raise ValueError(f"shard_list must be a non-empty list of <= 20 ints, got {arr!r}")
+              arr = [int(x) for x in arr]
+              if len(set(arr)) != len(arr) or any(x < 0 or x >= n for x in arr):
+                  raise ValueError(f"Invalid shard_list indices for num_shards={n}: {arr!r}")
+          else:
+              off = int(os.environ["IN_OFF"])
+              cnt = int(os.environ["IN_CNT"])
+              if cnt <= 0:
+                  cnt = n - off
+              arr = list(range(off, min(n, off + cnt)))
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write(f"shards={json.dumps(arr)}\n")
           print("Prepared coarse shards:", arr, "of", n)
@@ -71,7 +89,7 @@ jobs:
   solve_shard:
     needs: prep
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 330
     strategy:
       fail-fast: false
       matrix:
@@ -2258,7 +2276,7 @@ jobs:
 
           orig_recurse = g67.recurse_close_fast
           def install_enhanced_recurse(lib_d1, use_pois):
-              def enhanced_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers=1, deadline=1e18, depth=0, max_depth=24,
+              def enhanced_recurse(tag, sr, env, libs, lib_fast, cpp_bin, workers=1, deadline=1e18, depth=0, max_depth=40,
                                    child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
                   if depth >= 0 and depth + 2 < max_depth and not sr["closed_unsat"]:
                       sig_pre = ssig.state_sig(sr)
@@ -2478,7 +2496,7 @@ jobs:
               else:
                   res = g67.recurse_close_fast(
                       f"{sector}_e{e}_c{rhs}_f{fine_idx}", sr, env, libs, lib_fast, Path(cpp_bin_str),
-                      workers=1, deadline=deadline, depth=0, max_depth=24,
+                      workers=1, deadline=deadline, depth=0, max_depth=40,
                       child_shard=fine_idx, num_child_shards=total_fine,
                       ckpt_path=f"/tmp/ckpt_ga_f{fine_idx}.json"
                   )
