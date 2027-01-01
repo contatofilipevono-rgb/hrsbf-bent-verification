@@ -1,17 +1,17 @@
 # H(16,4) B0_00 K=1 — Live Closure Ledger & Hard-Core Profiler
 
-- **Updated (UTC):** `2027-01-01T02:31:33Z`
+- **Updated (UTC):** `2027-01-01T03:24:29Z`
 - **Dispatcher Status:** `ACTIVE (24/7)`
 - **Soundness Contract:** `cut_mask_hex=4022290055e4975c114151c0550`, `cut_rhs=0`, `extra_lin_eqs=[]`, `use_poisson=0`, `gen101_filter=0`, `total_fine=480`
-- **Global Progress:** **`393 / 7680` fine shards CLOSED (`5.12%`)** | **`0 / 16` reps 100% closed**
-- **Open Breakdown:** Pending=`7260` | Pass-2 Hard Cores=`23` | Early-Stop=`4` | Super-Hard=`0` | Errors/Alerts=`0`
+- **Global Progress:** **`453 / 7680` fine shards CLOSED (`5.90%`)** | **`0 / 16` reps 100% closed**
+- **Open Breakdown:** Pending=`7200` | Pass-2 Hard Cores=`23` | Early-Stop=`4` | Super-Hard=`0` | Errors/Alerts=`0`
 - **In-Flight Runs:** `1`
 
 ## Per-Representative Progress & Difficulty
 
 | Rep | Tipo | Closed / 480 | Pending | Hard (P2) | Early Stop | Super-Hard | Errors | Med / Max wall | Tier |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| `e=41` | A (`k1_a`) | **393/480** (81.9%) | 60 | 23 | 4 | 0 | 0 | 1252s / 5806s | **MEDIUM** |
+| `e=41` | A (`k1_a`) | **453/480** (94.4%) | 0 | 23 | 4 | 0 | 0 | 1230s / 5806s | **MEDIUM** |
 | `e=61` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=9` | A (`k1_a`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=35` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
