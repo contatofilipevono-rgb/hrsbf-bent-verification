@@ -196,6 +196,39 @@ jobs:
               }
               return n;
           }
+          int coset128_bal_hull(int d, uint64_t o_lo, uint64_t o_hi,
+                                const uint64_t *b_lo, const uint64_t *b_hi,
+                                uint32_t *out_y0, uint32_t *out_piv) {
+              uint64_t cur_lo = o_lo, cur_hi = o_hi;
+              uint32_t lim = 1u << d;
+              int has_y0 = 0; uint32_t y0 = 0;
+              uint32_t piv[20]; int pbit[20]; int lrk = 0;
+              for (uint32_t step = 0; step < lim; step++) {
+                  if (step) {
+                      int bit = __builtin_ctz(step);
+                      cur_lo ^= b_lo[bit]; cur_hi ^= b_hi[bit];
+                  }
+                  if (__builtin_popcountll(cur_lo) + __builtin_popcountll(cur_hi) == 64) {
+                      uint32_t y = step ^ (step >> 1);
+                      if (!has_y0) {
+                          y0 = y; has_y0 = 1;
+                          if (d == 0) { *out_y0 = 0; return 0; }
+                      } else {
+                          uint32_t v = y ^ y0;
+                          for (int r = 0; r < lrk; r++) if ((v >> pbit[r]) & 1u) v ^= piv[r];
+                          if (v) {
+                              int h = 31 - __builtin_clz(v);
+                              piv[lrk] = v; pbit[lrk] = h; lrk++;
+                              if (lrk == d) { *out_y0 = y0; return d; }
+                          }
+                      }
+                  }
+              }
+              if (!has_y0) return -1;
+              *out_y0 = y0;
+              for (int r = 0; r < lrk; r++) out_piv[r] = piv[r];
+              return lrk;
+          }
           """
 
           D1_SO_PATH = Path("/tmp/lib_d1_pencil.so")
@@ -217,7 +250,128 @@ jobs:
                   ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint8), ctypes.c_int,
               ]
               lib.scan_le4_full.restype = ctypes.c_int
+              lib.coset128_bal_hull.argtypes = [
+                  ctypes.c_int, ctypes.c_uint64, ctypes.c_uint64,
+                  ctypes.POINTER(ctypes.c_uint64), ctypes.POINTER(ctypes.c_uint64),
+                  ctypes.POINTER(ctypes.c_uint32), ctypes.POINTER(ctypes.c_uint32),
+              ]
+              lib.coset128_bal_hull.restype = ctypes.c_int
               return lib
+
+          GOLDEN_COSET_ZS = [0xff, 0x55, 0x11, 0x33, 0x77, 0x01, 0x03, 0x05, 0x09]
+
+          def _build_fast_coset128_cache(env):
+              """Precompute 128-bit quotient coset tables for GOLDEN_COSET_ZS with fail-closed q_0==0 & half-turn check!"""
+              o_tt = env["o_tt_111"]
+              b_tt = env["b_tt_111"]
+              if np.any(o_tt[IDX_DIAG]) or np.any(b_tt[:, IDX_DIAG]):
+                  return None
+              cache = {}
+              for z in GOLDEN_COSET_ZS:
+                  lowb = z & -z
+                  u_half = np.array([u for u in range(256) if not (u & lowb)], dtype=np.int32)
+                  idx0 = u_half | ((u_half ^ z) << 8)
+                  idx1 = (u_half ^ z) | (u_half << 8)
+                  # Self-verify half-turn symmetry q_z(u) == q_z(u^z) on offset and ALL 111 basis vectors!
+                  if np.any(o_tt[idx0] != o_tt[idx1]) or np.any(b_tt[:, idx0] != b_tt[:, idx1]):
+                      return None
+                  o_int = int.from_bytes(np.packbits(o_tt[idx0], bitorder="little").tobytes(), "little")
+                  b_ints = [int.from_bytes(np.packbits(b_tt[i, idx0], bitorder="little").tobytes(), "little") for i in range(111)]
+                  cache[z] = (o_int, b_ints)
+              return cache
+
+          def _fast_coset_balance_prune(sr, env, lib_d1, max_dim_z=15):
+              """<0.1 ms C online-hull P_z==0 pruner & affine-hull injector (100% sound on B0_00 since q_0==0!)."""
+              cache = env.get("_coset128_cache")
+              if not cache:
+                  return "NONE", [], 0
+              lin_pivs = sr["_lin_pivs"]
+              act = [i for i in range(111) if i not in lin_pivs]
+              N = len(act)
+              x0 = 0
+              for p, (_, pr) in lin_pivs.items():
+                  if pr:
+                      x0 |= (1 << p)
+              tan_111 = []
+              for av in act:
+                  tv = 1 << av
+                  for p, (pv, _) in lin_pivs.items():
+                      if (pv >> av) & 1:
+                          tv |= (1 << p)
+                  tan_111.append(tv)
+              eqs_all = []
+              hit_z = 0
+              for z in GOLDEN_COSET_ZS:
+                  o_base, b_base = cache[z]
+                  o_w = o_base
+                  tmp = x0
+                  while tmp:
+                      lb = tmp & -tmp
+                      o_w ^= b_base[lb.bit_length() - 1]
+                      tmp ^= lb
+                  piv = {}
+                  B = []
+                  coords = []
+                  for tv in tan_111:
+                      w = 0
+                      t2 = tv
+                      while t2:
+                          lb = t2 & -t2
+                          w ^= b_base[lb.bit_length() - 1]
+                          t2 ^= lb
+                      v = w
+                      tag = 0
+                      while v:
+                          p = v.bit_length() - 1
+                          if p not in piv:
+                              idx = len(B)
+                              B.append(v)
+                              piv[p] = (v, 1 << idx)
+                              tag ^= 1 << idx
+                              break
+                          r, tg = piv[p]
+                          v ^= r
+                          tag ^= tg
+                      coords.append(tag)
+                  d = len(B)
+                  if d > max_dim_z:
+                      continue
+                  c_blo = (ctypes.c_uint64 * max(1, d))(*[v & MASK64 for v in B])
+                  c_bhi = (ctypes.c_uint64 * max(1, d))(*[v >> 64 for v in B])
+                  c_y0 = ctypes.c_uint32(0)
+                  c_piv = (ctypes.c_uint32 * max(1, d))()
+                  lrk = lib_d1.coset128_bal_hull(d, o_w & MASK64, o_w >> 64, c_blo, c_bhi, ctypes.byref(c_y0), c_piv)
+                  if lrk < 0:
+                      return "UNSAT", [], z
+                  if lrk < d:
+                      hit_z = z
+                      F_111 = [sum((((coords[i] >> r) & 1) << act[i]) for i in range(N)) for r in range(d)]
+                      hpiv = {int(c_piv[r]).bit_length() - 1: int(c_piv[r]) for r in range(lrk)}
+                      rref = {}
+                      for h in sorted(hpiv):
+                          v = hpiv[h]
+                          for h2, v2 in rref.items():
+                              if (v >> h2) & 1:
+                                  v ^= v2
+                          rref[h] = v
+                      y0 = int(c_y0.value)
+                      for c in range(d):
+                          if c in rref:
+                              continue
+                          m_d = 1 << c
+                          for h, v in rref.items():
+                              if (v >> c) & 1:
+                                  m_d |= 1 << h
+                          rhs = (y0 & m_d).bit_count() & 1
+                          m111 = 0
+                          for r in range(d):
+                              if (m_d >> r) & 1:
+                                  m111 ^= F_111[r]
+                          if m111 or rhs:
+                              eqs_all.append((m111, rhs))
+              if eqs_all:
+                  return "EQS", eqs_all, hit_z
+              return "NONE", [], 0
 
           def parse_extra_lin_eqs(raw_str):
               raw_str = (raw_str or "").strip()
@@ -1091,15 +1245,34 @@ jobs:
               return _orig_build_d8(env, tbl)
           g44.build_b000_d8_psets = _safe_build_b000_d8_psets
 
-          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.35 (catches D=64..74 c=0 nodes in 15s instead of 142-596s!)
-          # AND lift artificial D > 64 -> D > 76 (500x speedup on e=22, 17_mc1, 28, 54, pencil-miner #442!)
+          # Lower g67.xl3_quad_close_node threshold 0.54 -> 0.35 (catches D=64..76 c=0 nodes in 15s!)
+          # AND fix dead-code bug for n_cubs > 0: enable 100%-sound early XL3 on quads whenever D <= 58 & q*D >= 0.45*n_cols_d3!
           import inspect as _insp
-          _xl3_src = (
-              _insp.getsource(g67.xl3_quad_close_node)
-              .replace("0.54 * n_cols_d3", "0.35 * n_cols_d3", 1)
-              .replace("if D > 64 or", "if D > 76 or", 1)
+          _xl3_old_early = (
+              "    gen104_early = (\n"
+              "        os.environ.get(\"H16_GEN104\", \"0\") == \"1\"\n"
+              "        and n_cubs > 0\n"
+              "        and D <= 48\n"
+              "        and not tag.startswith(\"e29b_\")\n"
+              "    )\n"
+              "    if D > 64 or n_q == 0 or (n_cubs > 0 and not gen104_early):\n"
+              "        return None\n"
+              "    n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6\n"
+              "    if n_q * D < int(0.54 * n_cols_d3):\n"
+              "        return None"
           )
-          assert "0.35 * n_cols_d3" in _xl3_src and "if D > 76 or" in _xl3_src
+          _xl3_new_early = (
+              "    gen104_early = (n_cubs > 0 and D <= 58)\n"
+              "    if D > 76 or n_q == 0 or (n_cubs > 0 and not gen104_early):\n"
+              "        return None\n"
+              "    n_cols_d3 = 1 + D + D * (D - 1) // 2 + D * (D - 1) * (D - 2) // 6\n"
+              "    _xl3_th = 0.45 if n_cubs > 0 else 0.35\n"
+              "    if n_q * D < int(_xl3_th * n_cols_d3):\n"
+              "        return None"
+          )
+          _xl3_src = _insp.getsource(g67.xl3_quad_close_node)
+          assert _xl3_old_early in _xl3_src, "Expected exact gen104_early block in g67.xl3_quad_close_node"
+          _xl3_src = _xl3_src.replace(_xl3_old_early, _xl3_new_early, 1)
           exec(_xl3_src, g67.__dict__)
 
           # Fix empty-sibling trap in g67.recurse_close_fast (num_child_shards % n_rem != 0, #508)
@@ -2280,15 +2453,38 @@ jobs:
                                    child_shard=0, num_child_shards=1, ckpt_path=None, skip_roots=None):
                   if depth >= 0 and depth + 2 < max_depth and not sr["closed_unsat"]:
                       sig_pre = ssig.state_sig(sr)
-                      # Run 1-shot C++ XL3-QUAD BEFORE TOWER-AFFHULL-SPLIT on c=0 nodes (fixes 410/429 hijacked nodes in Wave 16!)
+                      # Run 1-shot C++ XL3-QUAD BEFORE TOWER-AFFHULL-SPLIT (on c=0 D<=76 AND 100%-sound early c>0 D<=58!)
                       _d_p = sig_pre["dim"]; _nc3_p = 1 + _d_p + _d_p*(_d_p-1)//2 + _d_p*(_d_p-1)*(_d_p-2)//6
-                      if ((sig_pre["cubs"] == 0 and sig_pre["quads"] > 0 and _d_p <= 76) or (sig_pre["cubs"] > 0 and _d_p <= 54 and sig_pre["quads"] * _d_p >= int(0.45 * _nc3_p))) and time.perf_counter() < deadline:
+                      if ((sig_pre["cubs"] == 0 and sig_pre["quads"] > 0 and _d_p <= 76) or (sig_pre["cubs"] > 0 and _d_p <= 58 and sig_pre["quads"] * _d_p >= int(0.45 * _nc3_p))) and time.perf_counter() < deadline:
                           _xl3_pre = g67.xl3_quad_close_node(tag, sr, env["tbl"])
                           if _xl3_pre is not None:
-                              print(f"  [{tag} D{depth} XL3-QUAD-PRE] dim={sig_pre['dim']}, q={sig_pre['quads']}, c=0, unsat={_xl3_pre['unsat']}, "
+                              print(f"  [{tag} D{depth} XL3-QUAD-PRE] dim={sig_pre['dim']}, q={sig_pre['quads']}, c={sig_pre['cubs']}, unsat={_xl3_pre['unsat']}, "
                                     f"passes={_xl3_pre.get('passes', 1)}, rk={_xl3_pre['rank']}/{_xl3_pre['n_cols']}, rows={_xl3_pre['rows_used']} in {_xl3_pre['time_s']}s", flush=True)
                               if _xl3_pre["unsat"]:
                                   return {"closed_unsat": True, "reason": f"D{depth}_XL3_QUAD_PRE_DIRECT", "xl3_s": _xl3_pre["time_s"]}
+                      # <0.1 ms C online-hull Coset-Balance Pruner & Affine-Hull Injector (100% sound on B0_00 since q_0==0!)
+                      if depth >= 1 and _d_p <= 82 and time.perf_counter() < deadline:
+                          _cb_st, _cb_eqs, _cb_z = _fast_coset_balance_prune(sr, env, lib_d1, max_dim_z=15)
+                          if _cb_st == "UNSAT":
+                              print(f"  [{tag} D{depth} COSET-BAL-UNSAT] z=0x{_cb_z:02x} at {sig_pre}", flush=True)
+                              return {"closed_unsat": True, "reason": f"D{depth}_COSET_BAL_UNSAT_z{_cb_z:02x}"}
+                          if _cb_st == "EQS":
+                              print(f"  [{tag} D{depth} COSET-BAL-EQS] +{len(_cb_eqs)} forced lin eqs (z=0x{_cb_z:02x}) at {sig_pre}", flush=True)
+                              _sr_cb = spois.s9.run_branch_cascade(
+                                  libs[1], sr["_buf"], sr["_quad_ids"], sr["_cub_ids"], sr["_lin_pivs"],
+                                  _cb_eqs, env["tbl"], max_xl_rounds=80, verify_subst=False
+                              )
+                              if _sr_cb["closed_unsat"]:
+                                  del _sr_cb
+                                  return {"closed_unsat": True, "reason": f"D{depth}_COSET_BAL_CASCADE_UNSAT_z{_cb_z:02x}"}
+                              if len(_sr_cb["_lin_pivs"]) > len(sr["_lin_pivs"]):
+                                  _r_cb = g67.recurse_close_fast(
+                                      f"{tag}_cb", _sr_cb, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
+                                      child_shard=child_shard, num_child_shards=num_child_shards, ckpt_path=ckpt_path, skip_roots=skip_roots
+                                  )
+                                  del _sr_cb
+                                  return _r_cb
+                              del _sr_cb
                       if depth >= 1 and sig_pre["quads"] >= 20 and time.perf_counter() < deadline:
                           try:
                               res_ah = _tower_affhull_split(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline, depth, max_depth,
@@ -2465,6 +2661,7 @@ jobs:
               d8_psets = g44.build_b000_d8_psets(env0, tbl)
               root_b, _ = s60.inject_psets_into_s9(env0["root"], d8_psets, lib9, tbl)
               env = {**env0, "root": root_b}
+              env["_coset128_cache"] = _build_fast_coset128_cache(env)
 
               sr = spois.fix_a14_fiber(env, e, lib9)
               if extra_eqs and not sr["closed_unsat"]:

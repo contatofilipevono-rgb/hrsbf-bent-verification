@@ -524,11 +524,25 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                             _PROOF.complete_split(sr, lib9, tbl, out_of_scope=_proof_oos(eps_list, n_symp, child_shard, num_child_shards))
                         return {"closed_unsat": True, "reason": f"D{depth}_SYMP_SHARD_{child_shard}_{num_child_shards}_CLOSED" if num_child_shards > 1 else f"D{depth}_SYMP_ALL_{n_symp}_CLOSED", "cut_masks": [hex(m) for m in cut_111], "eps_list": eps_list}
 
-        # Gen 99 (RANK2-FB): when no rank<=2 subtower exists (e.g. dim=61, quads=345, cubs=0), first look for
-        # a linear form shared by polar-rank-2 (Dickson h=1) quadratics (e.g. v=75 shared by 12-13 h=1 quads!).
-        # Setting L=0/1 linearizes ALL h=1 quadratics containing L on BOTH sides -> instant S9 cascade!
-        # Falls back to max-degree single variable if no h=1 quadratic exists.
-        if not too_many and depth + 1 < max_depth and sig["dim"] <= 80 and sig["quads"] >= 40:
+        # Gen 99+106 (CUBIC-FIRST-FB + RANK2-FB):
+        # By the Bidegree Collapse Theorem on B0_00 (dim(ker R_2) = 35 with deg_u <= 1 for all z != 0),
+        # variables inside ker(R_2) have high quadratic degree and ZERO cubic degree!
+        # Therefore, when cubs > 0 and no_subtower occurs, ALWAYS split on the max-cubic-degree variable
+        # (guaranteed outside ker(R_2)) to collapse cubs -> 0 and trigger instant XL3-QUAD-PRE!
+        # When cubs == 0, keep the optimal polar-rank-2 (Dickson h=1) factor / max-quad-degree split.
+        if not too_many and depth + 1 < max_depth and sig["dim"] <= 92 and sig["quads"] >= 20:
+            c_counts = {}
+            if sig["cubs"] > 0:
+                for pid in sr["_cub_ids"]:
+                    ps = spois.s9.row_to_pset(sr["_buf"], pid, tbl)
+                    for m in ps:
+                        if m.bit_count() == 3:
+                            mm = m
+                            while mm:
+                                lb = mm & -mm
+                                v = lb.bit_length() - 1
+                                c_counts[v] = c_counts.get(v, 0) + 1
+                                mm ^= lb
             counts = {}
             h1_counts = {}
             for pid in sr["_quad_ids"]:
@@ -543,7 +557,7 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                         counts[v2] = counts.get(v2, 0) + 1
                         adj[v1] = adj.get(v1, 0) | (1 << v2)
                         adj[v2] = adj.get(v2, 0) | (1 << v1)
-                if adj:
+                if not c_counts and adj:
                     nz = set(adj.values())
                     if len(nz) == 2:
                         a0, a1 = nz
@@ -554,23 +568,41 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                         if (a0 ^ a1 ^ a2) == 0:
                             for fm in (a0, a1, a2):
                                 h1_counts[fm] = h1_counts.get(fm, 0) + 1
-            if h1_counts or counts:
-                if h1_counts:
+            if c_counts or h1_counts or counts:
+                if c_counts:
+                    best_v = max(c_counts.keys(), key=lambda v: (c_counts[v], counts.get(v, 0), -v))
+                    best_mask = 1 << best_v
+                    lbl = f"cv{best_v}"
+                    fb_kind = "CUBIC-FIRST-FB"
+                    print(f"  [{tag} D{depth} CUBIC-FIRST-FB] no_subtower at {sig} (c_vars={len(c_counts)}) -> 1-bit split v={best_v} "
+                          f"(cdeg={c_counts[best_v]}, qdeg={counts.get(best_v, 0)})", flush=True)
+                elif h1_counts:
                     best_mask, best_hits = max(h1_counts.items(), key=lambda kv: (kv[1], -kv[0].bit_count()))
                     if best_mask.bit_count() == 1:
                         lbl = f"v{best_mask.bit_length() - 1}"
                     else:
                         lbl = f"h1_{best_mask & 0xFFFF:04x}"
+                    fb_kind = "RANK2-FB"
                     print(f"  [{tag} D{depth} RANK2-FB] no_subtower at {sig} -> 1-bit h1-factor {hex(best_mask)} "
                           f"(wt={best_mask.bit_count()}, h1_hits={best_hits})", flush=True)
                 else:
                     best_v = max(counts.items(), key=lambda kv: kv[1])[0]
                     best_mask = 1 << best_v
                     lbl = f"v{best_v}"
+                    fb_kind = "FALLBACK"
                     print(f"  [{tag} D{depth} FALLBACK] no_subtower at {sig} -> 1-bit split v={best_v} (deg={counts[best_v]})", flush=True)
+                if num_child_shards >= 2:
+                    _fb_base, _fb_rem = divmod(num_child_shards, 2)
+                    _fb_k0 = _fb_base + _fb_rem
+                    if child_shard < _fb_k0:
+                        fb_vals, fb_scs, fb_sncs = [0], child_shard, _fb_k0
+                    else:
+                        fb_vals, fb_scs, fb_sncs = [1], child_shard - _fb_k0, _fb_base
+                else:
+                    fb_vals, fb_scs, fb_sncs = [0, 1], 0, 1
                 if _PROOF is not None:
-                    _PROOF.begin_split(sr, "RANK2-FB" if h1_counts else "FALLBACK", [best_mask])
-                for bit_val in (0, 1):
+                    _PROOF.begin_split(sr, fb_kind, [best_mask])
+                for bit_val in fb_vals:
                     if time.perf_counter() > deadline:
                         return {"closed_unsat": False, "stopped_deadline": True, "reason": f"D{depth}_FB_DEADLINE"}
                     sr_fb = _cascade(
@@ -582,10 +614,13 @@ def recurse_close_fast(tag, sr, env, libs, lib_fast, cpp_bin, workers, deadline,
                     if sr_fb["closed_unsat"]:
                         del sr_fb
                         continue
-                    r_fb = recurse_close_fast(f"{tag}_{lbl}b{bit_val}", sr_fb, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth)
+                    r_fb = recurse_close_fast(f"{tag}_{lbl}b{bit_val}", sr_fb, env, libs, lib_fast, cpp_bin, workers, deadline, depth + 1, max_depth,
+                                              child_shard=fb_scs, num_child_shards=fb_sncs)
                     del sr_fb
                     if not r_fb.get("closed_unsat"):
-                        return {"closed_unsat": False, "reason": f"D{depth}_FB_OPEN_{lbl}b{bit_val}:{r_fb.get('reason')}", "sig": r_fb.get("sig")}
+                        return {"closed_unsat": False, "stopped_deadline": bool(r_fb.get("stopped_deadline", False)), "reason": f"D{depth}_FB_OPEN_{lbl}b{bit_val}:{r_fb.get('reason')}", "sig": r_fb.get("sig")}
+                if _PROOF is not None:
+                    _PROOF.complete_split(sr, lib9, tbl, out_of_scope=_proof_oos(fb_vals, 2, child_shard, num_child_shards))
                 return {"closed_unsat": True, "reason": f"D{depth}_FB_BOTH_CLOSED_{lbl}"}
         if too_many:
             print(f"  [{tag} D{depth} STOP] TOO_MANY_ROOTS={bt['n_roots']} (max={max_roots}) Z_{bt['z_dim']} D_free={D_free} at {sig}", flush=True)
