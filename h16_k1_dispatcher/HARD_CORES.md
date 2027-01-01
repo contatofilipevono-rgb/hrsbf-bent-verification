@@ -1,10 +1,10 @@
 # H(16,4) B0_00 K=1 — Live Closure Ledger & Hard-Core Profiler
 
-- **Updated (UTC):** `2027-01-01T18:18:04Z`
+- **Updated (UTC):** `2027-01-01T19:51:08Z`
 - **Dispatcher Status:** `ACTIVE (24/7)`
 - **Soundness Contract:** `cut_mask_hex=4022290055e4975c114151c0550`, `cut_rhs=0`, `extra_lin_eqs=[]`, `use_poisson=0`, `gen101_filter=0`, `total_fine=480`
-- **Global Progress:** **`506 / 7680` fine shards CLOSED (`6.59%`)** | **`0 / 16` reps 100% closed**
-- **Open Breakdown:** Pending=`7020` | Pass-2 Hard Cores=`131` | Early-Stop=`0` | Super-Hard=`20` | Errors/Alerts=`3`
+- **Global Progress:** **`507 / 7680` fine shards CLOSED (`6.60%`)** | **`0 / 16` reps 100% closed**
+- **Open Breakdown:** Pending=`7020` | Pass-2 Hard Cores=`131` | Early-Stop=`0` | Super-Hard=`22` | Errors/Alerts=`0`
 - **In-Flight Runs:** `1`
 
 ## Per-Representative Progress & Difficulty
@@ -12,7 +12,7 @@
 | Rep | Tipo | Closed / 480 | Pending | Hard (P2) | Early Stop | Super-Hard | Errors | Med / Max wall | Tier |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | `e=41` | A (`k1_a`) | **460/480** (95.8%) | 0 | 0 | 0 | 20 | 0 | 1233s / 17049s | **SUPER_HARD** |
-| `e=61` | B (`k1_b`) | **46/480** (9.6%) | 300 | 131 | 0 | 0 | 3 | 5400s / 7320s | **HARD** |
+| `e=61` | B (`k1_b`) | **47/480** (9.8%) | 300 | 131 | 0 | 2 | 0 | 5400s / 7320s | **SUPER_HARD** |
 | `e=9` | A (`k1_a`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=35` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=63` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
@@ -34,16 +34,16 @@
 |---|---|---:|
 | `e=61` | `r48` | **24** |
 | `e=61` | `r10` | **23** |
+| `e=61` | `r17` | **20** |
 | `e=61` | `r38` | **20** |
-| `e=61` | `r17` | **19** |
 | `e=61` | `r37` | **17** |
 | `e=61` | `r50` | **14** |
 | `e=41` | `r4` | **13** |
+| `e=61` | `r39` | **8** |
 | `e=41` | `r5` | **7** |
-| `e=61` | `r39` | **7** |
 | `e=61` | `r47` | **7** |
 
-## Hard-Core Catalog (Top 50 of 151)
+## Hard-Core Catalog (Top 50 of 153)
 
 | Rep | Fine / 480 | Status | D0 Root | Wall (s) | Attempts | Last Run | Reason |
 |---|---:|---|---|---:|---:|---:|---|
@@ -67,6 +67,8 @@
 | `e=41` (`k1_a`) | `222` | `SUPER_HARD` | `r4` | 16793.5 | 2 | `53081876414` | `D0_CHILD_OPEN_r4` |
 | `e=41` (`k1_a`) | `345` | `SUPER_HARD` | `r5` | 16793.5 | 2 | `53111206590` | `D0_CHILD_OPEN_r5` |
 | `e=41` (`k1_a`) | `224` | `SUPER_HARD` | `r4` | 16790.3 | 2 | `53081876414` | `D0_CHILD_OPEN_r4` |
+| `e=61` (`k1_b`) | `57` | `SUPER_HARD` | `r17` | 5490.9 | 1 | `53179370106` | `D0_CHILD_OPEN_r17` |
+| `e=61` (`k1_b`) | `217` | `SUPER_HARD` | `r39` | 5409.7 | 1 | `53179370106` | `D0_CHILD_OPEN_r39` |
 | `e=61` (`k1_b`) | `40` | `OPEN_HARD` | `r17` | 7319.9 | 1 | `53164254875` | `D0_CHILD_OPEN_r17` |
 | `e=61` (`k1_b`) | `10` | `OPEN_HARD` | `r10` | 6317.1 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
 | `e=61` (`k1_b`) | `323` | `OPEN_HARD` | `r47` | 6127.6 | 1 | `53140999657` | `D0_CHILD_OPEN_r47` |
@@ -95,8 +97,6 @@
 | `e=61` (`k1_b`) | `179` | `OPEN_HARD` | `r37` | 5481.7 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
 | `e=61` (`k1_b`) | `359` | `OPEN_HARD` | `r48` | 5480.6 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
 | `e=61` (`k1_b`) | `364` | `OPEN_HARD` | `r50` | 5478.0 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
-| `e=61` (`k1_b`) | `177` | `OPEN_HARD` | `r37` | 5478.0 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
-| `e=61` (`k1_b`) | `331` | `OPEN_HARD` | `r48` | 5477.9 | 1 | `53140999657` | `D0_CHILD_OPEN_r48` |
 
 ## Recent Alerts (Last 15)
 

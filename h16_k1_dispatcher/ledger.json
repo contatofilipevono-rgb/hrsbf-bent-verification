@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at": "2026-12-31T19:22:31Z",
-  "updated_at": "2027-01-01T18:18:04Z",
+  "updated_at": "2027-01-01T19:51:08Z",
   "paused": false,
   "pause_reason": null,
   "alerts": [
@@ -33,19 +33,36 @@
   ],
   "in_flight": [
     {
-      "run_id": 53179370106,
-      "dispatched_at": "2027-01-01T18:18:11Z",
-      "priority_tier": "P0_ERROR_RETRY",
+      "run_id": 53190651891,
+      "dispatched_at": "2027-01-01T19:51:14Z",
+      "priority_tier": "P1_PASS1_SWEEP",
       "sector": "k1_b",
       "e": 61,
-      "pass_num": 2,
-      "num_shards": 480,
-      "local_workers": 1,
+      "pass_num": 1,
+      "num_shards": 160,
+      "local_workers": 3,
       "budget_min": 90,
       "shards": [
-        57,
-        217,
-        377
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
       ]
     }
   ],
@@ -792,6 +809,31 @@
       "sat_alerts": 0,
       "summary_sha256": "187ef7eead4905621582c1020e9c407c59137a82bb884d5893ab5032599864b8",
       "conclusion": "failure",
+      "poisson_verified_noop": false
+    },
+    "53179370106": {
+      "harvested_at": "2027-01-01T19:51:08Z",
+      "sector": "k1_b",
+      "e": 61,
+      "pass_num": 2,
+      "dispatched_shards": [
+        57,
+        217,
+        377
+      ],
+      "received_shards": [
+        57,
+        217,
+        377
+      ],
+      "missing_fines": [],
+      "closed_new": 1,
+      "hard_new": 0,
+      "early_stop_new": 0,
+      "super_hard_new": 2,
+      "sat_alerts": 0,
+      "summary_sha256": "b18eadd97ef8596f25937284ed6fca6e995fd76f1ac3c4478896d3ca58149579",
+      "conclusion": "success",
       "poisson_verified_noop": false
     }
   },
@@ -7794,17 +7836,17 @@
           "d0_root": null
         },
         "57": {
-          "status": "ERROR_RETRY",
-          "attempts": 0,
+          "status": "SUPER_HARD",
+          "attempts": 1,
           "infra_retries": 1,
-          "last_pass": 1,
-          "last_run_id": 53164254875,
+          "last_pass": 2,
+          "last_run_id": 53179370106,
           "closed_by_run_id": null,
           "closed_pass": null,
-          "wall_s": null,
-          "reason": "MISSING_ARTIFACT(run=53164254875,conclusion=failure)",
-          "stopped_deadline": null,
-          "d0_root": null
+          "wall_s": 5490.87,
+          "reason": "D0_CHILD_OPEN_r17",
+          "stopped_deadline": false,
+          "d0_root": "r17"
         },
         "58": {
           "status": "OPEN_HARD",
@@ -9874,17 +9916,17 @@
           "d0_root": "r39"
         },
         "217": {
-          "status": "ERROR_RETRY",
-          "attempts": 0,
+          "status": "SUPER_HARD",
+          "attempts": 1,
           "infra_retries": 1,
-          "last_pass": 1,
-          "last_run_id": 53164254875,
+          "last_pass": 2,
+          "last_run_id": 53179370106,
           "closed_by_run_id": null,
           "closed_pass": null,
-          "wall_s": null,
-          "reason": "MISSING_ARTIFACT(run=53164254875,conclusion=failure)",
-          "stopped_deadline": null,
-          "d0_root": null
+          "wall_s": 5409.73,
+          "reason": "D0_CHILD_OPEN_r39",
+          "stopped_deadline": false,
+          "d0_root": "r39"
         },
         "218": {
           "status": "CLOSED",
@@ -11954,16 +11996,16 @@
           "d0_root": null
         },
         "377": {
-          "status": "ERROR_RETRY",
-          "attempts": 0,
+          "status": "CLOSED",
+          "attempts": 1,
           "infra_retries": 1,
-          "last_pass": 1,
-          "last_run_id": 53164254875,
-          "closed_by_run_id": null,
-          "closed_pass": null,
-          "wall_s": null,
-          "reason": "MISSING_ARTIFACT(run=53164254875,conclusion=failure)",
-          "stopped_deadline": null,
+          "last_pass": 2,
+          "last_run_id": 53179370106,
+          "closed_by_run_id": 53179370106,
+          "closed_pass": 2,
+          "wall_s": 4978.02,
+          "reason": "D0_SHARD_377_480_ALL_1_CLOSED",
+          "stopped_deadline": false,
           "d0_root": null
         },
         "378": {
