@@ -1,10 +1,10 @@
 # H(16,4) B0_00 K=1 — Live Closure Ledger & Hard-Core Profiler
 
-- **Updated (UTC):** `2027-01-01T16:13:57Z`
+- **Updated (UTC):** `2027-01-01T18:18:04Z`
 - **Dispatcher Status:** `ACTIVE (24/7)`
 - **Soundness Contract:** `cut_mask_hex=4022290055e4975c114151c0550`, `cut_rhs=0`, `extra_lin_eqs=[]`, `use_poisson=0`, `gen101_filter=0`, `total_fine=480`
-- **Global Progress:** **`487 / 7680` fine shards CLOSED (`6.34%`)** | **`0 / 16` reps 100% closed**
-- **Open Breakdown:** Pending=`7080` | Pass-2 Hard Cores=`93` | Early-Stop=`0` | Super-Hard=`20` | Errors/Alerts=`0`
+- **Global Progress:** **`506 / 7680` fine shards CLOSED (`6.59%`)** | **`0 / 16` reps 100% closed**
+- **Open Breakdown:** Pending=`7020` | Pass-2 Hard Cores=`131` | Early-Stop=`0` | Super-Hard=`20` | Errors/Alerts=`3`
 - **In-Flight Runs:** `1`
 
 ## Per-Representative Progress & Difficulty
@@ -12,7 +12,7 @@
 | Rep | Tipo | Closed / 480 | Pending | Hard (P2) | Early Stop | Super-Hard | Errors | Med / Max wall | Tier |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | `e=41` | A (`k1_a`) | **460/480** (95.8%) | 0 | 0 | 0 | 20 | 0 | 1233s / 17049s | **SUPER_HARD** |
-| `e=61` | B (`k1_b`) | **27/480** (5.6%) | 360 | 93 | 0 | 0 | 0 | 5400s / 6317s | **HARD** |
+| `e=61` | B (`k1_b`) | **46/480** (9.6%) | 300 | 131 | 0 | 0 | 3 | 5400s / 7320s | **HARD** |
 | `e=9` | A (`k1_a`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=35` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=63` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
@@ -34,14 +34,16 @@
 |---|---|---:|
 | `e=61` | `r48` | **24** |
 | `e=61` | `r10` | **23** |
+| `e=61` | `r38` | **20** |
+| `e=61` | `r17` | **19** |
 | `e=61` | `r37` | **17** |
-| `e=61` | `r38` | **16** |
+| `e=61` | `r50` | **14** |
 | `e=41` | `r4` | **13** |
 | `e=41` | `r5` | **7** |
+| `e=61` | `r39` | **7** |
 | `e=61` | `r47` | **7** |
-| `e=61` | `r17` | **6** |
 
-## Hard-Core Catalog (Top 50 of 113)
+## Hard-Core Catalog (Top 50 of 151)
 
 | Rep | Fine / 480 | Status | D0 Root | Wall (s) | Attempts | Last Run | Reason |
 |---|---:|---|---|---:|---:|---:|---|
@@ -65,36 +67,36 @@
 | `e=41` (`k1_a`) | `222` | `SUPER_HARD` | `r4` | 16793.5 | 2 | `53081876414` | `D0_CHILD_OPEN_r4` |
 | `e=41` (`k1_a`) | `345` | `SUPER_HARD` | `r5` | 16793.5 | 2 | `53111206590` | `D0_CHILD_OPEN_r5` |
 | `e=41` (`k1_a`) | `224` | `SUPER_HARD` | `r4` | 16790.3 | 2 | `53081876414` | `D0_CHILD_OPEN_r4` |
+| `e=61` (`k1_b`) | `40` | `OPEN_HARD` | `r17` | 7319.9 | 1 | `53164254875` | `D0_CHILD_OPEN_r17` |
 | `e=61` (`k1_b`) | `10` | `OPEN_HARD` | `r10` | 6317.1 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
 | `e=61` (`k1_b`) | `323` | `OPEN_HARD` | `r47` | 6127.6 | 1 | `53140999657` | `D0_CHILD_OPEN_r47` |
+| `e=61` (`k1_b`) | `372` | `OPEN_HARD` | `r50` | 5724.4 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `171` | `OPEN_HARD` | `r37` | 5699.6 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
+| `e=61` (`k1_b`) | `360` | `OPEN_HARD` | `r50` | 5683.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `344` | `OPEN_HARD` | `r48` | 5668.0 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
 | `e=61` (`k1_b`) | `326` | `OPEN_HARD` | `r47` | 5663.1 | 1 | `53140999657` | `D0_CHILD_OPEN_r47` |
+| `e=61` (`k1_b`) | `361` | `OPEN_HARD` | `r50` | 5645.1 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
+| `e=61` (`k1_b`) | `371` | `OPEN_HARD` | `r50` | 5614.5 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `357` | `OPEN_HARD` | `r48` | 5587.3 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
+| `e=61` (`k1_b`) | `211` | `OPEN_HARD` | `r39` | 5577.4 | 1 | `53164254875` | `D0_CHILD_OPEN_r39` |
+| `e=61` (`k1_b`) | `368` | `OPEN_HARD` | `r50` | 5563.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `35` | `OPEN_HARD` | `r17` | 5550.3 | 1 | `53153012228` | `D0_CHILD_OPEN_r17` |
+| `e=61` (`k1_b`) | `375` | `OPEN_HARD` | `r50` | 5537.1 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `189` | `OPEN_HARD` | `r38` | 5530.9 | 1 | `53153012228` | `D0_CHILD_OPEN_r38` |
+| `e=61` (`k1_b`) | `51` | `OPEN_HARD` | `r17` | 5523.2 | 1 | `53164254875` | `D0_CHILD_OPEN_r17` |
+| `e=61` (`k1_b`) | `374` | `OPEN_HARD` | `r50` | 5511.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
+| `e=61` (`k1_b`) | `54` | `OPEN_HARD` | `r17` | 5497.4 | 1 | `53164254875` | `D0_CHILD_OPEN_r17` |
 | `e=61` (`k1_b`) | `19` | `OPEN_HARD` | `r10` | 5495.3 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
+| `e=61` (`k1_b`) | `373` | `OPEN_HARD` | `r50` | 5492.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `9` | `OPEN_HARD` | `r10` | 5489.4 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
 | `e=61` (`k1_b`) | `11` | `OPEN_HARD` | `r10` | 5489.2 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
 | `e=61` (`k1_b`) | `29` | `OPEN_HARD` | `r10` | 5488.5 | 1 | `53153012228` | `D0_CHILD_OPEN_r10` |
 | `e=61` (`k1_b`) | `166` | `OPEN_HARD` | `r37` | 5487.6 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
 | `e=61` (`k1_b`) | `179` | `OPEN_HARD` | `r37` | 5481.7 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
 | `e=61` (`k1_b`) | `359` | `OPEN_HARD` | `r48` | 5480.6 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
+| `e=61` (`k1_b`) | `364` | `OPEN_HARD` | `r50` | 5478.0 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `177` | `OPEN_HARD` | `r37` | 5478.0 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
 | `e=61` (`k1_b`) | `331` | `OPEN_HARD` | `r48` | 5477.9 | 1 | `53140999657` | `D0_CHILD_OPEN_r48` |
-| `e=61` (`k1_b`) | `21` | `OPEN_HARD` | `r10` | 5460.0 | 1 | `53153012228` | `D0_CHILD_OPEN_r10` |
-| `e=61` (`k1_b`) | `168` | `OPEN_HARD` | `r37` | 5459.2 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
-| `e=61` (`k1_b`) | `335` | `OPEN_HARD` | `r48` | 5456.2 | 1 | `53140999657` | `D0_CHILD_OPEN_r48` |
-| `e=61` (`k1_b`) | `190` | `OPEN_HARD` | `r38` | 5450.8 | 1 | `53153012228` | `D0_CHILD_OPEN_r38` |
-| `e=61` (`k1_b`) | `15` | `OPEN_HARD` | `r10` | 5445.0 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
-| `e=61` (`k1_b`) | `325` | `OPEN_HARD` | `r47` | 5442.1 | 1 | `53140999657` | `D0_CHILD_OPEN_r47` |
-| `e=61` (`k1_b`) | `6` | `OPEN_HARD` | `r10` | 5436.4 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
-| `e=61` (`k1_b`) | `343` | `OPEN_HARD` | `r48` | 5430.1 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
-| `e=61` (`k1_b`) | `38` | `OPEN_HARD` | `r17` | 5428.7 | 1 | `53153012228` | `D0_CHILD_OPEN_r17` |
-| `e=61` (`k1_b`) | `347` | `OPEN_HARD` | `r48` | 5428.7 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
-| `e=61` (`k1_b`) | `349` | `OPEN_HARD` | `r48` | 5426.5 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
-| `e=61` (`k1_b`) | `353` | `OPEN_HARD` | `r48` | 5426.1 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
-| `e=61` (`k1_b`) | `199` | `OPEN_HARD` | `r38` | 5425.0 | 1 | `53153012228` | `D0_CHILD_OPEN_r38` |
 
 ## Recent Alerts (Last 15)
 
