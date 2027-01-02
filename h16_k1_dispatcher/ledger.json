@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at": "2026-12-31T19:22:31Z",
-  "updated_at": "2027-01-02T04:49:47Z",
+  "updated_at": "2027-01-02T05:29:40Z",
   "paused": false,
   "pause_reason": null,
   "alerts": [
@@ -34,21 +34,45 @@
       "ts": "2027-01-01T22:09:23Z",
       "level": "INFO",
       "msg": "Re-queued SUPER_HARD shards to OPEN_HARD for upgraded solver (commit 019cd89): {'41': 20, '61': 2}"
+    },
+    {
+      "ts": "2027-01-02T05:29:40Z",
+      "level": "ERROR",
+      "msg": "INFRA_FAIL after 3 retries: e=41 fine=351 last_run=53250369372"
     }
   ],
   "in_flight": [
     {
-      "run_id": 53250369372,
-      "dispatched_at": "2027-01-02T04:49:54Z",
-      "priority_tier": "P0_ERROR_RETRY",
-      "sector": "k1_a",
-      "e": 41,
-      "pass_num": 2,
-      "num_shards": 480,
-      "local_workers": 1,
+      "run_id": 53254361082,
+      "dispatched_at": "2027-01-02T05:29:47Z",
+      "priority_tier": "P1_PASS1_SWEEP",
+      "sector": "k1_b",
+      "e": 61,
+      "pass_num": 1,
+      "num_shards": 160,
+      "local_workers": 3,
       "budget_min": 90,
       "shards": [
-        351
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
       ]
     }
   ],
@@ -1002,6 +1026,27 @@
     },
     "53247077240": {
       "harvested_at": "2027-01-02T04:49:47Z",
+      "sector": "k1_a",
+      "e": 41,
+      "pass_num": 2,
+      "dispatched_shards": [
+        351
+      ],
+      "received_shards": [],
+      "missing_fines": [
+        351
+      ],
+      "closed_new": 0,
+      "hard_new": 0,
+      "early_stop_new": 0,
+      "super_hard_new": 0,
+      "sat_alerts": 0,
+      "summary_sha256": "7ebf0543b04756278d8be9e96092a821602723ebcb811a16caead1d35156d224",
+      "conclusion": "failure",
+      "poisson_verified_noop": false
+    },
+    "53250369372": {
+      "harvested_at": "2027-01-02T05:29:40Z",
       "sector": "k1_a",
       "e": 41,
       "pass_num": 2,
@@ -5594,15 +5639,15 @@
           "d0_root": null
         },
         "351": {
-          "status": "ERROR_RETRY",
+          "status": "INFRA_FAIL",
           "attempts": 2,
-          "infra_retries": 2,
+          "infra_retries": 3,
           "last_pass": 2,
-          "last_run_id": 53247077240,
+          "last_run_id": 53250369372,
           "closed_by_run_id": null,
           "closed_pass": null,
           "wall_s": 2500.35,
-          "reason": "MISSING_ARTIFACT(run=53247077240,conclusion=failure)",
+          "reason": "MISSING_ARTIFACT(run=53250369372,conclusion=failure)",
           "stopped_deadline": false,
           "d0_root": "r5"
         },

@@ -1,6 +1,6 @@
 # H(16,4) B0_00 K=1 — Live Closure Ledger & Hard-Core Profiler
 
-- **Updated (UTC):** `2027-01-02T04:49:47Z`
+- **Updated (UTC):** `2027-01-02T05:29:40Z`
 - **Dispatcher Status:** `ACTIVE (24/7)`
 - **Soundness Contract:** `cut_mask_hex=4022290055e4975c114151c0550`, `cut_rhs=0`, `extra_lin_eqs=[]`, `use_poisson=0`, `gen101_filter=0`, `total_fine=480`
 - **Global Progress:** **`539 / 7680` fine shards CLOSED (`7.02%`)** | **`0 / 16` reps 100% closed**
@@ -45,12 +45,13 @@
 | `e=41` | `r4` | **11** |
 | `e=61` | `r27` | **9** |
 | `e=61` | `r47` | **7** |
-| `e=41` | `r5` | **2** |
+| `e=41` | `r5` | **3** |
 
-## Hard-Core Catalog (Top 50 of 240)
+## Hard-Core Catalog (Top 50 of 241)
 
 | Rep | Fine / 480 | Status | D0 Root | Wall (s) | Attempts | Last Run | Reason |
 |---|---:|---|---|---:|---:|---:|---|
+| `e=41` (`k1_a`) | `351` | `INFRA_FAIL` | `r5` | 2500.3 | 2 | `53250369372` | `MISSING_ARTIFACT(run=53250369372,conclusion=failure)` |
 | `e=41` (`k1_a`) | `224` | `SUPER_HARD` | `r4` | 17058.2 | 3 | `53216696089` | `D0_CHILD_OPEN_r4` |
 | `e=41` (`k1_a`) | `220` | `SUPER_HARD` | `r4` | 17036.6 | 3 | `53216696089` | `D0_CHILD_OPEN_r4` |
 | `e=41` (`k1_a`) | `223` | `SUPER_HARD` | `r4` | 17002.2 | 3 | `53216696089` | `D0_CHILD_OPEN_r4` |
@@ -100,10 +101,10 @@
 | `e=61` (`k1_b`) | `66` | `OPEN_HARD` | `r19` | 5492.7 | 1 | `53190651891` | `D0_CHILD_OPEN_r19` |
 | `e=61` (`k1_b`) | `373` | `OPEN_HARD` | `r50` | 5492.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `57` | `OPEN_HARD` | `r17` | 5490.9 | 1 | `53179370106` | `D0_CHILD_OPEN_r17` |
-| `e=61` (`k1_b`) | `9` | `OPEN_HARD` | `r10` | 5489.4 | 1 | `53140999657` | `D0_CHILD_OPEN_r10` |
 
 ## Recent Alerts (Last 15)
 
+- `2027-01-02T05:29:40Z` **[ERROR]** INFRA_FAIL after 3 retries: e=41 fine=351 last_run=53250369372
 - `2027-01-01T22:09:23Z` **[INFO]** Re-queued SUPER_HARD shards to OPEN_HARD for upgraded solver (commit 019cd89): {'41': 20, '61': 2}
 - `2027-01-01T12:51:17Z` **[WARN]** SUPER_HARD_EARLY_STOP (Pass 2) run=53111206590 e=41 fine=351 wall=2500.3s reason=D0_CHILD_OPEN_r5
 - `2026-12-31T19:22:31Z` **[WARN]** EARLY_STOP (Pass 1) run=52986147808 e=41 fine=353 wall=805.7s (<85% of 90m) reason=D0_CHILD_OPEN_r5 — queued for Pass 2 (max_depth=40)
