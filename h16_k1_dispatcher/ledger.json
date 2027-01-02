@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "created_at": "2026-12-31T19:22:31Z",
-  "updated_at": "2027-01-02T04:17:03Z",
+  "updated_at": "2027-01-02T04:49:47Z",
   "paused": false,
   "pause_reason": null,
   "alerts": [
@@ -38,8 +38,8 @@
   ],
   "in_flight": [
     {
-      "run_id": 53247077240,
-      "dispatched_at": "2027-01-02T04:17:10Z",
+      "run_id": 53250369372,
+      "dispatched_at": "2027-01-02T04:49:54Z",
       "priority_tier": "P0_ERROR_RETRY",
       "sector": "k1_a",
       "e": 41,
@@ -997,6 +997,27 @@
       "super_hard_new": 13,
       "sat_alerts": 0,
       "summary_sha256": "8df1d781549e25f5a6e93b2592eefa043bb2c64a2eaaee48bb9c9deaf15ee310",
+      "conclusion": "failure",
+      "poisson_verified_noop": false
+    },
+    "53247077240": {
+      "harvested_at": "2027-01-02T04:49:47Z",
+      "sector": "k1_a",
+      "e": 41,
+      "pass_num": 2,
+      "dispatched_shards": [
+        351
+      ],
+      "received_shards": [],
+      "missing_fines": [
+        351
+      ],
+      "closed_new": 0,
+      "hard_new": 0,
+      "early_stop_new": 0,
+      "super_hard_new": 0,
+      "sat_alerts": 0,
+      "summary_sha256": "7ebf0543b04756278d8be9e96092a821602723ebcb811a16caead1d35156d224",
       "conclusion": "failure",
       "poisson_verified_noop": false
     }
@@ -5575,13 +5596,13 @@
         "351": {
           "status": "ERROR_RETRY",
           "attempts": 2,
-          "infra_retries": 1,
+          "infra_retries": 2,
           "last_pass": 2,
-          "last_run_id": 53216696089,
+          "last_run_id": 53247077240,
           "closed_by_run_id": null,
           "closed_pass": null,
           "wall_s": 2500.35,
-          "reason": "MISSING_ARTIFACT(run=53216696089,conclusion=failure)",
+          "reason": "MISSING_ARTIFACT(run=53247077240,conclusion=failure)",
           "stopped_deadline": false,
           "d0_root": "r5"
         },
