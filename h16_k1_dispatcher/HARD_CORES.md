@@ -1,10 +1,10 @@
 # H(16,4) B0_00 K=1 — Live Closure Ledger & Hard-Core Profiler
 
-- **Updated (UTC):** `2027-01-02T08:57:55Z`
+- **Updated (UTC):** `2027-01-02T11:15:25Z`
 - **Dispatcher Status:** `ACTIVE (24/7)`
 - **Soundness Contract:** `cut_mask_hex=4022290055e4975c114151c0550`, `cut_rhs=0`, `extra_lin_eqs=[]`, `use_poisson=0`, `gen101_filter=0`, `total_fine=480`
-- **Global Progress:** **`572 / 7680` fine shards CLOSED (`7.45%`)** | **`0 / 16` reps 100% closed**
-- **Open Breakdown:** Pending=`6780` | Pass-2 Hard Cores=`314` | Early-Stop=`0` | Super-Hard=`13` | Errors/Alerts=`1`
+- **Global Progress:** **`584 / 7680` fine shards CLOSED (`7.60%`)** | **`0 / 16` reps 100% closed**
+- **Open Breakdown:** Pending=`6720` | Pass-2 Hard Cores=`362` | Early-Stop=`0` | Super-Hard=`13` | Errors/Alerts=`1`
 - **In-Flight Runs:** `1`
 
 ## Per-Representative Progress & Difficulty
@@ -12,7 +12,7 @@
 | Rep | Tipo | Closed / 480 | Pending | Hard (P2) | Early Stop | Super-Hard | Errors | Med / Max wall | Tier |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
 | `e=41` | A (`k1_a`) | **466/480** (97.1%) | 0 | 0 | 0 | 13 | 1 | 1233s / 17058s | **SUPER_HARD** |
-| `e=61` | B (`k1_b`) | **106/480** (22.1%) | 60 | 314 | 0 | 0 | 0 | 5399s / 7320s | **HARD** |
+| `e=61` | B (`k1_b`) | **118/480** (24.6%) | 0 | 362 | 0 | 0 | 0 | 5399s / 8174s | **HARD** |
 | `e=9` | A (`k1_a`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=35` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
 | `e=63` | B (`k1_b`) | **0/480** (0.0%) | 480 | 0 | 0 | 0 | 0 | - / - | **QUEUED** |
@@ -34,24 +34,24 @@
 |---|---|---:|
 | `e=61` | `r19` | **25** |
 | `e=61` | `r27` | **25** |
+| `e=61` | `r37` | **25** |
+| `e=61` | `r63` | **25** |
 | `e=61` | `r43` | **24** |
 | `e=61` | `r48` | **24** |
 | `e=61` | `r50` | **24** |
 | `e=61` | `r10` | **23** |
 | `e=61` | `r39` | **23** |
 | `e=61` | `r46` | **22** |
+| `e=61` | `r36` | **21** |
+| `e=61` | `r47` | **21** |
 | `e=61` | `r62` | **21** |
 | `e=61` | `r17` | **20** |
 | `e=61` | `r38` | **20** |
 | `e=61` | `r58` | **19** |
-| `e=61` | `r37` | **17** |
-| `e=61` | `r36` | **13** |
 | `e=41` | `r4` | **11** |
-| `e=61` | `r47` | **7** |
-| `e=61` | `r63` | **7** |
 | `e=41` | `r5` | **3** |
 
-## Hard-Core Catalog (Top 50 of 328)
+## Hard-Core Catalog (Top 50 of 376)
 
 | Rep | Fine / 480 | Status | D0 Root | Wall (s) | Attempts | Last Run | Reason |
 |---|---:|---|---|---:|---:|---:|---|
@@ -69,6 +69,7 @@
 | `e=41` (`k1_a`) | `353` | `SUPER_HARD` | `r5` | 16797.4 | 3 | `53216696089` | `D0_CHILD_OPEN_r5` |
 | `e=41` (`k1_a`) | `185` | `SUPER_HARD` | `r4` | 16795.3 | 3 | `53216696089` | `D0_CHILD_OPEN_r4` |
 | `e=41` (`k1_a`) | `348` | `SUPER_HARD` | `r5` | 16794.4 | 3 | `53216696089` | `D0_CHILD_OPEN_r5` |
+| `e=61` (`k1_b`) | `469` | `OPEN_HARD` | `r63` | 8174.1 | 1 | `53275261567` | `D0_CHILD_OPEN_r63` |
 | `e=61` (`k1_b`) | `40` | `OPEN_HARD` | `r17` | 7319.9 | 1 | `53164254875` | `D0_CHILD_OPEN_r17` |
 | `e=61` (`k1_b`) | `401` | `OPEN_HARD` | `r58` | 7067.7 | 1 | `53202809041` | `D0_CHILD_OPEN_r58` |
 | `e=61` (`k1_b`) | `400` | `OPEN_HARD` | `r58` | 6904.5 | 1 | `53202809041` | `D0_CHILD_OPEN_r58` |
@@ -82,15 +83,19 @@
 | `e=61` (`k1_b`) | `399` | `OPEN_HARD` | `r58` | 5886.8 | 1 | `53190651891` | `D0_CHILD_OPEN_r58` |
 | `e=61` (`k1_b`) | `288` | `OPEN_HARD` | `r46` | 5797.3 | 1 | `53263836080` | `D0_CHILD_OPEN_r46` |
 | `e=61` (`k1_b`) | `291` | `OPEN_HARD` | `r46` | 5763.0 | 1 | `53263836080` | `D0_CHILD_OPEN_r46` |
+| `e=61` (`k1_b`) | `150` | `OPEN_HARD` | `r37` | 5737.5 | 1 | `53275261567` | `D0_CHILD_OPEN_r37` |
 | `e=61` (`k1_b`) | `372` | `OPEN_HARD` | `r50` | 5724.4 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `455` | `OPEN_HARD` | `r63` | 5706.5 | 1 | `53263836080` | `D0_CHILD_OPEN_r63` |
 | `e=61` (`k1_b`) | `171` | `OPEN_HARD` | `r37` | 5699.6 | 1 | `53140999657` | `D0_CHILD_OPEN_r37` |
 | `e=61` (`k1_b`) | `360` | `OPEN_HARD` | `r50` | 5683.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
+| `e=61` (`k1_b`) | `460` | `OPEN_HARD` | `r63` | 5680.3 | 1 | `53275261567` | `D0_CHILD_OPEN_r63` |
 | `e=61` (`k1_b`) | `344` | `OPEN_HARD` | `r48` | 5668.0 | 1 | `53153012228` | `D0_CHILD_OPEN_r48` |
 | `e=61` (`k1_b`) | `384` | `OPEN_HARD` | `r50` | 5664.9 | 1 | `53190651891` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `326` | `OPEN_HARD` | `r47` | 5663.1 | 1 | `53140999657` | `D0_CHILD_OPEN_r47` |
 | `e=61` (`k1_b`) | `361` | `OPEN_HARD` | `r50` | 5645.1 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `418` | `OPEN_HARD` | `r58` | 5644.4 | 1 | `53202809041` | `D0_CHILD_OPEN_r58` |
+| `e=61` (`k1_b`) | `305` | `OPEN_HARD` | `r47` | 5643.8 | 1 | `53275261567` | `D0_CHILD_OPEN_r47` |
+| `e=61` (`k1_b`) | `467` | `OPEN_HARD` | `r63` | 5615.7 | 1 | `53275261567` | `D0_CHILD_OPEN_r63` |
 | `e=61` (`k1_b`) | `371` | `OPEN_HARD` | `r50` | 5614.5 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `432` | `OPEN_HARD` | `r62` | 5596.5 | 1 | `53254361082` | `D0_CHILD_OPEN_r62` |
 | `e=61` (`k1_b`) | `244` | `OPEN_HARD` | `r43` | 5596.1 | 1 | `53202809041` | `D0_CHILD_OPEN_r43` |
@@ -100,11 +105,6 @@
 | `e=61` (`k1_b`) | `61` | `OPEN_HARD` | `r19` | 5571.7 | 1 | `53190651891` | `D0_CHILD_OPEN_r19` |
 | `e=61` (`k1_b`) | `368` | `OPEN_HARD` | `r50` | 5563.6 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
 | `e=61` (`k1_b`) | `35` | `OPEN_HARD` | `r17` | 5550.3 | 1 | `53153012228` | `D0_CHILD_OPEN_r17` |
-| `e=61` (`k1_b`) | `106` | `OPEN_HARD` | `r27` | 5549.1 | 1 | `53254361082` | `D0_CHILD_OPEN_r27` |
-| `e=61` (`k1_b`) | `293` | `OPEN_HARD` | `r46` | 5546.7 | 1 | `53263836080` | `D0_CHILD_OPEN_r46` |
-| `e=61` (`k1_b`) | `426` | `OPEN_HARD` | `r62` | 5538.5 | 1 | `53254361082` | `D0_CHILD_OPEN_r62` |
-| `e=61` (`k1_b`) | `375` | `OPEN_HARD` | `r50` | 5537.1 | 1 | `53164254875` | `D0_CHILD_OPEN_r50` |
-| `e=61` (`k1_b`) | `189` | `OPEN_HARD` | `r38` | 5530.9 | 1 | `53153012228` | `D0_CHILD_OPEN_r38` |
 
 ## Recent Alerts (Last 15)
 
